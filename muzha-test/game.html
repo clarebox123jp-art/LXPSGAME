@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="mz_wip.js?v=T1218fa"></script><script src="courses.js?v=T1218fa"></script>
+<script src="mz_wip.js?v=T1218fb"></script><script src="courses.js?v=T1218fb"></script>
 <script>
 const drillKey=window!==parent&&location.hash.startsWith('#altar-')&&Object.hasOwn(window.MZPracticeCourses||{},location.hash.slice(7))?location.hash.slice(7):'';
 const drillCourse=drillKey&&MZPracticeCourses[drillKey]?.practice;
@@ -10,7 +10,7 @@ if(drillKey){
  const m=new Map;Object.defineProperty(window,k,{value:{get length(){return m.size},key(i){return [...m.keys()][i]??null},getItem(k){return m.get(k)??null},setItem(k,v){m.set(k,String(v))},removeItem(k){m.delete(k)},clear(){m.clear()}}})
  }
 }
-</script><script src="panel.js?v=T1218dm"></script>
+</script><script src="panel.js?v=T1218fb"></script>
 <meta charset="utf-8">
 <!-- ★ 版本關卡(老師 12-14:沒確認是最新版就不能玩;直接開這一頁也要擋) --><script src="../lxps_vergate.js?v=5844"></script><script data-vg-skip="1">try{ !drillKey && window.LXVG && LXVG.initPage('muzhaT'); }catch(e){}</script>
 <script src="../lxps_wait_hero.js?v=T1218dr"></script><!-- ★ T1218dr 老師 12-22 等待畫面換代表英雄走路小人 -->
@@ -20,9 +20,9 @@ if(drillKey){
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218fa"></script>
+<script src="../muzha-test/tea.js?v=T1218fb"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218ey"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fa';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fb';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1270,8 +1270,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218fa"></script>
-<script src="../muzha-test/pack-start.js?v=T1218fa"></script>
+<script src="../muzha-test/pack-list.js?v=T1218fb"></script>
+<script src="../muzha-test/pack-start.js?v=T1218fb"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -1330,7 +1330,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
 <script src="../muzha-test/dz3d.js?v=T1218ed"></script><script src="../muzha-test/grassStep.js?v=T1218dl"></script><!-- ★ T1218ch Codex 草葉互動 1.7 --><script src="../muzha-test/rl3d.js?v=T1218co"></script>
 <script src="../muzha-test/mz_gear_db.js?v=T1218ec"></script>
-<script src="../muzha-test/mz_wpn.js?v=T1218fa"></script>
+<script src="../muzha-test/mz_wpn.js?v=T1218fb"></script>
 <script src="../muzha-test/mz_bvdb.js?v=T1218eg"></script>
 <script src="../muzha-test/realms.js?v=T1218ey"></script>
 <script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ed"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218dv"></script><script src="../muzha-test/scene9/grove.js?v=T1218ey"></script><!-- ★ T1222 Codex grove 木柵九區風動分層 --><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
@@ -4093,20 +4093,20 @@ function mzSetOther(k,v){
  if(k==='snd')sndOn=!!v;else if(k==='bgmVol')OP_BGMV=cv(v);else if(k==='sfxVol')OP_SFXV=cv(v);else if(k==='voiceOff')OP_VOFF=!!v;else if(k==='fxOff')OP_FXOFF=!!v;else if(k==='sMsg')OP_MSG=v?1:0;else if(k==='sDmg')OP_DMG=v?1:0;else if(k==='sHeal')OP_HEAL=v?1:0;else return;if(!sndOn||!OP_SFXV)ambMute();mzVolApply();saveOpt()}
 /* ★ 12-20 老師「用搖桿按暫停直接開啟暫停設定選單」：設定視窗第一個分頁放暫停選單(探險中)或茶館選單(茶館裡)，opt.start＝打開時停在哪一頁(搖桿選單鍵＝停在暫停／茶館頁) */
 /* ★ 12-20 老師「英雄整備新增到暫停的選單分頁，並且是第一頁」：迷宮中＝四位隊員各一顆(打開隊伍詳情：能力、配點、裝備)；茶館＝目前隊伍各一顆(打開圖鑑整備) */
-function mzSetPrep(){const tea=ctlTea(),fr=k=>{try{return ptsFree(k)|0}catch(e){return 0}},nm=k=>(HD[k]&&HD[k].n)||k;
+function mzSetPrep(){if(drillKey)return null;const tea=ctlTea(),fr=k=>{try{return ptsFree(k)|0}catch(e){return 0}},nm=k=>(HD[k]&&HD[k].n)||k;
  if(S0&&S0.team&&!tea&&!S0.dead&&!S0.won)return {name:'🛡 英雄整備',note:()=>'選一位英雄：看能力、配素質點、換裝備',items:()=>S0.team.map((t,i)=>{const f=fr(t.k);return {wk:imU('h_'+t.k+'_walk'),t:(i===S0.ai?'★ ':'')+(i+1)+'. '+nm(t.k)+'　Lv.'+mzHLv(t.k),s:(f>0?'可分配 '+f+' 點・':'')+(t.alive?'能力・加點・裝備':'倒下中・能力・裝備'),pri:f>0,run:()=>teamInfo(i)}})};
  if(tea)return {name:'🛡 英雄整備',note:()=>'選一位英雄打開圖鑑整備：配素質點、看技能',items:()=>teamK.map((k,i)=>{const f=fr(k);return {wk:imU('h_'+k+'_walk'),t:(k===leader?'★ ':'')+(i+1)+'. '+nm(k)+'　Lv.'+mzHLv(k),s:f>0?'可分配 '+f+' 點':'圖鑑整備',pri:f>0,run:()=>{if(window.__mzDexOpen)window.__mzDexOpen(k,'preset',()=>{});else toast('英雄圖鑑還在準備中')}}})};
  return null}
-function mzSetPause(){const tea=ctlTea();if(S0&&S0.team&&!tea)return {name:'⏸ 暫停',note:pauseHint,items:()=>pauseItems(1)};if(tea)return {name:'🍵 茶館',items:teaMenuItems};return null}
+function mzSetPause(){if(drillKey)return {name:'⏸ 訓練選單',note:()=>'訓練已暫停',items:()=>[{t:'▶ 繼續訓練',pri:true,run:()=>{}},ctlPauseItem(),{t:'🚪 離開訓練',s:'回到英雄圖鑑，不影響存檔',run:()=>document.getElementById('mzTrainExit')?.click()}]};const tea=ctlTea();if(S0&&S0.team&&!tea)return {name:'⏸ 暫停',note:pauseHint,items:()=>pauseItems(1)};if(tea)return {name:'🍵 茶館',items:teaMenuItems};return null}
 function teaMenuItems(){const I=[],seen=new Set(),add=(b,t)=>{if(!b||seen.has(b)||!gpVisEl(b)||b.disabled)return;seen.add(b);const tx=(t||b.textContent||b.title||'').replace(/\s+/g,' ').trim();if(!tx)return;I.push({t:tx,run:()=>gpClick(b)})};
  for(const r of [$('teaHud'),$('teaTW')])if(r)r.querySelectorAll('button,#teaAcc,#teaGm,#teaNmB,.tr').forEach(b=>add(b));
  document.querySelectorAll('#teaAcc,#teaGm,#teaNmB,#teaTeam .tr').forEach(b=>add(b));
  {const b=$('bugB');if(b)add(b,'🐞 錯誤回報')}
  I.push(ctlPauseItem());return I}
 function mzSetOpen(opt){if(!window.MZSET||$('mzSetW'))return;const st=opt&&typeof opt.start==='string'?opt.start:'',mp=!!(S0&&S0.mp),wasP=paused;releaseTouch();teamMenu(false);if(!mp)paused=true;for(const k in keys)keys[k]=0;   /* 單人：開著選單時暫停；連線：不暫停 */
- MZSET.open({game:true,aiNames:AUTO_N,form:{note:()=>window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()?'打開「英雄召集」：換隊員、換隊長、看能力和裝備。':S0&&S0.team?(runFormWhy()||'打開「英雄召集」：換隊員、換隊長、看能力和裝備。換上來的英雄沿用那一格的血量比例和能量；被換下的英雄裝備放回包包。'):'',why:()=>window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()?'':S0&&S0.team?runFormWhy():'現在不能編組',go:()=>{if(window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()){window.__mzTeaSwap&&window.__mzTeaSwap()}else runForm()}},keymap:{list:()=>KEYACT.map(a=>({id:a[0],n:a[1],def:a[2],cur:kmCur(a[0])})),label:kmLabel,set:kmSet,reset:kmReset},
- padmap:{list:()=>PAD_ACT.map(a=>({id:a[0],n:a[1],def:PAD_DEF[a[0]]||'',cur:padCur(a[0])})),label:c=>padLabel(c),set:padSet,reset:padReset,capture:padCapture,cancel:()=>{GPD.cap=null},on:()=>!!GPD.on},
-  mapView:!MZ_NO3D&&S0&&(!wasP||$('modal').style.display!=='none'&&$('pR'))?()=>chooseMapView(null,()=>{if(wasP)openPause();else closeModal();mzSetOpen()}):null,
+ MZSET.open({game:true,aiNames:AUTO_N,form:drillKey?null:{note:()=>window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()?'打開「英雄召集」：換隊員、換隊長、看能力和裝備。':S0&&S0.team?(runFormWhy()||'打開「英雄召集」：換隊員、換隊長、看能力和裝備。換上來的英雄沿用那一格的血量比例和能量；被換下的英雄裝備放回包包。'):'',why:()=>window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()?'':S0&&S0.team?runFormWhy():'現在不能編組',go:()=>{if(window.__mzTea&&window.__mzTea.isOpen&&window.__mzTea.isOpen()){window.__mzTeaSwap&&window.__mzTeaSwap()}else runForm()}},keymap:drillKey?null:{list:()=>KEYACT.map(a=>({id:a[0],n:a[1],def:a[2],cur:kmCur(a[0])})),label:kmLabel,set:kmSet,reset:kmReset},
+ padmap:drillKey?null:{list:()=>PAD_ACT.map(a=>({id:a[0],n:a[1],def:PAD_DEF[a[0]]||'',cur:padCur(a[0])})),label:c=>padLabel(c),set:padSet,reset:padReset,capture:padCapture,cancel:()=>{GPD.cap=null},on:()=>!!GPD.on},
+  mapView:!drillKey&&!MZ_NO3D&&S0&&(!wasP||$('modal').style.display!=='none'&&$('pR'))?()=>chooseMapView(null,()=>{if(wasP)openPause();else closeModal();mzSetOpen()}):null,
   prep:mzSetPrep(),pause:mzSetPause(),start:st==='pause'?(mzSetPrep()||mzSetPause()||{}).name:'',get:mzSetGet,set:mzSetSet,fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:MZTEST,note:()=> (mp?'🌐 連線中不暫停　':'⏸ 暫停中　')+MZPrefs.note(),test:k=>{if(k==='sfxVol')mzBeep(1)},onClose(){if(!mp)paused=wasP}})}
 window.__mzSet={get:mzSetGet,set:mzSetSet,open:mzSetOpen};
 function mzSetPos(){const b=$('bugB'),s=$('setB');if(!b||!s)return;const r=b.getBoundingClientRect();if(!r.width)return;const z=r.width/(b.offsetWidth||r.width)||1;s.style.right=Math.round((innerWidth-r.left)/z+6)+'px';s.style.top=Math.round(r.top/z)+'px';s.style.height=b.offsetHeight+'px'
@@ -8225,7 +8225,7 @@ const PAD_ACT=KEYACT.filter(a=>!['up','down','left','right'].includes(a[0]));
 const PAD_DEF={atk:'2',roll:'0',act:'1',jump:'3',s1:'4',s2:'5',bu:'7',guard:'6',i1:'12',i2:'14',i3:'15',sit:'13',next:'10',map:'11',bag:'8',emo:'8+12',team:'8+13',gT:'8+14',gY:'8+15',cmd:'8+2',glog:'8+3',ctl:'8+4'};   /* ★ 12-20 搖桿修正：表情、四人詳情、英雄寶石、委託指令原本沒有搖桿鍵 ⇒ 預設「檢視(PS SHARE／Switch －)＋十字鍵／X」組合鍵(物品包改放開檢視時才開) */
 const PAD_NO=new Set([9,16]);
 const PAD_N={ps:['✕','○','□','△','L1','R1','L2','R2','SHARE','OPTIONS','L3','R3','↑','↓','←','→'],sw:['B','A','Y','X','L','R','ZL','ZR','－','＋','左類比按下','右類比按下','↑','↓','←','→'],xb:['A','B','X','Y','LB','RB','LT','RT','檢視','選單','LS','RS','↑','↓','←','→']};
-function padUser(){const m=(window.MZPrefs&&MZPrefs.get('padmap'))||{};return m&&typeof m==='object'?m:{}}
+function padUser(){if(drillKey){if(!GPD.pmU){GPD.pmU={};try{const n=JSON.parse(window.name||'{}');if(n&&n.padmap&&typeof n.padmap==='object')GPD.pmU=n.padmap}catch(e){}}return GPD.pmU}   /* ★ T1218fb 訓練畫面讀不到存檔，自訂搖桿鍵由茶館帶進來 */const m=(window.MZPrefs&&MZPrefs.get('padmap'))||{};return m&&typeof m==='object'?m:{}}
 function padCur(id){const u=padUser();if(id==='ctl'&&!('ctl' in u)&&Object.values(u).includes(PAD_DEF.ctl))return '';   /* 玩家早就把這組鍵設給別的動作⇒不搶 */return Object.prototype.hasOwnProperty.call(u,id)?u[id]:(PAD_DEF[id]||'')}
 function padName(i,k){const N=PAD_N[k||GPD.kind||'xb']||PAD_N.xb,n=N[+i]||('鈕'+i);return /^[↑↓←→]$/.test(n)?'十字'+n:n}
 function padLabel(c,k){if(!c)return '—';return String(c).split('+').map(i=>padName(i,k)).join(' + ')}
@@ -8387,7 +8387,10 @@ setInterval(()=>{try{const f=document.querySelector('#lxdex .flt');if(!f)return;
 (()=>{const st=document.createElement('style');st.textContent='#lxdex .flt[data-l2]:not([data-l2=""])::before,#lxdex .flt[data-l2]:not([data-l2=""])::after{content:attr(data-l2);align-self:center;padding:2px 8px;border-radius:9px;background:#4a3320;color:#fff8e6;font:900 13px/1.3 system-ui,sans-serif}#lxdex .flt[data-l2]:not([data-l2=""])::after{content:attr(data-r2)}';document.head.appendChild(st)})();
 (()=>{const st=document.createElement('style');st.textContent='#form [data-gpk]::after{content:attr(data-gpk);position:absolute;right:-6px;top:-9px;z-index:6;min-width:1.6em;padding:1px 6px;border-radius:9px;background:#4a3320;color:#fff8e6;border:1.5px solid #ffd98a;font:900 12px/1.25 system-ui,sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.5)}#form .fm-bar>span[data-gpk]::after{position:static;display:inline-block;margin-left:4px;vertical-align:middle}#form [data-gpk2]::before{content:attr(data-gpk2) " 取消";position:absolute;left:-6px;top:-9px;z-index:6;padding:1px 6px;border-radius:9px;background:#5a2020;color:#ffe9e9;border:1.5px solid #ff9f9f;font:900 12px/1.25 system-ui,sans-serif;white-space:nowrap;pointer-events:none}#modal .box.pzW{height:calc(92vh / var(--uk,1));box-sizing:border-box}#modal .box.pzW .runChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}#modal .box.pzW .runChoices>button{margin:0}html.gpNav #fmAtOk:focus{outline:3px solid #fff1a5!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,214,74,.55)!important}#modal #dexB3,#modal .dexB{color:#3a2600!important;background:linear-gradient(#ffe98a,#ffc93c)!important;border:2px solid #d99a12!important;-webkit-text-stroke:0!important;text-shadow:none!important;font-weight:800}';document.head.appendChild(st)})();
 function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hidden)return;let pad=null;try{for(const g of navigator.getGamepads())if(g&&g.connected&&g.mapping==='standard'){pad=g;break}if(!pad)for(const g of navigator.getGamepads())if(g&&g.connected){pad=g;break}}catch(e){}if(!pad){GPD.has=0;return}
- GPD.has=1;GPD.kind=gpKind(pad.id);const B=pad.buttons.map(b=>b&&(b.pressed||b.value>.5)),A=pad.axes,P=GPD.prev;if(B.some(Boolean)||A.some(v=>Math.abs(v)>.3)){window.__mzActT=Date.now();if(GPD.kb)inMode(0)}   /* ★ 12-20 搖桿也算「有在玩」(連線閒置 10 分鐘自動離隊用) */if(GPD.cap){padCapTick(B);GPD.prev=B;return}const L=gpLayer(),now=performance.now();
+ GPD.has=1;GPD.kind=gpKind(pad.id);const B=pad.buttons.map(b=>b&&(b.pressed||b.value>.5)),A=pad.axes,P=GPD.prev;if(B.some(Boolean)||A.some(v=>Math.abs(v)>.3)){window.__mzActT=Date.now();if(GPD.kb)inMode(0)}   /* ★ 12-20 搖桿也算「有在玩」(連線閒置 10 分鐘自動離隊用) */if(GPD.cap){padCapTick(B);GPD.prev=B;return}
+ /* ★ T1218fb 老師 12-24「進入訓練時按選單會閃爍並卡住」：訓練場是蓋在茶館上面的另一個畫面，兩邊都會讀到同一支搖桿 ⇒ 訓練開著時，後面的茶館／圖鑑一律不理搖桿；只有訓練還在載入時，返回或選單鍵＝離開訓練 */
+ if(!drillKey){const fr=document.getElementById('altarPractice');if(fr){gpUp();const q=document.getElementById('altarQuit'),bk=GPD.kind==='xb'?1:0;if(GPD.lay==='ALTAR'&&q&&((B[bk]&&!P[bk])||(B[9]&&!P[9])))q.click();else if(document.activeElement!==fr)fr.focus();GPD.lay='ALTAR';GPD.lat=null;GPD.prev=B;return}}
+ const L=gpLayer(),now=performance.now();
  let ax=A[0]||0,ay=A[1]||0;const mag=Math.hypot(ax,ay);
  /* ★ 12-20 老師「關視窗和互動同一顆鍵，關掉後同一下又打開」：換畫面(開／關視窗)那一刻按著的鍵，要放開後再按才算數 */
  if(L!==GPD.lay)GPD.lat=B.slice();
@@ -8447,6 +8450,7 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
    if(B[16]&&!P[16]){GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}}
   if((B[4]&&!P[4])||(B[5]&&!P[5]))gpTabStep(L,B[5]?1:-1);   /* L1/R1 切換說明分頁 */
  }else{
+  if(drillKey){const k=document.getElementById('mzTrainAck'),cf=GPD.kind==='xb'?0:1;if(k&&!k.hidden&&B[cf]&&!P[cf]){try{sfx&&sfx('ui')}catch(e){}k.click();GPD.lat=B.slice();GPD.prev=B;return}}   /* ★ T1218fb 訓練第一步的「知道了」：確認鍵＝按下 */
   {const rx=A[2]||0,ry=A[3]||0,m=Math.hypot(rx,ry),on=m>.6;if(on&&!GPD.rsOn)gpLockDir(rx/m,ry/m);GPD.rsOn=on}   /* 右類比左右＝切換鎖定(知識戰選答案) */
   if(padEdge('atk',B,P)&&S0&&S0.bt?.kb?.tut&&lockE()?.kbT){tutKbPick(LOCK);GPD.prev=B;return}
   if((B[9]&&!P[9])||(B[16]&&!P[16])){if(S0&&S0.team&&!S0.dead&&!S0.won&&!S0.resting&&window.MZSET&&!$('mzSetW')){gpUp();mzSetOpen({start:'pause'})}else{GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}}   /* ★ 12-20 探險中按選單／Home 鍵＝暫停；★ 12-20 老師「用搖桿按暫停直接開啟暫停設定選單，不要再去多按一下右上齒輪」⇒ 直接開設定視窗、停在「⏸ 暫停」分頁(LB/RB 換到各設定分頁) */
@@ -10199,7 +10203,7 @@ function pauseItems(inSet){
   location.replace('../muzha-test/index.html')}})
  return I}
 function pauseHint(){const mp=!!S0?.mp,run=S0&&!S0.tut&&!S0.won;return mp?'🌐 連線中，遊戲不會暫停':run?'⏸ 倒數暫停中（還剩 '+mzClockTxt().replace('⏳ ','')+'）':''}
-function openPause(){if(drillKey)return;   /* ★ T1218dd 試玩訓練中不開暫停選單(裡面的回茶館/放棄這局會讓訓練框卡住)；離開用任務面板的「離開訓練」 */
+function openPause(){if(drillKey){if(S0&&!$('mzSetW'))mzSetOpen({start:'pause'});return}   /* ★ T1218fb 訓練中按 Esc／選單＝訓練選單(繼續、操作視窗、離開訓練) */   /* ★ T1218dd 試玩訓練中不開暫停選單(裡面的回茶館/放棄這局會讓訓練框卡住)；離開用任務面板的「離開訓練」 */
  const mp=!!S0?.mp,h=pauseHint(),I=pauseItems(0)
  const hint=h?'<p class="cheer pzClk">'+h+'</p>':''
  const tabs=S0&&S0.team&&!S0.dead&&!S0.won
@@ -10328,7 +10332,7 @@ function ctlDraw(force){let w=$('ctlW');
  const [t,rows]=ctlRows(),key=t+'|'+CTL_OPEN+'|'+rows.length+'|'+JSON.stringify((window.MZPrefs&&MZPrefs.get('keymap'))||{})+JSON.stringify((window.MZPrefs&&MZPrefs.get('padmap'))||{})+GPD.kind+ctlTea();if(!force&&key===CTL_K)return;CTL_K=key;if(ctlTea())try{__mzTea.helpRefresh()}catch(e){}
  $('ctlB').innerHTML=(GPD.on?'🎮':'⌨️')+' 操作 '+(CTL_OPEN?'▼':'▲');$('ctlB').setAttribute('aria-expanded',String(CTL_OPEN));
  const P=$('ctlP');P.hidden=!CTL_OPEN;if(CTL_OPEN)P.innerHTML='<b>'+t+'</b><table>'+rows.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('')+'</table>'}
-setInterval(()=>{try{if(GPD.on&&!CTL_PAD0){CTL_PAD0=1;if(!CTL_OPEN){CTL_OPEN=true}}ctlDraw()}catch(e){}},500);
+setInterval(()=>{try{if(GPD.on&&!CTL_PAD0){CTL_PAD0=1;if(!CTL_OPEN&&!drillKey){CTL_OPEN=true}}ctlDraw()}catch(e){}},500);
 addEventListener('mz-pref-refresh',()=>{try{ctlDraw(1)}catch(e){}});
 /* ★ 12-13 老師「pc 版按 M 可以展開放大的全地圖，看到每一個已經探索過的房間及機關、任務、寶箱位置」：
    M(或點右上小地圖)打開接近整個畫面的大地圖，再按一次 M／Esc／關閉鍵收起。走過的房間照實際地形畫(牆、水、高台、橋、石階)，
@@ -15156,7 +15160,8 @@ function staSk(h,n){try{b5Cast(h,n)}catch(err){console.warn(err)}const f=STA_SK[
 (function mzSecAll(){for(const k in HD){const d=HD[k];if(!d)continue;['s1','s2','bu'].forEach(s=>{if(d[s]&&d[s].d)d[s].d=mzSec(d[s].d)});if(d.tal)d.tal=mzSec(d.tal)}})();
 /* ★ T1218dd 老師 12-21「訓練中是否可能因玩家開啟非必要視窗介面導致卡住」：訓練框只放行移動/跳/翻滾/攻擊/防禦/三個技能的按鍵(搖桿也是送這些鍵)，其他(物品包B、地圖M、隊伍P、表情H、委託V、換人Tab/1～4、互動F、坐下G、道具ZXC、寶石TY、Esc 暫停…)一律不作用；任務面板裡的按鈕照常 */
 const ALTAR_KEYS=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','KeyK','KeyJ','KeyL','KeyE','KeyU','KeyR','KeyQ']);
-if(drillKey)for(const ty of ['keydown','keyup'])addEventListener(ty,e=>{if(ALTAR_KEYS.has(e.code)||(['Space','Enter'].includes(e.code)&&e.target?.closest?.('#mzTrainTasks button,#mzTrainTasks summary')))return;if(e.ctrlKey||e.metaKey)return;e.stopImmediatePropagation();e.preventDefault()},true)
+if(drillKey)for(const ty of ['keydown','keyup'])addEventListener(ty,e=>{if($('mzSetW')||e.code==='Escape'||e.code==='Slash')return;   /* ★ T1218fb 原本連選單的「返回」和「收操作視窗」都擋掉 */if(ALTAR_KEYS.has(e.code)||(['Space','Enter'].includes(e.code)&&e.target?.closest?.('#mzTrainTasks button,#mzTrainTasks summary')))return;if(e.ctrlKey||e.metaKey)return;e.stopImmediatePropagation();e.preventDefault()},true)
+if(drillKey)window.MZPracticePad=()=>GPD.on&&GPD.has?{ok:padName(GPD.kind==='xb'?0:1),menu:padName(9),k:id=>padLabel(padCur(id))}:null;   /* ★ T1218fb 接搖桿時，小天使的提示改說搖桿按鈕 */
 let altarReady=0,altarUI,altarBounds,lesson=null,barrier=null,altarTarget,altarEdgeT=-9,altarEdgeSay=-9;
 /* ★ T1218dd 老師 12-21「限制玩家可移動範圍，例如一個大圓圈區域內」：橢圓(地面透視下看起來是圓)，中心＝祭壇，盡量撐滿房間 */
 function altarClamp(x,y,pad){const Z=altarBounds;if(!Z)return {x,y,out:0};const rx=Z.rx-pad,ry=Z.ry-pad,u=(x-Z.cx)/rx,v=(y-Z.cy)/ry,d=Math.hypot(u,v);if(d<=1)return {x,y,out:0};return {x:Z.cx+u/d*rx,y:Z.cy+v/d*ry,out:1}}
@@ -15173,7 +15178,7 @@ function altarOpen(k,btn){
  if(!ctlTea()){toast('請先回茶館才能試玩訓練',2500);if(btn){btn.textContent='請先回茶館才能試玩訓練';setTimeout(()=>btn.textContent='▶ 試玩訓練',2500)}return}
  if(document.getElementById('altarPractice'))return
  const frame=document.createElement('iframe'),quit=document.createElement('button')
- frame.id='altarPractice';frame.title='杏花妖祭壇訓練';frame.setAttribute('sandbox','allow-scripts')
+ frame.id='altarPractice';try{frame.name=JSON.stringify({padmap:padUser()})}catch(e){}quit.id='altarQuit';frame.title='杏花妖祭壇訓練';frame.setAttribute('sandbox','allow-scripts')
  frame.style.cssText='position:fixed;inset:0;border:0;width:100%;height:100%;z-index:2147483645;background:#182131'
  quit.style.cssText='position:fixed;left:45%;top:1%;z-index:2147483646;font-size:18px;padding:6px 14px;border-radius:18px;background:#fff2d7;color:#62331f'
  quit.textContent='離開訓練'
