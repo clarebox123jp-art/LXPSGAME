@@ -45774,7 +45774,7 @@ function closeSummonOverlay(){
 //   (純本地紀錄,不進雲端存檔 → 換裝置/清快取後可能不見,但同一台裝置會保留;
 //    英雄/至寶本體的雲端持久化由 v3.15.21 _lxpsCloudInstantUnlock 負責,與本紀錄無關。)
 // ════════════════════════════════════════════════════════════════
-function _recordSummonHistory(results, isFree){
+function _recordSummonHistory(results, isFree, compTag){
   try{
     if(!Array.isArray(results) || !results.length) return;
     const _uid = (typeof window !== 'undefined' && window._gUserId) ? window._gUserId : 'guest';
@@ -45791,7 +45791,9 @@ function _recordSummonHistory(results, isFree){
       else if(r && r.isRare) _rar = '稀有';
       return { n: String(_nm || '?'), ic: String((r && r.icon) || '🎁'), q: (r && r.qty > 1) ? r.qty : 1, r: _rar, hero: !!(r && r.kind === 'rare_hero'), k: String((r && r.kind) || '') };   /* ★ v5.367.0 多存 k(kind)給召喚紀錄搜尋分類用;舊紀錄沒有 k 由 _shCat 依名稱/圖示判斷 */
     });
-    _hist.unshift({ t: Date.now(), free: !!isFree, n: results.length, items: _items });
+    const _ent = { t: Date.now(), free: !!isFree, n: results.length, items: _items };
+    if(compTag) _ent.comp = String(compTag);   /* ★ v5.878.0 補償召喚特別註明(comp:'1224' = 12/24 伺服器錯誤補償) */
+    _hist.unshift(_ent);
     if(_hist.length > 60) _hist = _hist.slice(0, 60);
     try{ localStorage.setItem(_key, JSON.stringify(_hist)); }catch(_){}
     // ★ v3.15.80 — 即時整包寫雲端(星空抽 + 合成召喚卷 + 至寶券皆經此;fire-and-forget,失敗不影響本地)
@@ -45915,7 +45917,7 @@ function _showSummonHistory(){
       const _dstr = (_d.getMonth()+1) + '/' + _d.getDate() + ' ' + String(_d.getHours()).padStart(2,'0') + ':' + String(_d.getMinutes()).padStart(2,'0');
       const _cnt = (b && b.n) || ((b && b.items) ? b.items.length : 0);
       const _title = (_cnt === 11) ? '10 + 1 連抽' : (_cnt > 1 ? (_cnt + ' 連抽') : '單抽');
-      out += '<div class="shp-batch"><div class="shp-when">🕐 ' + _dstr + ' ・ ' + _title + ((b && b.free) ? '<span class="shp-free">免費</span>' : '') + '</div>'
+      out += '<div class="shp-batch"><div class="shp-when">🕐 ' + _dstr + ' ・ ' + _title + ((b && b.comp) ? '<span class="shp-free">🎁 補償召喚</span>' : ((b && b.free) ? '<span class="shp-free">免費</span>' : '')) + '</div>'
         + '<div>' + items.map(chipHtml).join('') + '</div></div>';
     });
     if(countEl) countEl.textContent = filtering ? ('找到 ' + ni + ' 項(' + nb + ' 次召喚)') : '';
@@ -49297,6 +49299,107 @@ function _showTreasureTicketResult(tid, isScroll){
   }catch(e){ console.warn('[至寶券結果]', e); }
 }
 
+// ════════════════════════════════════════════════════════════════
+// ★ v5.878.0(老師 12-24)12/24 伺服器錯誤補償免費召喚 1 次
+//   12/24 凌晨～下午雲端拒絕全校存檔,當天用掉的每日免費召喚白白沒了。老師:「下次免費召喚時顯示小視窗(字要夠大)
+//   『12/24伺服器發生錯誤之補償免費召喚1次，是否要使用？』確認使用後正常進行 1 次免費召喚,之後不再出現;
+//   不可重複發送、不可共用裝置汙染、不可存檔又失敗;召喚紀錄註明補償召喚。」
+//   ・資格與用過沒:只問雲端(_fbComp1224Check:名單 gameConfig/comp1224 ＋ 本人 _onceClaims.comp1224free),不看本機紀錄。
+//   ・不重複:按「使用」⇒ 共用領獎關卡 _fbClaimOnce('comp1224free') 雲端交易登記成功才召喚;第二台/第二次一定是「領過」。
+//   ・不汙染:狀態與通行證都綁登入 uid;換帳號就作廢;訪客不問。
+//   ・不白用:登記前先存一次檔並等雲端確認成功(版本章、權限、網路都正常)才登記;沒成功 ⇒ 不登記、補償留著。
+//   ・登記成功到真的召喚之間若被打斷(整頁重新載入)⇒ 通行證放 sessionStorage(同分頁、綁 uid),重新載入後按召喚 1 次即接續。
+// ════════════════════════════════════════════════════════════════
+window._lxpsComp1224 = { uid:'', st:'', busy:false, skipOnce:false };
+window._lxpsComp1224TakePass = function(){
+  try{
+    var uid = window._gUserId; if(!uid) return false;
+    var mem = window._lxpsComp1224Pass || '', ss = '';
+    try{ ss = sessionStorage.getItem('lxps_comp1224_pass') || ''; }catch(_){}
+    if(mem !== uid && ss !== uid) return false;
+    window._lxpsComp1224Pass = '';
+    try{ sessionStorage.removeItem('lxps_comp1224_pass'); }catch(_){}
+    return true;
+  }catch(_){ return false; }
+};
+window._lxpsComp1224Gate = function(resume){
+  try{
+    var uid = window._gUserId; if(!uid) return false;
+    if(typeof window._fbComp1224Check !== 'function' || typeof window._fbClaimOnce !== 'function') return false;
+    var S = window._lxpsComp1224;
+    if(S.uid !== uid){ S.uid = uid; S.st = ''; S.busy = false; S.skipOnce = false; }
+    if(S.skipOnce){ S.skipOnce = false; return false; }
+    if(S.st === 'none' || S.st === 'done') return false;
+    if(S.busy) return true;
+    if(S.st === 'offer'){ window._lxpsComp1224Ask(resume); return true; }
+    S.busy = true;
+    Promise.resolve(window._fbComp1224Check()).catch(function(){ return { error:true }; }).then(function(r){
+      S.busy = false;
+      if(window._gUserId !== uid) return;
+      if(!r || r.error){ S.skipOnce = true; resume(); return; }          // 查不到 ⇒ 這次照常免費召喚,下次再查
+      if(!r.elig){ S.st = 'none'; resume(); return; }
+      if(r.claimed){ S.st = 'done'; resume(); return; }
+      S.st = 'offer'; window._lxpsComp1224Ask(resume);
+    });
+    return true;
+  }catch(e){ try{ console.warn('[12/24 補償召喚] 關卡', e); }catch(_){} return false; }
+};
+window._lxpsComp1224Ask = function(resume){
+  try{
+    var uid = window._gUserId, S = window._lxpsComp1224;
+    var old = document.getElementById('lxps-comp1224-ask'); if(old) old.remove();
+    var w = document.createElement('div');
+    w.id = 'lxps-comp1224-ask';
+    w.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(6,8,24,0.78);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+    w.innerHTML = '<div style="width:min(92vw,640px);background:linear-gradient(160deg,#2a2350,#171a3c);border:3px solid #ffd75e;border-radius:22px;padding:clamp(18px,3.2vw,34px);text-align:center;box-shadow:0 0 40px rgba(255,215,94,0.45);font-family:inherit;">'
+      + '<div style="font-size:clamp(40px,7vw,64px);line-height:1;margin-bottom:10px;">🎁</div>'
+      + '<div style="font-size:clamp(26px,4.2vw,38px);font-weight:900;color:#fff;line-height:1.5;letter-spacing:1px;">12/24伺服器發生錯誤之<br>補償免費召喚1次，<br>是否要使用？</div>'
+      + '<div style="font-size:clamp(18px,2.6vw,24px);color:#d8dcff;margin:14px 0 22px;line-height:1.5;">使用後今天的每日免費召喚還在。</div>'
+      + '<div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">'
+      + '<button id="lxps-comp1224-yes" style="min-width:190px;min-height:64px;padding:12px 26px;font-size:clamp(24px,3.4vw,30px);font-weight:900;border:none;border-radius:16px;background:linear-gradient(135deg,#ffe066,#ffb020);color:#3a2400;cursor:pointer;font-family:inherit;">使用</button>'
+      + '<button id="lxps-comp1224-no" style="min-width:190px;min-height:64px;padding:12px 26px;font-size:clamp(22px,3vw,28px);font-weight:900;border:2px solid #8f96d8;border-radius:16px;background:rgba(255,255,255,0.08);color:#e8eaff;cursor:pointer;font-family:inherit;">這次先不用</button>'
+      + '</div><div id="lxps-comp1224-msg" style="min-height:1.5em;margin-top:14px;font-size:clamp(18px,2.6vw,24px);color:#ffcf8a;line-height:1.5;"></div></div>';
+    document.body.appendChild(w);
+    var yes = w.querySelector('#lxps-comp1224-yes'), no = w.querySelector('#lxps-comp1224-no'), msg = w.querySelector('#lxps-comp1224-msg');
+    var lock = function(on){ yes.disabled = no.disabled = !!on; yes.style.opacity = no.style.opacity = on ? '0.5' : ''; };
+    var say = function(t){ try{ msg.textContent = t || ''; }catch(_){} };
+    no.onclick = function(){
+      if(S.busy) return;
+      try{ if(typeof playSfx === 'function') playSfx('sfx-cancel', 0.5); }catch(_){}
+      w.remove(); S.skipOnce = true; resume();     // 這次照常用每日免費召喚;補償留著,下次免費召喚再問
+    };
+    yes.onclick = function(){
+      if(S.busy) return;
+      if(window._gUserId !== uid){ w.remove(); return; }
+      S.busy = true; lock(true); say('☁ 確認中…');
+      try{ if(typeof playSfx === 'function') playSfx('sfx-confirm', 0.6); }catch(_){}
+      var fail = function(t){ S.busy = false; lock(false); say(t); };
+      // ① 先存一次檔並等雲端確認:這一頁現在存得上去,才可以登記(12/24 的教訓:存不上去就不要動用獎勵)
+      Promise.resolve().then(function(){ return gameCloudSave(); }).then(function(ok){
+        if(window._gUserId !== uid){ S.busy = false; w.remove(); return; }
+        if(ok !== true){ fail('☁ 雲端存檔現在沒有成功，補償召喚先幫你保留（沒有扣任何東西），請等一下再按一次。'); return; }
+        // ② 雲端登記「用掉了」:成功才召喚;領過 ⇒ 不再出現
+        return Promise.resolve(window._fbClaimOnce('comp1224free')).then(function(r){
+          if(window._gUserId !== uid){ S.busy = false; w.remove(); return; }
+          if(r && r.ok === true){
+            S.busy = false; S.st = 'done';
+            window._lxpsComp1224Pass = uid;
+            try{ sessionStorage.setItem('lxps_comp1224_pass', uid); }catch(_){}
+            w.remove(); resume();
+            return;
+          }
+          if(r && r.already){
+            S.busy = false; S.st = 'done'; w.remove();
+            try{ _showInGameToast && _showInGameToast('🎁 這個補償召喚已經使用過了(可能是在別台裝置)', '#ffaa44', 3600); }catch(_){}
+            return;
+          }
+          fail('📶 還沒確認成功，沒有扣任何東西，請再按一次。');
+        });
+      }).catch(function(e){ try{ console.warn('[12/24 補償召喚]', e); }catch(_){} fail('📶 還沒確認成功，沒有扣任何東西，請再按一次。'); });
+    };
+  }catch(e){ try{ console.warn('[12/24 補償召喚] 視窗', e); }catch(_){} try{ window._lxpsComp1224.skipOnce = true; resume(); }catch(_){} }
+};
+
 // 主流程:執行 N 次召喚
 function doSummon(times){
   if(!times || times < 1) times = 1;
@@ -49310,9 +49413,14 @@ function doSummon(times){
   let _wishCtx = null;
   try{ if(typeof window._wishPrepare === 'function') _wishCtx = window._wishPrepare(function(){ doSummon(times); }); }catch(_eWishP){ _wishCtx = null; }   /* ★ v5.310.0 確認完自動接著召喚 */
   if(_wishCtx && _wishCtx.block) return;
-  const _isFreeSingleSummon = (times === 1)
+  /* ★ v5.878.0(老師 12-24)12/24 伺服器錯誤補償免費召喚:雲端登記成功後留下的一次性通行證(只認同一個登入帳號)⇒ 這一抽免費、不算今天的每日免費 */
+  const _isCompSummon = (times === 1) && (typeof window._lxpsComp1224TakePass === 'function') && window._lxpsComp1224TakePass();
+  const _isFreeSingleSummon = !_isCompSummon && (times === 1)
     && (typeof _isDailyFreeSummonAvailable === 'function')
     && _isDailyFreeSummonAvailable();
+  /* 要用每日免費召喚時,先看這個帳號有沒有還沒用的補償召喚 ⇒ 有就先問(回 true = 這次先停,問完/查完會自己接著跑) */
+  if(_isFreeSingleSummon && window._gUserId && typeof window._lxpsComp1224Gate === 'function'
+     && window._lxpsComp1224Gate(function(){ doSummon(times); })) return;
   /* ★ v5.530.0(老師「換裝置或帳號汙染重複領取,嚴格杜絕」)— 每日免費召喚先向雲端「登記今天用掉了」,登記成功才召喚。
      舊版只看存檔裡的日期 ⇒ 在 A 台用掉、存檔還沒傳上去(離線/網路慢)就換 B 台,或兩台同時開著,都能各領一次。
      players/{uid}._dailyClaims.freeSummon 一般存檔不會寫 ⇒ 不會被舊裝置蓋回去。已在別台用過 ⇒ 這台也標成已用。 */
@@ -49343,7 +49451,7 @@ function doSummon(times){
     }
     window._freeSummonCloudOk = '';   // 一次性:用掉這次登記
   }
-  const _crystalsToSpend = _isFreeSingleSummon ? 0 : ((typeof window._mdlTenCost === 'function') ? window._mdlTenCost(times) : times);   // ★ v5.697.0 冒險手帳:十連只付 9 顆(單抽/免費抽不變)
+  const _crystalsToSpend = (_isFreeSingleSummon || _isCompSummon) ? 0 : ((typeof window._mdlTenCost === 'function') ? window._mdlTenCost(times) : times);   // ★ v5.697.0 冒險手帳:十連只付 9 顆(單抽/免費抽不變)
   // 檢查水晶(免費召喚不需檢查)
   let have = 0;
   try{
@@ -49378,6 +49486,9 @@ function doSummon(times){
   if(_isFreeSingleSummon){
     try{ if(typeof _markDailyFreeSummonUsed === 'function') _markDailyFreeSummonUsed(); }catch(_){}
     try{ _showInGameToast && _showInGameToast('🎁 今日首次免費召喚!', '#ffe066', 2000); }catch(_){}
+  }
+  if(_isCompSummon){
+    try{ _showInGameToast && _showInGameToast('🎁 12/24 補償免費召喚!(今天的每日免費召喚還在)', '#ffe066', 3200); }catch(_){}
   }
 
   // 鎖按鈕
@@ -49423,7 +49534,13 @@ function doSummon(times){
   results.forEach(r => _applySummonReward(r));
   _commitSummonRewards();
   // ★ v3.15.22 — 記錄本批召喚結果(召喚星空右上「📜 召喚紀錄」可查),_crystalsToSpend===0 代表今日免費抽
-  try{ _recordSummonHistory(results, _crystalsToSpend === 0); }catch(_eRecH){ console.warn('[召喚紀錄]', _eRecH); }
+  try{ _recordSummonHistory(results, _crystalsToSpend === 0, _isCompSummon ? '1224' : ''); }catch(_eRecH){ console.warn('[召喚紀錄]', _eRecH); }
+  /* ★ v5.878.0 補償召喚:獎勵馬上存雲端並看結果;沒存上 ⇒ 明講(獎勵還在這台,之後會自動再存) */
+  if(_isCompSummon){
+    try{ Promise.resolve(gameCloudSave()).then(function(ok){
+      if(ok !== true){ try{ _showInGameToast && _showInGameToast('☁ 補償召喚的獎勵還沒存上雲端,請先不要關閉遊戲,等一下會自動再存', '#ff8844', 6000); }catch(_){} }
+    }, function(){}); }catch(_){}
+  }
   // ★★ v4.83.0 主角卡片背景「召喚 1%」管道(老師裁定5 的靜態替代方案):
   //   每抽一次(單抽 1 次 / 十連以 times 計)獨立擲 1%，中了就從未擁有的
   //   召喚星空背景(可愛版/精美版)隨機給一張。完全不佔用原本的召喚結果槽位、

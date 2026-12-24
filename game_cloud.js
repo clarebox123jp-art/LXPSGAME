@@ -9772,6 +9772,7 @@
     auditApologyV1:      { kind:'once',  label:'審查道歉補償' },
     md:                  { kind:'once',  label:'獎章補發(md_<獎章id>)' },
     heroConfirm:         { kind:'once',  label:'多出英雄確認回覆(每份清單只能回覆一次,v5.691.0)' },
+    comp1224free:        { kind:'once',  label:'12/24 伺服器錯誤補償免費召喚(v5.878.0;名單 gameConfig/comp1224)' },
     // ── 每天一次 ──
     repHeroExp:          { kind:'daily', label:'每日簽到(代表英雄經驗)' },
     freeSummon:          { kind:'daily', label:'每日免費召喚' },
@@ -9960,6 +9961,31 @@
   };
   // ── 舊名字轉接口(行為與 v5.523.5~v5.631.0 完全相同) ──
   window._fbClaimOnce = function(key, legacyField){ return window._lxpsClaim(key, '', { kind:'once', legacyField:legacyField }); };
+  /* ★ v5.878.0(老師 12-24)12/24 伺服器錯誤(存檔全部被拒)補償免費召喚 1 次——查「這個登入帳號」有沒有資格、用過沒。
+     ・名單:gameConfig/comp1224 = { m:{ uid前12碼:1 } }(GM 寫;只有當天免費召喚白用掉的帳號)。
+     ・用過沒:players/{uid}._onceClaims.comp1224free(共用領獎關卡,雲端交易登記,一輩子一次)。
+     兩個都直接問伺服器、只認登入的 uid,不看本機任何紀錄 ⇒ 共用平板不會把別人的資格帶過來。
+     回傳 { elig, claimed } 或 { error:true }(讀不到 ⇒ 呼叫端這次不問,下次再查)。 */
+  window._fbComp1224Check = async function(){
+    var uid = window._gUserId;
+    if(!uid || typeof _fbDb === 'undefined' || !_fbDb) return { error:true, reason:'nouser' };
+    try{
+      var _gd = (typeof getDocFromServer === 'function') ? getDocFromServer : getDoc;
+      var cs = await _gd(doc(_fbDb, 'gameConfig', 'comp1224'));
+      if(window._gUserId !== uid) return { error:true, reason:'switched' };
+      var m = (cs && cs.exists() && cs.data() && typeof cs.data().m === 'object' && cs.data().m) ? cs.data().m : {};
+      if(!m[String(uid).slice(0, 12)]) return { elig:false, claimed:false };
+      var ps = await _gd(doc(_fbDb, 'players', uid));
+      if(window._gUserId !== uid) return { error:true, reason:'switched' };
+      var d = (ps && ps.exists()) ? (ps.data() || {}) : null;
+      if(!d) return { error:true, reason:'nodoc' };
+      var oc = (d._onceClaims && typeof d._onceClaims === 'object') ? d._onceClaims : {};
+      return { elig:true, claimed: !!oc.comp1224free };
+    }catch(e){
+      try{ console.warn('[12/24 補償召喚] 資格查詢失敗(這次不問,下次再查)', e); }catch(_){}
+      return { error:true, reason:(e && e.code) || 'exception' };
+    }
+  };
   window._fbClaimDaily = function(name, dayKey, legacyField){ return window._lxpsClaim(name, dayKey, { kind:'daily', legacyField:legacyField }); };
   window._fbClaimEvent = function(name, key, keepDays){ return window._lxpsClaim(name, key, { kind:'event', keepDays:keepDays }); };
   window._fbClaimMedalRetro = async function(ids){
@@ -14316,7 +14342,7 @@
         const _dstr = (_dt.getMonth() + 1) + '/' + _dt.getDate() + ' ' + String(_dt.getHours()).padStart(2, '0') + ':' + String(_dt.getMinutes()).padStart(2, '0');
         const _cnt = (b && b.n) || ((b && b.items) ? b.items.length : 0);
         const _title = (_cnt === 11) ? '10 + 1 連抽' : (_cnt > 1 ? (_cnt + ' 連抽') : '單抽');
-        const _free = (b && b.free) ? ' ・免費' : '';
+        const _free = (b && b.comp) ? ' ・補償召喚(12/24 伺服器錯誤)' : ((b && b.free) ? ' ・免費' : '');   /* ★ v5.878.0 補償召喚特別註明 */
         let _its = '';
         ((b && b.items) || []).forEach(function(it){
           const _hi = (it && (it.r === 'SSR' || it.r === '至寶'));
