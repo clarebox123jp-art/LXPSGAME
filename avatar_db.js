@@ -390,7 +390,7 @@ var AVATAR_HEAD_GEO = {
   3: { cx:251, top:19, eyeY:107, headW:120 }    /* 女童(側馬尾偏斜·寬取中位法) */
 };
 /* ★ 2026-12-24 畫面右邊那隻手的手掌中心(504 座標,四體型素體實測) */
-var AVATAR_HAND_GEO = { 0:{ x:327, y:378 }, 1:{ x:328, y:364 }, 2:{ x:334, y:382 }, 3:{ x:331, y:382 } };
+var AVATAR_HAND_GEO = { 0:{ x:327, y:386 }, 1:{ x:329, y:372 }, 2:{ x:334, y:390 }, 3:{ x:331, y:390 } };
 var _avTintCache = {};function _avHex2Rgb(hx){
   return [parseInt(hx.slice(1,3),16), parseInt(hx.slice(3,5),16), parseInt(hx.slice(5,7),16)];
 }
@@ -1018,10 +1018,10 @@ P.held = [
   { id:10, n:'空手魔法', ns:'手手魔法', lock:{t:'soon'},
     svg:'<circle cx="266" cy="300" r="13" fill="#ffdf8a" opacity="0.9" stroke="#ffb84f" stroke-width="3"/><path d="M266 284 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 z" fill="#fff"/><circle cx="286" cy="286" r="3.5" fill="#ffdf8a"/><circle cx="250" cy="284" r="2.8" fill="#ffdf8a"/>' },
   /* ★ 2026-12-24 聖誕節系列:單張道具圖＋prop 定位(k:'held' 對四體型的手;gx/gy=圖上被手抓住的位置比例,wf=寬是頭寬的幾倍) */
-  { id:11, n:'聖誕襪', ns:'聖誕襪襪', lock:{t:'fest', f:'xmas'}, svg:'', img:'held_xmas_stocking.webp', prop:{k:'held', ar:0.80, wf:0.95, gx:0.50, gy:0.06} },
-  { id:12, n:'槲寄生花圈', ns:'聖誕花圈', lock:{t:'fest', f:'xmas'}, svg:'', img:'held_xmas_wreath.webp', prop:{k:'held', ar:0.95, wf:1.05, gx:0.50, gy:0.08} },
-  { id:13, n:'聖誕卡', ns:'聖誕卡片', lock:{t:'fest', f:'xmas'}, svg:'', img:'held_xmas_card.webp', prop:{k:'held', ar:0.80, wf:0.85, gx:0.30, gy:0.85} },
-  { id:14, n:'聖誕禮物', ns:'禮物盒', lock:{t:'fest', f:'xmas'}, svg:'', img:'held_xmas_gifts.webp', prop:{k:'held', ar:0.95, wf:1.10, gx:0.50, gy:0.06} }
+  { id:11, n:'聖誕襪', ns:'聖誕襪襪', lock:{t:'fest', f:'xmas'}, svg:'', img:'held_xmas_stocking.webp', prop:{k:'held', ar:0.63, wf:0.75, gx:0.45, gy:0.05} },
+  { id:12, n:'槲寄生花圈', ns:'聖誕花圈', lock:{t:'fest', f:'xmas'}, svg:'', img:'held_xmas_wreath.webp', prop:{k:'held', ar:0.94, wf:1.00, gx:0.50, gy:0.06} },
+  { id:13, n:'聖誕卡', ns:'聖誕卡片', lock:{t:'fest', f:'xmas'}, svg:'', img:'held_xmas_card.webp', prop:{k:'held', ar:0.88, wf:0.80, gx:0.18, gy:0.92} },
+  { id:14, n:'聖誕禮物', ns:'禮物盒', lock:{t:'fest', f:'xmas'}, svg:'', img:'held_xmas_gifts.webp', prop:{k:'held', ar:0.82, wf:0.95, gx:0.50, gy:0.06} }
 ];
 
 /* ── 配件:帽 / 眼鏡 / 項鍊 / 手鐲 / 披風 ── */
@@ -1045,7 +1045,7 @@ P.hat = [
   { id:11, n:'針織毛帽', ns:'毛毛帽', lock:null, img:'hat_beanie.png', prop:{k:'hat', ar:1.117, wf:1.18, dy:2} },
   { id:12, n:'畫家貝雷帽', ns:'貝雷帽', lock:null, img:'hat_beret.png', prop:{k:'hat', ar:1.585, wf:1.26, dy:0} },
   { id:13, n:'緞帶平頂草帽', ns:'平頂草帽', lock:null, img:'hat_boater.png', prop:{k:'hat', ar:1.739, wf:1.46, dy:2} },
-  { id:14, n:'聖誕帽', ns:'聖誕帽帽', lock:{t:'fest', f:'xmas'}, img:'hat_santa.webp', prop:{k:'hat', ar:1.25, wf:1.40, dy:4} }   /* ★ 2026-12-24 聖誕節系列(節慶限定) */
+  { id:14, n:'聖誕帽', ns:'聖誕帽帽', lock:{t:'fest', f:'xmas'}, img:'hat_santa.webp', prop:{k:'hat', ar:1.33, wf:1.40, dy:12} }   /* ★ 2026-12-24 聖誕節系列(節慶限定) */
 ];
 P.glasses = [
   { id:0, n:'無', ns:'不戴', lock:null, svg:'' },
