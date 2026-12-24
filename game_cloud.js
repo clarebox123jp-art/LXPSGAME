@@ -9787,6 +9787,9 @@
     mzPay:               { kind:'event', keep:7,    label:'迷宮每局結算' },
     mzSeedDrop:          { kind:'event', keep:3,    label:'迷宮種子每日掉落' },
     mzSeedBuy:           { kind:'event', keep:10,   label:'迷宮種子每週購買' },
+    // ── 節慶活動(lxps_festival.js;季號=活動 id+開始那一年,例 xmas2026)──
+    festDay:             { kind:'event', keep:400,  label:'節慶每日簽到(<季號>_<YYYYMMDD>)' },
+    festRw:              { kind:'once',  label:'節慶每日登入獎勵(festRw_<季號>_d<格>)' },
     shopWk:              { kind:'event', keep:10,   label:'超商每週限購(雲端記數)' }   /* ★ v5.770.0 老師 12-12:超商每週限購全部改雲端記數 */
   };
   function _lxpsClaimKeyOnce(name, key){
@@ -9985,6 +9988,45 @@
       try{ console.warn('[12/24 補償召喚] 資格查詢失敗(這次不問,下次再查)', e); }catch(_){}
       return { error:true, reason:(e && e.code) || 'exception' };
     }
+  };
+  /* ★ 節慶活動(lxps_festival.js;老師 12-24)
+     ・設定:gameConfig/festival(登入可讀、GM 可寫,沿用 gameConfig 既有規則,不用改規則)。學生端掛監聽 ⇒ GM 一改很快生效。
+     ・簽到與領獎記號:只讀「登入這個帳號」自己的 players/{uid}(伺服器版,不看本機快取)。 */
+  function _festParse(d, sea){
+    var days = {}, got = {}, at = {}, ev = (d && d._evtClaims && d._evtClaims.festDay) || {}, oc = (d && d._onceClaims) || {};
+    if(ev && typeof ev === 'object') Object.keys(ev).forEach(function(k){ var m = /^(.+)_(\d{8})$/.exec(k); if(m && m[1] === sea) days[m[2]] = 1; });
+    Object.keys(oc).forEach(function(k){ var m = /^festRw_(.+)_d(\d+)$/.exec(k); if(m && m[1] === sea){ got[+m[2]] = 1; at[+m[2]] = oc[k]; } });
+    return { days:days, got:got, at:at };
+  }
+  window._fbFestGet = async function(){
+    if(!window._gUserId) return { error:true, reason:'nouser' };
+    try{ var s = await getDocFromServer(doc(_fbDb, 'gameConfig', 'festival')); return { data: s.exists() ? (s.data() || {}) : {} }; }
+    catch(e){ try{ console.warn('[節慶活動] 設定讀取失敗', e); }catch(_){} return { error:true, reason:(e && e.code) || 'exception' }; }
+  };
+  window._fbFestWatch = function(cb, onErr){
+    try{ return onSnapshot(doc(_fbDb, 'gameConfig', 'festival'), function(s){ if(!s.exists() && s.metadata && s.metadata.fromCache) return; cb(s.exists() ? (s.data() || {}) : {}); }, function(e){ if(onErr) onErr(e); }); }
+    catch(e){ if(onErr) onErr(e); return function(){}; }
+  };
+  window._fbFestRead = async function(sea){
+    var uid = window._gUserId; if(!uid) return { error:true, reason:'nouser' };
+    try{
+      var s = await getDocFromServer(doc(_fbDb, 'players', uid));
+      if(window._gUserId !== uid) return { error:true, reason:'switched' };
+      if(!s.exists()) return { error:true, reason:'nodoc' };
+      return _festParse(s.data() || {}, String(sea));
+    }catch(e){ try{ console.warn('[節慶活動] 簽到紀錄讀取失敗', e); }catch(_){} return { error:true, reason:(e && e.code) || 'exception' }; }
+  };
+  /* GM:存設定(整份覆蓋該節日)後從伺服器讀回來給後台比對;查某位學生的簽到 */
+  window._fbAdminFestSave = async function(id, conf){
+    var ref = doc(_fbDb, 'gameConfig', 'festival'), o = {}, now = await getDocFromServer(ref);
+    if(now.exists()) o = now.data() || {};
+    o[id] = conf; o.updatedAt = Date.now();
+    await setDoc(ref, o);
+    var s = await getDocFromServer(ref); return s.exists() ? (s.data() || {}) : {};
+  };
+  window._fbAdminFestStudent = async function(uid, sea){
+    var s = await getDocFromServer(doc(_fbDb, 'players', String(uid)));
+    return s.exists() ? _festParse(s.data() || {}, String(sea)) : null;
   };
   window._fbClaimDaily = function(name, dayKey, legacyField){ return window._lxpsClaim(name, dayKey, { kind:'daily', legacyField:legacyField }); };
   window._fbClaimEvent = function(name, key, keepDays){ return window._lxpsClaim(name, key, { kind:'event', keepDays:keepDays }); };

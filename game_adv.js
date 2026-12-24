@@ -6136,7 +6136,7 @@ function _advExchRefreshCfg(cb){
   }catch(_){ fin(); }
 }
 // ── 登入提醒 / 挑戰面板 ──
-const _ADV_EXCH_BLOCKERS = ['style-onboarding-modal','_camp-overlay','adv-wb-crash-notice','adv-crash-recovery-box','_global-reward-notice','redeem-overlay','_ph-lock-modal','adv-continue-overlay','login-gate-modal','_member-profile-modal','_member-hub-modal','_rescue-guide-modal','_audit-ov'];
+const _ADV_EXCH_BLOCKERS = ['lxps-fest-ov','style-onboarding-modal','_camp-overlay','adv-wb-crash-notice','adv-crash-recovery-box','_global-reward-notice','redeem-overlay','_ph-lock-modal','adv-continue-overlay','login-gate-modal','_member-profile-modal','_member-hub-modal','_rescue-guide-modal','_audit-ov'];
 function _advExchBlocked(){
   try{
     // ★ v5.305.0 — 舊版用 offsetParent 判斷「看得見」,但這些視窗幾乎都是 position:fixed ⇒ offsetParent 永遠是 null
@@ -83758,7 +83758,7 @@ window._petT1MarkDone = function(){
 // 已知會擋教學的彈窗(存在且可見 → 等待)
 window._petT1Blocked = function(){
   try{
-    var ids = ['style-onboarding-modal','_camp-overlay','adv-wb-crash-notice','adv-crash-recovery-box','_global-reward-notice','redeem-overlay','_ph-lock-modal','adv-continue-overlay',
+    var ids = ['lxps-fest-ov','style-onboarding-modal','_camp-overlay','adv-wb-crash-notice','adv-crash-recovery-box','_global-reward-notice','redeem-overlay','_ph-lock-modal','adv-continue-overlay',
       // ★ v4.11.0 — 補入登入/首登前置彈窗:玩家還沒真正就位就先彈教學會被這些蓋掉→錯過點擊教學+首次召喚
       'login-gate-modal','_member-profile-modal','_member-hub-modal','_rescue-guide-modal','_audit-ov'];
     for(var i=0;i<ids.length;i++){

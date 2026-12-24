@@ -11406,7 +11406,7 @@ function showElemPickForHero(pos, heroes, cb){
   // ★ v3.13.24(2026-06-02) — 鬥技場流程保持 lobby BGM 不切換(鐵律 1.154)
   try{
     if(window._arenaBgmContext !== true){
-      if(typeof bgmPlay==='function' && _curBgm!=='bgm-menu-02'){ bgmStop(); bgmPlay('bgm-menu-02'); }
+      if(typeof bgmPlay==='function' && _curBgm!==_lxpsMenuAlias('bgm-menu-02')){ bgmStop(); bgmPlay('bgm-menu-02'); }
     }
   }catch(_){}
   document.getElementById('elem-pick-overlay').style.display='flex';
@@ -11984,7 +11984,7 @@ function showHeroPickOverlay(){
   // ★ v3.13.24(2026-06-02) — 鬥技場流程保持 lobby BGM 不切換(鐵律 1.154)
   try{
     if(window._arenaBgmContext !== true){
-      if(typeof bgmPlay==='function' && _curBgm!=='bgm-menu-02'){ bgmStop(); bgmPlay('bgm-menu-02'); }
+      if(typeof bgmPlay==='function' && _curBgm!==_lxpsMenuAlias('bgm-menu-02')){ bgmStop(); bgmPlay('bgm-menu-02'); }
     }
   }catch(_){}
 // ── 冒險模式：限定英雄池、換背景、換標語
@@ -15502,7 +15502,7 @@ function showSkillReplaceOverlay(){
   // ★ v3.13.24(2026-06-02) — 鬥技場流程保持 lobby BGM 不切換(鐵律 1.154)
   try{
     if(window._arenaBgmContext !== true){
-      if(typeof bgmPlay==='function' && _curBgm!=='bgm-menu-02'){ bgmStop(); bgmPlay('bgm-menu-02'); }
+      if(typeof bgmPlay==='function' && _curBgm!==_lxpsMenuAlias('bgm-menu-02')){ bgmStop(); bgmPlay('bgm-menu-02'); }
     }
   }catch(_){}
   _skillReplaceMap = {};
@@ -75303,7 +75303,13 @@ function _bgmClearPendingRetry(){
   _bgmPendingRetry = null;
 }
 
+/* ★ 節慶活動(lxps_festival.js):活動期間首頁兩首曲子改播節慶首頁曲;活動沒開、GM 關掉、或檔案不在 ⇒ 原樣回傳 */
+function _lxpsMenuAlias(id){
+  if(id==='bgm-menu-01' || id==='bgm-menu-02'){ try{ return (window._lxpsFestBgm && window._lxpsFestBgm()) || id; }catch(_){} }
+  return id;
+}
 function bgmPlay(id){
+  id=_lxpsMenuAlias(id);
   if(_curBgm===id){
     // 即使 _curBgm 相等，仍要確保 el 實際上在播（例如被 visibilitychange pause 過但旗標沒同步）
     const _already = document.getElementById(id);
@@ -75605,6 +75611,7 @@ function _bgmMenuNext(){
   el.play().catch(()=>{});
 }
 function bgmPlayMenu(){
+  if(_lxpsMenuAlias('bgm-menu-01')!=='bgm-menu-01'){ _battlePlayMode=false; _menuPlayMode=false; bgmPlay('bgm-menu-01'); return; }
   _menuPlayMode=true;
   _battlePlayMode=false;
   const pool=[...MENU_BGM_LIST].sort(()=>Math.random()-0.5);
@@ -75716,6 +75723,7 @@ function bgmFadeTo(newId,duration){
   }
   // ★ 'bgm-menu' → 'bgm-menu-01'
   if(newId==='bgm-menu') newId='bgm-menu-01';
+  newId=_lxpsMenuAlias(newId);
   // ★ 防呆：已在播放同一首就不重播（避免商店販賣時重新渲染導致 BGM 重頭播）
   if(_curBgm === newId){
     const _curEl = document.getElementById(_curBgm);
@@ -76539,7 +76547,7 @@ function _detectCurrentBgm(){
 //   所有「切換頁面/開關面板」的程式碼應呼叫此函式，而不要各自直接呼叫 bgmPlay。
 function bgmEnsureSceneBgm(){
   try{
-    const target = _detectCurrentBgm();
+    const target = _lxpsMenuAlias(_detectCurrentBgm());
     if(!target) return;                 // 戰鬥中 / 維持現狀
     if(target === _curBgm){
       // 防呆：若旗標顯示在播但實際被暫停了（切回前景後），補 play 一次
