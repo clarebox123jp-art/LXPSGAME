@@ -453,6 +453,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       /* 說反話 */
       O + '.el3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:10px 0}', O + '.e3{padding:10px;border-radius:16px;border:3px solid #d9b46a;background:#fff;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:6px;color:#3b2314;font-size:clamp(19px,2.6vh,23px)}', O + '.e3 img{height:clamp(50px,13vh,120px);object-fit:contain}', O + '.e3 b{color:#17633f}',
       O + '.coach{position:absolute;z-index:20;left:50%;bottom:14px;transform:translateX(-50%);width:min(92%,760px);padding:8px 18px;font-weight:800;text-align:center;border-color:#2f9b68}', '.fxs-gh{position:fixed!important;z-index:9999;pointer-events:none;margin:0!important;opacity:.92;transform:scale(1.05)}',
+      'body.fxs-on #log-toggle-btn,body.fxs-on #adv-battle-help-fab{display:none!important}',
       '#fxs-enter-btn{width:100%;min-height:74px;margin-top:8px;margin-bottom:8px;padding:8px 14px;border:4px solid #ffe6a6;border-radius:16px;background:linear-gradient(135deg,#c42a3e,#7d1420 55%,#17633f);color:#fff;font-family:inherit;font-size:30px;font-weight:900;letter-spacing:2px;cursor:pointer;text-shadow:0 2px 3px #000,0 0 10px rgba(0,0,0,.6);box-shadow:0 4px 18px rgba(196,42,62,.55);background-size:cover;background-position:center;line-height:1.25}', '#fxs-enter-btn.art{border:0;box-shadow:none;background-color:transparent;background-size:100% 100%;padding:14px 5% 14px 33%;min-height:112px;font-size:clamp(24px,2.5vw,32px)}', '#fxs-enter-btn small{font-size:20px;color:#ffe9ad;letter-spacing:0;margin-left:8px;white-space:nowrap}',
       '@media (max-height:480px){' + P + '{font-size:18px;line-height:1.28}' + O + '.top h1{font-size:22px}' + O + '.gd{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,1fr)}' + O + '.det{grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr)}' + O + '.gc b{letter-spacing:-.05em}' + O + '.b{min-height:44px;padding:3px 14px;font-size:22px}' + O + '.sb .b{font-size:20px;min-height:42px;padding:2px 4px}' + O + '.kp{width:60px}' + O + '.q{font-size:18px;min-height:38px;padding:1px 10px}' + O + '.qs{padding:4px;gap:4px}' + O + '.chip{min-height:40px;font-size:19px;padding:2px 12px}' + O + '.slot{min-height:40px;font-size:19px;padding:1px 10px}' + O + '.wk{gap:6px;padding:6px 12px}' + O + '.fl .t{display:none}' + O + '.sc .tx{padding:2px 16px 3px 22px}' + O + '.sc u{display:none}' + O + '.opt button{min-height:46px;font-size:19px}' + O + '.dl{padding:4px}' + O + '.db{padding:8px 18px;width:min(100%,820px)}}'
     ].join('\n');
@@ -463,14 +464,14 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     var o = S.ov = document.createElement('div'); o.id = 'mainstory-fest'; document.body.appendChild(o); return o;
   }
   function page(bg, html){
-    var o = openOv(); o.className = ''; o.style.display = ''; o.style.background = '';
+    var o = openOv(); document.body.classList.add('fxs-on'); o.className = ''; o.style.display = ''; o.style.background = '';
     o.style.backgroundImage = 'url("' + artUrl(bg) + '")';
     o.innerHTML = '<div class="pg">' + html + '</div>'; return o;
   }
   function $(q){ return S.ov ? S.ov.querySelector(q) : null; }
   function $$(q){ return S.ov ? Array.prototype.slice.call(S.ov.querySelectorAll(q)) : []; }
   function closeOv(){
-    if(S.ov){ S.ov.remove(); S.ov = null; } S.run = null;
+    if(S.ov){ S.ov.remove(); S.ov = null; } S.run = null; document.body.classList.remove('fxs-on');
     try{ W._msExt && W._msExt.endScene(); }catch(_){}
     bgm('bgm-adv-scene');
   }
@@ -758,8 +759,8 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
   /* ── ⑤ 誰說了實話 ── */
   async function liarPuzzle(R, k, T){
     var Z = T.liar, kid = KIDS[4][k];
-    page('st5', '<div class="top"><h1>聖誕老人村　' + kid[0] + '的願望 ' + (k + 1) + '/3</h1>' + gmTag() + '<button class="b n" data-a="x">離開</button></div><div class="wk fxcard"><h3>三位小精靈幫忙傳話，其中正好一位只說反話。是誰呢？</h3><div class="el3">' +
-      Z.says.map(function(s, i){ return '<div class="e3"><img src="' + (artUrl('elf0') || './' + encodeURI('管狐.webp')) + '" alt=""><b>' + LIARS[i] + '</b><span>「' + LIARS[s.who] + (s.liar ? '說的是反話。' : '說的是真話。') + '」</span><button class="b" data-l="' + i + '">是他說反話</button></div>'; }).join('') + '</div><p class="hint" style="text-align:center;margin:0;font-weight:800">先假設一位說反話，再看看另外兩位說的話對不對得起來。</p></div>');
+    page('st5', '<div class="top"><h1>聖誕老人村　' + kid[0] + '的願望 ' + (k + 1) + '/3</h1>' + gmTag() + '<button class="b n" data-a="x">離開</button></div><div class="wk fxcard"><h3>三位小精靈幫忙傳話，其中正好一位只說反話。是誰呢？</h3><div class="el3" style="margin-top:auto">' +
+      Z.says.map(function(s, i){ return '<div class="e3"><img src="' + (artUrl('elf0') || './' + encodeURI('管狐.webp')) + '" alt=""><b>' + LIARS[i] + '</b><span>「' + LIARS[s.who] + (s.liar ? '說的是反話。' : '說的是真話。') + '」</span><button class="b" data-l="' + i + '">是他說反話</button></div>'; }).join('') + '</div><p class="hint" style="text-align:center;margin:0 0 auto;font-weight:800">先假設一位說反話，再看看另外兩位說的話對不對得起來。</p></div>');
     return new Promise(function(res){
       $('[data-a=x]').onclick = quit;
       $$('[data-l]').forEach(function(b){ b.onclick = async function(){
@@ -826,7 +827,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     await choose('要怎麼修「' + r.p[0][0] + '」呢？', r.f, r.w, function(){ miss++; }, '這樣反而會更糟，或是太浪費了。再想想！');
     if(!S.ov || !S.run) return miss;
     await new Promise(function(res){                            // 動手修:照順序點亮點
-      page('st3', top + '<div class="wk fxcard"><h3>動手修理！照順序點亮起來的地方</h3><div class="fix"><div class="big" style="width:min(48vh,360px)"></div></div></div>');
+      page('st3', top + '<div class="wk fxcard"><h3>' + (g.id === 'lamp' || g.id === 'torch' ? '請大人一起修！' : '動手修理！') + '照順序點亮起來的地方</h3><div class="fix"><div class="big" style="width:min(48vh,360px)"></div></div></div>');
       var bx = $('.big'), pts = [[22, 24], [74, 20], [82, 66], [46, 84], [48, 48]], i = 0; bx.innerHTML = giftPic(g, 'big');
       bx.firstChild.style.cssText += ';width:100%;height:100%';
       pts = shuf(pts); pts.forEach(function(p, j){ var d = el('<button class="dot" style="left:' + p[0] + '%;top:' + p[1] + '%">' + (j + 1) + '</button>'); bx.appendChild(d); d.onclick = function(){ if(j !== i) return; d.className = 'dot ok'; i++; sfx('sfx-confirm2', .4); if(i >= pts.length){ sfx('sfx-heal', .6); setTimeout(res, 500); } else lit(); }; });
@@ -879,9 +880,15 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if(!ps) return 0;
     await new Promise(function(res){
       page('st4', '<div class="top"><h1>包裝大師　雪橇出發前</h1>' + gmTag() + '<button class="b g" data-a="ok">裝好了！</button></div><div class="let" style="color:#fff">拖進箱子，點一下可以旋轉。<b style="color:#ffb98a">怕壓</b>的上面不能放東西；<b style="color:#9fd4ff">怕潮</b>的不能放最下面一排。</div><div class="pk"><div style="display:flex;align-items:center;justify-content:center;padding-bottom:38px;min-width:0;min-height:0" class="bw"><div class="bx"><div class="snw">雪</div></div></div><div class="tray"></div></div>');
-      var bw = $('.bw'), bx = $('.bx'), tr = $('.tray'), r = bw.getBoundingClientRect();
-      var u = Math.floor(Math.min((r.width - 20) / BW, (r.height - 60) / BH, (tr.clientWidth - 16) / 4.4)); bx.style.width = u * BW + 16 + 'px'; bx.style.height = u * BH + 16 + 'px';
-      for(var i = 0; i < BW * BH; i++) bx.appendChild(el('<div class="cl" style="left:' + (i % BW) * u + 'px;top:' + Math.floor(i / BW) * u + 'px;width:' + u + 'px;height:' + u + 'px"></div>'));
+      var bw = $('.bw'), bx = $('.bx'), tr = $('.tray'), u = 0, cl = [];
+      for(var i = 0; i < BW * BH; i++){ cl.push(el('<div class="cl"></div>')); bx.appendChild(cl[i]); }
+      function size(){                                            // 依目前畫面算一格多大(轉螢幕、改大小時重算)
+        bx.style.width = bx.style.height = '0'; var r = bw.getBoundingClientRect();
+        u = Math.floor(Math.min((r.width - 20) / BW, (r.height - 60) / BH, 130)); bx.style.width = u * BW + 16 + 'px'; bx.style.height = u * BH + 16 + 'px';
+        cl.forEach(function(e, i){ e.style.cssText = 'left:' + (i % BW) * u + 'px;top:' + Math.floor(i / BW) * u + 'px;width:' + u + 'px;height:' + u + 'px'; });
+      }
+      function rs(){ if(!bw.isConnected){ W.removeEventListener('resize', rs); return; } size(); lay(); }
+      W.addEventListener('resize', rs); size();
       ps.forEach(function(p){
         p.e = el('<div class="pc">' + giftPic(p.g, 'gp') + (p.f ? '<span class="mk">怕壓</span>' : '') + (p.d ? '<span class="mk w">怕潮</span>' : '') + '</div>');
         drag(p.e, function(){ var w = p.w; p.w = p.h; p.h = w; if(p.x >= 0 && !packFit(ps, p, p.x, p.y)) p.x = -1; sfx('sfx-sel', .4); lay(); },
@@ -949,6 +956,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     hooks();
     S.B = { n:R.n, boss:STAGES[R.n - 1].elf, pocket:0, drop:null, tired:0, mood:0, weak:0, forgot:null, star:R.star, hard:R.hard, ids:{} };
     try{ W._msExt.endScene(); }catch(_){}
+    document.body.classList.remove('fxs-on');
     W._msExt.start(R.key);
     var B = S.B, tries = 0, tm = setInterval(function(){                          // 等戰場好了再給開場幫助
       if(S.B !== B || ++tries > 60){ clearInterval(tm); return; }
@@ -992,6 +1000,14 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     W._lxqOnAnswer = function(ok){
       try{ if(on() && ok){ if(S.B.n === 4) mood(); if(S.B.n === 5) recall(true); } }catch(_){}
       return oa ? oa.apply(this, arguments) : undefined;
+    };
+    var ds = W.doSurrender;                                        // 按「放棄」⇒ 回這一關的「再試一次」,不要跳回冒險首頁
+    W.doSurrender = function(){
+      if(!on()) return ds.apply(this, arguments);
+      try{ var o = document.getElementById('surrender-overlay'); if(o) o.style.display = 'none'; G.pendingTarget = null; if(typeof clearTurnTimer === 'function') clearTurnTimer(); }catch(_){}
+      ['_aiWatchdog', '_deadlockWatchdog', '_execSkillGuard', '_quizDeadlockWatchdog', '_advRoundQuizTimeout'].forEach(function(k){ if(W[k]){ clearTimeout(W[k]); W[k] = null; } });
+      W._advRoundQuizPending = false; W._gamePaused = false;
+      W._msExt.abort();
     };
     W._fxsPickQ = function(){
       if(!on()) return null;
@@ -1079,7 +1095,16 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     b.innerHTML = (ART.btn && ART.btn.ok ? '' : '🎄 ') + '聖誕老人<br>消失的世界' + (gm ? '<small>GM 試玩</small>' : '');
     if(ART.btn && ART.btn.ok) b.style.backgroundImage = 'url("' + artUrl('btn') + '")', b.className = 'art'; else if(!ART.btn) probe('btn').then(syncBtn);
   }
-  setInterval(syncBtn, 1500); W.addEventListener('lxps-fest-cfg', syncBtn);
+  /* 戰鬥中按「重新開始／離開戰場／結束遊戲」⇒ 遊戲自己清掉冒險旗標,這裡把關卡畫面也收乾淨 */
+  var _gone = 0;
+  setInterval(function(){
+    syncBtn();
+    var adv = true; try{ adv = !!_adventureMode; }catch(_){}
+    if(!S.B || adv){ _gone = 0; return; }
+    if(++_gone < 4) return;
+    _gone = 0; S.B = null; S.run = null; W._msRealBattleActive = false;
+    if(S.ov){ S.ov.remove(); S.ov = null; } try{ W._msExt.clear(); }catch(_){}
+  }, 1500); W.addEventListener('lxps-fest-cfg', syncBtn);
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncBtn); else syncBtn();
 
   W._fxsOpen = open;

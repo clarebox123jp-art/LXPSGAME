@@ -3926,6 +3926,7 @@
     battle: function(key, o){ _MS_EXT[key] = o; _MS_BATTLE_TEAMS[key] = o.team; _MS_STORY_STAR[key] = o.star; },
     pick: function(host, key, onGo){ _msTpStyle(); _msFreeTeamPicker(host, key, onGo); },
     start: function(key){ _msStartRealBattle(key, function(){}); },
+    abort: function(){ var c = window._msBattleCtx; if(c && !c.settled){ c.forceSettle = true; window._msBattleResult(false); } },   // 玩家按「放棄」⇒ 當成這場沒贏,回節慶關卡
     clear: function(){ _msClearBattleField(); }
   };
   function _msBattleEnemies(key, p1){
