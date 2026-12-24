@@ -222,6 +222,52 @@ window.Realms=(()=>{
   for(let r=1;r<60;r++)for(let j=0;j<r*8;j++){const t=j/(r*8)*6.2832,nx=x+Math.cos(t)*r*s*2,ny=y+Math.sin(t)*r*s*2;if(nx<m.rx*13*T+T||nx>(m.rx+1)*13*T-T||ny<m.ry*11*T+T||ny>(m.ry+1)*11*T-T*.6)continue;if(!bad(nx,ny))return [nx,ny]}
   return null
  }
+ /* ★ 老師 12-24「沙漠關有出現不自然的方塊切邊，要改成羽化柔邊」：景物蓋住角色的那一塊，原本是「多邊形直線＋角色四周長方形」硬切，
+    而且地圖外圍地面有漸層變黑、蓋上去的景物沒有跟著變黑，所以看得到一塊一塊亮方塊。改成：
+    ①每一塊景物先剪好、邊緣往內羽化(約 12 點；細的東西中間保持實心)，存起來重複用(總點數有上限，換區會丟掉舊的)；
+    ②只在角色四周蓋，範圍是柔邊；③先套上和地面一樣的外圍暗度/接縫淡化(window.__mzEdgeTone，主程式提供)再貼，沒擋到人的地方看不出有蓋過。 */
+ const ocL=[],OCS=5,ocP=[];let ocM=null,ocI=0
+ function ocSoft(cv){   // 邊緣往內羽化：縮成 1/5 → 糊兩次 → 半透明的那半圈歸零 → 放大當遮罩
+  try{const w=Math.ceil(cv.width/OCS)+4,h=Math.ceil(cv.height/OCS)+4,q=document.createElement('canvas');q.width=w;q.height=h
+   const g=q.getContext('2d',{willReadFrequently:true});g.drawImage(cv,2,2,cv.width/OCS,cv.height/OCS)
+   const im=g.getImageData(0,0,w,h),d=im.data;let a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=d[i*4+3]/255
+   for(let n=0;n<2;n++){const b=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const X=x+u,Y=y+v;if(X>=0&&Y>=0&&X<w&&Y<h)s+=a[Y*w+X]}b[y*w+x]=s/9}a=b}
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=.3;for(let v=-2;v<3;v++)for(let u=-2;u<3;u++){const X=x+u,Y=y+v;if(X>=0&&Y>=0&&X<w&&Y<h)m=Math.max(m,a[Y*w+X])}
+    const t=Math.max(0,Math.min(1,(a[y*w+x]/m-.5)*2)),i=(y*w+x)*4;d[i]=d[i+1]=d[i+2]=0;d[i+3]=Math.round(255*t*t*(3-2*t))}
+   g.putImageData(im,0,0)
+   const o=cv.getContext('2d');o.save();o.globalCompositeOperation='destination-in';o.imageSmoothingEnabled=true;o.drawImage(q,-2*OCS,-2*OCS,w*OCS,h*OCS);o.restore()}catch(e){}
+  return cv
+ }
+ function ocPiece(f,fg,m,ox,oy,w,h){   // 一塊景物(圖面原尺寸)，剪好羽化後記住
+  const mk=m.rx+','+m.ry;if(f.c&&f.cs===fg&&f.cm===m&&f.ck===mk){const i=ocL.indexOf(f);if(i>=0&&i<ocL.length-1){ocL.splice(i,1);ocL.push(f)}return f.c}
+  const W=fg.naturalWidth,H=fg.naturalHeight;if(!W)return null
+  const x=Math.max(0,Math.floor(f.l*W/100)-1),y=Math.max(0,Math.floor(f.u*H/100)-1);let r=0,b=0;for(let j=0;j<f.a.length;j+=2){r=Math.max(r,f.a[j]);b=Math.max(b,f.a[j+1])}
+  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.min(W,Math.ceil(r*W/100)+1)-x);cv.height=Math.max(1,Math.min(H,Math.ceil(b*H/100)+1)-y)
+  const g=cv.getContext('2d');g.save();g.beginPath();for(let j=0;j<f.a.length;j+=2)g.lineTo(f.a[j]*W/100-x,f.a[j+1]*H/100-y);g.closePath();g.clip();g.drawImage(fg,-x,-y);g.restore()
+  ocSoft(cv);if(window.__mzEdgeTone){const kx=W/w,ky=H/h;g.setTransform(kx,0,0,ky,-x-ox*kx,-y-oy*ky);window.__mzEdgeTone(g,ox+x/kx,oy+y/ky,cv.width/kx,cv.height/ky,1);g.setTransform(1,0,0,1,0,0)}
+  cv._x=x;cv._y=y;f.c=cv;f.cs=fg;f.cm=m;f.ck=mk
+  const old=ocL.indexOf(f);if(old>=0)ocL.splice(old,1);ocL.push(f)
+  let n=0;for(const q of ocL)n+=q.c.width*q.c.height;while(n>2.4e6&&ocL.length>1){const q=ocL.shift();n-=q.c.width*q.c.height;q.c.width=q.c.height=0;q.c=q.cs=null}
+  return cv
+ }
+ function ocDraw(c,actor,ox,oy,w,h,W,H,T,al,paint,pc){   // w,h＝整張圖在世界的大小；W,H＝圖的點數
+  const kx=W/w,ky=H/h,sw=Math.ceil(T*2.5*kx),sh=Math.ceil(T*2.35*ky),ix=Math.round((actor.x-ox-T*1.25)*kx/12)*12,iy=Math.round((actor.y-oy-T*2.05)*ky/12)*12
+  if(pc&&(ix>=pc._x+pc.width||iy>=pc._y+pc.height||ix+sw<=pc._x||iy+sh<=pc._y))return
+  if(ocM&&(ocM.width!==sw||ocM.height!==sh)){ocM=null;ocP.length=0}
+  if(!ocM){ocM=document.createElement('canvas');ocM.width=sw;ocM.height=sh;const g=ocM.getContext('2d')
+   const ramp=(x1,y1,st)=>{const r=g.createLinearGradient(0,0,x1,y1);for(const [p,v] of st)r.addColorStop(p,'rgba(0,0,0,'+v+')');g.fillStyle=r;g.fillRect(0,0,sw,sh)}
+   ramp(sw,0,[[0,0],[.07,.12],[.15,.6],[.22,1],[.78,1],[.85,.6],[.93,.12],[1,0]]);g.globalCompositeOperation='destination-in'
+   ramp(0,sh,[[0,0],[.07,.12],[.16,.6],[.24,1],[.89,1],[.95,.5],[1,0]])}
+  /* 小畫布輪流用 16 張、範圍每 12 點才換一次(景物本身不動，看不出來)：同一張連續「畫→貼→清掉」會逼瀏覽器每次複製；角色站著不動時整張直接沿用 */
+  let S=pc&&ocP.find(q=>q.p===pc&&q.x===ix&&q.y===iy)
+  if(!S){if(ocP.length<16){const cv=document.createElement('canvas');cv.width=sw;cv.height=sh;ocP.push(S={cv,g:cv.getContext('2d')})}else S=ocP[ocI=(ocI+1)%16]
+  S.p=pc||null;S.x=ix;S.y=iy
+  const g=S.g;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1
+  if(pc){g.globalCompositeOperation='copy';g.drawImage(ocM,0,0);g.globalCompositeOperation='source-in';paint(g,ix,iy);g.globalCompositeOperation='source-over'}
+  else{g.globalCompositeOperation='source-over';g.clearRect(0,0,sw,sh);paint(g,ix,iy);g.globalCompositeOperation='destination-in';g.drawImage(ocM,0,0)}
+  if(!pc&&window.__mzEdgeTone){g.setTransform(kx,0,0,ky,-ix-ox*kx,-iy-oy*ky);window.__mzEdgeTone(g,ox+ix/kx,oy+iy/ky,sw/kx,sh/ky,1);g.setTransform(1,0,0,1,0,0)}}
+  c.save();c.globalAlpha*=al;c.drawImage(S.cv,ox+ix/kx,oy+iy/ky,sw/kx,sh/ky);c.restore()
+ }
  // 新沙漠圖：去背前景片照多邊形切出，角色腳底在基準線上方(站在景物後面)才蓋上去
  function dzFront(c,m,T,actor,k='desert'){
   const i=+m.sc.slice(k.length),fg=dzArt(k,i,1);if(!fg)return false
@@ -229,10 +275,8 @@ window.Realms=(()=>{
   const w=13*T,h=11*T,ox=m.rx*w,oy=m.ry*h,x=(actor.x-ox)*100/w,y=(actor.y-oy)*100/h
   const d3=D3k(k)?.[i],fk=(k==='desert'?'':k)+(d3?'3':'')+i,L=dzFP[fk]||(dzFP[fk]=((d3&&d3.f)||(k==='desert'&&DZF[i])||[]).map(dzPoly))
   for(const f of L){
-   if(x<f.l-4||x>f.r+4||y<f.u||y>=f.b)continue
-   if(!f.path){const p=new Path2D();for(let j=0;j<f.a.length;j+=2)p.lineTo(f.a[j]*w/100,f.a[j+1]*h/100);p.closePath();f.path=p;f.T=T}
-   c.save();c.translate(ox,oy);c.clip(f.path);c.beginPath();c.rect(actor.x-ox-T*1.2,actor.y-oy-2*T,T*2.4,2.1*T);c.clip()
-   c.globalAlpha*=.62;c.drawImage(fg,0,0,w+1,h+1);c.restore()
+   if(x<f.l-5||x>f.r+5||y<f.u||y>=f.b)continue
+   const p=ocPiece(f,fg,m,ox,oy,w+1,h+1);if(p)ocDraw(c,actor,ox,oy,w+1,h+1,fg.naturalWidth,fg.naturalHeight,T,.62,(g,ix,iy)=>g.drawImage(p,p._x-ix,p._y-iy),p)
   }
   return true
  }
@@ -258,10 +302,7 @@ window.Realms=(()=>{
   for(const [a,b,u,v] of m.links||[]){
    if(distance(x*.13-.5,y*.11-.5,a,b,u,v)<.64)return
   }
-  c.save();c.translate(ox,oy);c.clip(path)
-  c.beginPath();c.rect(actor.x-ox-T,actor.y-oy-1.7*T,T*2,1.88*T);c.clip()
-  c.globalAlpha*=.45
-  cell(c,im,index-1,0,0,w+1,h+1);c.restore()
+  ocDraw(c,actor,ox,oy,w+1,h+1,w+1,h+1,T,.45,(g,ix,iy)=>{g.save();g.translate(-ix,-iy);g.clip(path);cell(g,im,index-1,0,0,w+1,h+1);g.restore()})
  }
  // ★ T1218ai 老師 12-19「腳印只出現在沙丘地形」：各場景的沙丘範圍(圖面百分比多邊形)。目前只有沉船斷崖右側沙丘；新沙漠圖完成後依新圖重標
  const sandAreas={desert:{4:'70 100 70 55 75 40 66 30 70 0 100 0 100 100'}}
