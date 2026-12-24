@@ -7986,6 +7986,7 @@ window._CN_WALK_IDLE = {"_主角":"110","光法師":"110","冰法師":"112","凡
 window._CN_WALK_IDLE['麻吉喵‧Nico'] = '222';
 /* ★ 2026-12-14 老師「先把小人圖全部做齊全」:五位 UR 補上走/跑/跳圖(walk/<名>_w/_r/_j = 迷宮版 muzha/img/h_<key>_walk/run/jump 同一張,格式相同);天照、月讀原本就在 _CN_WALK_FLY。停止格用預設 110 */
 ['主神奧汀','天照大神','月讀大神','媽祖','鄭成功'].forEach(function(n){ if(window._CN_WALK_HEROES.indexOf(n) < 0) window._CN_WALK_HEROES.push(n); });
+if(window._XMC && typeof Image !== 'undefined'){ (function(N){ var im = new Image(); im.onload = function(){ if(window._CN_WALK_HEROES.indexOf(N) < 0) window._CN_WALK_HEROES.push(N); }; im.src = 'walk/' + encodeURIComponent(N) + '_w.webp'; })(window._XMC.name); }   // ★ 12-24 聖誕快遞員:walk/ 圖到了才用(沒到就沿用卡片頭像)
 if(window._LEONA && window._CN_WALK_HEROES.indexOf(window._LEONA.name) < 0) window._CN_WALK_HEROES.push(window._LEONA.name);   // ★ 12-22 蕾歐娜 walk/<名>_w/_r/_j(192 格原圖縮成 96 格，列序 正/背/右 與既有相同)，一般走路
 for(const H of window._STU7?.heroes || []){
   // 圖組還沒到齊時，行動列沿用卡片頭像，地圖沿用主角。
@@ -36265,6 +36266,8 @@ const BACKPACK_ITEM_DEF = {
   // ★ v1.1.0 — 至寶重置藥水(可重置至寶投資點數並退回所有已使用的卷軸)
   'treasure_reset_potion': { name:'至寶重置藥水', icon:'💧', desc:'蘊含太古泉水的神秘靈藥,使用後可選擇 1 件至寶,將其等級重置為 Lv.1,並退回升級時實際花費的至寶經驗卷軸與知識幣。', type:'use', useLabel:'使用(選擇至寶)', sellPrice:2500 },
   // ★ v3.11.23 — 知識王「持之以恆」獎勵:英雄召喚卷(在召喚星空使用,必得隨機未收錄對應稀有度英雄)
+  // ★ 12-24 聖誕活動專屬卷(取得只有兩個來源,每季各一次:五關全部首通、活動登入第 10 天;發放在 lxps_festival.js/關卡端,使用流程 _useXmasCourierTicket)
+  'summon_ticket_xmas_courier': { name:'SSR 聖誕快遞員召喚卷', icon:'🎅', desc:'聖誕活動限定!使用後必定獲得 SSR 英雄「聖誕快遞員」;已經有他的話,改成他的 1 顆命星。活動結束後也不會過期,可以慢慢用。', type:'use', useLabel:'召喚聖誕快遞員' },
   'summon_ticket_ssr': { name:'SSR 英雄召喚卷', icon:'🌈', desc:'稀世獎勵!可從知識王「持之以恆」累積 10 天(每天 ≥90 分)、鬥技場兌換、友情之心、特別挑戰等管道獲得——不論從哪裡拿到都是同一張卷,效果完全相同。前往召喚星空使用,必定獲得一名隨機「尚未收錄」的 SSR 英雄!(若 SSR 已全收錄,改成隨機換一位已收錄 SSR 的 1 顆命星)', type:'use', useLabel:'前往召喚星空使用' },
   'summon_ticket_sr':  { name:'SR 英雄召喚卷',  icon:'⭐', desc:'努力獎勵!可從知識王「持之以恆」累積 5 天(每天 ≥80 分)、鬥技場兌換等管道獲得——不論從哪裡拿到都是同一張卷,效果完全相同。前往召喚星空使用,必定獲得一名隨機「尚未收錄」的 SR 英雄!(若 SR 已全收錄,改成隨機換一位已收錄 SR 的 1 顆命星)', type:'use', useLabel:'前往召喚星空使用' },
   // ★ v3.13.74 — 自選召喚卷(老師指定):與「隨機券」並存,使用時可從尚未收錄的對應稀有度英雄中「自己挑一名」
@@ -36893,8 +36896,9 @@ window._TICKET_INST_IDS = (function(){
       _m[g] = 1;                              // gm_ 券
       _m[window._GM_TICKET_BASE[g]] = 1;      // 對應 base 券
     });
+    _m['summon_ticket_xmas_courier'] = 1;   // ★ 12-24 聖誕快遞員召喚卷(每張有券號:何時、哪裡拿到、何時用掉)
   }catch(_){}
-  return _m;   // 共 14 個 id（7 base + 7 gm_）
+  return _m;   // 共 14 個 id（7 base + 7 gm_）＋聖誕快遞員卷
 })();
 window._ticketData = { v:1, inst:{}, used:[], un:{}, bf:false };
 window._ticketHydrated = false;
@@ -36908,7 +36912,7 @@ window._ticketShortCode = function(itemId){
     var s = String(itemId || '');
     var g = (s.indexOf('gm_') === 0) ? 'G' : 'N';
     var b = s.replace('gm_', '').replace('summon_ticket_', '');
-    var _map = { 'ssr':'SSR', 'sr':'SR', 'ssr_pick':'SSP', 'sr_pick':'SRP', 'ur_pick':'URP', 'treasure':'TRE', 'treasure_pick':'TRP' };
+    var _map = { 'ssr':'SSR', 'sr':'SR', 'ssr_pick':'SSP', 'sr_pick':'SRP', 'ur_pick':'URP', 'treasure':'TRE', 'treasure_pick':'TRP', 'xmas_courier':'XMC' };
     return g + (_map[b] || 'XXX');
   }catch(_){ return 'NXXX'; }
 };
@@ -45088,6 +45092,7 @@ try{ if(window._CN2 && window._CN2.heroes2) window._CN2.heroes2.forEach(function
 try{ if(window._TWI && window._TWI.heroNames) window._TWI.heroNames.forEach(function(n){ if(SUMMON_RARE_HEROES.indexOf(n) < 0) SUMMON_RARE_HEROES.push(n); }); }catch(_){}   // ★ v5.541.0 台灣部族傳說勇士 6 位(取 SSR 稀有度;召喚池由 _SUMMON_PERMA_LOCK_GROUPS tw_tribe_heroes 排除,只靠傳說試煉解鎖)
 try{ if(window._STU5 && window._STU5.heroNames) window._STU5.heroNames.concat(window._STU7?.heroNames || []).forEach(function(n){ if(SUMMON_RARE_HEROES.indexOf(n) < 0) SUMMON_RARE_HEROES.push(n); }); }catch(_){}   // ★ 學生設計 SSR 五位(5年4班 蒸氣龐克未來機械人/史萊姆人/科展小組/血紅戰甲/釘子手):SSR 召喚池(同幽魂暗狐/麻吉喵口徑)
 try{ if(window._LEONA && SUMMON_RARE_HEROES.indexOf(window._LEONA.name) < 0) SUMMON_RARE_HEROES.push(window._LEONA.name); }catch(_){}   // ★ 12-22 SSR 大小姐·蕾歐娜(取 SSR 稀有度；自動補進 ADMIN_ALL_HEROES/_PLAYER_HERO_NAMES)
+try{ if(window._XMC && SUMMON_RARE_HEROES.indexOf(window._XMC.name) < 0) SUMMON_RARE_HEROES.push(window._XMC.name); }catch(_){}   // ★ 12-24 聖誕快遞員(只為了取 SSR 稀有度;召喚池/隨機卷/自選卷/替換券全部排除)
 try{ window.SUMMON_RARE_HEROES = SUMMON_RARE_HEROES; }catch(_){}  // ★ v3.13.39 — 暴露給 <script type="module"> 的汙染掃描 _fbAdminScanInflatedRosters 使用
 
 // ★ v3.15.43 — 防新英雄漏列(血淚:蜜鶴林 v3.15.41 加進 SUMMON_RARE_HEROES 卻漏列 ADMIN_ALL_HEROES/_PLAYER_HERO_NAMES
@@ -46954,7 +46959,7 @@ function _summonTicketPickUniverse(rarity){
     }
     if(rarity === 'SSR'){
       const _pool = (typeof SUMMON_RARE_HEROES !== 'undefined' && Array.isArray(SUMMON_RARE_HEROES)) ? SUMMON_RARE_HEROES : [];
-      return _pool.filter(n => _lxpsHeroDataReady(n));
+      return _pool.filter(n => _lxpsHeroDataReady(n) && !(window._isXmasHero && window._isXmasHero(n)));   /* ★ 12-24 聖誕快遞員只能用專屬卷 */
     }
     if(rarity === 'SR'){
       const _all = (typeof ADMIN_ALL_HEROES !== 'undefined' && Array.isArray(ADMIN_ALL_HEROES)) ? ADMIN_ALL_HEROES : [];
@@ -46967,6 +46972,7 @@ window._summonTicketPickUniverse = _summonTicketPickUniverse;
 function _summonTicketUnrecorded(rarity, forPick){
   try{
     const _tpLocked = function(n){
+      if(window._isXmasHero && window._isXmasHero(n)) return true;   // ★ 12-24 聖誕快遞員:自選卷/替換券也不能選(只能用聖誕活動專屬卷)
       if(forPick) return false;   // 自選卷:不排除(老師裁定)
       // ★★ v5.101.0(老師 2026-08-21 裁定二)— 隨機卷補「BOSS 同名英雄」**永久**排除 ★★
       //   老師原話:「隨機召喚卷、召喚星空都無法獲得 BOSS 王」。
@@ -47229,6 +47235,13 @@ function _openSummonTicketModal(){
         return _stkCell({ itemId: g.id, icon: g.icon, label: g.label.replace('GM獎勵·', '') + '卷', accent: g.accent, qty: '×' + _have, info: _gmInfo, tip: _gmTip, btn: _gmBtnHtml, off: false, kind: 'gm' });
       }).filter(Boolean);
     }catch(_egm){ _gmCells = []; }
+    /* ★ 12-24 聖誕快遞員召喚卷(有卷才顯示) */
+    try{
+      var _xmN = (typeof backpackGet === 'function') ? (backpackGet('summon_ticket_xmas_courier') || 0) : 0;
+      if(_xmN > 0) _gmCells.unshift(_stkCell({ itemId:'summon_ticket_xmas_courier', icon:'🎅', label:'聖誕快遞員卷', accent:'#ff9a8a', qty:'×' + _xmN,
+        info: '必得「聖誕快遞員」', tip:'SSR 聖誕快遞員召喚卷:持有 ' + _xmN + ' 張;已經有他的話改成 1 顆命星,不會過期',
+        btn: _stkBtn('playSfx(\'sfx-sel\',0.7);_useXmasCourierTicket()', '🎅 使用'), off:false, kind:'gm2' }));
+    }catch(_exm){}
 
     /* ── 排列:有持有的在前、0 張的變灰排後面,靈魂碎片合成固定最後 ── */
     const _base = [
@@ -47860,7 +47873,7 @@ function _openSummonTicketPickModal(tier){
 //   共用視窗:未收錄英雄(mode 'new')與已收錄換命星(mode 'star')兩區都走這裡;按「確定召喚」= 原本二次確認按「確定」,
 //   之後流程(先發英雄→驗證到手→扣券、原子上雲、防連點、防換帳號)完全沿用,一行都沒改。
 //   尺寸:比照 v5.399.0 鐵則 —— 接近全螢幕卡片,字級全部吃 --fz(window._lxpsForgeUnit),視窗縮放時重算;data-lxps-no-pczoom。
-window._lxpsPickIntroShow = function(tier, name, mode, onGo){
+window._lxpsPickIntroShow = function(tier, name, mode, onGo, tkName){   /* ★ 12-24 tkName(選用):卷的名稱,沒給=自選卷 */
   try{
     var _cute = true; try{ _cute = (typeof _artStyle === 'undefined') || _artStyle === 'cute'; }catch(_){}
     var _T = function(c, p){ return _cute ? c : p; };
@@ -47956,10 +47969,10 @@ window._lxpsPickIntroShow = function(tier, name, mode, onGo){
           ? _T('還沒有這位英雄,但已經先存了 ' + held + ' 顆命星', '尚未收錄;已預存命星 ' + held + ' 顆')
           : _T('還沒有這位英雄,召喚後是 0 命,命星之後再慢慢收集', '尚未收錄;獲得時為 0 命'));
     var eff = owned
-      ? _T('按「確定召喚」會用掉 1 張 ' + tier + ' 自選卷,「' + name + '」命星 ' + held + ' → ' + Math.min(maxS, held + 1) + ' 顆',
-           '確定召喚:消耗 1 張 ' + tier + ' 自選召喚卷,「' + name + '」命星 ' + held + ' → ' + Math.min(maxS, held + 1))
-      : _T('按「確定召喚」會用掉 1 張 ' + tier + ' 自選卷,「' + name + '」馬上加入你的隊伍',
-           '確定召喚:消耗 1 張 ' + tier + ' 自選召喚卷,立即獲得「' + name + '」');
+      ? _T('按「確定召喚」會用掉 1 張 ' + (tkName || (tier + ' 自選卷')) + ',「' + name + '」命星 ' + held + ' → ' + Math.min(maxS, held + 1) + ' 顆',
+           '確定召喚:消耗 1 張 ' + (tkName || (tier + ' 自選召喚卷')) + ',「' + name + '」命星 ' + held + ' → ' + Math.min(maxS, held + 1))
+      : _T('按「確定召喚」會用掉 1 張 ' + (tkName || (tier + ' 自選卷')) + ',「' + name + '」馬上加入你的隊伍',
+           '確定召喚:消耗 1 張 ' + (tkName || (tier + ' 自選召喚卷')) + ',立即獲得「' + name + '」');
     var html = '<div class="pi-card" role="dialog" aria-modal="true">'
       + '<div class="pi-hd">' + _T('📖 英雄介紹', '📖 英雄介紹') + '</div>'
       + '<div class="pi-body">'
@@ -48041,17 +48054,43 @@ async function _confirmSummonTicketPick(tier, heroName, skipAsk){
   }catch(e){ console.warn('[自選券確認]', e); try{ window._summonTicketUsing = false; }catch(_){} try{ _lxpsSummonTicketFailCard(tier, heroName, (e && e.message) ? e.message : e); }catch(_){} }
 }
 
-// ★ v3.13.74 — 自選券:消耗 1 張 + 解鎖指定英雄(防重入,沿用結果展示動畫)
-async function _useSummonTicketPick(tier, heroName){
+/* ★ 12-24 SSR 聖誕快遞員召喚卷:必得聖誕快遞員;已擁有 ⇒ 換他的 1 顆命星;滿 6 命 ⇒ 卷保留(和自選卷同一規則)。
+   發英雄/扣卷/上雲/閃退補救全部沿用自選卷同一條路(_useSummonTicketPick、_cstUseTicketForStar),只換卷的鍵與紀錄來源 ticket_xmas_courier。
+   英雄還沒開放 ⇒ 只說明、不扣卷。 */
+window._LXPS_XMAS_TICKET = { id:'summon_ticket_xmas_courier', src:'ticket_xmas_courier', name:'聖誕快遞員召喚卷' };
+function _useXmasCourierTicket(){
   try{
-    const _ticketId = (tier === 'UR') ? 'summon_ticket_ur_pick' : (tier === 'SSR') ? 'summon_ticket_ssr_pick' : 'summon_ticket_sr_pick';
-    if(((typeof backpackGet === 'function' ? backpackGet(_ticketId) : 0) + (window._gmPickAvail ? window._gmPickAvail(tier) : 0)) <= 0){   /* ★ v5.455.0 含等著用的 GM 券 */
+    var X = window._LXPS_XMAS_TICKET, C = window._XMC, N = C && C.name;
+    if(((typeof backpackGet === 'function') ? backpackGet(X.id) : 0) <= 0){ _showInGameToast('沒有聖誕快遞員召喚卷了', '#ff8844', 2400); return 'none'; }
+    if(!C || !_lxpsHeroDataReady(N)){ _showInGameToast('🎅 聖誕快遞員正在準備雪橇，開放後就能使用\n(召喚卷會一直留在背包,不會過期)', '#ffd97a', 4200); return 'closed'; }
+    if(!window._lxpsTicketDataReady()){ _showInGameToast('資料還在載入,等一下再用(卷沒有扣)', '#ffaa44', 3000); return 'wait'; }
+    var own = false; try{ own = advGetUnlockedHeroes().indexOf(N) >= 0; }catch(_){}
+    var go;
+    if(own){
+      if(typeof window._cstUseTicketForStar !== 'function' || (window._cstHeld(N) | 0) >= (window._CST_MAX || 6)){ _showInGameToast('「' + N + '」已經滿 6 命了,召喚卷先幫你留著', '#ffaa44', 3600); return 'full'; }
+      go = function(){ window._cstUseTicketForStar('SSR', N, { skipAsk:true, xm:X }); };
+    } else go = function(){
+      var r = _useSummonTicketPick('SSR', N, X);
+      if(r && r['catch']) r['catch'](function(e){ window._summonTicketUsing = false; try{ _lxpsSummonTicketFailCard('SSR', N, (e && e.message) || e); }catch(_){} });
+    };
+    if(!window._lxpsPickIntroShow('SSR', N, own ? 'star' : 'new', go, X.name)) window._lxpsConfirm('要用 1 張' + X.name + (own ? ',換「' + N + '」的 1 顆命星嗎?' : ',召喚「' + N + '」嗎?')).then(function(ok){ if(ok) go(); });
+    return own ? 'star' : 'new';
+  }catch(e){ console.warn('[聖誕快遞員召喚卷]', e); return 'err'; }
+}
+window._useXmasCourierTicket = _useXmasCourierTicket;
+
+// ★ v3.13.74 — 自選券:消耗 1 張 + 解鎖指定英雄(防重入,沿用結果展示動畫)
+async function _useSummonTicketPick(tier, heroName, xm){   /* ★ 12-24 xm(選用)=指定英雄的專屬卷 {id,src,name} */
+  try{
+    const _ticketId = xm ? xm.id : (tier === 'UR') ? 'summon_ticket_ur_pick' : (tier === 'SSR') ? 'summon_ticket_ssr_pick' : 'summon_ticket_sr_pick';
+    if(((typeof backpackGet === 'function' ? backpackGet(_ticketId) : 0) + ((!xm && window._gmPickAvail) ? window._gmPickAvail(tier) : 0)) <= 0){   /* ★ v5.455.0 含等著用的 GM 券 */
       _showInGameToast('沒有這張自選召喚卷了', '#ff8844', 2000); return;
     }
     // 再次驗證:該英雄確實尚未收錄、且屬於此稀有度池(防作弊/重複)
     const _pool = _summonTicketUnrecorded(tier, true);   /* ★ v5.67.0 forPick=true:自選卷不排除測試期角色(老師裁定) */
-    if(!_pool.includes(heroName)){
+    if(xm ? (!_lxpsHeroDataReady(heroName) || advGetUnlockedHeroes().includes(heroName)) : !_pool.includes(heroName)){
       _showInGameToast('這名英雄已收錄或不可選,請重新挑選', '#ffaa44', 2500);
+      if(xm) return;
       try{ _openSummonTicketPickModal(tier); }catch(_){}
       return;
     }
@@ -48083,7 +48122,7 @@ async function _useSummonTicketPick(tier, heroName){
            最糟的一種半套(而且本機扣券還沒上雲,重整後券又回來,看起來像沒事,其實中間那次白頻沒人知道)。
          【新順序的最壞情況】發英雄失敗 ⇒ **券完全沒動**,跳一張看得懂的說明卡請學生再試一次,
            絕不會出現「券花了沒東西」。發成功才扣券,兩者仍在同一次原子 patch 一起上雲(下方不變)。 */
-      var _pickSrc = (tier === 'SSR') ? 'ticket_ssr_pick' : (tier === 'UR') ? 'ticket_ur_pick' : 'ticket_sr_pick';
+      var _pickSrc = xm ? xm.src : (tier === 'SSR') ? 'ticket_ssr_pick' : (tier === 'UR') ? 'ticket_ur_pick' : 'ticket_sr_pick';
       /* ★ v5.227.0 同隨機券：開一筆可續傳的召喚交易帳，頁面播動畫時被重載也能在下次開機對帳補齊（見 _lxpsSummonTxnRecover） */
       var _txP = null; try{ _txP = _lxpsSummonTxnBegin(tier, heroName, _ticketId); }catch(_eTxP0){}
       try{ window._lxpsTicketPreTag(_ticketId); }catch(_){}   /* ★ 12-15 解鎖紀錄記「這次用的券號」 */
@@ -48159,6 +48198,7 @@ async function _useSummonTicketPick(tier, heroName){
       try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).then(function(ok){ try{ var _o = _lxpsSummonTxnRead(); if(ok !== false && _o && _o.hero === heroName && _o.stage === 'charged' && (!_txP || _o.ts === _txP.ts)) _lxpsSummonTxnClear(); }catch(_){} }).catch(function(){}); }catch(_){}   /* ★ 12-15(乙)扣完券之後拍的整份存檔成功 ⇒ 才收交易帳 */
       try{ if(typeof _setNavDot === 'function') _setNavDot('英雄', true); }catch(_){}
       const _m = document.getElementById('_summon-ticket-pick-modal'); if(_m) _m.remove();
+      if(xm){ const _m2 = document.getElementById('_summon-ticket-modal'); if(_m2) _m2.remove(); }
       _showSummonTicketResult(tier, heroName);
     } finally {
       window._lxpsSaveDeferTk = 0;   /* ★ 12-15(甲)保險:任何中途例外也一定收掉 */
@@ -48283,7 +48323,7 @@ window._lxpsSummonTxnRecover = function(){
         /* 本機扣過券(或已驗證到手),但雲端只落地了扣券那一半 ⇒ 英雄要補發,否則學生是「券白扣」 */
         var _dOnRc = false;
         try{ _dOnRc = window._lxpsHeroDeferBegin(o.hero); }catch(_){ _dOnRc = false; }
-        try{ if(typeof advSaveUnlockedHero === 'function') advSaveUnlockedHero(o.hero, (o.tier === 'SSR') ? 'ticket_ssr' : (o.tier === 'SR' ? 'ticket_sr' : 'ticket_ur_pick')); }catch(_){}
+        try{ if(typeof advSaveUnlockedHero === 'function') advSaveUnlockedHero(o.hero, (o.ticketId === 'summon_ticket_xmas_courier') ? 'ticket_xmas_courier' : (o.tier === 'SSR') ? 'ticket_ssr' : (o.tier === 'SR' ? 'ticket_sr' : 'ticket_ur_pick')); }catch(_){}
         finally{ var _dRc = window._lxpsHeroDeferEnd(); if(_dOnRc) _defRc = _dRc || { name: o.hero, entry: null }; }
         try{ owned = advGetUnlockedHeroes().indexOf(o.hero) >= 0; }catch(_){}
         if(owned) fixed.push('補發了 ' + o.hero);
@@ -49625,7 +49665,10 @@ function doSummon(times){
   window._LXPS_ITEM_IMG_SET = SET;
   function _key(id){ id = String(id || ''); if(SET[id]) return id; var m = id.replace(/^gm_/, ''); return SET[m] ? m : ''; }
   function _esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var XM_IMG = './fest/xmas/ticket_courier.webp', xmOk = false;   /* ★ 12-24 聖誕快遞員卷:圖檔在才用,沒有就先用 SSR 召喚卷的圖 */
+  try{ var _xi = new Image(); _xi.onload = function(){ xmOk = true; }; _xi.src = XM_IMG; }catch(_){}
   window._bpItemImgUrl = function(id){
+    if(id === 'summon_ticket_xmas_courier') return xmOk ? XM_IMG : './items/item_summon_ticket_ssr.webp?v=' + V;
     try{
       var d = (typeof BACKPACK_ITEM_DEF !== 'undefined') ? BACKPACK_ITEM_DEF[id] : null;
       if(d && d.type === 'portrait' && d.heroName && d.portraitId && typeof HERO_PORTRAIT_LIBRARY !== 'undefined'){
@@ -53798,12 +53841,14 @@ window._BAG_TICKET_OVERVIEW_DEFS = [
   { id:'summon_ticket_sr_pick',       icon:'✨', label:'SR 自選卷',    accent:'#7fe0ff' },
   { id:'summon_ticket_treasure',      icon:'💎', label:'隨機至寶卷',   accent:'#7fc8ff' },
   { id:'summon_ticket_treasure_pick', icon:'💠', label:'自選至寶卷',   accent:'#66e6ff' },
+  { id:'summon_ticket_xmas_courier',  icon:'🎅', label:'聖誕快遞員卷', accent:'#ff9a8a', onlyHave:true },   // ★ 12-24 有卷才顯示
 ];
 function _bagTicketOverviewHtml(){   /* ★ v5.367.0(2026-11-09 老師「上面的卷名稱字體要放大」)— 卷名 15→28、數量 26→40、圖示 30→44、標題 24→34、按鈕 16→26;老師卷子區同步。卡片最小寬 120→180。 */
   try{
     var _cards = window._BAG_TICKET_OVERVIEW_DEFS.map(function(t){
       var _n = (typeof backpackGet === 'function') ? (backpackGet(t.id)||0) : 0;
       var _has = _n > 0;
+      if(t.onlyHave && !_has) return '';
       var _bd  = _has ? t.accent : 'rgba(120,140,180,0.35)';
       var _cntColor = _has ? '#fff' : '#7f8aa0';
       return '<div style="flex:1 1 200px;min-width:180px;background:rgba(0,4,22,0.55);border:2px solid ' + _bd + (_has?'':'55') + ';'
@@ -54162,6 +54207,15 @@ function useBackpackItem(id){
     setTimeout(() => {
       try{ if(typeof openSummonOverlay === 'function') openSummonOverlay(); }catch(_){}
       setTimeout(() => { try{ if(typeof _openSummonTicketModal === 'function') _openSummonTicketModal(); }catch(_){} }, 350);
+    }, 200);
+
+  } else if(id==='summon_ticket_xmas_courier'){
+    // ★ 12-24 聖誕快遞員召喚卷:還沒開放 ⇒ 直接說明(不離開背包);開放了 ⇒ 到召喚星空用同一套召喚演出
+    if(!window._XMC){ _useXmasCourierTicket(); return; }
+    closeBackpackOverlay();
+    setTimeout(() => {
+      try{ if(typeof openSummonOverlay === 'function') openSummonOverlay(); }catch(_){}
+      setTimeout(() => { try{ _useXmasCourierTicket(); }catch(_){} }, 350);
     }, 200);
 
   } else if(id==='summon_ticket_ssr' || id==='summon_ticket_sr'
@@ -62592,6 +62646,7 @@ function _buildHeroGrid() {
             const _eg = (typeof EGYPT_EXCLUSIVE_HEROES !== 'undefined' && EGYPT_EXCLUSIVE_HEROES.has && EGYPT_EXCLUSIVE_HEROES.has(name));
             // ★ v5.42.0 — 中國關限定英雄(哪吒/孫悟空/關羽/姜子牙)→ 🏯 中國關卡機率獲得(鐵律1.206·網格/詳情兩處同步)
             const _cn = (typeof CHINA_EXCLUSIVE_HEROES !== 'undefined' && CHINA_EXCLUSIVE_HEROES.has && CHINA_EXCLUSIVE_HEROES.has(name));
+            if(window._XMC && window._XMC.name === name){ return `<div style="margin-top:6px;display:inline-block;font-size:20px;color:#ffd9d0;background:rgba(190,40,50,0.28);border:1.5px solid rgba(255,140,130,0.7);border-radius:8px;padding:2px 10px;letter-spacing:1px;font-weight:700;">🎄 聖誕活動限定召喚卷獲得</div>`; }   // ★ 12-24
             if(window._TWI && window._TWI.isHero && window._TWI.isHero(name)){ return `<div style="margin-top:6px;display:inline-block;font-size:20px;color:#ffd27a;background:rgba(200,140,60,0.18);border:1.5px solid rgba(230,170,90,0.65);border-radius:8px;padding:2px 10px;letter-spacing:1px;font-weight:700;">🏹 台灣部族傳說試煉獲得</div>`; }   // ★ v5.541.0
             if(_cn){ return `<div style="margin-top:6px;display:inline-block;font-size:20px;color:#ff9b7a;background:rgba(230,110,70,0.16);border:1.5px solid rgba(240,130,90,0.6);border-radius:8px;padding:2px 10px;letter-spacing:1px;font-weight:700;">🏯 中國古代關卡機率獲得</div>`; }
             if(_eg){ return `<div style="margin-top:6px;display:inline-block;font-size:20px;color:#f3c97a;background:rgba(230,170,80,0.16);border:1.5px solid rgba(240,185,95,0.6);border-radius:8px;padding:2px 10px;letter-spacing:1px;font-weight:700;">🏜 埃及關卡機率獲得</div>`; }
@@ -63598,6 +63653,7 @@ function _renderHeroDetail(name, box) {
             const _eg = (typeof EGYPT_EXCLUSIVE_HEROES !== 'undefined' && EGYPT_EXCLUSIVE_HEROES.has && EGYPT_EXCLUSIVE_HEROES.has(name));
             // ★ v5.42.0 — 中國關限定英雄 → 🏯 中國關卡機率獲得(鐵律1.206·與網格同步)
             const _cn = (typeof CHINA_EXCLUSIVE_HEROES !== 'undefined' && CHINA_EXCLUSIVE_HEROES.has && CHINA_EXCLUSIVE_HEROES.has(name));
+            if(window._XMC && window._XMC.name === name){ return `<div style="margin:6px 0 4px;display:inline-block;font-size:24px;color:#ffd9d0;background:rgba(190,40,50,0.28);border:1.5px solid rgba(255,140,130,0.7);border-radius:9px;padding:4px 14px;letter-spacing:1px;font-weight:800;">🎄 聖誕活動限定召喚卷獲得</div>`; }   // ★ 12-24
             if(window._TWI && window._TWI.isHero && window._TWI.isHero(name)){ return `<div style="margin:6px 0 4px;display:inline-block;font-size:24px;color:#ffd27a;background:rgba(200,140,60,0.18);border:1.5px solid rgba(230,170,90,0.65);border-radius:9px;padding:4px 14px;letter-spacing:1px;font-weight:800;">🏹 台灣部族傳說試煉獲得</div>`; }   // ★ v5.541.0
             if(_cn){ return `<div style="margin:6px 0 4px;display:inline-block;font-size:24px;color:#ff9b7a;background:rgba(230,110,70,0.16);border:1.5px solid rgba(240,130,90,0.6);border-radius:9px;padding:4px 14px;letter-spacing:1px;font-weight:800;">🏯 中國古代關卡機率獲得</div>`; }
             if(_eg){ return `<div style="margin:6px 0 4px;display:inline-block;font-size:24px;color:#f3c97a;background:rgba(230,170,80,0.16);border:1.5px solid rgba(240,185,95,0.6);border-radius:9px;padding:4px 14px;letter-spacing:1px;font-weight:800;">🏜 埃及關卡機率獲得</div>`; }
@@ -94699,21 +94755,22 @@ function makeRadar(dims, size) {
   W._cstUseTicketForStar = async function(tier, name, opts){
     if(tier !== 'SR' && tier !== 'SSR' && tier !== 'UR') tier = 'UR';
     var isRnd = !!(opts && opts.random) && tier !== 'UR';
+    var xm = (opts && opts.xm) || null;   /* ★ 12-24 指定英雄的專屬卷(聖誕快遞員召喚卷)⇒ 只能換那一位的命星 */
     /* ★ v5.345.0 opts.wish={h,uid}:隨機卷祈願中、指定英雄已擁有 ⇒ 扣隨機卷、固定換指定英雄 1 顆命星、用掉本週願望 */
     var wish = (isRnd && opts && opts.wish && opts.wish.h) ? opts.wish : null;
     if(wish) name = wish.h;
-    var tid = 'summon_ticket_' + tier.toLowerCase() + (isRnd ? '' : '_pick');
-    var srcTag = 'ticket_' + tier.toLowerCase() + (isRnd ? '' : '_pick');
-    var tkNm = tier + (isRnd ? ' 召喚卷' : ' 自選卷');
-    var tkLog = tier + (isRnd ? '召喚卷' : '自選卷');
-    var _cands = function(){ return (isRnd && !wish) ? W._cstRandomTicketStarCandidates(tier) : W._cstTicketStarCandidates(tier); };
+    var tid = xm ? xm.id : 'summon_ticket_' + tier.toLowerCase() + (isRnd ? '' : '_pick');
+    var srcTag = xm ? xm.src : 'ticket_' + tier.toLowerCase() + (isRnd ? '' : '_pick');
+    var tkNm = xm ? xm.name : tier + (isRnd ? ' 召喚卷' : ' 自選卷');
+    var tkLog = xm ? xm.name : tier + (isRnd ? '召喚卷' : '自選卷');
+    var _cands = function(){ if(xm) return (_owned(W._cstKey(name)) && W._cstHeld(name) < W._CST_MAX && !!_db()[W._cstKey(name)]) ? [name] : []; return (isRnd && !wish) ? W._cstRandomTicketStarCandidates(tier) : W._cstTicketStarCandidates(tier); };
     var _okName = function(){ var cl = _cands(); return (isRnd && !wish) ? cl.length > 0 : cl.indexOf(name) >= 0; };
     /* 願望還是這一位、還沒被用掉(確認框開著時別台裝置/召喚星空可能剛用掉) */
     var _wishStill = function(){ try{ return !wish || (typeof W._wishTicketTarget === 'function' && W._wishTicketTarget(tier) === wish.h); }catch(_){ return false; } };
     try{
       if(!_ready()){ _toast(_T('資料還在載入,等一下再試', '資料尚未載入完成,請稍候再試'), '#ffaa44'); return; }
       if(!_okName()){ _toast(isRnd ? _T('沒有可以換命星的 ' + tier + ' 了', '已無可轉為命星的 ' + tier + ' 英雄') : _T('這位 ' + tier + ' 不能選', '此 ' + tier + ' 不符合條件(未擁有或已滿 6 命)'), '#ffaa44'); return; }
-      if(((typeof backpackGet === 'function') ? backpackGet(tid) : 0) + ((!isRnd && typeof W._gmPickAvail === 'function') ? W._gmPickAvail(tier) : 0) <= 0){ _toast(_T('沒有 ' + tkNm + '了', '沒有 ' + tkNm), '#ffaa44'); return; }   /* ★ v5.455.0 含等著用的 GM 自選券 */
+      if(((typeof backpackGet === 'function') ? backpackGet(tid) : 0) + ((!isRnd && !xm && typeof W._gmPickAvail === 'function') ? W._gmPickAvail(tier) : 0) <= 0){ _toast(_T('沒有 ' + tkNm + '了', '沒有 ' + tkNm), '#ffaa44'); return; }   /* ★ v5.455.0 含等著用的 GM 自選券 */
       var msg = wish
         ? _T('🌠 祈願中!這是你本週第一次召喚 ' + tier + '。\n「' + name + '」你已經有了,這張 ' + tier + ' 召喚卷會換成「' + name + '」的 1 顆命星,並用掉本週的 ' + tier + ' 願望。\n(現在 ' + W._cstHeld(name) + '/6;不想這樣的話,先到召喚星空「祈願」取消指定)',
              '🌠 祈願生效:本週首次 ' + tier + ' 召喚。\n「' + name + '」已收錄,本張 ' + tier + ' 召喚卷將轉為「' + name + '」命星 ×1,並消耗本週 ' + tier + ' 願望。\n(目前命星 ' + W._cstHeld(name) + '/6;如不需要,請先至召喚星空「祈願」取消指定)')
@@ -94734,7 +94791,7 @@ function makeRadar(dims, size) {
           /* ★ v5.279.0 防幽靈卷:券實例還沒從雲端載入時不准用(否則扣的是背包數字、實例沒消耗,下次登入券會復活) */
           try{ if(typeof W._isTicketInstId === 'function' && W._isTicketInstId(tid) && !W._ticketHydrated){ _toast(_T('召喚卷資料還在載入,等一下再試', '召喚卷資料尚未載入完成,請稍候再試'), '#ffaa44'); return; } }catch(_){}
           /* ★ v5.455.0 GM 自選券:按下確定這一刻才換成一般自選卷(下面 backpackRemove 緊接著扣掉) */
-          if(!isRnd && ((typeof backpackGet === 'function') ? backpackGet(tid) : 0) <= 0){ try{ if(typeof W._gmPickMaterialize === 'function') W._gmPickMaterialize(tier); }catch(_){} }
+          if(!isRnd && !xm && ((typeof backpackGet === 'function') ? backpackGet(tid) : 0) <= 0){ try{ if(typeof W._gmPickMaterialize === 'function') W._gmPickMaterialize(tier); }catch(_){} }
           if(((typeof backpackGet === 'function') ? backpackGet(tid) : 0) <= 0){ _toast(_T('沒有 ' + tkNm + '了', '沒有 ' + tkNm), '#ffaa44'); return; }
           if(wish && !_wishStill()){ _toast(_T('🌠 本週願望已經用掉了,請重新打開召喚卷', '🌠 本週願望已使用,請重新開啟召喚卷'), '#ffaa44'); return; }
           if(isRnd && !wish){   /* ★ v5.339.0 隨機模式:按下確認這一刻才抽,抽的是當下仍可換的名單 */
@@ -94780,13 +94837,13 @@ function makeRadar(dims, size) {
           try{ if(W._fbFns && typeof W._fbFns.arrayUnion === 'function') _tsUnion = W._fbFns.arrayUnion(_tsRec); }catch(_){ _tsUnion = null; }
           try{
             if(typeof _recordSummonHistory === 'function'){
-              _recordSummonHistory([{ kind: 'cst_star', name: '命星・' + name + '(' + tier + (isRnd ? ' 召喚卷' : ' 自選卷') + '換)', icon: '⭐', qty: 1, _rarityTier: tier }], false);
+              _recordSummonHistory([{ kind: 'cst_star', name: '命星・' + name + '(' + (xm ? xm.name : tier + (isRnd ? ' 召喚卷' : ' 自選卷')) + '換)', icon: '⭐', qty: 1, _rarityTier: tier }], false);
             }
           }catch(_eSH){ console.warn('[命座] 換命星寫召喚紀錄失敗', _eSH); }
           try{
             if(typeof W._lxpsAssetLedgerWrite === 'function' && W._gUserId){
               W._lxpsAssetLedgerWrite(W._gUserId, [{ k: 's', id: String(name), d: 1, why: srcTag + '→命星' }, { k: 'b', id: tid, d: -1, why: '換命星:' + name }],
-                { kind: 'play', note: tier + (isRnd ? ' 召喚卷' : ' 自選卷') + '換命星:' + name + (tier === 'UR' ? '(算 1 隻 UR)' : '') });
+                { kind: 'play', note: (xm ? xm.name : tier + (isRnd ? ' 召喚卷' : ' 自選卷')) + '換命星:' + name + (tier === 'UR' ? '(算 1 隻 UR)' : '') });
             }
           }catch(_eAL){ console.warn('[命座] 換命星寫永久資產帳本失敗', _eAL); }
           /* ★ v5.279.0 扣券＋命星「同一次」即時原子寫入雲端(背包、券實例、命星三者一起落地,含重試)。
@@ -94812,7 +94869,7 @@ function makeRadar(dims, size) {
           try{ if(typeof W._logActivity === 'function') W._logActivity('ticket_use', { ticket: tid, cst: name }); }catch(_){}
           _save();   /* 三槽完整存檔(命星欄位由 _buildSafeData 帶) */
           try{ var m = document.getElementById('_summon-ticket-pick-modal'); if(m) m.remove(); }catch(_){}
-          if(isRnd){ try{ var m2 = document.getElementById('_summon-ticket-modal'); if(m2) m2.remove(); }catch(_){} }   /* ★ v5.339.0 隨機卷從主面板來 */
+          if(isRnd || xm){ try{ var m2 = document.getElementById('_summon-ticket-modal'); if(m2) m2.remove(); }catch(_){} }   /* ★ v5.339.0 隨機卷從主面板來 */
           try{ playSfx('sfx-medal-unlock', 0.8); }catch(_){}
           /* ★ v5.385.0 改成大視窗(英雄圖＋命星進度);視窗開不出來才退回原本的小提示 */
           if(!W._cstStarGainShow(name, tier, { wish: !!wish })){

@@ -6619,6 +6619,7 @@ async function _showAdminStatsPanelImpl(){
           'gm_summon_ticket_ur_pick':    '👑 UR 自選卷 <span style="color:#9effb0;">🎁GM</span>',
           'summon_ticket_treasure_pick': '💠 自選至寶卷 <span style="color:#ffcc66;">🎫一般</span>',
           'gm_summon_ticket_treasure_pick':'💠 自選至寶卷 <span style="color:#9effb0;">🎁GM</span>',
+          'summon_ticket_xmas_courier':  '🎅 聖誕快遞員召喚卷 <span style="color:#ffcc66;">🎄聖誕活動</span>',
           'summon_ticket_ssr_pick':      '🌟 SSR 自選卷 <span style="color:#ffcc66;">🎫一般</span>',
           'gm_summon_ticket_ssr_pick':   '🌟 SSR 自選卷 <span style="color:#9effb0;">🎁GM</span>'
         };
@@ -6780,6 +6781,7 @@ async function _showAdminStatsPanelImpl(){
           if(x.inGrant) return '<span style="color:#9effb0;font-weight:700;">🎁 老師直接發放(發放紀錄)</span>';
           var s = String(x.rawSrc || '');
           if(x.cat === 'gm') return '<span style="color:#9effb0;">🎁 老師發放/補償(帳本:' + _esc(s) + ')</span>';
+          if(s === 'ticket_xmas_courier') return '<span style="color:#ffd98a;">🎄 聖誕快遞員召喚卷(聖誕活動獎勵)</span>';
           if(s === 'ticket_ssr_pick') return '<span style="color:#ffd98a;">🎫 SSR 自選卷兌換(券來源見上方)</span>';
           if(s === 'cst_pick_ssr' || s === 'cst_pick_sr') return '<span style="color:#ffd98a;">🌟 自選命星換英雄(v5.345.0 起;命星帳本有 pickhero 紀錄)</span>';
           if(s.indexOf('ticket') === 0) return '<span style="color:#ffd98a;">🎫 自選卷兌換(' + _esc(s) + ')</span>';
@@ -20739,7 +20741,7 @@ async function _showAdminStatsPanelImpl(){
       function _d(at){ if(!at) return '—'; try{ var d = new Date(+at); var p = function(n){ return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '/' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }catch(_){ return '—'; } }
       function _btn(txt, attrs, bg, bd, col){ return '<button type="button" ' + attrs + ' style="min-height:40px;padding:4px 12px;font-size:14px;font-weight:700;background:' + bg + ';border:1.5px solid ' + bd + ';color:' + col + ';border-radius:8px;cursor:pointer;font-family:inherit;">' + txt + '</button>'; }
       var SRC_TXT = { admin_grant:'老師發放/救援', admin_restore:'老師還原', audit_auto_restored:'系統還原', ticket_ur_swap:'UR 替換卷', ticket_ssr_swap:'SSR 替換券', ticket_sr_swap:'SR 替換券', summon:'召喚', gacha:'召喚', slot_recover:'跨平板補回', legacy_owned:'舊英雄(新版前就有)', seen:'看見持有', migration_seal:'舊資料封存', player_confirmed:'學生確認', audit_verified:'稽核確認', pollution_attrib:'老師裁定正式解鎖(舊版汙染)',
-        admin_delete:'老師刪除', audit_error_recovered:'審查回收/學生按不是我的', legacy_grandfather:'舊英雄補蓋歸屬', ticket_ur_pick:'UR 自選卷', ticket_ssr_pick:'SSR 自選卷', compensation:'老師補償' };   /* ★ v5.706.0 查詢核心用到的來源也翻成中文 */
+        admin_delete:'老師刪除', audit_error_recovered:'審查回收/學生按不是我的', legacy_grandfather:'舊英雄補蓋歸屬', ticket_ur_pick:'UR 自選卷', ticket_ssr_pick:'SSR 自選卷', ticket_xmas_courier:'聖誕快遞員召喚卷(活動)', compensation:'老師補償' };   /* ★ v5.706.0 查詢核心用到的來源也翻成中文 */
       function _srcTxt(s){ s = String(s || ''); return SRC_TXT[s] || s || '—'; }
       function _bpName(k){ try{ if(typeof BACKPACK_ITEM_DEF !== 'undefined' && BACKPACK_ITEM_DEF[k]) return (BACKPACK_ITEM_DEF[k].icon || '') + BACKPACK_ITEM_DEF[k].name; }catch(_){} return k; }
       function _resolve(s){
