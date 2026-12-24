@@ -308,11 +308,23 @@ try{ (function(){ var v = +localStorage.getItem('mgpk_qsms'); if(v >= 300 && v <
 /* ★ v1.4.1(2026-12-10・老師「任意筆刷長按自動變向量直線或圓圈的功能,長按時間讓使用者可以自己調節(0.5秒~2秒之間)」)
    K.qsSet(ms):0.5~2 秒(0.1 秒一格),存這台裝置 localStorage mgpk_qsms(不放存檔);創藝工坊自由創作與美術設計師共用。K.qsRow(attr) 兩邊設定面板用同一條滑桿(在 palmGuard 範圍內,自動走滑桿閘門)。 */
 K.qsSet = function(ms){ ms = Math.round(Math.max(500, Math.min(2000, +ms || 1000)) / 100) * 100; K.qsHoldMs = ms; try{ localStorage.setItem('mgpk_qsms', String(ms)); }catch(e){} return ms; };
-K.qsRow = function(attr){ var v = Math.round(K.qsHoldMs / 100); return '⏱ 長按變形狀 <input type="range" min="5" max="20" step="1" value="' + v + '" ' + attr + ' style="touch-action:none"><b>' + (v / 10).toFixed(1) + ' 秒</b>'; };
+/* ★ v1.4.47(2026-12-24・老師「創藝工坊的長按變直線功能改成可以勾選是否需要這功能，可以開關」)
+   K.qsOn：長按變形狀(直線/圓/幾何)要不要開，預設開；K.qsOnSet(開/關) 存這台裝置 localStorage mgpk_qson('0'＝關)，不放存檔；
+   創藝工坊與美術設計師共用。關掉時 holdTimer 不倒數、不出倒數圈、不變形狀(Shift 直線、第二指吸附以外的功能不受影響)。
+   勾選框跟秒數滑桿放在同一列(K.qsRow)，兩邊設定面板不用改就會出現。 */
+K.qsOn = true;
+try{ if(localStorage.getItem('mgpk_qson') === '0') K.qsOn = false; }catch(_qo){}
+K.qsOnSet = function(on){ K.qsOn = !!on; try{ localStorage.setItem('mgpk_qson', K.qsOn ? '1' : '0'); }catch(e){} return K.qsOn; };
+K.qsRow = function(attr){ var v = Math.round(K.qsHoldMs / 100); return '<label style="display:inline-flex;align-items:center;gap:4px;margin-right:6px;"><input type="checkbox" data-qson="1"' + (K.qsOn ? ' checked' : '') + ' onchange="try{ MGPK.qsOnSet(this.checked); var r = this.parentNode.parentNode.querySelector(\'input[type=range]\'); if(r) r.disabled = !this.checked; }catch(e){}" style="width:20px;height:20px;"> 開</label>⏱ 長按變形狀 <input ' + (K.qsOn ? '' : 'disabled ') + 'type="range" min="5" max="20" step="1" value="' + v + '" ' + attr + ' style="touch-action:none"><b>' + (v / 10).toFixed(1) + ' 秒</b>'; };
 K.holdTimer = function(ms, tolPx, fire){
   var H = { x: 0, y: 0, t: 0, on: false, done: false, tm: 0 };
-  if(ms == null || ms === 2000) ms = K.qsHoldMs;
+  var _qs = (ms == null || ms === 2000);   /* 長按變形狀用的(兩邊程式都傳 2000) */
+  if(_qs) ms = K.qsHoldMs;
   H.ms = ms;
+  if(_qs && K.qsOn === false){   /* ★ v1.4.47 使用者關掉長按變形狀 ⇒ 給一個不會倒數、不會觸發的計時器 */
+    H.move = function(){}; H.stop = function(){}; H.reset = function(){}; H.progress = function(){ return 0; };
+    return H;
+  }
   H.move = function(x, y, tol){ var t2 = tol || tolPx; if(H.done) return; if(!H.on || Math.abs(x - H.x) + Math.abs(y - H.y) > t2){ H.x = x; H.y = y; H.t = now(); H.on = true; clearTimeout(H.tm); H.tm = setTimeout(function(){ if(H.on && !H.done){ H.done = true; fire(H.x, H.y); } }, ms); } };
   H.stop = function(){ clearTimeout(H.tm); H.on = false; };
   H.reset = function(){ clearTimeout(H.tm); H.on = false; H.done = false; };
