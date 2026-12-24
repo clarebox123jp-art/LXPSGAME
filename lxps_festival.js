@@ -43,7 +43,7 @@
   var FESTS = [
     { id:'xmas', name:'聖誕節活動', title:'聖誕節每日登入', icon:'🎄', src:'聖誕節每日登入',
       start:'12-25', end:'01-10', mode:'total', cover:true, bgm:true,
-      coverFile:'fest/xmas/cover.webp', bgmFile:'fest/xmas/bgm_home.mp3', loginBg:'fest/xmas/login_bg.webp', cellBg:'fest/xmas/day_', sideL:'fest/xmas/santa.webp', sideR:'聖誕快遞員_去背.webp',   // ★ v5.881.0 每格一張聖誕插畫、兩側人物
+      coverFile:'fest/xmas/cover.webp', homeBg:'fest/xmas/st5.webp', bgmFile:'fest/xmas/bgm_home.mp3', loginBg:'fest/xmas/login_bg.webp', cellBg:'fest/xmas/day_', sideL:'fest/xmas/santa.webp', sideR:'聖誕快遞員_去背.webp',   // ★ v5.881.0 每格一張聖誕插畫、兩側人物
       theme:{ a:'#7d1420', b:'#4a0c18', c:'#0f4a33', gold:'#ffd97a' },
       stageCount:5, heroFlag:'_LXPS_XMAS_HERO_ON',
       rewards:[
@@ -155,6 +155,11 @@
     try{ var f = current(); if(f && f.coverFile && cfg(f.id).cover) return { k:'fest_' + f.id, n:f.name, f:f.coverFile }; }catch(_){}
     return null;
   };
+  /* ★ v5.883.0 關卡主頁背景(老師 12-24:芬蘭聖誕老人村);跟首頁封面共用 GM 的「封面」開關 */
+  W._lxpsFestHomeBg = function(){
+    try{ var f = current(); if(f && f.homeBg && cfg(f.id).cover) return './' + f.homeBg; }catch(_){}
+    return '';
+  };
   /* 首頁音樂:檔案真的在、而且活動中 ⇒ 回傳 <audio> 的 id;否則空字串(照舊播一般首頁曲) */
   W._lxpsFestBgm = function(){
     try{ var f = current(); if(f && f.bgmFile && cfg(f.id).bgm && S.bgmOk[f.id] === 1) return bgmId(f); }catch(_){}
@@ -200,6 +205,7 @@
       if(f && cfg(f.id).bgm) probeBgm(f);
       if(k !== S.vis){ S.vis = k; if(W._lxpsCover && W._lxpsCover.cur !== undefined && typeof W._lxpsCover.shuffle === 'function') W._lxpsCover.shuffle(); }
       syncBgm();
+      var hb = W._lxpsFestHomeBg(); if(hb !== S.hbg){ S.hbg = hb; W.dispatchEvent(new Event('lxps-fest-look')); }
     }catch(_){}
     syncBtn();
   }
