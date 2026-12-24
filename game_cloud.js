@@ -9791,6 +9791,9 @@
     mzPay:               { kind:'event', keep:7,    label:'迷宮每局結算' },
     mzSeedDrop:          { kind:'event', keep:3,    label:'迷宮種子每日掉落' },
     mzSeedBuy:           { kind:'event', keep:10,   label:'迷宮種子每週購買' },
+    // ── 節慶活動(lxps_festival.js;季號=活動 id+開始那一年,例 xmas2026)──
+    festDay:             { kind:'event', keep:400,  label:'節慶每日簽到(<季號>_<YYYYMMDD>)' },
+    festRw:              { kind:'once',  label:'節慶每日登入獎勵(festRw_<季號>_d<格>)' },
     shopWk:              { kind:'event', keep:10,   label:'超商每週限購(雲端記數)' }   /* ★ v5.770.0 老師 12-12:超商每週限購全部改雲端記數 */
   };
   function _lxpsClaimKeyOnce(name, key){
@@ -9989,6 +9992,45 @@
       try{ console.warn('[12/24 補償召喚] 資格查詢失敗(這次不問,下次再查)', e); }catch(_){}
       return { error:true, reason:(e && e.code) || 'exception' };
     }
+  };
+  /* ★ 節慶活動(lxps_festival.js;老師 12-24)
+     ・設定:gameConfig/festival(登入可讀、GM 可寫,沿用 gameConfig 既有規則,不用改規則)。學生端掛監聽 ⇒ GM 一改很快生效。
+     ・簽到與領獎記號:只讀「登入這個帳號」自己的 players/{uid}(伺服器版,不看本機快取)。 */
+  function _festParse(d, sea){
+    var days = {}, got = {}, at = {}, ev = (d && d._evtClaims && d._evtClaims.festDay) || {}, oc = (d && d._onceClaims) || {};
+    if(ev && typeof ev === 'object') Object.keys(ev).forEach(function(k){ var m = /^(.+)_(\d{8})$/.exec(k); if(m && m[1] === sea) days[m[2]] = 1; });
+    Object.keys(oc).forEach(function(k){ var m = /^festRw_(.+)_d(\d+)$/.exec(k); if(m && m[1] === sea){ got[+m[2]] = 1; at[+m[2]] = oc[k]; } });
+    return { days:days, got:got, at:at };
+  }
+  window._fbFestGet = async function(){
+    if(!window._gUserId) return { error:true, reason:'nouser' };
+    try{ var s = await getDocFromServer(doc(_fbDb, 'gameConfig', 'festival')); return { data: s.exists() ? (s.data() || {}) : {} }; }
+    catch(e){ try{ console.warn('[節慶活動] 設定讀取失敗', e); }catch(_){} return { error:true, reason:(e && e.code) || 'exception' }; }
+  };
+  window._fbFestWatch = function(cb, onErr){
+    try{ return onSnapshot(doc(_fbDb, 'gameConfig', 'festival'), function(s){ if(!s.exists() && s.metadata && s.metadata.fromCache) return; cb(s.exists() ? (s.data() || {}) : {}); }, function(e){ if(onErr) onErr(e); }); }
+    catch(e){ if(onErr) onErr(e); return function(){}; }
+  };
+  window._fbFestRead = async function(sea){
+    var uid = window._gUserId; if(!uid) return { error:true, reason:'nouser' };
+    try{
+      var s = await getDocFromServer(doc(_fbDb, 'players', uid));
+      if(window._gUserId !== uid) return { error:true, reason:'switched' };
+      if(!s.exists()) return { error:true, reason:'nodoc' };
+      return _festParse(s.data() || {}, String(sea));
+    }catch(e){ try{ console.warn('[節慶活動] 簽到紀錄讀取失敗', e); }catch(_){} return { error:true, reason:(e && e.code) || 'exception' }; }
+  };
+  /* GM:存設定(整份覆蓋該節日)後從伺服器讀回來給後台比對;查某位學生的簽到 */
+  window._fbAdminFestSave = async function(id, conf){
+    var ref = doc(_fbDb, 'gameConfig', 'festival'), o = {}, now = await getDocFromServer(ref);
+    if(now.exists()) o = now.data() || {};
+    o[id] = conf; o.updatedAt = Date.now();
+    await setDoc(ref, o);
+    var s = await getDocFromServer(ref); return s.exists() ? (s.data() || {}) : {};
+  };
+  window._fbAdminFestStudent = async function(uid, sea){
+    var s = await getDocFromServer(doc(_fbDb, 'players', String(uid)));
+    return s.exists() ? _festParse(s.data() || {}, String(sea)) : null;
   };
   window._fbClaimDaily = function(name, dayKey, legacyField){ return window._lxpsClaim(name, dayKey, { kind:'daily', legacyField:legacyField }); };
   window._fbClaimEvent = function(name, key, keepDays){ return window._lxpsClaim(name, key, { kind:'event', keepDays:keepDays }); };
@@ -14026,6 +14068,7 @@
     'summon_ticket_treasure':1,'summon_ticket_treasure_pick':1,
     'pet_summon_ticket':1,  /* ★ v4.0.0 隨機寵物召喚卷(使用紀錄供 GM 稽核) */
     'summon_ticket_ur_swap':1,  /* ★ v5.246.0 UR 英雄替換卷(取得/使用寫帳本,GM「🔁 UR轉換紀錄」讀) */
+    'summon_ticket_xmas_courier':1,  /* ★ 12-24 SSR 聖誕快遞員召喚卷(聖誕活動;取得/使用寫帳本) */
     'summon_ticket_ssr_swap':1, 'summon_ticket_sr_swap':1   /* ★ v5.454.0 SSR/SR 英雄替換券(超商每月免費 2 張;取得/使用寫帳本) */
   };
   const _LXPS_TL_OPT = {
@@ -21580,6 +21623,7 @@
       'shop','shop_purchase','arena_shop',                                     // 商店/兌換
       'event_quest','student_designer',                                        // 活動/設計師
       'admin_grant','admin_restore',                                           // GM 操作(合法)
+      'ticket_xmas_courier',                                                   // ★ 12-24 聖誕快遞員召喚卷(聖誕活動獎勵,合法來源)
       'ticket_ssr_pick','ticket_sr_pick','ticket_ur_pick','ticket_ur_swap',    // ★ v5.694.0 自選卷/替換卷(老師發的券;全體道歉補償 SSR×2＋SR×3 不可被標可疑)
     ]);
     const _isSuspiciousSrc = (s) => {
@@ -23551,6 +23595,7 @@
     'summon_ticket_ssr':'SSR 召喚卷', 'summon_ticket_sr':'SR 召喚卷',
     'summon_ticket_ssr_pick':'SSR 自選卷', 'summon_ticket_ur_pick':'UR 自選卷', 'summon_ticket_sr_pick':'SR 自選卷',
     'summon_ticket_treasure':'至寶召喚卷', 'summon_ticket_treasure_pick':'至寶自選卷',
+    'summon_ticket_xmas_courier':'聖誕快遞員召喚卷',   /* ★ 12-24 */
     'pet_summon_ticket':'寵物召喚卷', 'summon_ticket_ur_swap':'UR 英雄替換卷',
     'summon_ticket_ssr_swap':'SSR 英雄替換券', 'summon_ticket_sr_swap':'SR 英雄替換券'   /* ★ v5.454.0 */
   };
@@ -25137,10 +25182,11 @@
     var _KIND = {
       'summon_ticket_ur_pick':       { k:'ur',      nm:'👑 UR 自選卷' },
       'summon_ticket_treasure_pick': { k:'tre',     nm:'💠 自選至寶卷' },
+      'summon_ticket_xmas_courier':  { k:'xmas',    nm:'🎅 聖誕快遞員召喚卷' },   // ★ 12-24 只顯示,不參與 UR/至寶對帳
       'summon_ticket_ssr_pick':      { k:'ssrPick', nm:'🌟 SSR 自選卷' }
     };
     var _uses = [];
-    var _usedN = { ur:0, tre:0, ssrPick:0 };
+    var _usedN = { ur:0, tre:0, ssrPick:0, xmas:0 };
     _led.forEach(function(e){
       if(!e || e.ev !== 'use') return;
       var _m = _KIND[String(e.item || '')];
@@ -25478,6 +25524,7 @@
       var _TKK = {
         'summon_ticket_ur_pick':1,       'gm_summon_ticket_ur_pick':1,
         'summon_ticket_treasure_pick':1, 'gm_summon_ticket_treasure_pick':1,
+        'summon_ticket_xmas_courier':1,  // ★ 12-24
         'summon_ticket_ssr_pick':1,      'gm_summon_ticket_ssr_pick':1
       };
       _led.forEach(function(e){

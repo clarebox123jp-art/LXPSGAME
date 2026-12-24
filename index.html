@@ -1884,6 +1884,8 @@ window._LXPS_RAW_BASE = 'https://raw.githubusercontent.com/clarebox123jp-art/LXP
 <script>document.write('<script src="muzha/mz_ready.js?v=' + String((window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS['index.html']) || '') + '" onerror="console.warn(\'[mz_ready.js] 載入失敗,小人改用舊名單\');"><\/script>');</script>
 <script>document.write('<script src="lxps_vergate.js?v=' + String((window._LXPS_FILE_VERSIONS && (window._LXPS_FILE_VERSIONS['lxps_vergate.js'] || window._LXPS_FILE_VERSIONS['index.html'])) || '').replace(/[^\w.-]/g, '') + '" onerror="console.warn(\'[lxps_vergate.js] 載入失敗,代碼 H:擋住並自動重試\');"><\/script>');</script>
 <!-- ★ v5.865.0(老師 12-22)全畫面等待畫面的代表英雄走路小人(主遊戲、小遊戲、幻境共用) --><script>document.write('<script src="lxps_wait_hero.js?v=' + String((window._LXPS_FILE_VERSIONS && window._LXPS_FILE_VERSIONS['lxps_wait_hero.js']) || '').replace(/[^\w.-]/g, '') + '"><\/script>');</script>
+<!-- ★ 節慶活動引擎(聖誕節每日登入禮、節慶封面與首頁音樂、活動關卡開關)— 載入失敗只是沒有節慶活動,遊戲其餘正常 -->
+<script>document.write('<script src="lxps_festival.js?v=' + String((window._LXPS_FILE_VERSIONS && (window._LXPS_FILE_VERSIONS['lxps_festival.js'] || window._LXPS_FILE_VERSIONS['index.html'])) || '').replace(/[^\w.-]/g, '') + '" onerror="console.warn(\'[lxps_festival.js] 載入失敗,節慶活動暫停\');"><\/script>');</script>
 <!-- ★ v4.55.0(2026-07-17)— 主角捏臉系統 Phase 1:avatar_db.js(部件庫+渲染器+面板+名片;載入失敗不影響遊戲其餘功能) -->
 <script>document.write('<script src="' + window._lxpsFileSrc('avatar_db.js') + '" onerror="console.warn(\'[avatar_db.js] 載入失敗,主角造型功能暫停,遊戲其餘部分正常\');"><\/script>');</script>
 <!-- ★ v3.13.14(2026-06-02) — 鬥技場核心模組 arena.js -->
@@ -19826,7 +19828,7 @@ html:not(.lxps-pcz) body.gc-tall #fm-pop .fm-pop-x{width:56px !important;height:
   ];
   var STAGE_COVER = { taiwan:'tw', japan:'jp', egypt:'eg', china:'cn' };   /* maokong 依字少/字多風格選 mz1/mz2 */
   var BY = {}; COVERS.forEach(function(c){ BY[c.k] = c; });
-  function url(f){ return './' + encodeURIComponent(f); }
+  function url(f){ return './' + String(f).split('/').map(encodeURIComponent).join('/'); }
   function thumbUrl(k){ var c = BY[k]; return url((c && c.t) || ('首頁封面縮圖_' + k + '.webp')); }
 
   var C = window._lxpsCover = {
@@ -19869,6 +19871,9 @@ html:not(.lxps-pcz) body.gc-tall #fm-pop .fm-pop-x{width:56px !important;height:
       var ix = pool.indexOf(opt.avoid);
       if(ix >= 0){ pool.splice(ix, 1); pool.push(opt.avoid); }
     }
+    /* ★ 節慶活動(lxps_festival.js):活動期間首頁優先用節慶封面(最愛封面也先讓位);檔案載不到 ⇒ 照原本流程挑 */
+    var fc = null; try{ fc = window._lxpsFestCover && window._lxpsFestCover(); }catch(_){}
+    if(fc && !C.bad[fc.k]){ BY[fc.k] = fc; pool.unshift(fc.k); }
     var seq = ++C._seq;
     (function tryNext(i){
       if(seq !== C._seq) return;                       /* 又有新的挑選要求 ⇒ 這輪作廢 */
