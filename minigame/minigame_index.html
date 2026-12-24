@@ -40043,7 +40043,7 @@ window.islDecoOpen = function(){
     h += '<div class="isl-tabs"><button class="' + (tab === 'out' ? 'on' : '') + '" data-act="dtab" data-k="out">🌳 戶外</button><button class="' + (tab === 'in' ? 'on' : '') + '" data-act="dtab" data-k="in">🪑 家具</button>';
     for(_fi = 0; _fi < _fIds.length; _fi++) h += '<button class="' + (tab === 'fest_' + _fIds[_fi] ? 'on' : '') + '" data-act="dtab" data-k="fest_' + _fIds[_fi] + '">' + db.FEST_DECO[_fIds[_fi]].e + ' ' + islEsc(db.FEST_DECO[_fIds[_fi]].n) + '</button>';
     h += '</div>';
-    if(/^fest_/.test(tab)) h += '<p class="isl-fest-h" style="margin:0 0 6px">' + (islFestIn(_fTab) ? '' : '<small>(老師預覽)</small> ') + islEsc(db.FEST_DECO[_fTab].hi) + '</p>';
+    if(/^fest_/.test(tab)) h += '<p class="isl-fest-h" style="margin:0 0 6px">' + '<small style="margin-left:0">' + (islFestIn(_fTab) ? '' : '(老師預覽) ') + islEsc(db.FEST_DECO[_fTab].hi) + '</small></p>';
   }
   for(i = 0; i < db.DECOS.length; i++) if(db.DECOS[i].fest && _fIds.indexOf(db.DECOS[i].fest) >= 0) dList.push(db.DECOS[i]);   /* 節慶裝飾排前面(小木屋裡沒有分頁) */
   for(i = 0; i < db.DECOS.length; i++) if(!db.DECOS[i].fest) dList.push(db.DECOS[i]);
