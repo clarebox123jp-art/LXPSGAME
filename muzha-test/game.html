@@ -19229,7 +19229,7 @@ if(XM_ON){
    /* 煙囪時間到：跳出來送聖誕驚喜 */
    if(t.xmGift&&!(t.xmChim>time)){t.xmGift=0;wOn('burst/xmas_out',t,true,200,900);const L=alive().sort((a,b)=>a.hp/a.mh-b.hp/b.mh),a=L[0];if(a){const q=pos(a)||p;if(S0.mp!==2){const d=DEBUFF.find(x=>a.st[x]);if(d)delete a.st[d];healE(a,t.d.sp*(XM.S2+(cstHas(t,'s2')?.5:0))*HEALM*mzCastPower(),0,t,true)}say(q.x,q.y-126,'🎁 聖誕驚喜！','#ffd9a0')}}
    /* 雪痕：移動時沿路留下，隊友踩到加速 */
-   const T=t.xmTr||(t.xmTr=[]),b=T[T.length-1];if(!b||dist(b.x,b.y,p.x,p.y)>=XM.TR_GAP){if(!b||dist(b.x,b.y,p.x,p.y)<220)T.push({x:p.x,y:p.y,t:time+XM.TR_T});else t.xmTr=[{x:p.x,y:p.y,t:time+XM.TR_T}]}
+   const T=t.xmTr||(t.xmTr=[]),b=T[T.length-1];if(!b||dist(b.x,b.y,p.x,p.y)>=XM.TR_GAP){if(!b||dist(b.x,b.y,p.x,p.y)<220)T.push({x:p.x,y:p.y,t:time+XM.TR_T,v:b&&Math.abs(p.y-b.y)>Math.abs(p.x-b.x)?1:0});else t.xmTr=[{x:p.x,y:p.y,t:time+XM.TR_T}]}
    while(T.length&&(T[0].t<=time||T.length>24))T.shift();
    if(!(t.xmTT>time)){t.xmTT=time+.25;for(const a of alive()){if(a===t)continue;const q=pos(a);if(q&&T.some(z=>dist(z.x,z.y,q.x,q.y)<26))addSt(a,'spdUp',.06,1,{v:XM.TR_V})}}
    const near=foes(p.x,p.y,460);if(!near.length)return;
@@ -19239,7 +19239,7 @@ if(XM_ON){
    if(t.xmNT==null)t.xmNT=time+2;if(time>=t.xmNT){t.xmNT=time+R;const L=alive(),a=L[(t.xmAI|0)%L.length],e=near[(t.xmEI|0)%near.length],i=(t.xmG|0)%4;t.xmAI=(t.xmAI|0)+1;t.xmEI=(t.xmEI|0)+1;t.xmG=i+1;
      if(a){gfx(a,true,1);const q=pos(a)||p;say(q.x,q.y-120,'🎁 '+xmGood(t,a,i),XM.G[i][3])}if(e){gfx(e,false,0);say(e.x,e.y-eH(e)-30,'🎁 '+xmBad(t,e,i),XM.B[i][3])}}},
   draw(t){if(!SGF.ok()||!t.alive)return;const p=pos(t);if(!p)return;const T=t.xmTr||[],im=SGF.img('../muzha-test/img/fx_xmasboy_trail.webp');
-   if(MZQ<2)T.forEach((z,i)=>{const a=Math.min(1,(z.t-time)/1.2)*.8;if(im){const g=ctx.globalAlpha;ctx.globalAlpha=g*a;ctx.drawImage(im,z.x-20,z.y-10,40,20);ctx.globalAlpha=g}else SGF.glow(z.x,z.y,11,'#dff4ff',a)});
+   if(MZQ<2)T.forEach((z,i)=>{const a=Math.min(1,(z.t-time)/1.2)*.8;if(im){const g=ctx.globalAlpha;ctx.globalAlpha=g*a;if(z.v){ctx.save();ctx.translate(z.x,z.y);ctx.rotate(Math.PI/2);ctx.drawImage(im,-20,-10,40,20);ctx.restore()}else ctx.drawImage(im,z.x-20,z.y-10,40,20);ctx.globalAlpha=g}else SGF.glow(z.x,z.y,11,'#dff4ff',a)});
    if(!(t.xmChim>time)&&t===H()){gi(XM.G[(t.xmG|0)%4],p.x-13,p.y-104+Math.sin(time*3)*1.5,18,.95);gi(XM.B[(t.xmG|0)%4],p.x+13,p.y-104+Math.sin(time*3+1)*1.5,18,.95)}}};
  INFO.xmasboy={role:'輔助治療',feat:'派送路線：把禮物放在地上，踩到的人收到不同的禮物',how:'戰鬥中每 12 秒會在地上放下 1 個禮物（也可以用重擊提早放，至少隔 6 秒；地上最多 3 個、放 20 秒）：隊友踩到＝好禮物，怪物踩到＝壞禮物。雪橇走過的地方會留下雪痕，隊友踩在上面跑得更快。頭上的小圖示是下一個要送的禮物。',ctl:'按重擊提早放禮物；把怪引過去踩'};
  CSTT.xmasboy={c:'雪橇鈴鐺座',l:'兩隻麋鹿拉著小雪橇，在夜空劃出一道會叮噹響的星光。',s:{
