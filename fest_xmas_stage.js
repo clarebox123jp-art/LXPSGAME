@@ -488,8 +488,16 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if(r.ok || r.already) c.all = true;
     return r;
   }
+  /* ★ v5.881.0(老師 12-24「不會讓玩家重複洗」)當場重新對伺服器時間:遊戲開著時改平板日期,也不能多拿「每天前 3 次」或提早開關卡 */
+  async function clockOk(once){
+    if(typeof W._lxpsSyncServerTime !== 'function') return false;
+    try{ return (await W._lxpsSyncServerTime(true)) === true || (!once && (await W._lxpsSyncServerTime(true)) === true); }catch(_){ return false; }
+  }
   async function claimReplay(){
     if(S.trial) return { err:'GM 試玩不發獎' }; if(!uid()) return { err:'登入後才能領獎勵' };
+    var u0 = uid(); if(!await clockOk()) return { err:'還沒確認到正確時間，這次沒有領取，等一下再試' };
+    if(uid() !== u0) return { err:reason('switched') };
+    if(!liveOn()) return { err:'活動現在沒有開放，這次沒有重玩獎勵' };
     var d = new Date(nowMs() + 8 * 3600000).toISOString().slice(0, 10).replace(/-/g, ''), k = uid() + d, m = S.re = S.re || {};
     for(var i = (m[k] || 0) + 1; i <= 3; i++){
       var r = await claim('festStRe', season() + '_' + d + '_' + i, RE_RW);
@@ -675,9 +683,10 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if(!W._msExt || !W.FEST_XMAS_QUIZ){ toast('聖誕關卡還沒下載完，請稍後再試'); return; }
     openOv(); page('map', '<div class="top"><h1>聖誕老人消失的世界</h1></div><div class="map" style="display:flex;justify-content:center;font-size:28px;font-weight:900">雪橇準備中……</div>');
     sfx('sfx-confirm2', .5); bgm(mapBgm());
-    var u = uid(), rd = await Promise.all([loadProg(), loadArt()]);
+    var u = uid(), rd = await Promise.all([loadProg(), loadArt(), S.trial ? true : clockOk(1)]);
     if(!S.ov) return;
     if(uid() !== u){ closeOv(); return; }
+    if(!S.trial && !liveOn()){ closeOv(); toast('聖誕活動關卡現在沒有開放'); syncBtn(); return; }     // 對完伺服器時間才知道其實還沒開
     if(!S.trial && u && !rd[0]){
       var a = await dialog('還沒連上雲端', '<p>讀不到你的關卡進度。為了不弄亂紀錄，請再試一次。</p>', ['再試一次', '離開']);
       closeOv(); if(a === 0) open(); return;
@@ -687,7 +696,15 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if(S.ov && !S.B && !S.run && !S.trial && uid() === u && all5() && !prog().e){ await ending(false); if(S.ov){ bgm(mapBgm()); map(); } }   // 上次結局沒看完
   }
   /* 五關戰鬥曲(老師 2026-12-24 指定 Suno 聖誕緊湊活潑版):檔案放進 fest/xmas/ 後把檔名填進 BTL_BGM 就會輪流用;還沒有檔案時照舊用原本的頭目曲 */
-  var BTL_BGM = [];
+  var BTL_BGM = ['bgm_battle1.mp3', 'bgm_battle2.mp3'];
+  /* ★ v5.881.0 五國關卡曲(老師 2026-12-24:各國聖誕風格、保留原版主旋律):有檔名就播聖誕版,空字串 ⇒ 播那個國家原本的曲子 */
+  var STG_BGM = ['bgm_stage1.mp3', 'bgm_stage2.mp3', 'bgm_stage3.mp3', 'bgm_stage4.mp3', 'bgm_stage5.mp3'], STG_OLD = ['bgm-taiwan-intro', 'bgm-japan-menu', 'bgm-egypt-menu', 'bgm-treasure-gallery', 'bgm-menu-02'];
+  function stageBgm(n){
+    var f = STG_BGM[n - 1]; if(!f) return STG_OLD[n - 1];
+    var id = 'bgm-fxs-stage-' + n;
+    if(!document.getElementById(id)){ var a = document.createElement('audio'); a.id = id; a.preload = 'none'; a.loop = true; a.src = './fest/xmas/' + f; document.body.appendChild(a); }
+    return id;
+  }
   function battleBgm(n){
     if(!BTL_BGM.length) return ['bgm-boss-01', 'bgm-japan-boss', 'bgm-egypt-boss', 'bgm-boss-02', 'bgm-boss-darkorb'][n - 1];
     var i = (n - 1) % BTL_BGM.length, id = 'bgm-fxs-battle-' + i;
@@ -735,8 +752,8 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
   async function run(n, skip){
     var R = S.run = { n:n, skip:skip, kids:[], fl:0, miss:0, t0:Date.now(), used:{}, gifts:[], uid:uid() };
     function dead(){ return S.run !== R || !S.ov; }
-    if(!skip){ await stScene(n, 'a', 'bgm-menu-02'); if(dead()) return; }
-    bgm('bgm-treasure-gallery');
+    if(!skip){ await stScene(n, 'a', stageBgm(n)); if(dead()) return; }
+    bgm(stageBgm(n));
     for(var k = 0; k < 3; k++){
       var r = await detective(R, k); if(dead() || !r) return;
       R.fl += r.left; R.miss += r.miss; R.gifts.push(r.g);
@@ -748,7 +765,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     R.star = R.miss <= 1 && R.fl >= 4 ? 3 : R.miss <= 4 ? 2 : 1;
     await dialog('願望都找到了！', '<p style="color:#e09a00;font-size:44px;line-height:1">' + '★'.repeat(R.star) + '</p><p>剩下 ' + R.fl + ' 片雪花　用時 ' + clock(R.sec) + '</p><p>' + (R.star === 3 ? '推理得太漂亮了！戰鬥開始時，全隊得到護盾和 1 點能量。' : R.star === 2 ? '做得很好！戰鬥開始時，多 1 點能量。' : '願望都送到了！戰鬥開始時，全隊得到小護盾。') + '</p>', ['繼續']);
     if(dead()) return;
-    if(!skip){ await stScene(n, 'b', 'bgm-taiwan-cutscene'); if(dead()) return; }
+    if(!skip){ await stScene(n, 'b', stageBgm(n)); if(dead()) return; }
     prefight(n);
   }
 
@@ -1210,7 +1227,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     }
     try{ W._msExt.clear(); }catch(_){}
     if(S.pend) delete S.pend[n];
-    if(!R.skip){ await stScene(n, 'c', 'bgm-menu-02'); if(!S.ov) return; } else await dialog(s.elf + '和你們和好了', '<p>「' + ELF[s.elf].sad + '」</p><p>大家給了他一個大大的擁抱。</p>', ['繼續']);
+    if(!R.skip){ await stScene(n, 'c', stageBgm(n)); if(!S.ov) return; } else await dialog(s.elf + '和你們和好了', '<p>「' + ELF[s.elf].sad + '」</p><p>大家給了他一個大大的擁抱。</p>', ['繼續']);
     bgm(mapBgm()); page('st' + n, '');
     var p = prog(), rec = [R.star, R.fl, R.sec], isBest = better(rec, p.b[n]), first = !p.c[n], c = cloud(), needFirst = !S.trial && (first || (c && !c.got[n]));
     p.c[n] = p.c[n] || Date.now(); if(isBest) p.b[n] = rec;

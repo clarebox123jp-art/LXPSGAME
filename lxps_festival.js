@@ -43,7 +43,7 @@
   var FESTS = [
     { id:'xmas', name:'聖誕節活動', title:'聖誕節每日登入', icon:'🎄', src:'聖誕節每日登入',
       start:'12-25', end:'01-10', mode:'total', cover:true, bgm:true,
-      coverFile:'fest/xmas/cover.webp', bgmFile:'fest/xmas/bgm_menu.mp3', bgmFile2:'fest/xmas/bgm_menu2.mp3', loginBg:'fest/xmas/login_bg.webp',
+      coverFile:'fest/xmas/cover.webp', bgmFile:'fest/xmas/bgm_home.mp3', loginBg:'fest/xmas/login_bg.webp', cellBg:'fest/xmas/day_', sideL:'fest/xmas/santa.webp', sideR:'聖誕快遞員_去背.webp',   // ★ v5.881.0 每格一張聖誕插畫、兩側人物
       theme:{ a:'#7d1420', b:'#4a0c18', c:'#0f4a33', gold:'#ffd97a' },
       stageCount:5, heroFlag:'_LXPS_XMAS_HERO_ON',
       rewards:[
@@ -160,7 +160,7 @@
     try{ var f = current(); if(f && f.bgmFile && cfg(f.id).bgm && S.bgmOk[f.id] === 1) return bgmId(f); }catch(_){}
     return '';
   };
-  /* 兩首輪流(老師 12-24 指定「竹琴聖誕」圓舞、頌歌):開機隨機一首,快播完時換另一首;第二首載不到就只播第一首 */
+  /* 聖誕節只用「遊戲開始音樂 聖誕版」(老師 12-24 指定,竹琴聖誕兩首不用);有設 bgmFile2 的節慶才會兩首輪流:開機隨機一首,快播完時換另一首;第二首載不到就只播第一首 */
   function bgmId(f){ return 'bgm-fest-' + f.id + (S.bgmTwo && S.bgmAlt ? '-2' : ''); }
   function addBgm(f, id, file){
     if(document.getElementById(id)) return;
@@ -323,7 +323,7 @@
     st.textContent = [
       '#lxps-fest-ov{position:fixed;inset:0;z-index:99985;display:flex;align-items:center;justify-content:center;background:rgba(4,6,16,.78);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-sizing:border-box;font-family:"M PLUS Rounded 1c","Nunito","Microsoft JhengHei",sans-serif;color:#fff;animation:lxfIn .25s ease-out}',
       '#lxps-fest-ov *{box-sizing:border-box}',
-      '#lxps-fest-ov .fc{position:relative;width:min(100%,1180px,calc((100vh - 16px)*1.62));max-height:100%;display:flex;flex-direction:column;border-radius:26px;overflow:hidden;border:4px solid var(--g);box-shadow:0 0 0 2px rgba(80,30,0,.6),0 18px 60px rgba(0,0,0,.7),0 0 46px rgba(255,205,110,.35);background:radial-gradient(120% 90% at 15% 0%,rgba(255,214,130,.22),transparent 55%),radial-gradient(90% 80% at 100% 100%,rgba(40,150,95,.5),transparent 60%),linear-gradient(155deg,var(--a) 0%,var(--b) 48%,var(--c) 100%)}',
+      '#lxps-fest-ov .fc{position:relative;width:min(100%,1480px,calc((100vh - 16px)*1.7));max-height:100%;display:flex;flex-direction:column;border-radius:26px;overflow:hidden;border:4px solid var(--g);box-shadow:0 0 0 2px rgba(80,30,0,.6),0 18px 60px rgba(0,0,0,.7),0 0 46px rgba(255,205,110,.35);background:radial-gradient(120% 90% at 15% 0%,rgba(255,214,130,.22),transparent 55%),radial-gradient(90% 80% at 100% 100%,rgba(40,150,95,.5),transparent 60%),linear-gradient(155deg,var(--a) 0%,var(--b) 48%,var(--c) 100%)}',
       '#lxps-fest-ov .fbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}',
       '#lxps-fest-ov .fh,#lxps-fest-ov .fb,#lxps-fest-ov .ff{position:relative;z-index:1}',
       '#lxps-fest-ov .fh{padding:clamp(8px,1.8vh,18px) 76px clamp(4px,1vh,10px);text-align:center;flex:none;background:linear-gradient(180deg,rgba(30,4,10,.85),rgba(30,4,10,.35))}',
@@ -334,6 +334,24 @@
       '#lxps-fest-ov .fg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(clamp(112px,16.2vh,142px),auto);gap:clamp(6px,1.1vh,12px)}',
       '#lxps-fest-ov .c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-radius:16px;padding:5px 6px 7px;text-align:center;background:linear-gradient(180deg,#fffaf0,#f3dfba);border:3px solid #d9b46a;color:#4b2308;box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.6)}',
       '#lxps-fest-ov .c.big{grid-column:span 2;background:linear-gradient(160deg,#fff6d2,#ffd36b 55%,#f7a93c);border-color:#fff0b0;box-shadow:0 0 0 3px #b8791b,0 0 22px rgba(255,214,110,.75)}',
+      /* ★ v5.881.0(老師 12-24「打卡頁面要圖片豐富」)每格插畫底圖、獎品放大、兩側人物 */
+      '#lxps-fest-ov .c.pic{padding:5px 0 0;overflow:hidden;background:#2a1030;border-color:#ffd97a}',
+      '#lxps-fest-ov .c.pic .cb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}',
+      '#lxps-fest-ov .c.pic>span{position:relative}#lxps-fest-ov .c.pic .d{margin-left:5px;box-shadow:0 2px 6px rgba(0,0,0,.5)}#lxps-fest-ov .c.pic .d{z-index:3}#lxps-fest-ov .c.pic.big .d{position:absolute;left:0;top:5px}',
+      '#lxps-fest-ov .c.pic .i{width:100%;background:radial-gradient(closest-side,rgba(255,246,205,.92),rgba(255,236,170,.45) 55%,rgba(255,236,170,0))}',
+      '#lxps-fest-ov .c.pic .i img{height:clamp(50px,8.2vh,84px)}#lxps-fest-ov .c.pic.big .i img{height:clamp(58px,9.6vh,98px)}',
+      '#lxps-fest-ov .c.pic.big .i{justify-content:flex-start;padding-left:18%;background:radial-gradient(closest-side at 29% 50%,rgba(255,246,205,.92),rgba(255,236,170,.45) 55%,rgba(255,236,170,0))}',
+      '#lxps-fest-ov .c.pic .i.two img{height:clamp(46px,7.6vh,74px)}',
+      '#lxps-fest-ov .c.pic .t{width:100%;padding:3px 4px 5px;background:linear-gradient(180deg,rgba(255,250,236,.94),#fbe6b4);border-top:2px solid #e0ad4a}',
+      '#lxps-fest-ov .c.pic.got .cb{opacity:.6}#lxps-fest-ov .c.pic.got .t{opacity:1}#lxps-fest-ov .c.pic.got .i{opacity:.75}#lxps-fest-ov .c.pic.new .cb,#lxps-fest-ov .c.pic.new .i{opacity:1}',
+      '#lxps-fest-ov .c.pic .st{z-index:2}#lxps-fest-ov .c.pic .w{position:absolute;z-index:2}',
+      '#lxps-fest-ov .sd{position:absolute;z-index:2;pointer-events:none;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6));top:6px;height:clamp(74px,12.5vh,112px);width:auto}',
+      '#lxps-fest-ov .sd.l{left:14px}#lxps-fest-ov .sd.r{right:78px}',
+      '@media (min-width:1260px) and (min-height:720px) and (min-aspect-ratio:3/2){#lxps-fest-ov .has-sd .fb{padding-left:calc(13.5% + 8px);padding-right:calc(13.5% + 8px)}#lxps-fest-ov .sd{top:auto;bottom:clamp(74px,11vh,112px);height:auto;width:15.5%;max-height:62vh;object-position:50% 100%}#lxps-fest-ov .sd.l{left:0}#lxps-fest-ov .sd.r{right:4px;width:13.6%}}',
+      '@media (max-aspect-ratio:1/1){#lxps-fest-ov .has-sd .fh{padding-left:96px;padding-right:96px}#lxps-fest-ov .sd{height:84px}#lxps-fest-ov .sd.r{right:62px;top:62px;height:70px}}',
+      '@media (max-width:760px),(max-height:520px){#lxps-fest-ov .has-sd .fh{padding-left:16px;padding-right:62px}#lxps-fest-ov .sd{display:none}}',
+      '#lxps-fest-ov .fd{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:18px;font-weight:900;color:#ffe9b8}',
+      '#lxps-fest-ov .fd button{min-height:44px;padding:4px 16px;border-radius:12px;border:2px solid #ffd97a;background:rgba(15,90,60,.95);color:#fff;font:inherit;cursor:pointer}#lxps-fest-ov .fd button.on{background:#ffd97a;color:#4a2100}',
       '#lxps-fest-ov .c .d{align-self:flex-start;font-size:18px;font-weight:900;line-height:1.25;color:#fff;background:#a5202f;border-radius:10px;padding:1px 10px}',
       '#lxps-fest-ov .c.big .d{position:absolute;left:6px;top:5px;background:#0f6a45;font-size:20px}',
       '#lxps-fest-ov .c .i{display:flex;gap:4px;align-items:center;justify-content:center;flex:1 1 auto;min-height:0}',
@@ -356,6 +374,12 @@
       '#home-fest-btn img{height:54px;width:auto}',
       '#home-fest-btn .n{position:absolute;top:-9px;right:-7px;width:26px;height:26px;border-radius:50%;background:#ff2d55;border:3px solid #fff}',
       '@media (orientation:landscape) and (max-height:520px){#home-fest-btn{top:200px;font-size:46px;padding:10px 26px 10px 14px}#home-fest-btn img{height:62px}#lxps-fest-ov .fc{width:min(100%,900px)}#lxps-fest-ov .fh{padding-top:6px;padding-bottom:2px}#lxps-fest-ov .fx{width:46px;height:46px;top:5px;font-size:24px}#lxps-fest-ov .ft{letter-spacing:1px}}',
+      /* ★ v5.881.0(老師 12-24「打卡頁用橫式接近全畫面，不要捲動就能看到全部」)橫的螢幕:視窗鋪滿、格子平分高度 ⇒ 不用捲 */
+      '@media (min-aspect-ratio:11/10){#lxps-fest-ov{padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}#lxps-fest-ov .fc{width:min(100%,230vh);height:100%;border-width:3px;border-radius:20px}#lxps-fest-ov .fb{overflow:hidden;display:flex}#lxps-fest-ov .fg{flex:1;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}#lxps-fest-ov .c{min-height:0;overflow:hidden}#lxps-fest-ov .c .i,#lxps-fest-ov .c.pic .i{width:100%;height:0;min-height:0;flex:1 1 0}#lxps-fest-ov .c .i img,#lxps-fest-ov .c.pic .i img,#lxps-fest-ov .c.pic.big .i img,#lxps-fest-ov .c.pic .i.two img{height:auto;max-height:min(100%,13vh);max-width:80%}#lxps-fest-ov .c.pic .i.two img{max-width:44%}#lxps-fest-ov .c .t{flex:none;font-size:clamp(18px,2.2vh,26px)}#lxps-fest-ov .c.big .t{font-size:clamp(20px,2.7vh,32px)}#lxps-fest-ov .ff{flex-wrap:nowrap;gap:6px 14px}#lxps-fest-ov .fd{flex:none}#lxps-fest-ov .fm{flex:1 1 0;min-width:0}}',
+      /* 扁長的畫面(手機橫拿、平板瀏覽器):7 欄 3 列剛好放滿,第 17 天也放大 */
+      '@media (min-aspect-ratio:29/20) and (max-width:1259px),(min-aspect-ratio:29/20) and (max-height:719px){#lxps-fest-ov .fg{grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}#lxps-fest-ov .c[data-d="17"]{grid-column:span 2}#lxps-fest-ov .fb{padding-left:10px;padding-right:10px}}',
+      '@media (min-aspect-ratio:3/2) and (max-height:520px){#lxps-fest-ov .fh{display:flex;align-items:baseline;justify-content:center;gap:12px;padding:3px 56px 3px 12px!important}#lxps-fest-ov .ft{font-size:22px}#lxps-fest-ov .fs{font-size:15px;white-space:nowrap}#lxps-fest-ov .fx{width:40px;height:40px;top:2px;right:4px;font-size:20px}#lxps-fest-ov .fb{padding:4px 8px}#lxps-fest-ov .fg{gap:5px}#lxps-fest-ov .c,#lxps-fest-ov .c.pic{border-width:2px;border-radius:10px;padding-top:0}#lxps-fest-ov .c .d,#lxps-fest-ov .c.big .d,#lxps-fest-ov .c.pic .d,#lxps-fest-ov .c.pic.big .d{position:absolute;left:0;top:0;margin:0;font-size:14px;padding:0 6px;border-radius:0 0 8px 0}#lxps-fest-ov .c .i img,#lxps-fest-ov .c.pic .i img,#lxps-fest-ov .c.pic.big .i img,#lxps-fest-ov .c.pic .i.two img{max-height:96%}#lxps-fest-ov .c .t,#lxps-fest-ov .c.big .t{font-size:15px;line-height:1.12;padding:1px 2px 2px}#lxps-fest-ov .c .st{width:36px;height:36px;right:1px;top:1px}#lxps-fest-ov .c .w{font-size:14px;left:1px;right:1px;bottom:1px;padding:1px 2px}#lxps-fest-ov .ff{padding:4px 10px;gap:8px}#lxps-fest-ov .fm{font-size:16px;line-height:1.2}#lxps-fest-ov .fm small{font-size:14px}#lxps-fest-ov .fo{min-width:92px;min-height:44px;padding:2px 14px;font-size:20px}#lxps-fest-ov .fd{gap:4px;font-size:14px}#lxps-fest-ov .fd button{padding:2px 7px}}',
+      '@media (min-aspect-ratio:3/2) and (max-height:520px) and (max-width:760px){#lxps-fest-ov .c .t,#lxps-fest-ov .c.big .t{font-size:13px;line-height:1.1}#lxps-fest-ov .fs{font-size:13px}#lxps-fest-ov .fm{font-size:14px}#lxps-fest-ov .fm small{font-size:13px}#lxps-fest-ov .ff{padding:2px 8px}}',
       '@media (max-width:640px){#lxps-fest-ov .fg{grid-template-columns:repeat(3,minmax(0,1fr))}}',
       '@keyframes lxfIn{from{opacity:0}to{opacity:1}}',
       '@keyframes lxfNow{0%,100%{outline-color:#fff}50%{outline-color:#ffcf4a}}',
@@ -388,19 +412,21 @@
     var nowCell = v.cur > 0 && v.cur <= CELLS ? v.cur : 0, h = '', r = range(c, nowMs()), t = f.theme;
     for(var d = 1; d <= CELLS; d++){
       var its = c.rewards[d - 1].items, g = !!(v.got && v.got[d]), p = v.pend && v.pend[d];
-      h += '<div class="c' + (BIG[d] ? ' big' : '') + (g ? ' got' : '') + (d === nowCell ? ' now' : '') + (v.news && v.news[d] ? ' new' : '') + '" data-d="' + d + '">'
-        + '<span class="d">第 ' + d + ' 天</span><span class="i">' + its.map(function(x){ return icon(x.id); }).join('') + '</span>'
+      h += '<div class="c' + (BIG[d] ? ' big' : '') + (f.cellBg ? ' pic' : '') + (g ? ' got' : '') + (d === nowCell ? ' now' : '') + (v.news && v.news[d] ? ' new' : '') + '" data-d="' + d + '">'
+        + (f.cellBg ? '<img class="cb" src="./' + esc(f.cellBg + d) + '.webp" alt="" draggable="false" onerror="this.remove()">' : '')
+        + '<span class="d">第 ' + d + ' 天</span><span class="i' + (its.length > 1 ? ' two' : '') + '">' + its.map(function(x){ return icon(x.id); }).join('') + '</span>'
         + '<span class="t">' + its.map(function(x){ return esc(((ITEM[x.id] || {}).name || x.id) + ' ×' + (+x.n).toLocaleString('en-US')); }).join('<br>') + '</span>'
         + (g ? STAMP : (p ? '<span class="w">' + WHY[p] + '</span>' : '')) + '</div>';
     }
     var o = document.createElement('div'); o.id = 'lxps-fest-ov';
     o.style.cssText = '--a:' + t.a + ';--b:' + t.b + ';--c:' + t.c + ';--g:' + t.gold;
-    o.innerHTML = '<div class="fc" role="dialog" aria-label="' + esc(f.title) + '">'
+    o.innerHTML = '<div class="fc' + (f.sideL ? ' has-sd' : '') + '" role="dialog" aria-label="' + esc(f.title) + '">'
       + '<button type="button" class="fx" aria-label="關閉">✕</button>'
       + '<div class="fh"><div class="ft">' + esc(f.title) + '</div><div class="fs">' + idxMD(r.s) + '～' + idxMD(r.e) + '　'
       + (c.mode === 'total' ? '累積登入越多天，領越多禮物，漏一天也沒關係' : '連續登入越多天，禮物越豐富') + '</div></div>'
       + '<div class="fb"><div class="fg">' + h + '</div></div>'
-      + '<div class="ff"><div class="fm">' + esc(v.msg || '') + (v.sub ? '<small>' + esc(v.sub) + '</small>' : '') + '</div>'
+      + (f.sideL ? '<img class="sd l" src="./' + esc(f.sideL) + '" alt="" onerror="this.remove()">' : '') + (f.sideR ? '<img class="sd r" src="./' + esc(f.sideR) + '" alt="" onerror="this.remove()">' : '')
+      + '<div class="ff">' + (v.pvDays || '') + '<div class="fm">' + esc(v.msg || '') + (v.sub ? '<small>' + esc(v.sub) + '</small>' : '') + '</div>'
       + '<button type="button" class="fo">' + (v.retry ? '再試一次' : '確定') + '</button></div></div>';
     document.body.appendChild(o);
     upgrade(o);
@@ -441,7 +467,9 @@
     var c = opt.cfg ? merge(f, opt.cfg) : cfg(id), day = Math.max(1, Math.min(CELLS, opt.day || 3)), got = {};
     for(var i = 1; i <= day; i++) got[i] = 1;
     var nw = {}; nw[day] = 1;
-    var o = show(id, { cfg:c, cur:day, got:got, pend:{}, news:nw, msg:(c.mode === 'total' ? '累積' : '連續') + '登入第 ' + day + ' 天！獲得 ' + itemText(c.rewards[day - 1].items), sub:'GM 預覽：只看畫面，不會簽到，也不會發獎。' });
+    var o = show(id, { cfg:c, cur:day, got:got, pend:{}, news:nw, msg:(c.mode === 'total' ? '累積' : '連續') + '登入第 ' + day + ' 天！獲得 ' + itemText(c.rewards[day - 1].items), sub:'GM 預覽：只看畫面，不會簽到，也不會發獎。',
+      pvDays: '<div class="fd">預覽：' + [1, 3, 7, 10, 17].map(function(n){ return '<button type="button" data-pv="' + n + '"' + (n === day ? ' class="on"' : '') + '>第 ' + n + ' 天</button>'; }).join('') + '</div>' });
+    if(o) Array.prototype.forEach.call(o.querySelectorAll('[data-pv]'), function(b){ b.onclick = function(){ sfx('sfx-sel', 0.5); preview(id, { cfg:opt.cfg, day:+b.getAttribute('data-pv') }); }; });
     if(o) o.style.zIndex = '2147483600';                       // 要蓋在 GM 後台上面
     return o;
   }

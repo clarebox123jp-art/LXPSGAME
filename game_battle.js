@@ -91269,7 +91269,54 @@ function _showNewHeroAnnouncement(forceShow){
     }catch(_eMb){ console.warn('[v5.697.0 冒險手帳介紹卡]', _eMb); return ''; }
   };
 
+  // ★ v5.881.0(老師 2026-12-24「聖誕節活動預告放在近期活動中」)— 聖誕節活動介紹卡;活動結束後自動不列出。獎勵直接讀節慶設定,GM 改了這裡跟著變。
+  const _xmF = window._lxpsFest;
+  const _xmInfo = (function(){
+    try{
+      if(!_xmF || typeof _xmF.range !== 'function') return null;
+      const c = _xmF.cfg('xmas'), r = _xmF.range('xmas'); if(!c || !r || c.on === 'off' || (r.t > r.e && c.on !== 'on')) return null;
+      const md = function(i){ const d = new Date(i * 86400000); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
+      if(r.s - r.t > 45) return null;                                   // 太早不預告(每年循環)
+      return { c:c, now:_xmF.active('xmas'), days:md(r.s) + '～' + md(r.e), left:Math.max(0, r.s - r.t) };
+    }catch(_){ return null; }
+  })();
+  const buildXmasSection = function(){
+    const c = _xmInfo.c, nm = {}; _xmF.items.forEach(function(x){ nm[x.id] = x.name; });
+    const ic = function(id){ if(id === 'coins') return './minigame/img/coinrush_coin_gold.webp'; if(id === 'summon_ticket_xmas_courier') return './fest/xmas/ticket_courier.webp'; try{ return window._bpItemImgUrl(id) || ''; }catch(_){ return ''; } };
+    const box = 'border-radius:16px;overflow:hidden;border:2px solid #ffd97a;box-shadow:0 6px 20px rgba(0,0,0,.5);';
+    const hd = function(t){ return '<div style="font-size:23px;font-weight:900;color:#ffe08a;margin:18px 0 9px;text-shadow:0 2px 4px #000;">' + t + '</div>'; };
+    const ST = [['平溪小鎮','台灣','願望偵探'],['北海道雪鄉','日本','禮物工坊'],['尼羅河畔','埃及','修一修'],['聖誕市集','德國','包裝大師'],['聖誕老人村','芬蘭','誰說了實話']];
+    let gm = false; try{ gm = typeof window._isAdminUser === 'function' && !!window._isAdminUser(); }catch(_){}
+    return '<div style="flex:0 0 auto;">'
+      + '<div style="position:relative;' + box + '"><img src="./fest/xmas/cover.webp" alt="" style="display:block;width:100%;aspect-ratio:16/8;object-fit:cover;">'
+      +   '<div style="position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;text-align:center;background:linear-gradient(transparent,rgba(40,4,14,.92));">'
+      +   '<div style="font-size:clamp(24px,3.4vw,38px);font-weight:900;color:#fff3cf;text-shadow:0 3px 8px #000;">聖誕節活動 ' + _xmInfo.days + '</div>'
+      +   '<div style="font-size:19px;font-weight:800;color:#ffe08a;">' + (_xmInfo.now ? '活動進行中，每天登入都有禮物！' : (_xmInfo.left > 1 ? '再 ' + _xmInfo.left + ' 天開始！' : '明天就開始！')) + '</div></div></div>'
+      + (gm ? '<div style="text-align:center;margin-top:14px;"><button type="button" onclick="window._lxpsFest.preview(\'xmas\',{day:1})" style="min-height:54px;padding:10px 30px;border-radius:999px;border:3px solid #fff0b0;background:linear-gradient(180deg,#ffdf79,#f2a42d);color:#4a2100;font-weight:900;font-size:22px;font-family:inherit;cursor:pointer;">預覽登入打卡頁（只有 GM 看得到）</button></div>' : '')
+      + (c.login ? hd('🎁 每日登入禮物') + '<div style="font-size:17px;color:#ffeecf;margin-bottom:9px;">' + (c.mode === 'total' ? '累積登入越多天，領越多禮物，漏一天也沒關係！' : '連續登入越多天，禮物越豐富！') + '</div>'
+      +   '<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;">' + c.rewards.map(function(w, i){
+            const d = i + 1, big = d === 3 || d === 7 || d === 10;
+            return '<div style="position:relative;border-radius:13px;overflow:hidden;' + (big ? 'grid-column:span 2;' : '') + 'border:2px solid ' + (big ? '#fff0b0' : '#c79a4a') + ';' + (big ? 'box-shadow:0 0 14px rgba(255,214,110,.8);' : '') + 'background:#2a1030 url(./fest/xmas/day_' + d + '.webp) center/cover;">'
+              + '<div style="position:absolute;left:4px;top:4px;padding:1px 9px;border-radius:9px;background:' + (big ? '#0f6a45' : '#a5202f') + ';color:#fff;font-size:15px;font-weight:900;">第 ' + d + ' 天</div>'
+              + '<div style="height:104px;padding-top:20px;display:flex;align-items:center;justify-content:center;gap:4px;' + (big ? 'width:50%;' : '') + 'background:radial-gradient(closest-side,rgba(255,246,205,.85),rgba(255,236,170,0));">' + w.items.map(function(x){ return '<img src="' + ic(x.id) + '" alt="" style="height:' + (w.items.length > 1 ? 50 : 68) + 'px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));">'; }).join('') + '</div>'
+              + '<div style="padding:4px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;background:#fbeccb;color:#4b2308;font-size:15px;font-weight:900;line-height:1.25;">' + w.items.map(function(x){ return (nm[x.id] || x.id) + ' ×' + (+x.n).toLocaleString('en-US'); }).join('<br>') + '</div></div>';
+          }).join('') + '</div>' : '')
+      + hd('🦌 新英雄登場：SSR 聖誕快遞員')
+      + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 16px;' + box + 'background:url(./fest/xmas/island.webp) center/cover;">'
+      +   '<img src="./聖誕快遞員_去背.webp" alt="" style="flex:0 1 240px;width:240px;max-width:44%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6));">'
+      +   '<div style="flex:1 1 260px;padding:14px 16px;border-radius:14px;background:rgba(40,6,18,.84);color:#fff3dc;font-size:20px;line-height:1.8;"><b style="font-size:26px;color:#fff;">聖誕快遞員</b><br>駕著馴鹿雪橇，把禮物送到每個孩子手上！<br><b style="color:#ffe08a;">累積登入第 10 天</b>就能拿到專屬召喚卷；完成五個關卡再送一張。<br><img src="./fest/xmas/ticket_courier.webp" alt="" style="height:120px;display:block;margin:4px auto 0;"></div></div>'
+      + hd('🎄 五個聖誕關卡：找回大家的願望')
+      + '<div style="font-size:17px;color:#ffeecf;margin-bottom:9px;">聖誕老人不見了！和聖誕快遞員一起環遊世界，猜出孩子們的心願、打敗搗蛋的精靈。開放時間由老師公布。</div>'
+      + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">' + ST.map(function(s, i){
+            return '<div style="' + box + 'background:#5a1020;"><div style="position:relative;overflow:hidden;"><img src="./fest/xmas/st' + (i + 1) + '.webp" alt="" loading="lazy" style="display:block;width:100%;aspect-ratio:16/11;object-fit:cover;object-position:50% 0;">'
+              + '<img src="./fest/xmas/elf' + (i + 1) + '.webp" alt="" loading="lazy" style="position:absolute;right:4px;bottom:-4px;height:84%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));"></div>'
+              + '<div style="padding:6px 10px;background:#5a1020;color:#fff3cf;min-height:50px;"><div style="font-size:18px;font-weight:900;">' + s[1] + '・' + s[0] + '</div><div style="font-size:15px;color:#ffd98a;font-weight:800;">' + s[2] + '</div></div></div>'; }).join('') + '</div>'
+      + '</div>';
+  };
+
   const _themes = [
+    ...(_xmInfo ? [ { id:'xmas', emoji:'🎄', accent:'#ffcf6b', title:(_xmInfo.now ? 'NEW!聖誕節活動進行中' : '即將登場！聖誕節活動') + '（' + _xmInfo.days + '）', sub:'每日登入禮物 · 新英雄 SSR 聖誕快遞員 · 五個聖誕關卡',
+      imgs:['./fest/xmas/cover_thumb.webp', './聖誕快遞員.webp', './fest/xmas/santa.webp'], detail: buildXmasSection() } ] : []),
     // ★ v5.697.0 — 冒險手帳改版＋四種永久加成(最新內容置頂)
     { id:'mdlbook', emoji:'📖', accent:'#ffd36a', title:'NEW!冒險手帳・收集獎章拿永久加成', sub:'銅:經驗 +10% · 銀:知識幣 +10% · 金:超商 9 折 · 彩:十連抽只要 9 顆＋掉寶 ×1.2',
       imgs:['./ui/medal/cat_quiz.webp', './ui/medal/cat_adv.webp', './ui/medal/cat_arena.webp'], detail: buildMedalBookSection() },
