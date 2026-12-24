@@ -583,6 +583,11 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       O + '.coach{position:absolute;z-index:20;left:50%;bottom:14px;transform:translateX(-50%);width:min(92%,760px);padding:8px 18px;font-weight:800;text-align:center;border-color:#2f9b68}', '.fxs-gh{position:fixed!important;z-index:9999;pointer-events:none;margin:0!important;opacity:.92;transform:scale(1.05)}',
       'body.fxs-on #log-toggle-btn,body.fxs-on #adv-battle-help-fab{display:none!important}',
       '#fxs-enter-btn{width:100%;min-height:74px;margin-top:8px;margin-bottom:8px;padding:8px 14px;border:4px solid #ffe6a6;border-radius:16px;background:linear-gradient(135deg,#c42a3e,#7d1420 55%,#17633f);color:#fff;font-family:inherit;font-size:30px;font-weight:900;letter-spacing:2px;cursor:pointer;text-shadow:0 2px 3px #000,0 0 10px rgba(0,0,0,.6);box-shadow:0 4px 18px rgba(196,42,62,.55);background-size:cover;background-position:center;line-height:1.25}', '#fxs-enter-btn.art{border:0;box-shadow:none;background-color:transparent;background-size:100% 100%;padding:14px 5% 14px 33%;min-height:112px;font-size:clamp(24px,2.5vw,32px)}', '#fxs-enter-btn small{font-size:20px;color:#ffe9ad;letter-spacing:0;margin-left:8px;white-space:nowrap}',
+      /* 新版冒險首頁(#advB):放在看得到的「開始整隊」正下方;入口出現時「開始整隊」縮一點往上讓位,活動沒開 ⇒ 版面完全不變 */
+      '#advB.fxs-has .advB-go{transform:scale(calc(var(--k) * .78));bottom:calc(var(--rowB) + var(--rowH) + 14px + 124px * var(--k))}',
+      '#advB #fxs-enter-btn{position:absolute;right:41px;bottom:calc(var(--rowB) + var(--rowH) + 14px);width:374px;height:112px;min-height:0;margin:0;box-sizing:border-box;padding:6px 16px 6px 132px;font-size:35px;line-height:1.12;letter-spacing:1px;transform-origin:100% 100%;transform:scale(var(--k));pointer-events:auto;touch-action:manipulation;white-space:nowrap}',
+      '#advB #fxs-enter-btn small{position:absolute;left:4px;top:-8px;margin:0;padding:2px 12px;border-radius:12px;background:#ffd970;color:#4a2100;text-shadow:none;font-size:27px;line-height:1.15}', 'body.gc-short #advB #fxs-enter-btn{font-size:46px;line-height:1.05;letter-spacing:0;padding:4px 10px 4px 128px}',
+      'body.gc-tall #adventure-overlay.advB.advB-pn #advB #fxs-enter-btn,#adventure-overlay.advB.advB-pn-ms #advB #fxs-enter-btn{display:none!important}',
       '@media (max-height:480px){' + P + '{font-size:18px;line-height:1.28}' + O + '.top h1{font-size:22px}' + O + '.gd{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,1fr)}' + O + '.det{grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr)}' + O + '.gc b{letter-spacing:-.05em}' + O + '.b{min-height:44px;padding:3px 14px;font-size:22px}' + O + '.sb .b{font-size:20px;min-height:42px;padding:2px 4px}' + O + '.kp{width:60px}' + O + '.q{font-size:18px;min-height:38px;padding:1px 10px}' + O + '.qs{padding:4px;gap:4px}' + O + '.chip{min-height:40px;font-size:19px;padding:2px 12px}' + O + '.slot{min-height:40px;font-size:19px;padding:1px 10px}' + O + '.wk{gap:6px;padding:6px 12px}' + O + '.fl .t{display:none}' + O + '.sc .tx{padding:2px 16px 3px 22px}' + O + '.sc u{display:none}' + O + '.opt button{min-height:46px;font-size:19px}' + O + '.dl{padding:4px}' + O + '.db{padding:8px 18px;width:min(100%,820px)}}'
     ].join('\n');
     document.head.appendChild(st);
@@ -1063,7 +1068,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
   function starOf(n, p1, hard){
     var A = 0, H0 = 0; (p1 || []).forEach(function(h){ if(h){ A += Math.max(+h.atk || 0, +h.sp || 0); H0 += +h.curHp || +h.hp || 0; } });
     var pw = Math.sqrt(Math.max(.3, A / 70) * Math.max(.3, H0 / 340));                // 1 = 四位沒練過的英雄
-    return Math.round((Math.max(1.4, Math.min(7.2, 3.6 + 2.2 * Math.log(pw) / Math.LN2)) + (n - 1) * 0.12 + (hard ? 1.2 : 0)) * 100) / 100;
+    return Math.round((Math.max(1.4, Math.min(7.2, 3.6 + 2.2 * Math.log(pw) / Math.LN2)) + (n - 1) * 0.12 + (hard ? (n === 5 ? 0.5 : 1.2) : 0)) * 100) / 100;
   }
   async function prefight(n){
     var R = S.run, s = STAGES[n - 1], e = ELF[s.elf], hard = false;
@@ -1220,12 +1225,15 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
 
   /* ═════════ 十四、入口按鈕 ═════════ */
   function syncBtn(){
-    var b = document.getElementById('fxs-enter-btn'); if(!b) return;
+    var b = document.getElementById('fxs-enter-btn'), go = document.getElementById('advB-go');
+    if(!b){ if(!go) return; b = el('<button id="fxs-enter-btn" type="button" style="display:none"></button>'); b.onclick = function(){ open(); }; }
+    if(go && b.parentNode !== go.parentNode) go.parentNode.insertBefore(b, go.nextSibling);
     var gm = isGM(), show = gm || liveOn(), k = show ? (gm ? 'g' : 's') + (ART.btn && ART.btn.ok ? 1 : 0) : '';
+    if(go) go.parentNode.classList.toggle('fxs-has', show);
     if(b._k === k) return; b._k = k; css();
     b.style.display = show ? 'block' : 'none'; if(!show) return;
     b.innerHTML = (ART.btn && ART.btn.ok ? '' : '🎄 ') + '聖誕老人<br>消失的世界' + (gm ? '<small>GM 試玩</small>' : '');
-    if(ART.btn && ART.btn.ok) b.style.backgroundImage = 'url("' + artUrl('btn') + '")', b.className = 'art'; else if(!ART.btn) probe('btn').then(syncBtn);
+    if(ART.btn && ART.btn.ok) b.style.backgroundImage = 'url("' + artUrl('btn') + '")', b.className = 'art' + (gm ? ' gm' : ''); else if(!ART.btn) probe('btn').then(syncBtn);
   }
   /* 戰鬥中按「重新開始／離開戰場／結束遊戲」⇒ 遊戲自己清掉冒險旗標,這裡把關卡畫面也收乾淨 */
   function advOn(){ try{ return !!_adventureMode; }catch(_){ return true; } }
