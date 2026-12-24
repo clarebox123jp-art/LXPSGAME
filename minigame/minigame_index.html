@@ -11368,7 +11368,78 @@ function mgCfgApply(dis, save){
    這台平板(快取還記得「關閉」)要等下次重開網頁才會開。改成:讀失敗 3、6、12…最多 60 秒自動再讀到成功;
    點到「快取說關閉、這次還沒讀到雲端」的關卡 ⇒ 當場再讀一次再決定,不直接說老師關閉了。 */
 var MG_CFG_KNOWN = false, _mgCfgFail = 0, _mgCfgRetryT = 0;
-function mgCfgRetryLater(){ if(_mgCfgRetryT || MG_CFG_KNOWN) return; _mgCfgFail++; _mgCfgRetryT = setTimeout(function(){ _mgCfgRetryT = 0; mgCfgFetch(); }, Math.min(60000, 3000 * Math.pow(2, Math.min(5, _mgCfgFail - 1)))); }
+/* ══ 入口開關「公開副本」══（主程式 index.html _lxpsGateOf 同一套規則、共用同一把快取,改一邊要改兩邊）
+   gameConfig 只有登入的人讀得到 ⇒ 老師存開關時同一筆交易抄一份到 globalStats/minigame(公開可讀):
+   pubIslOpen／pubIslLocal(荒島)、pubMgOpen(迷你遊戲大廳)。這一份開機本來就會讀,不多花讀取。
+   MG_PUB = 這次開頁問到的副本;mgPubCache() = 上次問到的(只給大廳用,荒島的訪客不看快取)。 */
+var MG_PUB = null, _mgPubAt = 0, _mgPubFail = false;
+function mgPubCache(){ try{ var o = JSON.parse(localStorage.getItem('lxps_gate_pub_cache') || 'null'); return (o && o.at && o.p && typeof o.p === 'object') ? o.p : null; }catch(e){ return null; } }
+function mgPubApply(f){
+  var b = function(k){ return (f && f[k] && typeof f[k].booleanValue === 'boolean') ? f[k].booleanValue : undefined; }, t = (f && f.pubGateAt) || {};
+  MG_PUB = { islOpen: b('pubIslOpen'), islLocal: b('pubIslLocal'), mgOpen: b('pubMgOpen'), at: +(t.integerValue || t.doubleValue || 0) };
+  _mgPubAt = Date.now(); _mgPubFail = false;
+  try{ localStorage.setItem('lxps_gate_pub_cache', JSON.stringify({ p: MG_PUB, at: Date.now() })); }catch(e){}
+  if(!islAccKnown() && typeof MG_PUB.islOpen === 'boolean'){   /* 訪客照副本;登入學生讀 islandAccess 失敗時也有這份可用 */
+    MG.islAcc = { open: MG_PUB.islOpen, localOnly: MG_PUB.islLocal === true, updatedAt: MG_PUB.at };
+    islAccCacheWrite(MG.islAcc);
+  }
+  try{ mgLobbyPaint(); islGateNotice(); }catch(e2){}
+}
+/* 迷你遊戲大廳:'ok' 可玩 / 'closed' 未開放 / 'ask' 還沒確認到(從沒問到過,或上次是關的)。GM 永遠可玩。荒島/創藝/設計師不看這個。 */
+function mgLobbyGate(){
+  if(mgIsAdmin(MG.user)) return 'ok';
+  if(MG_PUB) return MG_PUB.mgOpen === false ? 'closed' : 'ok';
+  var c = mgPubCache(); return (c && c.mgOpen !== false) ? 'ok' : 'ask';
+}
+/* 擋下畫面(大廳與荒島共用一層;掛在 body,不靠 #page-home / #island-root 有沒有顯示) */
+function mgAccShow(kind, title, body, btns){
+  var o = $('mg-acc-gate'), i, bx;
+  if(!o){
+    o = document.createElement('div'); o.id = 'mg-acc-gate';
+    o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:90000;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:linear-gradient(160deg,#0d2233,#164a63);';
+    o.innerHTML = '<div style="width:100%;max-width:600px;max-height:94vh;overflow-y:auto;box-sizing:border-box;background:linear-gradient(160deg,#0f2a3c,#17364b);border:3px solid #5fb3d9;border-radius:22px;padding:22px 24px;color:#fff;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6);">'
+      + '<div class="t" style="font-size:30px;font-weight:900;margin-bottom:10px;"></div><div class="b" style="font-size:21px;line-height:1.6;background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;margin-bottom:10px;"></div><div class="k"></div></div>';
+    document.body.appendChild(o);
+  }
+  MG._accKind = kind;
+  o.querySelector('.t').textContent = title; o.querySelector('.b').innerHTML = body;
+  bx = o.querySelector('.k'); bx.innerHTML = '';
+  for(i = 0; i < btns.length; i++) (function(x){
+    var b = document.createElement('button'); b.textContent = x[0];
+    b.style.cssText = 'font-size:22px;font-weight:700;font-family:inherit;min-height:54px;margin:5px;padding:10px 22px;border-radius:14px;cursor:pointer;color:#fff;border:2px solid ' + (x[2] ? '#ffd166;background:#8a6d1e;' : 'rgba(255,255,255,.4);background:rgba(255,255,255,.06);');
+    b.onclick = function(){ try{ playSfx('sfx-tap', 0.35); }catch(e){} x[1](); };
+    bx.appendChild(b);
+  })(btns[i]);
+  o.style.display = 'flex';
+}
+function mgAccHide(kind){ if(MG._accKind !== kind) return; MG._accKind = ''; var o = $('mg-acc-gate'); if(o) o.style.display = 'none'; }
+function mgAccHome(){ try{ if(typeof window._mgMarkAppHandoff === 'function') window._mgMarkAppHandoff(); }catch(e){} location.href = '../'; }
+var MG_ACC_LOGIN = ['🔑 老師登入', function(){ try{ mgLoginTap(); }catch(e){} }];
+var MG_ACC_ASK = '⏳ <b style="color:#ffd166">正在確認是否開放</b>，請稍候…', MG_ACC_FAIL = '⏳ <b style="color:#ffd166">正在確認是否開放</b>，請稍候再試一次。<br>如果一直這樣，請檢查平板有沒有連上網路。';
+/* 大廳正在畫面上而且不能玩 ⇒ 蓋上擋下畫面;遊戲進行中(大廳沒顯示)不打斷,回到大廳那一刻才擋 */
+function mgLobbyPaint(){
+  var h = $('page-home'), g;
+  if(MG._accKind === 'isl' || !h) return;
+  if(h.classList.contains('hidden') || document.documentElement.classList.contains('isl-direct')){ mgAccHide('mg'); return; }
+  g = mgLobbyGate();
+  if(g === 'ok'){ mgAccHide('mg'); return; }
+  if(g === 'closed') mgAccShow('mg', '🎮 迷你遊戲', '🔒 <b style="color:#ffd166">目前未開放</b><br>等老師打開以後就可以玩了，先玩別的模式吧！', [['🗺 回到首頁', mgAccHome, 1]].concat(MG.user ? [] : [MG_ACC_LOGIN]));
+  else mgAccShow('mg', '🎮 迷你遊戲', _mgPubFail ? MG_ACC_FAIL : MG_ACC_ASK, (_mgPubFail ? [['🔄 再試一次', function(){ _mgPubFail = false; mgLobbyPaint(); mgCfgFetch(function(){ mgLobbyPaint(); }); }, 1]] : []).concat([['🗺 回到首頁', mgAccHome]]));
+}
+try{   /* 大廳顯示/隱藏的地方很多(回選單、離開荒島、拆簾幕…)⇒ 看 class 變化統一處理,不逐處補 */
+  (function(){
+    var mo = new MutationObserver(function(){ mgLobbyPaint(); }), o = { attributes: true, attributeFilter: ['class'] };
+    if($('page-home')) mo.observe($('page-home'), o);
+    mo.observe(document.documentElement, o);
+  })();
+}catch(_mo){}
+/* 切回分頁:超過 5 分鐘沒問才再問一次(訪客也問得到);登入學生的荒島開關同樣重問 */
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden) return;
+  if(Date.now() - _mgPubAt > 300000) mgCfgFetch();
+  try{ if(MG.user) islAccFetch(); }catch(e){}
+});
+function mgCfgRetryLater(){ _mgPubFail = !MG_PUB; try{ mgLobbyPaint(); }catch(e){} if(_mgCfgRetryT || MG_CFG_KNOWN) return; _mgCfgFail++; _mgCfgRetryT = setTimeout(function(){ _mgCfgRetryT = 0; mgCfgFetch(); }, Math.min(60000, 3000 * Math.pow(2, Math.min(5, _mgCfgFail - 1)))); }
 function mgCfgLoad(){
   try{ var c = localStorage.getItem('mg_cfg'); if(c){ MG_CFG.disabled = JSON.parse(c) || {}; } }catch(e){}
   mgCfgFetch();
@@ -11377,13 +11448,14 @@ function mgCfgFetch(cb){
   var done = false, fin = function(){ if(done) return; done = true; if(cb){ try{ cb(); }catch(_c){} } };
   if(!window.fetch){ fin(); return; }
   try{
+    setTimeout(function(){ if(!done && !MG_PUB){ mgCfgRetryLater(); fin(); } }, 9000);   /* 網路卡住不回應 ⇒ 不要讓畫面一直停在「正在確認」 */
     fetch(MG_CFG_REST + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){
-      if(r.status === 404){ MG_CFG_KNOWN = true; mgCfgApply({}, true); return null; }   /* 文件還沒建=全部開放 */
+      if(r.status === 404){ MG_CFG_KNOWN = true; mgPubApply({}); mgCfgApply({}, true); return null; }   /* 文件還沒建=全部開放 */
       if(!r.ok){ mgCfgRetryLater(); return null; }
       return r.json();
     }).then(function(j){
-      if(!j || !j.fields){ if(j) MG_CFG_KNOWN = true; fin(); return; }
-      MG_CFG_KNOWN = true;
+      if(!j || !j.fields){ if(j){ MG_CFG_KNOWN = true; mgPubApply({}); } fin(); return; }
+      MG_CFG_KNOWN = true; mgPubApply(j.fields);
       var dis = {}, f = j.fields.disabled, k;
       if(f && f.mapValue && f.mapValue.fields){
         for(k in f.mapValue.fields){
@@ -11590,6 +11662,7 @@ function mgCloudBlk(){
   try{ return typeof window.mgOutdatedBlocksCloud === 'function' && window.mgOutdatedBlocksCloud() === true; }catch(e){ return false; }
 }
 function startGame(x){
+  if(mgLobbyGate() !== 'ok'){ mgHome(); mgLobbyPaint(); return; }   /* 老師關閉迷你遊戲:不能再開新的一局 */
   if(mgVgGuard('game:' + ((x && x.id) || ''), function(){ startGame(x); })) return;   /* ★ 版本關卡:確認是最新版才開始 */
   stopTimer();
   stopEngines();          /* ★ v1.1.0 必要:重玩或換一款遊戲時,上一局的迴圈必須先停 */
@@ -19765,6 +19838,7 @@ function onUser(u){
   MG.unlockedHeroes = null;   /* ★ v1.31.0 — 每次登入/登出狀態改變都重置,避免殘留上一個帳號的解鎖清單 */
   try{ mgCrExamRestore(); mgCrBtnRender(); }catch(_eCrX){}   /* ★ v1.409.0 換帳號:課本考試範圍換成這位學生自己的(沒有就清掉) */
   try{ islOnUser(u); }catch(_isl){}   /* ★ v1.103.0 — 荒島求生記:帳號切換時記憶體清空+模式進行中重新讀檔(訪客共用島不再清除;所有權守門在 islSave) */
+  try{ mgLobbyPaint(); }catch(_lbp){}   /* 老師登入 ⇒ 大廳擋下畫面收掉;登出 ⇒ 重新判斷 */
   window._mgAuthKnown = true;   /* ★ v1.418.0 登入狀態已確定(含「確定是訪客」),創藝工坊直入不必等滿 24 秒 */
   try{ if(window.ARTW && window.ARTW.onUser) window.ARTW.onUser(u); }catch(_art){}   /* ★ v1.418.0 🎨 創藝工坊:換帳號 ⇒ 舊的人進度落地、換新的人重讀(見 minigame_art.js onUser) */
   try{ if(window.DSGW && window.DSGW.onUser) window.DSGW.onUser(u); }catch(_dsg){}   /* ★ v1.423.0 🎨 遊戲美術設計師:換帳號 ⇒ 前一位的草稿以他的 uid 存好、畫面換新的人重讀 */
@@ -23301,7 +23375,8 @@ function islSosCopyFallback(txt, ok){   /* 舊 iPad Safari 沒有 clipboard API 
 /* 登入／登出狀態改變(由 onUser 呼叫):記憶體先清空(不再清訪客存檔);荒島模式進行中則停掉場景、重新讀檔 */
 function islOnUser(u){
   var uid = (u && u.uid) ? u.uid : '';
-  if(_IS.gateWait && u && islGateOk()){ _IS.gateWait = false; islModalClose(); setTimeout(function(){ try{ islEnter(); }catch(e){} }, 200); return; }   /* ★ v1.127.0 被閘門擋著時,老師一登入就自動進場 */
+  if(_IS.gateWait && u && !islGateOk()){ if(MG._accKind === 'isl') setTimeout(function(){ if(_IS.gateWait) islGateBlock(); }, 50); }   /* 登入了但還是不能進 ⇒ 換成對應的說明(學生:未開放/正在確認) */
+  else if(_IS.gateWait && u){ _IS.gateWait = false; _IS.lastUid = uid; ISL = null; mgAccHide('isl'); islModalClose(); setTimeout(function(){ try{ islEnter(); }catch(e){} }, 200); return; }   /* ★ v1.127.0 被閘門擋著時,老師一登入就自動進場 */
   if(_IS.lastUid === undefined){ _IS.lastUid = uid; return; }   /* 開機第一次 onUser(null) 不是登出 */
   if(uid === _IS.lastUid) return;
   _IS.lastUid = uid;
@@ -23310,6 +23385,10 @@ function islOnUser(u){
   if(_IS.saveT){ clearTimeout(_IS.saveT); _IS.saveT = null; }
   _IS.conflict = null; _IS.cloudSeen = false;
   if(!_IS.on){ ISL = null; return; }   /* 不在荒島模式:下次進入 islEnter 會重新讀 */
+  if(!u && !islGateOk()){   /* 玩到一半登出、而荒島要登入才能玩 ⇒ 不可以掉進訪客島;帳號進度登出前已存,收掉畫面請他重新登入 */
+    islZoneStop(); islModalClose(); try{ islActTimerStop(); islDragTeardown(); islTiredStop(); islAmbSfxStop(); islSosShow(false); }catch(_go){}
+    _IS.act = null; ISL = null; _IS.on = false; _IS.loading = false; hide('island-root'); show('page-home'); show('topbar'); islGateBlock(); return;
+  }
   islZoneStop(); islModalClose();
   ISL = null; _IS.loading = true;
   mgLoading(true);
@@ -25975,63 +26054,79 @@ function islAccRetryLater(){
 function islAccFetch(force, cb){
   var done = false, fin = function(ok){ if(done) return; done = true; if(typeof cb === 'function'){ try{ cb(ok); }catch(_c){} } };
   try{
-    if(!MG.user){ fin(false); return; }   /* 訪客讀不到這份文件(要登入),不白讀;登入後由進荒島/每 5 分鐘那次再問 */
+    if(!MG.user){   /* 訪客讀不到這份文件(要登入)⇒ 改看公開副本;5 分鐘內問過就不重問 */
+      if(MG_PUB && force !== true && Date.now() - _mgPubAt < 300000){ fin(true); return; }
+      if(document.hidden && force !== true){ fin(!!MG_PUB); return; }
+      var _pa = _mgPubAt; mgCfgFetch(function(){ fin(_mgPubAt > _pa); }); return;
+    }
     if(!MG.fb || !MG.fb.db){ islAccRetryLater(); fin(false); return; }
     if(force !== true && _mgIslAccKnown && Date.now() - _mgIslAccFetchAt < 300000){ fin(true); return; }   /* 5 分鐘內不重讀,省 Firestore 讀取(同 mgRestFetch 口徑) */
     MG.fb.db.collection('gameConfig').doc('islandAccess').get().then(function(snap){
       var d = (snap && snap.exists) ? snap.data() : null;
       _mgIslAccFetchAt = Date.now(); _mgIslAccFail = 0; _mgIslAccKnown = true;
       if(d && typeof d === 'object'){ MG.islAcc = d; islAccCacheWrite(d); }
+      try{ islGateNotice(); }catch(_gn){}
       fin(true);
     })['catch'](function(){ islAccRetryLater(); fin(false); /* 訪客無權限/離線:稍後再問,先照本機快取或預設常數 */ });
   }catch(e){ islAccRetryLater(); fin(false); }
 }
 window.islAccFetch = islAccFetch;
 setTimeout(islAccFetch, 2000);
-setInterval(islAccFetch, 5 * 60 * 1000);
+setInterval(function(){ islAccFetch(); if(MG.user && !document.hidden && !_IS.on) mgCfgFetch(); }, 5 * 60 * 1000);   /* 訪客的 islAccFetch 本來就是讀公開副本;登入的人在大廳時另外問一次迷你遊戲開關 */
 var ISL_GM_EMAILS = ['clarebox123@gmail.com', 'clarebox123@lsps.tp.edu.tw', 'asemia@gmail.com'];
 function islIsGm(){ try{ return !!(MG.user && MG.user.email && ISL_GM_EMAILS.indexOf(String(MG.user.email).toLowerCase()) >= 0); }catch(e){ return false; } }
 /* v1.371.0 GM 髮型/服裝座標調整(造型工房 islLabOpen)的入口總開關。主角圖已全面換成完整的走/跑/跳整張圖(不再是光頭加髮型分層),不需要再調層次座標,
    所以設定選單的造型工房鈕與換造型面板的調髮型/調服裝兩鈕一律收起來;程式整套保留,日後要恢復只要把下面這行改回 true。武器工房不受這個旗標影響。 */
 var ISL_LAYER_LAB_ON = false;
-function islGateOk(){ return !islAdminOnly() || islIsGm(); }   /* ★ v1.180.0 由直接讀常數改走單一出口 islAdminOnly()(雲端 gameConfig/islandAccess 優先,讀不到才退回常數) */
+/* 'ok' 可進 / 'closed' 未開放 / 'login' 要登入才能玩 / 'ask' 還沒確認到。
+   訪客只認這次問到的公開副本(問不到＝擋,不用快取);登入學生認 islandAccess,讀不到用上次的結果,都沒有就再問。 */
+function islGate(){
+  if(islIsGm()) return 'ok';
+  if(MG.user){
+    var c = islAccCfg();
+    if(c && typeof c.open === 'boolean') return c.open ? 'ok' : ((islAccKnown() || (MG_PUB && typeof MG_PUB.islOpen === 'boolean')) ? 'closed' : 'ask');
+    return islAccKnown() ? (ISL_ADMIN_ONLY === true ? 'closed' : 'ok') : 'ask';
+  }
+  if(!MG_PUB) return 'ask';
+  if(MG_PUB.islOpen === false) return 'closed';
+  return (MG_PUB.islOpen === true && MG_PUB.islLocal === true) ? 'ok' : 'login';
+}
+/* 正在荒島裡時老師關閉了:不打斷,存檔並提醒一次;下次進場才擋 */
+function islGateNotice(){
+  if(!_IS || !_IS.on || !ISL || islGateOk()){ if(_IS) _IS.gateTold = false; return; }
+  if(_IS.gateTold) return;
+  _IS.gateTold = true;
+  try{ islSave('gate'); }catch(e){}
+  toast('🔒 老師已經關閉荒島求生。進度已存檔,離開後要等老師再開放才能進來');
+}
+function islGateOk(){ return islGate() === 'ok'; }   /* ★ v1.180.0 由直接讀常數改走單一出口 islAdminOnly()(雲端 gameConfig/islandAccess 優先,讀不到才退回常數) */
 window.islGateOk = islGateOk;
 function islGateBlock(){
   _IS.gateWait = true;
   try{ if(window.islDirectVeilOff) window.islDirectVeilOff(); }catch(e){}   /* ★ v1.129.0 被閘門擋下:一定要先拆掉 ?mode=island 的簾幕,否則攔截視窗底下是一片遮罩、「回小遊戲大廳」也按不出東西 */
-  /* ★ v1.628.0 擋下的理由只是「本機舊快取說只有 GM」、這次還沒問到雲端 ⇒ 當場再問,不先說敬請期待 */
-  if(!islAccKnown() && MG.user){
-    /* 從小遊戲大廳點進來時荒島畫面(#island-root,小視窗在它裡面)還沒顯示 ⇒ 改用畫面下方提示,問到開放就直接進場 */
-    var _ir = document.getElementById('island-root');
-    if(_ir && _ir.classList.contains('hidden')){
-      if(_IS.accAsking) return;
-      _IS.accAsking = true; _IS.gateWait = false;
-      try{ toast('⏳ 正在確認荒島有沒有開放…'); }catch(_t0){}
-      islAccFetch(true, function(ok){
-        _IS.accAsking = false;
-        if(ok && islAccKnown()){ if(islGateOk()){ try{ window.islEnter(); }catch(_e){} } else { try{ toast('🏝 荒島求生還在最後測試中,敬請期待!'); }catch(_t1){} } return; }
-        try{ toast('📶 連不到雲端,沒辦法確認荒島有沒有開放,請檢查網路後再點一次'); }catch(_t2){}
-      });
-      return;
-    }
-    islModal('<h3>🏝 荒島求生</h3><p>⏳ 正在確認荒島有沒有開放…</p>', [{ t: '回小遊戲大廳', cls: 'ghost', cb: function(){ try{ hide('island-root'); show('page-home'); show('topbar'); }catch(e){} } }]);
-    islAccFetch(true, function(ok){
-      if(ok && islAccKnown()){
-        if(islGateOk()){ try{ islModalClose(); }catch(_m){} _IS.gateWait = false; try{ window.islEnter(); }catch(_e){} }
-        else islGateBlock();
-        return;
-      }
-      islModal('<h3>🏝 荒島求生</h3><p>📶 連不到雲端,沒辦法確認荒島有沒有開放。<br>請檢查網路後按<b>「再試一次」</b>!</p>',
-        [{ t: '🔄 再試一次', cls: 'gold', cb: function(){ islGateBlock(); } },
-         { t: '回小遊戲大廳', cls: 'ghost', cb: function(){ try{ hide('island-root'); show('page-home'); show('topbar'); }catch(e){} } }]);
-    });
+  var g = islGate(), T0 = '🏝 荒島求生';
+  var back = ['🎮 回小遊戲大廳', function(){ _IS.gateWait = false; mgAccHide('isl'); try{ islMarkUrlMode(false); hide('island-root'); show('page-home'); show('topbar'); }catch(e){} mgLobbyPaint(); }];
+  var home = ['🗺 回到首頁', mgAccHome], again = function(){ islGateBlock(); };
+  if(g === 'ok'){ _IS.gateWait = false; mgAccHide('isl'); try{ window.islEnter(); }catch(_e0){} return; }
+  if(g === 'ask'){
+    mgAccShow('isl', T0, MG_ACC_ASK, [home]);
+    if(_IS.accAsking) return;
+    _IS.accAsking = true;
+    var asked = false, next = function(){
+      if(asked) return; asked = true; _IS.accAsking = false;
+      if(!_IS.gateWait) return;   /* 等的時候已經離開 */
+      if(islGate() !== 'ask'){ islGateBlock(); return; }
+      mgAccShow('isl', T0, MG_ACC_FAIL, [['🔄 再試一次', again, 1], home]);
+    };
+    setTimeout(next, 9500);
+    if(MG.user) islAccFetch(true, function(ok){ if(ok) next(); else mgCfgFetch(next); }); else mgCfgFetch(next);
     return;
   }
-  islModal('<h3>🏝 荒島求生 <span style="font-size:15px;font-weight:700;background:rgba(60,60,60,.92);border:2px solid rgba(255,255,255,.5);color:#ffd166;border-radius:999px;padding:2px 9px">🚧 敬請期待</span></h3>' +
-    '<p>這個模式還在<b style="color:#ffd166">最後測試</b>中,先由老師試玩、把問題修好,<br>等準備好了就會開放給大家,請再等一下下!🙂</p>' +
-    '<p style="font-size:14px;opacity:.8">(老師:請先用管理員帳號登入,登入後會自動進入荒島)</p>',
-    [{ t: '🔑 我是老師,先登入', cls: 'gold', cb: function(){ try{ mgLoginTap(); }catch(e){} } },
-     { t: '回小遊戲大廳', cls: 'ghost', cb: function(){ try{ hide('island-root'); show('page-home'); show('topbar'); }catch(e){} } }]);
+  if(g === 'login'){
+    mgAccShow('isl', T0, '🔑 荒島求生要<b style="color:#ffd166">登入自己的帳號</b>才能玩。<br>登入後會自動進入荒島，進度會存到雲端。', [['🔑 登入帳號', function(){ try{ mgLoginTap(); }catch(e){} }, 1], home]);
+    return;
+  }
+  mgAccShow('isl', T0, '🔒 <b style="color:#ffd166">目前未開放</b><br>等老師打開以後就可以玩了，先玩別的模式吧！', [home, back].concat(MG.user ? [] : [MG_ACC_LOGIN]));
 }
 /* ★ v1.173.0(老師:「回營地卡很久後突然跳出荒島、變成 15 個小遊戲首頁」的第二道保險)—
    iPad 的 WKWebView 在記憶體吃緊時會把分頁整個丟掉再自動重新載入；從大廳按鈕進來的網址上
@@ -26065,7 +26160,8 @@ window.islEnter = function(){
       try{ location.reload(); }catch(_er){} } }]);
     return;
   }
-  if(!islGateOk()){ islGateBlock(); return; }   /* ★ v1.127.0 只有 GM 進得來(含直接打 ?mode=island 網址) */
+  if(!islGateOk()){ islGateBlock(); return; }
+  _IS.gateWait = false; mgAccHide('isl');   /* ★ v1.127.0 只有 GM 進得來(含直接打 ?mode=island 網址) */
   try{ islMarkUrlMode(true); }catch(_eu2){}   /* ★ v1.173.0 見 islMarkUrlMode:進場就把網址標成 ?mode=island,萬一 iPad 把分頁丟掉重載,會回到荒島而不是小遊戲大廳 */
   try{ if(window.islDirectVeilOff) window.islDirectVeilOff(); }catch(e){}   /* ★ v1.129.0 真的進場了 ⇒ 收掉 ?mode=island 的等待簾幕(下面本來就會 hide 大廳) */
   try{ document.title = '小英雄小遊戲 — 荒島求生'; }catch(_islt2){}   /* ★ v1.149.0 涵蓋非 ?mode=island 直入的路徑(從小遊戲大廳內按鈕進場):最早的 <script> 那道只認得網址參數,這裡補上「真的進場了」這一刻同步改標題,兩處寫同一句字串、不必再拆共用函式。 */
@@ -26196,7 +26292,8 @@ try{
       var n = 0, t = setInterval(function(){
         if(window._mgAssetBusy) return;   /* ★ v1.396.0 素材對帳補檔中:等補完(或學生按「先進入遊戲」)才進場,等待時間不算進登入逾時 */
         n++;
-        if(MG.games && islDB() && !_IS.on && document.readyState !== 'loading' && (MG.user || n > 120)){
+        if(MG.games && islDB() && !_IS.on && document.readyState !== 'loading' && (MG.user || n > 120
+             || (n > 25 && window._mgAuthKnown && MG_PUB && !islGateOk()))){   /* 確定是訪客、而且訪客不能進 ⇒ 不必等滿 24 秒才說;之後登入會自動進場 */
           clearInterval(t);
           try{ islEnter(); }catch(e){ try{ if(window.islDirectVeilOff) window.islDirectVeilOff(); }catch(_){} }
         } else if(n === 15){

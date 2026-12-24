@@ -1574,9 +1574,10 @@ async function _showAdminStatsPanelImpl(){
         <div style="font-size:18px;font-weight:700;color:#9fdcff;margin-bottom:8px;">🏝 0b. 荒島求生 開放設定</div>
         <div style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:1.55;">
           控制「🏝 荒島求生」這個模式現在給誰玩。<b>一按兩邊同時生效</b>(主程式首頁入口 + 小遊戲端直連網址),不必改程式、不必重傳檔案。<br>
-          ・<b>開放狀態</b>:開放給所有玩家(含未登入訪客)／只有 GM 進得去(學生看到「🚧 敬請期待」)。<br>
+          ・<b>開放狀態</b>:免登入測試版(訪客也能玩)／登入帳號正式遊玩版(要登入)／只有 GM 進得去(其他人看到「目前未開放」)。<br>
           ・<b>進度儲存</b>:存到帳號雲端(正常)／只留在這台裝置不上雲(免登入測試期用)。<br>
-          ・玩家端約 <b>5 分鐘內</b>自動生效(開機時也會讀一次);<b>讀不到雲端設定時一律退回「只有 GM」</b>,寧可多擋不可漏放。
+          ・玩家端約 <b>5 分鐘內</b>自動生效(開機時也會讀一次)。<b>訪客</b>讀不到設定時一律擋下;<b>登入學生</b>讀不到時照上次的設定,沒有上次的設定就顯示「正在確認是否開放」。<br>
+          ・設成「登入帳號正式遊玩版」時,<b>訪客不會看到訪客遊玩的選項,直接開網址也進不去</b>。
         </div>
         <div id="_admin-island-status" style="font-size:14px;color:#cdeaff;margin-bottom:10px;padding:8px 12px;background:rgba(0,0,0,0.4);border-radius:6px;">
           載入中...
@@ -1631,6 +1632,34 @@ async function _showAdminStatsPanelImpl(){
           </div>
           <div id="_admin-isea-result" style="margin-top:8px;font-size:14px;"></div>
         </div>
+      </div>
+
+      <!-- ★★ 🎮 迷你遊戲大廳 開放設定 ★★ -->
+      <!--   雲端 gameConfig/miniAccess { open, updatedAt, updatedBy };存檔時同一筆交易抄一份到 globalStats/minigame.pubMgOpen(公開可讀,訪客看這份)。 -->
+      <!--   管住:主程式首頁「迷你遊戲模式」鈕(_lxpsGateOf mg)與小遊戲大廳直接開網址(minigame_index.html mgLobbyGate)。荒島/創藝/設計師不受影響。 -->
+      <div id="_admin-mini-section" style="background:rgba(20,34,70,0.6);border:2px solid rgba(130,170,255,0.6);border-radius:10px;padding:16px;margin-bottom:14px;">
+        <div style="font-size:18px;font-weight:700;color:#c3d6ff;margin-bottom:8px;">🎮 迷你遊戲 開放設定</div>
+        <div style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:1.55;">
+          控制首頁「🎮 迷你遊戲模式」(小遊戲大廳)要不要開放。關閉時,首頁按鈕和直接開網址都會顯示「目前未開放」。<br>
+          ・<b>荒島求生、創藝工坊、美術設計師照各自的開關</b>,不受這裡影響。GM 不受限制。<br>
+          ・正在玩的那一局不會被打斷,玩完回到大廳才會擋下。玩家端約 <b>5 分鐘內</b>生效。只想關某一款遊戲,請到小遊戲大廳按那一款左上角的「開放中」。
+        </div>
+        <div id="_admin-mini-status" style="font-size:14px;color:#dbe6ff;margin-bottom:10px;padding:8px 12px;background:rgba(0,0,0,0.4);border-radius:6px;line-height:1.6;">載入中...</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px;">
+          <label style="font-size:14px;color:#dbe6ff;display:flex;align-items:flex-start;gap:8px;background:rgba(0,0,0,0.25);padding:10px 12px;border-radius:8px;cursor:pointer;">
+            <input type="radio" name="_admin-mini-mode" id="_admin-mini-mode-open" style="width:18px;height:18px;cursor:pointer;margin-top:2px;">
+            <span>🔓 <b>開放給所有人</b><br><span style="font-size:12.5px;opacity:.85">訪客不用登入也能玩;登入的學生會存成績、進排行榜。</span></span>
+          </label>
+          <label style="font-size:14px;color:#dbe6ff;display:flex;align-items:flex-start;gap:8px;background:rgba(0,0,0,0.25);padding:10px 12px;border-radius:8px;cursor:pointer;">
+            <input type="radio" name="_admin-mini-mode" id="_admin-mini-mode-gmonly" style="width:18px;height:18px;cursor:pointer;margin-top:2px;">
+            <span>🔒 <b>只有 GM 能進(暫停開放)</b><br><span style="font-size:12.5px;opacity:.85">學生和訪客都進不去,只有老師自己的帳號能測試。</span></span>
+          </label>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="_admin-mini-load" style="flex:1;min-width:120px;min-height:44px;padding:11px 16px;font-size:14px;font-weight:800;background:rgba(120,160,255,0.18);border:2px solid #9db9ff;color:#dbe6ff;border-radius:8px;cursor:pointer;font-family:inherit;">🔄 載入目前設定</button>
+          <button id="_admin-mini-save" style="flex:1;min-width:120px;min-height:44px;padding:11px 16px;font-size:14px;font-weight:800;background:rgba(120,160,255,0.34);border:2px solid #c3d6ff;color:#fff;border-radius:8px;cursor:pointer;font-family:inherit;">💾 儲存設定</button>
+        </div>
+        <div id="_admin-mini-result" style="margin-top:10px;font-size:14px;"></div>
       </div>
 
       <!-- ★★ v5.352.0(2026-11-04・老師「GM 也設創藝工坊開關和相關設定」)— 🎨 創藝工坊 開放設定 ★★ -->
@@ -5467,6 +5496,7 @@ async function _showAdminStatsPanelImpl(){
       //   它們(不在此清單⇒不會被當成任何按鈕的目標⇒被通用隱藏迴圈關一輩子)。這正是老師之前「怎麼找都找不到
       //   荒島開關」的真正根因,不是快取問題。本輪補登記,並直接併入下方「維修模式」總開關卡(見 _ADMIN_MERGE_MAP)。
       { sec: '_admin-island-section',           label: '🏝 荒島求生 開放設定',      hint: '控制荒島求生模式現在開放給誰玩(免登入測試版/登入正式版/只有GM);一按同時管住主程式首頁入口與小遊戲端直連(gameConfig/islandAccess)' },
+      { sec: '_admin-mini-section',             label: '🎮 迷你遊戲 開放設定',      hint: '迷你遊戲大廳開放給所有人/只有GM;同時管住首頁按鈕與直接開網址,不影響荒島/創藝/設計師(gameConfig/miniAccess)' },
       { sec: '_admin-art-section',              label: '🎨 創藝工坊 開放設定',      hint: '只有GM/開放給登入學生/訪客也能玩、八座工坊全開、每日積分上限;一按同時管住首頁入口與小遊戲端(gameConfig/artAccess,v5.352.0)' },
       { sec: '_admin-dsgacc-section',           label: '✏️ 遊戲美術設計師 開放設定', hint: '只有GM/開放給登入學生;同頁顯示智慧審核金鑰與創藝工坊狀態(gameConfig/designerAccess,v5.435.0)' },
       // ★ v5.353.0 — 帳號永久紀錄查詢/補建、小遊戲排行榜姓名更新(依目前名冊)
@@ -5666,7 +5696,7 @@ async function _showAdminStatsPanelImpl(){
       //     兩層合併互不衝突——DOM 搬移是把整個節點(含它自己已經合併好的子節點)一起搬走，巢狀合併照常運作，
       //     _ADMIN_MERGE_MAP.forEach 的處理順序也不影響結果(每個 host 用 data-merged 旗標防重複搬移)。
       { host:'_admin-maint-section',
-        merge:['_admin-restsched-section','_admin-island-section','_admin-art-section','_admin-dsgacc-section','_admin-stagegate-section',
+        merge:['_admin-restsched-section','_admin-mini-section','_admin-island-section','_admin-art-section','_admin-dsgacc-section','_admin-stagegate-section',
                '_admin-petsys-section','_admin-arena-switch-section'] }
     ];
     // 合併後改用的標題(host 的 label/hint 要涵蓋兩者,否則老師會以為功能不見了)
@@ -5684,7 +5714,7 @@ async function _showAdminStatsPanelImpl(){
       // ★ v5.143.0 退役 // '_admin-backfill-players-section':  { label:'📊 統計數字校正',     hint:'回填總玩家數／手動設定總玩家數／設定累計冒險次數(三合一)' },
       '_admin-arena-switch-section':      { label:'⚔ 鬥技場開關',       hint:'入口開關 + 每週排名發獎開關(二合一)' },
       // ★ v5.212.0 — 六張入口開關卡合併後,host(維修模式)的側欄標題與標頭改成涵蓋全部的新名字
-      '_admin-maint-section':             { label:'🚦 系統入口總開關',   hint:'維修模式／伺服器休息排程／荒島求生／創藝工坊／遊戲美術設計師 開放設定／關卡閘門／寵物系統開關／鬥技場入口開關(含排名發獎)——一頁看完所有「誰現在能不能玩」的開關' },
+      '_admin-maint-section':             { label:'🚦 系統入口總開關',   hint:'維修模式／伺服器休息排程／迷你遊戲／荒島求生／創藝工坊／遊戲美術設計師 開放設定／關卡閘門／寵物系統開關／鬥技場入口開關(含排名發獎)——一頁看完所有「誰現在能不能玩」的開關' },
       // ★ v5.143.0 補償券退役，入場券卡沿用 SIDEBAR_ITEMS 原標題 // '_admin-ticket-section':            { label:'🎫 世界 BOSS 券務',  hint:'入場券補發/查詢/清空 + 補償券掃描補發(二合一)' }
     };
     const _ADMIN_MERGED_SECS = new Set();
@@ -9180,8 +9210,8 @@ async function _showAdminStatsPanelImpl(){
   //          小遊戲 minigame_index.html 的 islAccFetch / islAdminOnly / islLocalOnly。
   //   ⚠ 三個檔案共用同一個 localStorage 快取 key `lxps_island_access_cache`(同 origin),
   //     本卡存檔後順手把快取寫新,讓 GM 自己這台不必等 5 分鐘輪詢就看到新狀態。
-  //   ⚠ 未登入訪客也要讀得到這份文件 ⇒ firestore.rules 需放行 islandAccess 未登入讀取
-  //     (比照 restSchedule)。沒部署也不會壞,只是訪客一律退回「只有 GM」的保守預設。
+  //   ⚠ 未登入訪客讀不到 gameConfig/islandAccess ⇒ 存檔走 index.html 的 _lxpsGateSave:同一筆交易把結果
+  //     抄到公開可讀的 globalStats/minigame(pubIslOpen/pubIslLocal),訪客看那份。不必改 firestore.rules。
   // ════════════════════════════════════════════════════════════════════════════
   (function _initIslandAccessSection(){
     const loadBtn  = document.getElementById('_admin-island-load');
@@ -9233,7 +9263,7 @@ async function _showAdminStatsPanelImpl(){
       if(!statusEl) return;
       if(!data){
         statusEl.style.color = '#88ccff';
-        statusEl.textContent = '☁ 雲端尚無設定 → 兩端一律退回程式內建預設值(目前＝只有 GM 進得去)。選好模式後按「💾 儲存設定」即生效。';
+        statusEl.textContent = '☁ 雲端尚無設定 → 登入學生可以玩、訪客不能進。選好模式後按「💾 儲存設定」即生效。';
         _paintMode('gmonly');
         return;
       }
@@ -9285,15 +9315,16 @@ async function _showAdminStatsPanelImpl(){
           updatedAt: Date.now(),
           updatedBy: updatedBy,
         };
-        await sdk.setDoc(sdk.doc(window._fbDb, 'gameConfig', 'islandAccess'), payload);
+        if(typeof window._lxpsGateSave !== 'function') throw new Error('首頁程式太舊,請重新整理後再存');
+        await window._lxpsGateSave({ isl: payload });   /* 正本＋訪客看的公開副本,同一筆交易 */
         // GM 自己這台立刻生效(不必等 5 分鐘輪詢):同步記憶體值 + 共用快取 + 重畫首頁那顆按鈕
         try{
-          window._LXPS_ISLACC = payload;
+          window._LXPS_ISLACC = payload; window._lxpsIslAccKnown = true;
           if(typeof window._lxpsIslAccCacheWrite === 'function') window._lxpsIslAccCacheWrite(payload);
           if(typeof window._lxpsSyncIslandBtnState === 'function') window._lxpsSyncIslandBtnState();
         }catch(_){}
         resEl.style.color = '#9fdcff';
-        resEl.textContent = (payload.open ? '🔓 已開放給所有玩家' : '🔒 已改為只有 GM 進得去')
+        resEl.textContent = (!payload.open ? '🔒 已改為只有 GM 進得去' : (payload.localOnly ? '🧪 已開放免登入測試版(訪客也能玩)' : '🔓 已開放登入帳號正式遊玩版(訪客不能進)'))
           + (payload.localOnly ? '｜📵 進度只留裝置' : '｜☁ 進度存雲端')
           + '。主程式與小遊戲兩端約 5 分鐘內全面生效(玩家重開也會立即讀到)。';
         setTimeout(_loadAcc, 300);
@@ -9309,6 +9340,46 @@ async function _showAdminStatsPanelImpl(){
     loadBtn.addEventListener('click', _loadAcc);
     saveBtn.addEventListener('click', _saveAcc);
     setTimeout(_loadAcc, 260);  // 開面板自動載一次
+  })();
+
+  // ═════════════════════════════════════════════════════════════════
+  // ★★ 🎮 迷你遊戲大廳 開放設定 init ★★  gameConfig/miniAccess { open, updatedAt, updatedBy } ＋ 公開副本 globalStats/minigame.pubMgOpen
+  // ═════════════════════════════════════════════════════════════════
+  (function _initMiniAccessSection(){
+    const el = function(id){ return document.getElementById('_admin-mini-' + id); };
+    const stEl = el('status'), resEl = el('result'), loadB = el('load'), saveB = el('save'), mOpen = el('mode-open'), mGm = el('mode-gmonly');
+    if(!stEl || !loadB || !saveB || !mOpen || !mGm) return;
+    async function _load(){
+      stEl.style.color = '#aaa'; stEl.textContent = '載入中...';
+      try{
+        const F = window._fbFns; if(!window._fbDb || !F) throw new Error('雲端未就緒');
+        const g = async function(c, id){ const s = await (F.getDocFromServer || F.getDoc)(F.doc(window._fbDb, c, id)); return (s && s.exists()) ? (s.data() || {}) : null; };
+        const r = await Promise.all([g('gameConfig', 'miniAccess'), g('globalStats', 'minigame')]);
+        const d = r[0], pub = (r[1] || {}).pubMgOpen, open = !(d && d.open === false);
+        mOpen.checked = open; mGm.checked = !open;
+        stEl.style.color = open ? '#d6ffe0' : '#ffcc88';
+        stEl.textContent = (d ? ('目前:' + (open ? '🔓 開放給所有人' : '🔒 只有 GM') + '。最後更新:' + (d.updatedAt ? new Date(d.updatedAt).toLocaleString() : '(無)') + ' by ' + (d.updatedBy || '(無)'))
+          : '☁ 還沒設定過 → 目前開放給所有人。') + ((pub !== false) !== open ? ' ⚠ 玩家端看到的還是舊設定,請再按一次「💾 儲存設定」。' : '');
+        return { open: open, pub: pub };
+      }catch(e){ stEl.style.color = '#ff6666'; stEl.textContent = '❌ 載入失敗:' + (e && e.message || e); return null; }
+    }
+    async function _save(){
+      const orig = saveB.textContent; saveB.disabled = true; saveB.textContent = '處理中...'; resEl.textContent = '';
+      try{
+        if(!mOpen.checked && !mGm.checked) throw new Error('請先選一種模式');
+        if(typeof window._lxpsGateSave !== 'function') throw new Error('首頁程式太舊,請重新整理後再存');
+        const me = (window._fbAuth && window._fbAuth.currentUser) || null, want = !!mOpen.checked;
+        await window._lxpsGateSave({ mg: { open: want, updatedAt: Date.now(), updatedBy: me ? (me.email || me.uid.slice(0, 10)) : 'unknown' } });
+        const r = await _load();   /* 讀回確認 */
+        if(!r || r.open !== want || r.pub !== want) throw new Error('存了但讀回來不一樣,請再按一次儲存');
+        resEl.style.color = '#d6ffe0';
+        resEl.textContent = '✅ 已儲存並讀回確認:' + (want ? '🔓 開放給所有人' : '🔒 只有 GM 能進') + '。玩家端約 5 分鐘內生效(重開網頁立刻生效)。';
+      }catch(e){ resEl.style.color = '#ff6666'; resEl.textContent = '❌ 設定失敗:' + (e && e.message || '未知錯誤'); }
+      finally{ saveB.disabled = false; saveB.textContent = orig; }
+    }
+    loadB.addEventListener('click', _load);
+    saveB.addEventListener('click', _save);
+    setTimeout(_load, 270);
   })();
 
   // ═════════════════════════════════════════════════════════════════
