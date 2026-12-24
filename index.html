@@ -3300,12 +3300,11 @@ window._lxpsArtEntry = function(a){
 <!-- ★ v5.188.0(2026-09-13・老師「荒島求生的入口先關閉,只讓 GM 測試」)— 非管理員點擊時顯示的「敬請期待」小視窗 -->
 <div id="island-soon-modal" style="display:none;position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,0.72);align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)_lxpsIslandSoonClose()">
   <div style="width:min(94vw,560px);background:linear-gradient(160deg,#0f2a3c,#17364b);border:3px solid #5fb3d9;border-radius:22px;padding:22px 24px;color:#fff;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.6);font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei','M PLUS Rounded 1c',sans-serif;">
-    <div style="font-size:30px;font-weight:900;margin-bottom:10px;">🏝 荒島求生 <span style="font-size:16px;font-weight:700;background:rgba(60,60,60,0.92);border:2px solid rgba(255,255,255,0.5);color:#ffd166;border-radius:999px;padding:3px 10px;vertical-align:middle;">🚧 敬請期待</span></div>
-    <div style="font-size:20px;line-height:1.6;background:rgba(255,255,255,0.08);border-radius:14px;padding:12px 14px;margin-bottom:14px;">
-      這個模式還在<b style="color:#ffd166">最後測試</b>中，先由老師試玩、把問題修好，<br>
-      等準備好了就會開放給大家，請再等一下下！🙂
-    </div>
+    <!-- 迷你遊戲／荒島求生共用這一個視窗,標題和內文由 _lxpsGateSoon(kind, state) 填 -->
+    <div id="gate-soon-title" style="font-size:30px;font-weight:900;margin-bottom:10px;">🏝 荒島求生</div>
+    <div id="gate-soon-body" style="font-size:20px;line-height:1.6;background:rgba(255,255,255,0.08);border-radius:14px;padding:12px 14px;margin-bottom:14px;">目前未開放，請等老師打開以後再來玩！</div>
     <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+      <button id="gate-soon-retry" onclick="_lxpsGateSoonRetry()" style="display:none;font-size:22px;padding:12px 22px;border-radius:14px;border:2px solid #ffd166;background:#8a6d1e;color:#fff;font-weight:700;cursor:pointer;">🔄 再試一次</button>
       <button onclick="_lxpsIslandSoonClose()" style="font-size:22px;padding:12px 22px;border-radius:14px;border:2px solid #7bed9f;background:#2e8b57;color:#fff;font-weight:700;cursor:pointer;">知道了</button>
     </div>
   </div>
@@ -3388,6 +3387,8 @@ window._lxpsIslAccRetryLater = function(){
 window._lxpsIslAccFetch = async function(force){
   try{
     if(!window._fbDb){ window._lxpsIslAccRetryLater(); return false; }
+    /* 沒登入一定讀不到這份文件(規則只給登入者) ⇒ 不白讀,訪客改看公開的開關副本;計時器留著,登入後會自動來問 */
+    if(!(window._fbAuth && window._fbAuth.currentUser)){ window._lxpsGatePubFetch(); window._lxpsIslAccRetryLater(); return false; }
     if(force !== true && window._lxpsIslAccKnown && Date.now() - window._lxpsIslAccFetchAt < 300000) return true;
     var sdk = null;
     try{
@@ -3407,39 +3408,174 @@ window._lxpsIslAccFetch = async function(force){
       window._lxpsIslAccCacheWrite(d);
     }
     try{ window._lxpsSyncIslandBtnState(); }catch(_){}
+    try{ window._lxpsGateMirrorCheck(); }catch(_){}
     return true;
   }catch(_){ window._lxpsIslAccRetryLater(); return false; }
 };
+/* ══ 入口開關「公開副本」══
+   【問題】gameConfig 只有登入的人讀得到 ⇒ 荒島設成「只有 GM」時,全新平板的訪客讀不到設定,舊碼退回預設值「開放」就放行了。
+   【做法】不改資料庫規則:老師存開關時,同一筆交易把結果抄一份到 globalStats/minigame(本來就公開可讀、只有老師能寫;
+     小遊戲開機本來就會讀這一份):pubIslOpen／pubIslLocal／pubMgOpen／pubGateAt。訪客一律看副本。
+   ・迷你遊戲大廳:讀得到照副本(從沒設定過＝開放);讀不到用上次的結果;上次的結果也沒有(或上次是關)⇒ 先問到再說。
+   ・荒島:訪客讀不到＝擋,不用快取;登入學生讀 islandAccess,讀不到用上次的結果,沒有就再問。
+   ・_lxpsGateOf(kind) 回 'ok' 可進 / 'closed' 未開放 / 'login' 要登入才能玩 / 'ask' 還沒確認到。GM 永遠 'ok'。
+   ⚠ 小遊戲端 minigame_index.html 的 mgPubApply／mgLobbyGate／islGate 是同一套規則、共用同一把快取,改一邊要改兩邊。 */
+window._LXPS_GATEPUB_URL = 'https://firestore.googleapis.com/v1/projects/lxpsgame/databases/(default)/documents/globalStats/minigame';
+window._LXPS_GATEPUB_KEY = 'lxps_gate_pub_cache';
+window._LXPS_GATEPUB = null;   /* 這次開頁問到的公開副本 */
+window._lxpsGatePubAt = 0;
+window._lxpsGatePubBusy = null;
+window._lxpsGatePubFail = 0;
+window._lxpsGatePubT = 0;
+window._lxpsGatePubCache = function(){
+  try{ var o = JSON.parse(localStorage.getItem(window._LXPS_GATEPUB_KEY) || 'null'); return (o && o.at && o.p && typeof o.p === 'object') ? o.p : null; }catch(_){ return null; }
+};
+window._lxpsGatePubApply = function(p){
+  window._LXPS_GATEPUB = p; window._lxpsGatePubAt = Date.now(); window._lxpsGatePubFail = 0;
+  try{ localStorage.setItem(window._LXPS_GATEPUB_KEY, JSON.stringify({ p: p, at: Date.now() })); }catch(_){}
+  if(!window._lxpsIslAccKnown && typeof p.islOpen === 'boolean'){   /* 登入學生讀 islandAccess 失敗時也有這份可用 */
+    window._LXPS_ISLACC = { open: p.islOpen, localOnly: p.islLocal === true, updatedAt: p.at || 0 };
+    window._lxpsIslAccCacheWrite(window._LXPS_ISLACC);
+  }
+  try{ window._lxpsSyncIslandBtnState(); window._lxpsSyncMgBtnState(); }catch(_){}
+  try{ window._lxpsGateMirrorCheck(); }catch(_){}
+};
+window._lxpsGatePubFetch = function(force){
+  if(window._lxpsGatePubBusy) return window._lxpsGatePubBusy;
+  if(force !== true && window._LXPS_GATEPUB && Date.now() - window._lxpsGatePubAt < 300000) return Promise.resolve(true);
+  var job = (async function(){
+    var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var tm = setTimeout(function(){ try{ if(ctl) ctl.abort(); }catch(_){} }, 8000);
+    try{
+      var r = await fetch(window._LXPS_GATEPUB_URL, ctl ? { cache: 'no-store', signal: ctl.signal } : { cache: 'no-store' });
+      if(r.status === 404){ window._lxpsGatePubApply({}); return true; }
+      if(!r.ok) throw new Error('http ' + r.status);
+      var f = ((await r.json()) || {}).fields || {}, p = {}, b = function(k){ return (f[k] && typeof f[k].booleanValue === 'boolean') ? f[k].booleanValue : undefined; };
+      p.islOpen = b('pubIslOpen'); p.islLocal = b('pubIslLocal'); p.mgOpen = b('pubMgOpen');
+      p.at = Number((f.pubGateAt || {}).integerValue || (f.pubGateAt || {}).doubleValue || 0);
+      window._lxpsGatePubApply(p);
+      return true;
+    }catch(_){
+      window._lxpsGatePubFail++;
+      if(!window._lxpsGatePubT) window._lxpsGatePubT = setTimeout(function(){ window._lxpsGatePubT = 0; window._lxpsGatePubFetch(); }, Math.min(60000, 3000 * Math.pow(2, Math.min(5, window._lxpsGatePubFail - 1))));
+      return false;
+    }finally{ clearTimeout(tm); }
+  })();
+  window._lxpsGatePubBusy = job;
+  job.then(function(){ window._lxpsGatePubBusy = null; }, function(){ window._lxpsGatePubBusy = null; });
+  return job;
+};
+window._lxpsGateSigned = function(){ return !!(window._gUserId && window._lxpsLoggedInThisSession); };
+/* soft=true 只給按鈕外觀用:還沒問到雲端時先照上次的結果畫,不影響真正的放行 */
+window._lxpsGateOf = function(kind, soft){
+  try{ if(typeof window._isAdminUser === 'function' && window._isAdminUser()) return 'ok'; }catch(_){}
+  var p = window._LXPS_GATEPUB, c = window._lxpsGatePubCache();
+  if(kind === 'mg'){
+    if(p || (soft && c)) return (p || c).mgOpen === false ? 'closed' : 'ok';
+    return (c && c.mgOpen !== false) ? 'ok' : 'ask';
+  }
+  if(window._lxpsGateSigned()){
+    var a = window._lxpsIslAccCfg();
+    if(a && typeof a.open === 'boolean') return a.open ? 'ok' : ((window._lxpsIslAccKnown || (p && typeof p.islOpen === 'boolean') || soft) ? 'closed' : 'ask');
+    return window._lxpsIslAccKnown ? (window._LXPS_ISLAND_ADMIN_ONLY === true ? 'closed' : 'ok') : 'ask';
+  }
+  if(!p && soft) p = c;
+  if(!p) return 'ask';
+  if(p.islOpen === false) return 'closed';
+  return (p.islOpen === true && p.islLocal === true) ? 'ok' : 'login';   /* 登入正式版(或老師還沒同步過副本)⇒ 訪客要先登入 */
+};
+/* 當場問一次(最多 9 秒) */
+window._lxpsGateAsk = function(kind){
+  var job = window._lxpsGatePubFetch(true);
+  if(kind === 'isl' && window._lxpsGateSigned()) job = Promise.all([job, window._lxpsIslAccFetch(true)]);
+  return Promise.race([job, new Promise(function(r){ setTimeout(r, 9000); })]).catch(function(){});
+};
+/* GM 專用:同一筆交易寫開關＋公開副本。set = { isl:荒島整份設定, mg:迷你遊戲整份設定 };兩個都不給＝只把副本補成和正本一樣。 */
+window._lxpsGateSave = async function(set){
+  if(!(typeof window._isAdminUser === 'function' && window._isAdminUser())) throw new Error('只有 GM 可以設定');
+  var F = window._fbFns, db = window._fbDb; if(!F || !F.runTransaction || !db) throw new Error('雲端還沒連上,請稍後再試');
+  set = set || {};
+  var rI = F.doc(db, 'gameConfig', 'islandAccess'), rM = F.doc(db, 'gameConfig', 'miniAccess'), rP = F.doc(db, 'globalStats', 'minigame');
+  var out = await F.runTransaction(db, async function(tx){
+    var d = function(s){ return (s && s.exists()) ? (s.data() || {}) : null; };
+    var isl = d(await tx.get(rI)), mg = d(await tx.get(rM)), p = d(await tx.get(rP)) || {}, w = {}, k, dif = false;
+    if(set.isl){ isl = set.isl; tx.set(rI, isl); }
+    if(set.mg){ mg = set.mg; tx.set(rM, mg); }
+    if(isl && typeof isl.open === 'boolean'){ w.pubIslOpen = isl.open; w.pubIslLocal = isl.localOnly === true; }
+    if(mg && typeof mg.open === 'boolean') w.pubMgOpen = mg.open;
+    for(k in w) if(p[k] !== w[k]) dif = true;
+    if(dif){ w.pubGateAt = Date.now(); tx.set(rP, w, { merge: true }); }
+    return Object.assign({}, p, w);
+  });
+  window._lxpsGatePubApply({ islOpen: out.pubIslOpen, islLocal: out.pubIslLocal, mgOpen: out.pubMgOpen, at: out.pubGateAt || 0 });
+  return out;
+};
+/* GM 開著首頁時:發現公開副本和荒島正本不一樣(第一次上線、或舊版 GM 分頁改過)⇒ 自動補齊。一樣就什麼都不做,不多讀不多寫。 */
+window._lxpsGateMirrorAt = 0;
+window._lxpsGateMirrorCheck = function(){
+  if(!(typeof window._isAdminUser === 'function' && window._isAdminUser())) return;
+  var a = window._LXPS_ISLACC, p = window._LXPS_GATEPUB;
+  if(!window._lxpsIslAccKnown || !p || !a || typeof a.open !== 'boolean') return;
+  if(p.islOpen === a.open && p.islLocal === (a.localOnly === true)) return;
+  if(Date.now() - window._lxpsGateMirrorAt < 60000) return;
+  window._lxpsGateMirrorAt = Date.now();
+  window._lxpsGateSave().catch(function(e){ console.warn('[入口開關] 公開副本補寫失敗', e); });
+};
 try{
+  setTimeout(function(){ try{ window._lxpsGatePubFetch(); }catch(_){} }, 400);
   setTimeout(function(){ try{ window._lxpsIslAccFetch(); }catch(_){} }, 2500);
-  setInterval(function(){ try{ window._lxpsIslAccFetch(); }catch(_){} }, 5 * 60 * 1000);
+  setInterval(function(){ if(document.hidden) return; try{ window._lxpsIslAccFetch(); window._lxpsGatePubFetch(); }catch(_){} }, 5 * 60 * 1000);
+  /* 切回分頁／恢復網路:超過 5 分鐘沒問才再問一次 */
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) return; try{ window._lxpsIslAccFetch(); window._lxpsGatePubFetch(); }catch(_){} });
+  window.addEventListener('online', function(){ try{ window._lxpsGatePubFetch(); }catch(_){} });
 }catch(_){}
 /* 是否要對「這個人」關起來:開關關著、且此刻不是管理員 ⇒ 關起來。
    ⚠ 取不到 _isAdminUser(載入順序)時一律視為「不是管理員」= 關起來,寧可多擋不可漏放。
    ★ v5.208.0:判斷來源由常數改走單一出口 _lxpsIslandAdminOnly()(雲端優先,讀不到才退回常數)。 */
-window._lxpsIslandLocked = function(){
-  if(window._lxpsIslandAdminOnly() !== true) return false;
-  try{ return !(typeof window._isAdminUser === 'function' && window._isAdminUser()); }catch(_){ return true; }
-};
+window._lxpsIslandLocked = function(){ return window._lxpsGateOf('isl') === 'closed'; };   /* 判斷統一走 _lxpsGateOf */
 /* 按鈕外觀同步:關起來時標籤改「敬請期待」+灰階;開放時還原原本的綠色「不用登入也能玩」。
    ★ 管理員身分要等 Firebase 登入完成才成立 ⇒ 比照 _lxpsSyncAdventureBtnState 的做法,開機後每秒自癒一次,共 60 次。 */
-window._lxpsSyncIslandBtnState = function(){
-  var a = document.getElementById('island-btn'); if(!a) return;
-  var tag = a.querySelector('.lxps-entry-tag');
-  var lock = window._lxpsIslandLocked();
-  a.style.filter = lock ? 'grayscale(0.85)' : '';
-  a.style.opacity = lock ? '0.75' : '';
-  if(tag){
-    if(lock){ tag.style.display = ''; tag.textContent = '🚧 敬請期待'; tag.style.background = 'rgba(60,60,60,0.92)'; tag.style.borderColor = 'rgba(255,255,255,0.5)'; tag.style.color = '#ffd166'; }
-    else { tag.textContent = '不用登入也能玩'; tag.style.display = 'none'; /* ★ v5.625.0 老師 12-08:入口不再顯示「不用登入也能玩」 */ tag.style.background = ''; tag.style.borderColor = ''; tag.style.color = ''; }
+window._lxpsGateBtnPaint = function(kind, btnId){
+  var a = document.getElementById(btnId); if(!a) return;
+  var tag = a.querySelector('.lxps-entry-tag'), g = window._lxpsGateOf(kind, true), gm = false, c, st = null;
+  if(g === 'ok'){   /* 能進去的 GM:關著的時候提醒「只有 GM」 */
+    try{ gm = !!(typeof window._isAdminUser === 'function' && window._isAdminUser()); }catch(_){}
+    c = (kind === 'mg') ? (window._LXPS_GATEPUB || {}).mgOpen : (window._lxpsIslAccCfg() || {}).open;
+    if(gm && c === false) st = ['🧪 只有 GM 能進', 'rgba(80,40,120,0.95)', 'rgba(210,170,255,0.9)', '#f2e3ff'];
   }
+  else if(g === 'closed') st = ['🔒 目前未開放', 'rgba(60,60,60,0.92)', 'rgba(255,255,255,0.5)', '#ffd166'];
+  else if(g === 'ask') st = ['⏳ 確認開放中…', 'rgba(60,60,60,0.92)', 'rgba(255,255,255,0.5)', '#ffd166'];
+  else st = ['登入帳號才能玩', '#ffd400', '#a06a00', '#3a2600'];
+  a.style.filter = (g === 'closed') ? 'grayscale(0.85)' : '';
+  a.style.opacity = (g === 'closed') ? '0.75' : '';
+  if(!tag) return;
+  tag.style.display = st ? '' : 'none';
+  if(st) tag.textContent = st[0];
+  tag.style.background = st ? st[1] : ''; tag.style.borderColor = st ? st[2] : ''; tag.style.color = st ? st[3] : '';
 };
+window._lxpsSyncIslandBtnState = function(){ window._lxpsGateBtnPaint('isl', 'island-btn'); };
+window._lxpsSyncMgBtnState = function(){ window._lxpsGateBtnPaint('mg', 'minigame-btn'); };
 (function(){
-  var n = 0;
-  var t = setInterval(function(){ n++; try{ window._lxpsSyncIslandBtnState(); }catch(_){} if(n >= 60) clearInterval(t); }, 1000);
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ try{ window._lxpsSyncIslandBtnState(); }catch(_){} });
-  else { try{ window._lxpsSyncIslandBtnState(); }catch(_){} }
+  var n = 0, f = function(){ try{ window._lxpsSyncIslandBtnState(); window._lxpsSyncMgBtnState(); }catch(_){} };
+  var t = setInterval(function(){ n++; f(); if(n >= 60) clearInterval(t); }, 1000);
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f();
 })();
+/* 擋下時的說明視窗:state 'closed' 未開放 / 'ask' 連不到雲端、還沒確認到 */
+window._lxpsGateSoonKind = 'isl';
+window._lxpsGateSoon = function(kind, state){
+  var m = document.getElementById('island-soon-modal'), d = window._LXPS_ENTRY_DEF[kind], ask = state === 'ask'; if(!m || !d) return;
+  window._lxpsGateSoonKind = kind;
+  document.getElementById('gate-soon-title').textContent = d.icon + ' ' + d.name;
+  document.getElementById('gate-soon-body').innerHTML = ask
+    ? '⏳ <b style="color:#ffd166">正在確認是否開放</b>，請稍候再試一次。<br>如果一直這樣，請檢查平板有沒有連上網路。'
+    : '🔒 <b style="color:#ffd166">目前未開放</b><br>等老師打開以後就可以玩了，先玩別的模式吧！';
+  document.getElementById('gate-soon-retry').style.display = ask ? '' : 'none';
+  m.style.display = 'flex';
+};
+window._lxpsGateSoonRetry = function(){
+  window._lxpsIslandSoonClose();
+  window._lxpsEntryConfirm(window._lxpsGateSoonKind, document.getElementById(window._LXPS_ENTRY_DEF[window._lxpsGateSoonKind].btnId));
+};
 window._lxpsIslandSoonClose = function(){ var m = document.getElementById('island-soon-modal'); if(m) m.style.display = 'none'; };
 /* ══ ★ v5.190.0(2026-09-13・老師需求①「遊戲首頁點小遊戲和荒島求生時一律先跳出登入帳號或訪客遊玩的
    確認視窗,同樣提醒登入帳號遊玩才能儲存個人進度和成績計入排行榜」)══
@@ -3466,28 +3602,22 @@ window._lxpsEntryConfirm = function(kind, a){
      ⚠ 排在 GM 閘門之前或之後都可以,但放最前面語意最單純:休息時間到了就是誰都別進(管理員在
        _lxpsRestBlockEntry 內部已豁免)。回傳 false ⇒ <a> 的預設導頁被取消,不會跳去小遊戲。 */
   if(window._lxpsRestBlockEntry && window._lxpsRestBlockEntry(kind)) return false;
-  /* 荒島專屬:GM 測試期閘門先擋(非管理員一律攔下、顯示「敬請期待」,完全不導頁) */
-  if(kind === 'isl' && window._lxpsIslandLocked()){
-    try{ window._lxpsSyncIslandBtnState(); }catch(_){}
-    /* ★ v5.694.0 擋下的理由只是「本機舊快取說只有 GM」、這次還沒問到雲端 ⇒ 當場問一次(最多 9 秒),不先說敬請期待 */
-    if(!window._lxpsIslAccKnown && window._fbDb){
-      if(window._lxpsIslAccAsking) return false;
-      window._lxpsIslAccAsking = true;
-      try{ if(typeof _showInGameToast === 'function') _showInGameToast('⏳ 正在確認荒島有沒有開放…', '#88ccff', 2500); }catch(_){}
-      var _to = new Promise(function(r){ setTimeout(function(){ r(false); }, 9000); });
-      Promise.race([window._lxpsIslAccFetch(true), _to]).then(function(ok){
-        window._lxpsIslAccAsking = false;
-        if(ok && window._lxpsIslAccKnown){
-          if(!window._lxpsIslandLocked()){ try{ window._lxpsEntryConfirm('isl', a); }catch(_){} }
-          else { var _s2 = document.getElementById('island-soon-modal'); if(_s2) _s2.style.display = 'flex'; }
-        } else {
-          try{ if(typeof _showInGameToast === 'function') _showInGameToast('📶 連不到雲端,沒辦法確認荒島有沒有開放。請檢查網路後再按一次!', '#ffcc66', 4500); }catch(_){}
-        }
-      });
-      return false;
-    }
-    var _s = document.getElementById('island-soon-modal');
-    if(_s){ _s.style.display = 'flex'; }
+  /* GM 開關先擋(荒島/迷你遊戲):未開放 ⇒ 說明視窗;還沒確認到 ⇒ 當場問雲端(最多 9 秒),問到再照結果走,問不到不放行 */
+  var _g = (kind === 'isl' || kind === 'mg') ? window._lxpsGateOf(kind) : 'ok';
+  if(_g === 'ask'){
+    if(window._lxpsIslAccAsking) return false;
+    window._lxpsIslAccAsking = true;
+    try{ if(typeof _showInGameToast === 'function') _showInGameToast('⏳ 正在確認有沒有開放…', '#88ccff', 2500); }catch(_){}
+    window._lxpsGateAsk(kind).then(function(){
+      window._lxpsIslAccAsking = false;
+      try{ window._lxpsSyncIslandBtnState(); window._lxpsSyncMgBtnState(); }catch(_){}
+      if(window._lxpsGateOf(kind) === 'ask') window._lxpsGateSoon(kind, 'ask'); else window._lxpsEntryConfirm(kind, a);
+    });
+    return false;
+  }
+  if(_g === 'closed'){
+    try{ window._lxpsSyncIslandBtnState(); window._lxpsSyncMgBtnState(); }catch(_){}
+    window._lxpsGateSoon(kind, 'closed');
     return false;
   }
   /* ★ v5.217.0 入口更新閘門:先檢查/更新小遊戲程式,好了才照原本流程彈「登入/訪客」確認窗(閘門內再呼叫本函式一次,以 _lxpsEntryGateSkip 跳過閘門) */
@@ -3507,9 +3637,11 @@ window._lxpsEntryConfirm = function(kind, a){
   var _t = document.getElementById('entry-confirm-title');
   var _b = document.getElementById('entry-confirm-body');
   var _n = document.getElementById('entry-confirm-btns');
+  /* 荒島設成「登入正式版」⇒ 不給訪客選項、不講訪客島 */
+  var _noGuest = kind === 'isl' && (loggedIn ? (window._lxpsIslAccCfg() || {}).localOnly !== true : _g === 'login');
   if(_t){
     _t.innerHTML = def.icon + ' ' + def.name +
-      ' <span style="font-size:16px;font-weight:700;background:rgba(20,60,45,0.92);border:2px solid rgba(120,255,180,0.8);color:#8cffc4;border-radius:999px;padding:3px 10px;vertical-align:middle;">不用登入也能玩</span>';
+      ' <span style="font-size:16px;font-weight:700;background:rgba(20,60,45,0.92);border:2px solid rgba(120,255,180,0.8);color:#8cffc4;border-radius:999px;padding:3px 10px;vertical-align:middle;">' + (_noGuest ? '登入帳號才能玩' : '不用登入也能玩') + '</span>';
   }
   /* 兩顆入口共同的提醒(老師指定文案重點:登入才存進度、成績才計入排行榜) */
   var common =
@@ -3518,7 +3650,8 @@ window._lxpsEntryConfirm = function(kind, a){
     '👤 <b style="color:#ffd166">用訪客身分玩</b>：可以馬上玩，但<b style="color:#ffd166">不會儲存個人進度</b>，' +
     '成績也<b style="color:#ffd166">不會計入排行榜</b>。';
   /* 荒島額外警語:訪客島與帳號島是兩座島,永遠不會併過去(裁定 S) */
-  var islandExtra = (kind !== 'isl') ? '' :
+  if(_noGuest) common = '🔑 <b style="color:#8cffc4">登入自己的帳號玩</b>：進度會存到雲端，換一台平板也還在。';
+  var islandExtra = (kind !== 'isl' || _noGuest) ? '' :
     '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,0.25);">' +
     '🏝 荒島求生另外要注意：訪客建造的無人島<b style="color:#ffd166">只能在這台裝置玩</b>，' +
     '<b style="color:#ffd166">永遠不會變成你自己的</b>（不會併入任何帳號），也<b style="color:#ffd166">無法加好友互訪</b>。' +
@@ -3536,7 +3669,7 @@ window._lxpsEntryConfirm = function(kind, a){
       ? '<button onclick="_lxpsEntryConfirmGo()" style="font-size:22px;padding:12px 22px;border-radius:14px;border:2px solid #7bed9f;background:#2e8b57;color:#fff;font-weight:700;cursor:pointer;">▶ 用這個帳號進入</button>' +
         '<button onclick="_lxpsEntryConfirmClose()" style="font-size:22px;padding:12px 22px;border-radius:14px;border:2px solid rgba(255,255,255,0.4);background:transparent;color:#fff;font-weight:700;cursor:pointer;">取消</button>'
       : '<button onclick="_lxpsEntryConfirmLogin()" style="font-size:22px;padding:12px 22px;border-radius:14px;border:2px solid #ffd166;background:#8a6d1e;color:#fff;font-weight:700;cursor:pointer;">🔑 先登入帳號</button>' +
-        '<button onclick="_lxpsEntryConfirmGo()" style="font-size:22px;padding:12px 22px;border-radius:14px;border:2px solid #7bed9f;background:#2e8b57;color:#fff;font-weight:700;cursor:pointer;">👤 用訪客身分直接玩</button>' +
+        (_noGuest ? '' : '<button onclick="_lxpsEntryConfirmGo()" style="font-size:22px;padding:12px 22px;border-radius:14px;border:2px solid #7bed9f;background:#2e8b57;color:#fff;font-weight:700;cursor:pointer;">👤 用訪客身分直接玩</button>') +
         '<button onclick="_lxpsEntryConfirmClose()" style="font-size:22px;padding:12px 22px;border-radius:14px;border:2px solid rgba(255,255,255,0.4);background:transparent;color:#fff;font-weight:700;cursor:pointer;">取消</button>';
   }
   m.style.display = 'flex';
@@ -3598,12 +3731,13 @@ window._lxpsGoPendingEntry = function(kind){
   if(!kind) return false;
   var def = window._LXPS_ENTRY_DEF && window._LXPS_ENTRY_DEF[kind];
   if(!def) return false;
-  /* 荒島 GM 閘門再守一次(登入前已過一次，但登入的帳號可能不是管理員而開關又是 GM 限定) */
-  if(kind === 'isl' && typeof window._lxpsIslandLocked === 'function' && window._lxpsIslandLocked()){
+  /* GM 開關再守一次(登入前已過一次，但登入的帳號可能不是管理員而開關又是 GM 限定)。
+     'login'＝登入剛完成、旗標還沒全部就緒,帳號其實已經在了 ⇒ 照常放行 */
+  var _pg = (kind === 'isl' || kind === 'mg') ? window._lxpsGateOf(kind) : 'ok';
+  if(_pg === 'login' && (window._gUserId || (window._fbAuth && window._fbAuth.currentUser))) _pg = 'ok';
+  if(_pg !== 'ok'){
     try{ window._lxpsClearPendingEntry(); }catch(_){}   /* ★ v5.227.0 這是明確的「不去了」⇒ 清旗標,否則開機補救會一直重試 */
-    try{ window._lxpsSyncIslandBtnState(); }catch(_){}
-    var _s = document.getElementById('island-soon-modal');
-    if(_s){ _s.style.display = 'flex'; }
+    try{ window._lxpsEntryConfirm(kind, document.getElementById(def.btnId)); }catch(_){}   /* 未開放/還沒確認到 ⇒ 由入口流程顯示說明或再問一次 */
     return false;
   }
   /* ★ v5.317.0 搶答擂台:同頁覆蓋層 ⇒ 清旗標後直接打開,不換頁 */
@@ -3661,6 +3795,10 @@ window._lxpsEntryConfirmLogin = function(){
 };
 window._lxpsEntryConfirmGo = function(){
   _lxpsEntryConfirmClose();
+  /* 視窗開著的期間老師改了開關 ⇒ 按下去這一刻再看一次 */
+  if((window._lxpsEntryKind === 'isl' || window._lxpsEntryKind === 'mg') && window._lxpsGateOf(window._lxpsEntryKind) !== 'ok'){
+    window._lxpsEntryConfirm(window._lxpsEntryKind, document.getElementById(window._LXPS_ENTRY_DEF[window._lxpsEntryKind].btnId)); return;
+  }
   try{ if(typeof window._lxpsMarkAppHandoff==='function') window._lxpsMarkAppHandoff(); }catch(_){}
   var def = window._LXPS_ENTRY_DEF[window._lxpsEntryKind] || window._LXPS_ENTRY_DEF.mg;
   var a = document.getElementById(def.btnId);
