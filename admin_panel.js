@@ -471,6 +471,7 @@ function _admFestSwHtml(k, v, opts){
 function _admFestPick(d){   /* 表單 ⇒ 設定物件(先收畫面上的文字欄位) */
   var c = _admFest.c, g = function(i){ var e = document.getElementById(i); return e ? e.value : ''; };
   var s = g('_adm-fest-start'), e = g('_adm-fest-end'); if(s) c.start = s; if(e) c.end = e;
+  var od = document.getElementById('_adm-fest-od'); if(od) c.stage.openDate = od.value;
   for(var i = 0; i < window._lxpsFest.cells; i++){
     if(!document.getElementById('_adm-fest-i' + i + '_0')) break;
     var its = [];
@@ -486,7 +487,10 @@ function _admFestClean(c){   /* 存進雲端的樣子(只留會用到的欄位;�
 function _admFestStr(o){ return JSON.stringify(o, function(k, v){ return (v && typeof v === 'object' && !Array.isArray(v)) ? Object.keys(v).sort().reduce(function(a, x){ a[x] = v[x]; return a; }, {}) : v; }); }
 function _adminFestSet(k, v){
   _admFestPick(); var c = _admFest.c, b = v === 'true' ? true : (v === 'false' ? false : v), m = /^st(\d+)$/.exec(k);
-  if(m) c.stage.st[+m[1]] = b; else if(k === 'stageOn') c.stage.on = b; else if(k === 'openAll') c.stage.openAll = b; else c[k] = b;
+  if(m) c.stage.st[+m[1]] = b; else if(k === 'stageOn'){
+    if(b === true && !window._lxpsFest.heroReady(_admFest.id)){ _adminFestMsg('聖誕快遞員還沒開放（圖還沒齊），現在不能對學生打開關卡。GM 可以照常試玩。', false); return; }
+    c.stage.on = b;
+  } else if(k === 'openAll') c.stage.openAll = b; else c[k] = b;
   _adminFestRender();
 }
 function _adminFestMsg(t, ok){ var e = document.getElementById('_adm-fest-msg'); if(e){ e.textContent = t || ''; e.style.color = ok === true ? '#a8ffc0' : (ok === false ? '#ff9a9a' : '#ffe08a'); } }
@@ -505,7 +509,7 @@ function _adminFestRender(){
   h += row('首頁封面', _admFestSwHtml('cover', c.cover, yn)) + row('首頁音樂', _admFestSwHtml('bgm', c.bgm, yn));
   h += '<hr style="border:none;border-top:2px dashed rgba(255,214,130,.35);margin:16px 0;"><div style="font-size:20px;font-weight:900;color:#ffd97a;">每日登入禮</div>';
   h += row('登入禮開關', _admFestSwHtml('login', c.login, yn), '關掉只停登入禮，封面、音樂、關卡不受影響');
-  h += row('計算方式', _admFestSwHtml('mode', c.mode, [['streak','連續登入'],['total','累計登入']]), '連續＝漏一天從第 1 天重新算，領過的格子不會再發');
+  h += row('計算方式', _admFestSwHtml('mode', c.mode, [['total','累積登入'],['streak','連續登入']]), '累積＝漏一天不重算；連續＝漏一天從第 1 天重新算，領過的格子不會再發');
   h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;">';
   for(var i = 0; i < F.cells; i++){
     var its = c.rewards[i].items, line = '';
@@ -522,8 +526,12 @@ function _adminFestRender(){
   if(info.stageCount){
     h += '<hr style="border:none;border-top:2px dashed rgba(255,214,130,.35);margin:16px 0;"><div style="font-size:20px;font-weight:900;color:#ffd97a;">活動專屬關卡</div>';
     h += row('關卡總開關', _admFestSwHtml('stageOn', c.stage.on, yn), '關著時學生看不到關卡；GM 仍可以試玩');
+    var last = F.stageLastDay(_admFest.id, _admFestClean(c)), lastT = (+last.slice(5, 7)) + '/' + (+last.slice(8)), late = (c.stage.openDate || F.today()) > last;
+    if(!F.heroReady(_admFest.id)) h += '<div style="font-size:18px;line-height:1.6;color:#ffb04a;font-weight:800;">現在不能對學生打開：聖誕快遞員英雄還沒開放（圖齊了才開）。GM 試玩不受影響。</div>';
+    h += '<div style="font-size:18px;line-height:1.6;font-weight:800;color:' + (late ? '#ff9a9a' : '#ffe08a') + ';">一天開一關，最晚 ' + lastT + ' 要打開，' + info.stageCount + ' 關才來得及全部開完。' + (late ? '目前的日期太晚，後面的關卡會來不及開。' : '') + '</div>';
+    h += row('第 1 關起算日', '<input id="_adm-fest-od" type="date" value="' + _admEsc(c.stage.openDate) + '" onchange="_admFestPick();_adminFestRender()" style="' + inp + '">', c.stage.openDate ? '關掉再開不會重設，要改請直接改日期' : '第一次打開並儲存時，自動填入當天');
     h += row('全部提前開放', _admFestSwHtml('openAll', c.stage.openAll, yn), '開＝「自動」的關卡不看日期全部開放');
-    for(var k = 1; k <= info.stageCount; k++) h += row('第 ' + k + ' 關', _admFestSwHtml('st' + k, c.stage.st[k], tri), '自動＝活動第 ' + k + ' 天起開放');
+    for(var k = 1; k <= info.stageCount; k++) h += row('第 ' + k + ' 關', _admFestSwHtml('st' + k, c.stage.st[k], tri), '自動＝打開後第 ' + k + ' 天開放');
   }
   h += '<div style="position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;background:linear-gradient(0deg,#22121a 70%,rgba(34,18,26,0));">'
     + '<button type="button" onclick="_adminFestSave()" style="' + bt + 'border:none;background:linear-gradient(135deg,#ffd97a,#f0a02c);color:#3a1a00;">儲存設定</button>'
@@ -544,6 +552,8 @@ async function _adminFestLoad(){
   if(!r || r.error){ box.innerHTML = '<div style="font-size:18px;color:#ff9a9a;">雲端設定讀取失敗，為了避免蓋掉原本的設定，先不顯示表單。</div><button type="button" onclick="_adminFestLoad()" style="margin-top:10px;min-height:52px;padding:8px 22px;font-size:22px;font-weight:900;border-radius:12px;cursor:pointer;">再讀一次</button>'; return; }
   window._lxpsFest.setCloud(r.data);
   _admFest.c = window._lxpsFest.clean(_admFest.id, r.data[_admFest.id]); _admFest.saved = _admFestStr(_admFestClean(_admFest.c));
+  /* 去年留下來的起算日 ⇒ 表單先回到「關、還沒選日期」,今年要重新打開 */
+  if(_admFest.c.stage.openDate && !window._lxpsFest._t.openDateOk(_admFest.c)){ _admFest.c.stage.openDate = ''; _admFest.c.stage.on = false; }
   _adminFestRender();
 }
 function _adminFestDefault(){ _admFest.c = window._lxpsFest.defaults(_admFest.id); _adminFestRender(); _adminFestMsg('已填回預設值，按「儲存設定」才會生效。'); }
@@ -555,8 +565,11 @@ async function _adminFestSave(){
   var max = {}; F.items.forEach(function(x){ max[x.id] = x; });
   raw.rewards.forEach(function(r, i){ r.items.forEach(function(x){ if(x.n > max[x.id].max) bad.push('第 ' + (i + 1) + ' 天的' + max[x.id].name + '最多 ' + max[x.id].max); }); });
   if(bad.length){ _adminFestMsg(bad.join('；') + '。', false); return; }
+  if(raw.stage.on && !F.heroReady(_admFest.id)){ _adminFestMsg('聖誕快遞員還沒開放，關卡總開關請先關著再儲存。', false); return; }
+  if(raw.stage.on && !raw.stage.openDate){ try{ await window._lxpsSyncServerTime(true); }catch(_){} raw.stage.openDate = F.today(); }
+  if(raw.stage.on && !F._t.openDateOk(raw)){ _adminFestMsg('第 1 關起算日不在這次活動的期間附近，請重新選日期。', false); return; }
   var o = _admFestClean(raw), st = { auto:'自動', on:'強制開', off:'關閉' };
-  var ok = await window._lxpsConfirm('儲存節慶活動設定？全校會在幾秒內套用。\n\n活動：' + st[o.on] + '（' + o.start + '～' + o.end + '）\n登入禮：' + (o.login ? '開' : '關') + '，' + (o.mode === 'total' ? '累計登入' : '連續登入') + '\n關卡總開關：' + (o.stage.on ? '開' : '關'));
+  var ok = await window._lxpsConfirm('儲存節慶活動設定？全校會在幾秒內套用。\n\n活動：' + st[o.on] + '（' + o.start + '～' + o.end + '）\n登入禮：' + (o.login ? '開' : '關') + '，' + (o.mode === 'total' ? '累積登入' : '連續登入') + '\n關卡總開關：' + (o.stage.on ? '開（第 1 關 ' + o.stage.openDate + ' 起，一天一關）' : '關'));
   if(!ok) return;
   _adminFestMsg('儲存中…');
   try{
@@ -581,11 +594,11 @@ async function _adminFestStu(uid){
     var sea = F.season(_admFest.id), d = await window._fbAdminFestStudent(uid, sea); if(!d){ out.textContent = '這個帳號沒有雲端存檔。'; return; }
     var c = F.cfg(_admFest.id), rg = F.range(_admFest.id), days = Object.keys(d.days).sort(), pg = F.progress(d.days, c.mode, rg.t), nm = {}; F.items.forEach(function(x){ nm[x.id] = x.name; });
     var cells = Object.keys(d.got).map(Number).sort(function(a, b){ return a - b; });
-    out.innerHTML = '季號 ' + _admEsc(sea) + '　目前' + (c.mode === 'total' ? '累計' : '連續') + '第 <b style="color:#ffe08a;">' + pg.cur + '</b> 天，最高走到第 ' + pg.best + ' 格<br>簽到日（' + days.length + ' 天）：' + (days.map(function(x){ return (+x.slice(4, 6)) + '/' + (+x.slice(6)); }).join('、') || '沒有')
+    out.innerHTML = '季號 ' + _admEsc(sea) + '　目前' + (c.mode === 'total' ? '累積' : '連續') + '第 <b style="color:#ffe08a;">' + pg.cur + '</b> 天，最高走到第 ' + pg.best + ' 格<br>簽到日（' + days.length + ' 天）：' + (days.map(function(x){ return (+x.slice(4, 6)) + '/' + (+x.slice(6)); }).join('、') || '沒有')
       + '<br>已領的格子：' + (cells.map(function(n){ var at = +d.at[n]; return '第 ' + n + ' 天' + (c.rewards[n - 1] ? '（' + c.rewards[n - 1].items.map(function(x){ return _admEsc(nm[x.id] || x.id) + '×' + x.n; }).join('、') + '）' : '') + (at > 1e12 ? ' ' + new Date(at).toLocaleString('zh-TW') : ''); }).join('<br>') || '沒有');
   }catch(e){ out.textContent = '查詢失敗：' + (e && e.message || e); }
 }
-try{ Object.assign(window, { _adminFestSet:_adminFestSet, _adminFestLoad:_adminFestLoad, _adminFestSave:_adminFestSave, _adminFestDefault:_adminFestDefault, _adminFestPreview:_adminFestPreview, _adminFestStu:_adminFestStu }); }catch(_){}
+try{ Object.assign(window, { _admFestPick:_admFestPick, _adminFestRender:_adminFestRender, _adminFestSet:_adminFestSet, _adminFestLoad:_adminFestLoad, _adminFestSave:_adminFestSave, _adminFestDefault:_adminFestDefault, _adminFestPreview:_adminFestPreview, _adminFestStu:_adminFestStu }); }catch(_){}
 async function _adminReviewBoostQuery(){
   var el = document.getElementById('_admin-reviewboost-status');
   if(el) el.innerHTML = '⏳ 查詢中…';

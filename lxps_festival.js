@@ -1,7 +1,7 @@
 /* ★ 節慶活動引擎(老師 2026-12-24「設計聖誕節活動…GM選單新增 節慶活動…以後會有不同節日內容陸續開放,每年循環」)
    ・以後加新節日:只要在下面 FESTS 加一筆(id、名稱、起訖 MM-DD 可跨年、封面、音樂、17 格每日獎勵),GM 卡片與簽到視窗會自動長出來。
-   ・雲端設定 gameConfig/festival = { xmas:{ on:'auto'|'on'|'off', login:true, start:'12-25', end:'01-10', mode:'streak'|'total',
-       cover:true, bgm:true, stage:{ on:false, openAll:false, st:{1:'auto',…,5:'auto'} }, rewards:[{items:[{id,n}]}×17] } }
+   ・雲端設定 gameConfig/festival = { xmas:{ on:'auto'|'on'|'off', login:true, start:'12-25', end:'01-10', mode:'total'(累積,預設)|'streak'(連續),
+       cover:true, bgm:true, stage:{ on:false, openDate:'YYYY-MM-DD', openAll:false, st:{1:'auto',…,5:'auto'} }, rewards:[{items:[{id,n}]}×17] } }
      (GM 寫、登入可讀;沿用既有 gameConfig 規則)。讀不到(訪客/沒網路)⇒ 封面與音樂用這台上次讀到的設定或程式預設;獎勵一定要當場讀到雲端才發。
    ・天數:伺服器時間、台灣日期 0:00 換日(日曆日,不是遊戲的 8:00)。
    ・登記:每天簽到 = players/{uid}._evtClaims.festDay.<季號>_<YYYYMMDD>;每格獎勵 = _onceClaims.festRw_<季號>_d<格>(一輩子一次)。
@@ -42,10 +42,10 @@
   /* ── 節慶表(加新節日＝加一筆) ── */
   var FESTS = [
     { id:'xmas', name:'聖誕節活動', title:'聖誕節每日登入', icon:'🎄', src:'聖誕節每日登入',
-      start:'12-25', end:'01-10', mode:'streak', cover:true, bgm:true,
+      start:'12-25', end:'01-10', mode:'total', cover:true, bgm:true,
       coverFile:'fest/xmas/cover.webp', bgmFile:'fest/xmas/bgm_menu.mp3', loginBg:'fest/xmas/login_bg.webp',
       theme:{ a:'#7d1420', b:'#4a0c18', c:'#0f4a33', gold:'#ffd97a' },
-      stageCount:5,
+      stageCount:5, heroFlag:'_LXPS_XMAS_HERO_ON',
       rewards:[
         R('skill_upgrade_book', 3), R('coins', 2000), R('summon_crystal', 10), R('hero_exp_book_premium', 2), R('gear_reroll_agent', 5),
         R('gear_grind_agent', 5), R('summon_ticket_ssr_pick', 1), R('treasure_exp_scroll', 5), R('burst_upgrade_fruit', 1), R('summon_ticket_xmas_courier', 1),
@@ -78,6 +78,8 @@
     var d = new Date(Date.UTC(2028, +m[1] - 1, +m[2]));                                         // 2028 是閏年,2/29 也收
     return d.getUTCMonth() === +m[1] - 1 && d.getUTCDate() === +m[2];
   }
+  function ymdOk(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return !!m && new Date(ymdIdx(s.replace(/-/g, '')) * DAY).toISOString().slice(0, 10) === s; }
+  function today(){ return new Date(dayIdx(nowMs()) * DAY).toISOString().slice(0, 10); }           // 台灣今天 YYYY-MM-DD
   function mdIdx(y, md){ return Math.round(Date.UTC(y, +md.slice(0, 2) - 1, +md.slice(3, 5)) / DAY); }
   /* 這一刻屬於哪一季:在期間內就是那一季;不在期間內取最近的一季(給 GM 強制開與活動後補領用) */
   function range(c, ms){
@@ -110,8 +112,9 @@
       start: mdOk(o.start) ? o.start : f.start, end: mdOk(o.end) ? o.end : f.end,
       mode: (o.mode === 'total' || o.mode === 'streak') ? o.mode : f.mode,
       cover: typeof o.cover === 'boolean' ? o.cover : f.cover, bgm: typeof o.bgm === 'boolean' ? o.bgm : f.bgm,
-      stage: { on:false, openAll:false, st:{} }, rewards:[] };
+      stage: { on:false, openDate:'', openAll:false, st:{} }, rewards:[] };
     var st = (o.stage && typeof o.stage === 'object') ? o.stage : {}, ss = (st.st && typeof st.st === 'object') ? st.st : {};
+    c.stage.openDate = ymdOk(st.openDate) ? st.openDate : '';
     c.stage.on = st.on === true; c.stage.openAll = st.openAll === true;
     for(var i = 1; i <= (f.stageCount || 0); i++) c.stage.st[i] = sw(ss[i]);
     for(var d = 0; d < CELLS; d++){
@@ -125,12 +128,20 @@
   function active(id){ var c = cfg(id); return !!c && activeC(c); }
   function season(id){ var c = cfg(id); return c ? id + range(c, nowMs()).y : ''; }
   function dayNo(id){ var c = cfg(id); if(!c) return 0; var r = range(c, nowMs()); return Math.max(1, r.t - r.s + 1); }
+  /* 起算日是不是這一季的(去年留下來的日期不算,老師今年要重新打開) */
+  function openDateOk(c){ return ymdOk(c.stage.openDate) && range(c, ymdIdx(c.stage.openDate.replace(/-/g, '')) * DAY).y === range(c, nowMs()).y; }
+  /* 關卡第幾天:老師打開關卡總開關那天=1;0 以下=還沒到或沒有起算日 */
+  function stageDay(id){ var c = cfg(id); return c && openDateOk(c) ? dayIdx(nowMs()) - ymdIdx(c.stage.openDate.replace(/-/g, '')) + 1 : 0; }
+  /* 英雄圖齊了活動才開(老師 12-24):快遞員還沒開放 ⇒ 關卡一律不對學生開 */
+  function heroReady(id){ var f = F(id); return !!f && (!f.heroFlag || W[f.heroFlag] === true); }
   /* 活動專屬關卡第 n 關「開關與日期」開了沒(不含上一關通關條件);GM 試玩由關卡程式自己放行 */
   function stageOpen(id, n){
-    var c = cfg(id); if(!c || !c.stage.on || !activeC(c)) return false;
+    var c = cfg(id); if(!c || !c.stage.on || !activeC(c) || !heroReady(id) || !openDateOk(c)) return false;
     var v = c.stage.st[n]; if(!v || v === 'off') return false;
-    return v === 'on' || c.stage.openAll || dayNo(id) >= n;
+    return v === 'on' || c.stage.openAll || stageDay(id) >= n;
   }
+  /* 最晚哪天打開,才來得及一天一關開完(YYYY-MM-DD) */
+  function stageLastDay(id, o){ var f = F(id), c = o ? merge(f, o) : cfg(id); return new Date((range(c, nowMs()).e - (f.stageCount || 1) + 1) * DAY).toISOString().slice(0, 10); }
   function setCloud(d){
     S.cloud = (d && typeof d === 'object') ? d : {}; S.cloudAt = Date.now();
     lsSet(CK, JSON.stringify(S.cloud));
@@ -373,7 +384,7 @@
     o.innerHTML = '<div class="fc" role="dialog" aria-label="' + esc(f.title) + '">'
       + '<button type="button" class="fx" aria-label="關閉">✕</button>'
       + '<div class="fh"><div class="ft">' + esc(f.title) + '</div><div class="fs">' + idxMD(r.s) + '～' + idxMD(r.e) + '　'
-      + (c.mode === 'total' ? '累計登入越多天，領越多禮物' : '連續登入越多天，禮物越豐富') + '</div></div>'
+      + (c.mode === 'total' ? '累積登入越多天，領越多禮物，漏一天也沒關係' : '連續登入越多天，禮物越豐富') + '</div></div>'
       + '<div class="fb"><div class="fg">' + h + '</div></div>'
       + '<div class="ff"><div class="fm">' + esc(v.msg || '') + (v.sub ? '<small>' + esc(v.sub) + '</small>' : '') + '</div>'
       + '<button type="button" class="fo">' + (v.retry ? '再試一次' : '確定') + '</button></div></div>';
@@ -396,7 +407,7 @@
       return show(id, { cur:st.cur || 0, got:st.got || {}, pend:{}, msg: ERR[out.err] || ERR.net, sub: out.err === 'closed' ? '' : '什麼都沒有扣，按「再試一次」就好。', retry: out.err !== 'closed' && out.err !== 'switched' });
     }
     var news = {}, all = []; out.got.forEach(function(x){ news[x.d] = 1; all = all.concat(x.items); });
-    var msg, sub = '', head = c.mode === 'total' ? '累計登入第 ' : '連續登入第 ';
+    var msg, sub = '', head = c.mode === 'total' ? '累積登入第 ' : '連續登入第 ';
     if(out.late) msg = all.length ? '補領成功！獲得 ' + itemText(all) : '活動已經結束，謝謝你的參與！';
     else if(all.length) msg = head + out.cur + ' 天！獲得 ' + itemText(all);
     else if(out.newDay) msg = head + out.cur + ' 天，今天打勾成功！';
@@ -405,7 +416,7 @@
     else if(!out.late && out.cur < CELLS){
       var nx = 0; for(var d = out.cur + 1; d <= CELLS; d++) if(!out.gotMap[d]){ nx = d; break; }
       sub = (nx ? '再登入 ' + (nx - out.cur) + ' 天可以領：' + itemText(c.rewards[nx - 1].items) + '。' : '')
-          + (c.mode === 'streak' ? '漏一天會從第 1 天重算，領過的禮物都還在。' : '');
+          + (c.mode === 'streak' ? '漏一天會從第 1 天重算，領過的禮物都還在。' : '漏一天也不會重算。');
     }
     if(all.length) sfx('sfx-coin', 0.8);
     return show(id, { cfg:c, cur:out.cur, got:out.gotMap, pend:out.pend, news:news, msg:msg, sub:sub });
@@ -416,7 +427,7 @@
     var c = opt.cfg ? merge(f, opt.cfg) : cfg(id), day = Math.max(1, Math.min(CELLS, opt.day || 3)), got = {};
     for(var i = 1; i <= day; i++) got[i] = 1;
     var nw = {}; nw[day] = 1;
-    var o = show(id, { cfg:c, cur:day, got:got, pend:{}, news:nw, msg:'連續登入第 ' + day + ' 天！獲得 ' + itemText(c.rewards[day - 1].items), sub:'GM 預覽：只看畫面，不會簽到，也不會發獎。' });
+    var o = show(id, { cfg:c, cur:day, got:got, pend:{}, news:nw, msg:(c.mode === 'total' ? '累積' : '連續') + '登入第 ' + day + ' 天！獲得 ' + itemText(c.rewards[day - 1].items), sub:'GM 預覽：只看畫面，不會簽到，也不會發獎。' });
     if(o) o.style.zIndex = '2147483600';                       // 要蓋在 GM 後台上面
     return o;
   }
@@ -518,11 +529,11 @@
   W._lxpsFest = {
     list: function(){ return FESTS.map(function(f){ return { id:f.id, name:f.name, icon:f.icon, stageCount:f.stageCount || 0 }; }); },
     items: ITEMS.map(function(x){ return { id:x.id, name:x.name, max:x.max }; }), cells: CELLS,
-    active:active, season:season, dayNo:dayNo, cfg:cfg, stageOpen:stageOpen, canGrant:canGrant, grant:grant,
+    active:active, season:season, dayNo:dayNo, cfg:cfg, stageOpen:stageOpen, stageDay:stageDay, stageLastDay:stageLastDay, heroReady:heroReady, today:today, canGrant:canGrant, grant:grant,
     defaults: function(id){ var f = F(id); return f ? merge(f, null) : null; },
     clean: function(id, o){ var f = F(id); return f ? merge(f, o) : null; },
     range: function(id, ms){ var c = cfg(id); return c ? range(c, ms || nowMs()) : null; },
     progress: progress, preview: preview, open: openBy, close: close, setCloud: setCloud,
-    _t: { S:S, checkin:checkin, range:range, merge:merge, mdOk:mdOk, idxYmd:idxYmd, tick:tick, showResult:showResult, idle:idle }
+    _t: { S:S, checkin:checkin, range:range, merge:merge, mdOk:mdOk, ymdOk:ymdOk, openDateOk:function(o){ return openDateOk(merge(F(o.id), o)); }, idxYmd:idxYmd, tick:tick, showResult:showResult, idle:idle }
   };
 })();
