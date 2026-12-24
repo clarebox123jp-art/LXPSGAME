@@ -434,7 +434,8 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if(S.trial) return;
     var u = uid(), p = prog();
     if(!u){ try{ localStorage.setItem(gk(), JSON.stringify(p)); }catch(_){} return; }
-    if(typeof W._fbFestStageWrite === 'function') await W._fbFestStageWrite(u, season(), JSON.parse(JSON.stringify(p)));
+    var ok = false; try{ if(typeof W._fbFestStageWrite === 'function') ok = (await W._fbFestStageWrite(u, season(), JSON.parse(JSON.stringify(p)))) !== false; }catch(_){}
+    (S.dirty = S.dirty || {})[u] = !ok;                         // 沒寫上去 ⇒ 下次補領前先重寫
   }
   function better(a, b){ return !b || a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] < b[2]))); }
   function cleared(n){ return !!prog().c[n]; }
@@ -460,6 +461,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if(uid() !== u) return { err:reason('switched') };
     if(ok !== true) return { err:reason('save') };
     var r = await W._lxpsClaim(name, key);
+    if(uid() !== u && r && r.ok === true) ((S.iou = S.iou || {})[u] = S.iou[u] || []).push(its);     // 剛登記好就換帳號:這個人在同一頁再登入時補發(只記在記憶體)
     if(uid() !== u) return { err:reason('switched') };
     if(r && r.already) return { already:true };
     if(!r || r.ok !== true) return { err:reason('net') };
@@ -497,24 +499,37 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     return { already:true };
   }
   /* 有獎勵還沒領到 ⇒ 在這台記一筆「下次登入再試」(只是提醒去問雲端;領不領得到一律看雲端進度與登記,活動剛結束也能補) */
-  function pend(on){ try{ var k = 'lxps_festst_pend_' + uid(); if(on) localStorage.setItem(k, season()); else localStorage.removeItem(k); }catch(_){} }
-  var _late = '';
+  function pendKey(u){ return 'lxps_festst_pend_' + u; }
+  function pend(on){ try{ if(!uid()) return; if(on) localStorage.setItem(pendKey(uid()), season()); else localStorage.removeItem(pendKey(uid())); }catch(_){} }
+  function all5(){ return [1,2,3,4,5].every(cleared); }
+  function owed(){ var c = cloud(), p = prog(); return !c || !!(S.iou && S.iou[uid()]) || [1,2,3,4,5].some(function(k){ return (cleared(k) && !c.got[k]) || ((p.h || {})[k] && !c.hard[k]); }) || (all5() && !c.all); }
+  var _late = { u:'', at:0, n:0 };                              // 登入後問一次;沒連上就每分鐘再試,最多 5 次
   async function lateCheck(){
-    var u = uid(); if(!u || _late === u || S.ov || S.B || isGM() || W._progressLoaded !== true || !season()) return;
-    _late = u; try{ if(localStorage.getItem('lxps_festst_pend_' + u) !== season()) return; }catch(_){ return; }
-    S.trial = false; if(await loadProg() && uid() === u) catchUp();
+    var u = uid(); if(!u){ _late.u = ''; return; }
+    if(_late.u !== u) _late = { u:u, at:0, n:0 };
+    if(_late.n >= 5 || Date.now() < _late.at || _busy || S.ov || S.B || isGM() || W._progressLoaded !== true || !season()) return;
+    _late.n++; _late.at = Date.now() + 60000;
+    try{ if(localStorage.getItem(pendKey(u)) !== season()) return; }catch(_){ return; }
+    S.trial = false; if(await loadProg() && uid() === u && !S.ov) await catchUp();
   }
   /* 打開地圖時,把「已通關但還沒登記到」的補上(看雲端進度與雲端記號,不看本機) */
   async function catchUp(){
     if(_busy || S.trial || !uid() || !cloud()) return; _busy = true;
-    try{ var got = [], c = cloud();
-      for(var n = 1; n <= 5; n++) if(cleared(n) && !c.got[n]){ var r = await claimFirst(n); if(r.ok) got = got.concat(STAGES[n - 1].rw); else if(r.err) break; }
-      for(var m = 1; m <= 5; m++) if((prog().h || {})[m] && !c.hard[m]){ var r2 = await claimHard(m); if(r2.ok) got = got.concat(HARD_RW); else if(r2.err) break; }
-      if(prog().e){ var a = await claimAll(); if(a.ok) got = got.concat(ALL_ITEM); }
-      if(got.length){ if(S.ov) dialog('補領獎勵', itemsHtml(got), ['收下']); else toast('補領聖誕關卡獎勵：' + got.map(function(x){ return ITEM_NAME[x[0]] + ' ×' + x[1]; }).join('、'), '#9fffc0', 5000); }
-      var left = [1,2,3,4,5].some(function(k){ return (cleared(k) && !c.got[k]) || ((prog().h || {})[k] && !c.hard[k]); }) || (prog().e && !c.all);
-      pend(left);
+    var u = uid(), got = [];
+    try{ var c = cloud(), p = prog(), sw0 = function(){ return uid() !== u; };                // 途中換帳號 ⇒ 立刻停,不碰新帳號的東西
+      if(S.dirty && S.dirty[u]) await saveProg();
+      var io = S.iou && S.iou[u];
+      if(io && io.length && await gameCloudSave() === true && !sw0()){
+        delete S.iou[u]; io.forEach(function(its){ F().grant(u, its, SRC); its.forEach(function(x){ got.push([x.id, x.n]); }); });
+        try{ if(typeof W._lxpsSaveNow === 'function') await W._lxpsSaveNow(12000); else await gameCloudSave(); }catch(_){}
+      }
+      for(var n = 1; n <= 5 && !sw0(); n++) if(p.c[n] && !c.got[n]){ var r = await claimFirst(n); if(r.ok) got = got.concat(STAGES[n - 1].rw); else if(r.err) break; }
+      for(var m = 1; m <= 5 && !sw0(); m++) if((p.h || {})[m] && !c.hard[m]){ var r2 = await claimHard(m); if(r2.ok) got = got.concat(HARD_RW); else if(r2.err) break; }
+      if(!sw0() && all5()){ var a = await claimAll(); if(a.ok) got = got.concat(ALL_ITEM); }            // 五關都通關就該有召喚卷(結局看到一半關掉遊戲也補得到)
+      if(!sw0()) pend(owed());
     }finally{ _busy = false; }
+    if(uid() !== u || !got.length) return;
+    if(S.ov) await dialog('補領獎勵', itemsHtml(got), ['收下']); else toast('補領聖誕關卡獎勵：' + got.map(function(x){ return ITEM_NAME[x[0]] + ' ×' + x[1]; }).join('、'), '#9fffc0', 5000);
   }
 
   /* ═════════ 九、畫面底 ═════════ */
@@ -568,6 +583,11 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       O + '.coach{position:absolute;z-index:20;left:50%;bottom:14px;transform:translateX(-50%);width:min(92%,760px);padding:8px 18px;font-weight:800;text-align:center;border-color:#2f9b68}', '.fxs-gh{position:fixed!important;z-index:9999;pointer-events:none;margin:0!important;opacity:.92;transform:scale(1.05)}',
       'body.fxs-on #log-toggle-btn,body.fxs-on #adv-battle-help-fab{display:none!important}',
       '#fxs-enter-btn{width:100%;min-height:74px;margin-top:8px;margin-bottom:8px;padding:8px 14px;border:4px solid #ffe6a6;border-radius:16px;background:linear-gradient(135deg,#c42a3e,#7d1420 55%,#17633f);color:#fff;font-family:inherit;font-size:30px;font-weight:900;letter-spacing:2px;cursor:pointer;text-shadow:0 2px 3px #000,0 0 10px rgba(0,0,0,.6);box-shadow:0 4px 18px rgba(196,42,62,.55);background-size:cover;background-position:center;line-height:1.25}', '#fxs-enter-btn.art{border:0;box-shadow:none;background-color:transparent;background-size:100% 100%;padding:14px 5% 14px 33%;min-height:112px;font-size:clamp(24px,2.5vw,32px)}', '#fxs-enter-btn small{font-size:20px;color:#ffe9ad;letter-spacing:0;margin-left:8px;white-space:nowrap}',
+      /* 新版冒險首頁(#advB):放在看得到的「開始整隊」正下方;入口出現時「開始整隊」縮一點往上讓位,活動沒開 ⇒ 版面完全不變 */
+      '#advB.fxs-has .advB-go{transform:scale(calc(var(--k) * .78));bottom:calc(var(--rowB) + var(--rowH) + 14px + 124px * var(--k))}',
+      '#advB #fxs-enter-btn{position:absolute;right:41px;bottom:calc(var(--rowB) + var(--rowH) + 14px);width:374px;height:112px;min-height:0;margin:0;box-sizing:border-box;padding:6px 16px 6px 132px;font-size:35px;line-height:1.12;letter-spacing:1px;transform-origin:100% 100%;transform:scale(var(--k));pointer-events:auto;touch-action:manipulation;white-space:nowrap}',
+      '#advB #fxs-enter-btn small{position:absolute;left:4px;top:-8px;margin:0;padding:2px 12px;border-radius:12px;background:#ffd970;color:#4a2100;text-shadow:none;font-size:27px;line-height:1.15}', 'body.gc-short #advB #fxs-enter-btn{font-size:46px;line-height:1.05;letter-spacing:0;padding:4px 10px 4px 128px}',
+      'body.gc-tall #adventure-overlay.advB.advB-pn #advB #fxs-enter-btn,#adventure-overlay.advB.advB-pn-ms #advB #fxs-enter-btn{display:none!important}',
       '@media (max-height:480px){' + P + '{font-size:18px;line-height:1.28}' + O + '.top h1{font-size:22px}' + O + '.gd{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,1fr)}' + O + '.det{grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr)}' + O + '.gc b{letter-spacing:-.05em}' + O + '.b{min-height:44px;padding:3px 14px;font-size:22px}' + O + '.sb .b{font-size:20px;min-height:42px;padding:2px 4px}' + O + '.kp{width:60px}' + O + '.q{font-size:18px;min-height:38px;padding:1px 10px}' + O + '.qs{padding:4px;gap:4px}' + O + '.chip{min-height:40px;font-size:19px;padding:2px 12px}' + O + '.slot{min-height:40px;font-size:19px;padding:1px 10px}' + O + '.wk{gap:6px;padding:6px 12px}' + O + '.fl .t{display:none}' + O + '.sc .tx{padding:2px 16px 3px 22px}' + O + '.sc u{display:none}' + O + '.opt button{min-height:46px;font-size:19px}' + O + '.dl{padding:4px}' + O + '.db{padding:8px 18px;width:min(100%,820px)}}'
     ].join('\n');
     document.head.appendChild(st);
@@ -642,6 +662,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
 
   /* ═════════ 十、地圖 ═════════ */
   async function open(){
+    if(S.B && !advOn()) dropBattle();                            // 剛按「重新開始／離開戰場」就馬上再進來
     if(S.ov && S.ov.isConnected) return;
     S.trial = isGM();
     if(!S.trial && !liveOn()){ toast('聖誕活動關卡現在沒有開放'); syncBtn(); return; }
@@ -656,7 +677,8 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       closeOv(); if(a === 0) open(); return;
     }
     if(!prog().p){ await story(STORY.pro); if(!S.ov) return; prog().p = 1; saveProg(); bgm(mapBgm()); }
-    map(); catchUp();
+    map(); await catchUp();
+    if(S.ov && !S.B && !S.run && !S.trial && uid() === u && all5() && !prog().e){ await ending(false); if(S.ov){ bgm(mapBgm()); map(); } }   // 上次結局沒看完
   }
   function mapBgm(){ try{ var b = W._lxpsFestBgm && W._lxpsFestBgm(); if(b) return b; }catch(_){} return 'bgm-menu-01'; }
   function map(){
@@ -682,7 +704,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     void c;
   }
   async function stageCard(n){
-    var why = canPlay(n), s = STAGES[n - 1], b = prog().b[n], c = cloud(), first = !cleared(n), pend = S.pend && S.pend[n];
+    var why = canPlay(n), s = STAGES[n - 1], b = prog().b[n], c = cloud(), first = !cleared(n), pend = S.pend && S.pend[n] && S.pend[n].uid === uid() && S.pend[n];
     if(why){ sfx('sfx-cancel', .4); dialog('第 ' + n + ' 關 ' + s.t, '<p>' + why + '</p>', ['知道了']); return; }
     sfx('sfx-sel', .5);
     var h = '<p><b>' + s.mode + '</b>：' + s.tip + '</p>' + (b ? '<p>最佳紀錄　<span style="color:#d08a00">' + '★'.repeat(b[0]) + '</span>　剩下 ' + b[1] + ' 片雪花　' + clock(b[2]) + '</p>' : '')
@@ -1046,7 +1068,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
   function starOf(n, p1, hard){
     var A = 0, H0 = 0; (p1 || []).forEach(function(h){ if(h){ A += Math.max(+h.atk || 0, +h.sp || 0); H0 += +h.curHp || +h.hp || 0; } });
     var pw = Math.sqrt(Math.max(.3, A / 70) * Math.max(.3, H0 / 340));                // 1 = 四位沒練過的英雄
-    return Math.round((Math.max(1.4, Math.min(7.2, 3.6 + 2.2 * Math.log(pw) / Math.LN2)) + (n - 1) * 0.12 + (hard ? 1.2 : 0)) * 100) / 100;
+    return Math.round((Math.max(1.4, Math.min(7.2, 3.6 + 2.2 * Math.log(pw) / Math.LN2)) + (n - 1) * 0.12 + (hard ? (n === 5 ? 0.5 : 1.2) : 0)) * 100) / 100;
   }
   async function prefight(n){
     var R = S.run, s = STAGES[n - 1], e = ELF[s.elf], hard = false;
@@ -1092,6 +1114,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     var nr = W.nextRound, dd = W.doDmg, dh = W.doHeal, oa = W._lxqOnAnswer;
     W.nextRound = function(){ if(on()) try{ onRound(); }catch(x){ console.warn('[聖誕關卡] 回合', x); }
       var r = nr.apply(this, arguments);
+      if(on() && S.B.n === 5) try{ forget(); }catch(x){ console.warn('[聖誕關卡] 遺忘', x); }
       if(on() && S.B.n === 2) try{ dropCard(); }catch(x){ console.warn('[聖誕關卡] 丟卡', x); }     // 等這一回合的新卡發完再丟
       return r; };
     W.doDmg = function(t, raw, o){
@@ -1136,13 +1159,14 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       if(B.weak > 0){ B.weak--; if(!B.weak) log('😮‍💨 [抱怨精靈] 又開始抱怨了……'); }
       else if(B.tired < 3){ B.tired++; log('😮‍💨 [抱怨精靈] 嘆了好大一口氣！我方傷害 −' + B.tired * 8 + '%。'); say2(b, '唉——好無聊喔'); }
     }
-    if(B.n === 5){
-      B.forgot = null; B.rd = (B.rd || 0) + 1;
-      if(B.rd % 2 === 1 && live.length > 1){
-        var can = live.filter(function(h){ return !hasStatus(h, 'stun'); }), h = can.length ? pickOne(can) : null;
-        if(h){ addStatus(h, 'stun', 1); if(hasStatus(h, 'stun')){ B.forgot = h; log('🌫 [' + h.name + '] 被「遺忘」了！這一回合不能行動。答對題目，大家就會想起他！'); say2(h, '被遺忘了……', '#c9b6ff'); renderCard(h); } }
-      }
-    }
+  }
+  function forget(){                                            // 要等這一回合的狀態倒數跑完才加,不然一加上去就被扣掉
+    var B = S.B, b = boss(); if(!b) return;
+    B.forgot = null; B.rd = (B.rd || 0) + 1; if(B.rd % 2 !== 1) return;
+    var live = (G.p1 || []).filter(function(h){ return h && h.curHp > 0; }), can = live.filter(function(h){ return !hasStatus(h, 'stun') && !h.acted && h !== G.activeChar; });
+    if(live.length < 2 || !can.length) return;
+    var h = pickOne(can); addStatus(h, 'stun', 1); if(!hasStatus(h, 'stun')) return;
+    B.forgot = h; log('🌫 [' + h.name + '] 被「遺忘」了！這一回合不能行動。答對題目，大家就會想起他！'); say2(h, '被遺忘了……', '#c9b6ff'); renderCard(h);
   }
   function dropCard(){
     var B = S.B, b = boss(); if(!b) return;
@@ -1181,8 +1205,8 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     var h = '<p style="color:#e09a00;font-size:44px;line-height:1">' + '★'.repeat(R.star) + '</p><p>剩下 ' + R.fl + ' 片雪花　用時 ' + clock(R.sec) + (isBest && !first ? '　<b style="color:#c42a3e">新紀錄！</b>' : '') + (R.hard ? '　挑戰成功！' : '') + '</p>' + (first || S.trial ? '<p>找到信的碎片：「' + LETTER[n - 1] + '」</p>' : '');
     if(S.trial){ await dialog('第 ' + n + ' 關通關！', h + '<p>GM 試玩：不發獎。學生第一次通關會得到</p>' + itemsHtml(s.rw), ['回地圖']); }
     else {
-      var d = el('<div class="dl"><div class="db fxcard"><h2>雪橇送禮中……</h2><p>正在向雲端確認獎勵</p></div></div>'); S.ov.appendChild(d); _busy = true;
-      var r, rh = null; try{ r = needFirst ? await claimFirst(n) : await claimReplay(); if(R.hard && !(c && c.hard[n])) rh = await claimHard(n); }catch(x){ console.warn('[聖誕關卡] 領獎', x); r = r || { err:reason('net') }; } _busy = false; d.remove(); if((r && r.err && needFirst) || (rh && rh.err)) pend(true); if(!S.ov) return;
+      if(uid() && (needFirst || R.hard)) pend(true); var d = el('<div class="dl"><div class="db fxcard"><h2>雪橇送禮中……</h2><p>正在向雲端確認獎勵</p></div></div>'); S.ov.appendChild(d); _busy = true;
+      var r, rh = null; try{ r = needFirst ? await claimFirst(n) : await claimReplay(); if(R.hard && !(c && c.hard[n])) rh = await claimHard(n); }catch(x){ console.warn('[聖誕關卡] 領獎', x); r = r || { err:reason('net') }; } _busy = false; d.remove(); if(uid() === R.uid && uid()) pend(owed()); if(!S.ov) return;
       if(r.ok) sfx('sfx-medal-unlock', .6);
       await dialog('第 ' + n + ' 關通關！', h + (r.ok ? '<p>' + (needFirst ? '第一次通關獎勵' : '重玩獎勵（今天還有 ' + r.left + ' 次）') + '</p>' + itemsHtml(needFirst ? s.rw : RE_RW) : '<p>' + (r.already ? (needFirst ? '這一關的獎勵已經領過了。' : '今天的重玩獎勵都領完了，明天再來！') : r.err) + '</p>') + (!rh ? '' : rh.ok ? '<p>挑戰難度第一次獲勝，額外獎勵</p>' + itemsHtml(HARD_RW) : rh.err ? '<p>挑戰額外獎勵：' + rh.err + '</p>' : ''), ['回地圖']);
     }
@@ -1193,7 +1217,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
   async function ending(review){
     await story(STORY.end); if(!S.ov) return;
     page('map', ''); var p = prog(), r = { already:true };
-    if(!review && !S.trial){ p.e = 1; await saveProg(); if(!_busy){ _busy = true; try{ r = await claimAll(); }catch(_){ r = { err:reason('net') }; } _busy = false; } if(r.err && uid()) pend(true); if(!S.ov) return; }
+    if(!review && !S.trial){ p.e = 1; await saveProg(); if(!_busy){ _busy = true; try{ r = await claimAll(); }catch(_){ r = { err:reason('net') }; } _busy = false; } if(uid()) pend(owed()); if(!S.ov) return; }
     if(r.ok) sfx('sfx-summon-reveal', .6);
     await dialog('謝謝你，聽見了願望', '<img src="' + artUrl('ticket') + '" alt="" style="height:clamp(130px,34vh,300px);max-width:90%;object-fit:contain"><p style="font-size:clamp(22px,3.2vh,30px);font-weight:900;color:#a01c30">SSR 聖誕快遞員召喚卷 ×1</p><p>' +
       (S.trial ? 'GM 試玩：不發獎。學生五關全部通關會得到這張卷。' : r.ok ? '已經放進背包了！' : r.err && !uid() ? '登入後完成五關，就能得到這張卷。' : r.err ? r.err : '五關全部通關的禮物，已經送給你了。') + '</p><p>好好使用、好好保養，就是把心意留在身邊。</p>', ['謝謝！']);
@@ -1201,22 +1225,28 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
 
   /* ═════════ 十四、入口按鈕 ═════════ */
   function syncBtn(){
-    var b = document.getElementById('fxs-enter-btn'); if(!b) return;
+    var b = document.getElementById('fxs-enter-btn'), go = document.getElementById('advB-go');
+    if(!b){ if(!go) return; b = el('<button id="fxs-enter-btn" type="button" style="display:none"></button>'); b.onclick = function(){ open(); }; }
+    if(go && b.parentNode !== go.parentNode) go.parentNode.insertBefore(b, go.nextSibling);
     var gm = isGM(), show = gm || liveOn(), k = show ? (gm ? 'g' : 's') + (ART.btn && ART.btn.ok ? 1 : 0) : '';
+    if(go) go.parentNode.classList.toggle('fxs-has', show);
     if(b._k === k) return; b._k = k; css();
     b.style.display = show ? 'block' : 'none'; if(!show) return;
     b.innerHTML = (ART.btn && ART.btn.ok ? '' : '🎄 ') + '聖誕老人<br>消失的世界' + (gm ? '<small>GM 試玩</small>' : '');
-    if(ART.btn && ART.btn.ok) b.style.backgroundImage = 'url("' + artUrl('btn') + '")', b.className = 'art'; else if(!ART.btn) probe('btn').then(syncBtn);
+    if(ART.btn && ART.btn.ok) b.style.backgroundImage = 'url("' + artUrl('btn') + '")', b.className = 'art' + (gm ? ' gm' : ''); else if(!ART.btn) probe('btn').then(syncBtn);
   }
   /* 戰鬥中按「重新開始／離開戰場／結束遊戲」⇒ 遊戲自己清掉冒險旗標,這裡把關卡畫面也收乾淨 */
+  function advOn(){ try{ return !!_adventureMode; }catch(_){ return true; } }
+  function dropBattle(){                                        // 這一場作廢:不結算、不發獎;謎題成績留著,可以直接再挑戰
+    var R = S.run, c = W._msBattleCtx; S.B = null; S.run = null; W._msRealBattleActive = false; if(c) c.settled = true;
+    if(R && R.n) (S.pend = S.pend || {})[R.n] = R;
+    if(S.ov){ S.ov.remove(); S.ov = null; } document.body.classList.remove('fxs-on'); try{ W._msExt.clear(); }catch(_){}
+  }
   var _gone = 0;
   setInterval(function(){
     syncBtn(); lateCheck();
-    var adv = true; try{ adv = !!_adventureMode; }catch(_){}
-    if(!S.B || adv){ _gone = 0; return; }
-    if(++_gone < 4) return;
-    _gone = 0; S.B = null; S.run = null; W._msRealBattleActive = false;
-    if(S.ov){ S.ov.remove(); S.ov = null; } try{ W._msExt.clear(); }catch(_){}
+    if(!S.B || advOn()){ _gone = 0; return; }
+    if(++_gone >= 4){ _gone = 0; dropBattle(); }
   }, 1500); W.addEventListener('lxps-fest-cfg', syncBtn);
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncBtn); else syncBtn();
 
