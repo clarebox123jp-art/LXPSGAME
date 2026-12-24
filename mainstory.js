@@ -5155,12 +5155,17 @@
     var rsv = null; try{ rsv = window._lxpsRsvCfg || null; }catch(_){}
     var front = [], rear = [], el = {};
     var addTo = function(arr, n, e){ if(own.indexOf(n) < 0) return; if(front.indexOf(n) >= 0 || rear.indexOf(n) >= 0) return; if(arr.length >= 4) return; arr.push(n); if(e) el[n] = e; };
-    var applyPreset = function(pt){ front = []; (pt.heroes || []).forEach(function(n, i){ addTo(front, n, (pt.elems || [])[i] || null); }); rear = rear.filter(function(n){ return front.indexOf(n) < 0; }); };
+    var applyPreset = function(pt){ front = []; rear = rear.filter(function(n){ return (pt.heroes || []).indexOf(n) < 0; }); (pt.heroes || []).forEach(function(n, i){ addTo(front, n, (pt.elems || [])[i] || null); }); rear = rear.filter(function(n){ return front.indexOf(n) < 0; }); };
+    var ptName = function(pt, i){ return String((pt && pt.name) || ("冒險陣容 " + (i + 1))).replace(/[<>&"]/g, "").slice(0, 10); };
+    var ptOk = function(pt){ return !!(pt && pt.heroes && pt.heroes.some(function(n){ return own.indexOf(n) >= 0; })); };
+    /* 同一組陣容也能放進後衛;後按的優先,重複的英雄從另一隊移走 */
+    var applyPresetRear = function(pt){ var hs = pt.heroes || []; front = front.filter(function(n){ return hs.indexOf(n) < 0; }); rear = []; hs.forEach(function(n, i){ addTo(rear, n, (pt.elems || [])[i] || null); }); };
     var applyRsv = function(){ rear = []; ((rsv && rsv.heroes) || []).forEach(function(n){ addTo(rear, n, (rsv.elem || {})[n] || null); }); };
-    // 預設:冒險陣容第 1 組 + 我的後備;都沒有 ⇒ 故事建議隊伍
-    var firstPt = null; for(var q = 0; q < presets.length; q++){ if(presets[q] && presets[q].heroes && presets[q].heroes.length){ firstPt = presets[q]; break; } }
+    // v5.880.0(老師 2026-12-24「上方兩個隊伍用玩家預設陣容」):前鋒 = 玩家的第 1 組預設陣容;後衛 = 我的後備隊伍,沒設後備就用下一組預設陣容;都沒有 ⇒ 故事建議隊伍
+    var firstPt = null; for(var q = 0; q < presets.length; q++){ if(ptOk(presets[q])){ firstPt = presets[q]; break; } }
     if(firstPt) applyPreset(firstPt);
     if(rsv && rsv.heroes && rsv.heroes.length) applyRsv();
+    if(!rear.length) presets.forEach(function(pt){ if(rear.length || pt === firstPt || !ptOk(pt)) return; (pt.heroes || []).forEach(function(n, i){ addTo(rear, n, (pt.elems || [])[i] || null); }); });
     if(!front.length){ var dn = _msResolveTeamNames(team); dn.forEach(function(n, i){ if(own.indexOf(n) < 0 && team.protagFb) n = team.protagFb; addTo(front, n, team.elems[i]); }); }
     if(!rear.length){ (team.rear || []).forEach(function(n, i){ addTo(rear, n, (team.rearElems || [])[i]); }); }
     var card = document.createElement("div");
@@ -5170,7 +5175,7 @@
     host.appendChild(card);
     var cellHtml = function(n, slotTag){
       var src = n ? _msHeroImgSrc(n) : "";
-      return "<div data-slot=\"" + slotTag + "\" style=\"width:clamp(76px,9.8vw,114px);display:inline-block;margin:4px;vertical-align:top;cursor:pointer;\">"
+      return "<div data-slot=\"" + slotTag + "\" style=\"width:" + (slotTag[0] === "p" ? "clamp(76px,9.8vw,114px)" : "23%;max-width:114px") + ";box-sizing:border-box;display:inline-block;margin:" + (slotTag[0] === "p" ? "4px" : "2px 1%") + ";vertical-align:top;cursor:pointer;\">"
         + "<div style=\"width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:rgba(255,255,255,0.08);border:2.5px " + (n ? "solid rgba(160,200,255,0.6)" : "dashed rgba(255,255,255,0.3)") + ";display:flex;align-items:center;justify-content:center;font-size:30px;\">"
         + (n ? (src ? "<img src=\"" + src + "\" style=\"width:100%;height:100%;object-fit:cover;\">" : "🦸") : "＋") + "</div>"
         + "<div style=\"font-size:clamp(16px,1.75vw,20px);font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">" + (n ? String(_msDispHeroName(n)).replace(/[<>&"]/g, "") : "") + "</div></div>";
@@ -5178,18 +5183,27 @@
     var render = function(){
       var h = "<div style=\"font-size:clamp(24px,3vw,34px);font-weight:900;color:#ffe08a;letter-spacing:2px;\">🛡 " + (team.pickTitle || _msT("最終決戰・自由派隊伍", "最後一戰・自己選隊伍")) + "</div>"
         + "<div style=\"font-size:clamp(17px,1.9vw,22px);color:#cfe4ff;margin:4px 0 8px;\">" + _msT("點下面的英雄加入隊伍；點隊伍裡的英雄可以拿掉。前鋒全倒時，後衛會自動接力上場。", "點英雄加進隊伍，再點一次可以拿掉！前鋒倒了，後衛會接力！") + "</div>"
-        + "<div style=\"display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px;\">";
+        ;
+      // 兩隊各自一個有底色的框:前鋒金色、後衛藍色;快速帶入的按鈕放進各自的框裡
+      var chip = function(attr, txt, c){ return "<button " + attr + " style=\"border:2px solid " + c + ";border-radius:12px;background:rgba(0,0,0,.42);color:#fff;font:inherit;font-weight:800;font-size:clamp(16px,1.6vw,20px);min-height:44px;padding:4px 12px;cursor:pointer;touch-action:manipulation;white-space:nowrap;\">" + txt + "</button>"; };
+      var box = function(ttl, sub, n, c, bg, chips, cells){
+        return "<div style=\"flex:1 1 440px;max-width:530px;min-width:0;box-sizing:border-box;padding:6px 6px 8px;border-radius:20px;border:4px solid " + c + ";background:" + bg + ";box-shadow:0 0 18px " + c + "66, inset 0 0 26px rgba(0,0,0,.28);\">"
+          + "<div style=\"display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;\"><span style=\"background:" + c + ";color:#1b1430;border-radius:12px;padding:1px 16px;font-weight:900;font-size:clamp(20px,2.3vw,28px);white-space:nowrap;\">" + ttl + " " + n + "/4</span><span style=\"font-weight:800;font-size:clamp(16px,1.6vw,19px);color:#fff;white-space:nowrap;\">" + sub + "</span></div>"
+          + "<div style=\"display:flex;flex-wrap:nowrap;justify-content:center;\">" + cells + "</div>"
+          + (chips ? "<div style=\"display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px;\">" + chips + "</div>" : "") + "</div>";
+      };
+      var cf = "", cr = "", hf = "", hr = "";
+      if(rsv && rsv.heroes && rsv.heroes.length) cr += chip("data-rsv=\"1\"", "🛡 " + _msT("我的後備隊伍", "我的後備隊伍"), "#6fc3ff");
       presets.forEach(function(pt, i){
-        if(!pt || !pt.heroes || !pt.heroes.length) return;
-        h += "<button data-pt=\"" + i + "\" class=\"ms-tp-btn back\" style=\"font-size:clamp(16px,1.7vw,20px);padding:6px 12px;\">📋 " + _msT("冒險陣容", "冒險陣容") + " " + (i + 1) + " → " + _msT("前鋒", "前鋒") + "</button>";
+        if(!ptOk(pt)) return;
+        cf += chip("data-pt=\"" + i + "\"", "📋 " + ptName(pt, i), "#ffc94d"); cr += chip("data-ptr=\"" + i + "\"", "📋 " + ptName(pt, i), "#6fc3ff");
       });
-      if(rsv && rsv.heroes && rsv.heroes.length) h += "<button data-rsv=\"1\" class=\"ms-tp-btn back\" style=\"font-size:clamp(16px,1.7vw,20px);padding:6px 12px;\">🛡 " + _msT("我的後備隊伍 → 後衛", "我的後備隊伍 → 後衛") + "</button>";
-      h += "</div><div style=\"display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;\">"
-        + "<div><div style=\"font-weight:900;color:#ffd98a;font-size:clamp(18px,2.1vw,25px);\">⚔️ " + _msT("前鋒", "前鋒") + " " + front.length + "/4</div>";
-      for(var i = 0; i < 4; i++) h += cellHtml(front[i], "f" + i);
-      h += "</div><div><div style=\"font-weight:900;color:#9fd6ff;font-size:clamp(18px,2.1vw,25px);\">🛡 " + _msT("後衛", "後衛") + " " + rear.length + "/4</div>";
-      for(var j = 0; j < 4; j++) h += cellHtml(rear[j], "r" + j);
-      h += "</div></div><div id=\"ms-fp-pool\" style=\"flex:1 1 auto;min-height:90px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px;padding:6px;border-radius:14px;background:rgba(0,0,0,0.25);\">";
+      for(var i = 0; i < 4; i++) hf += cellHtml(front[i], "f" + i);
+      for(var j = 0; j < 4; j++) hr += cellHtml(rear[j], "r" + j);
+      h += "<div style=\"flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;\">"
+        + box("⚔️ " + _msT("前鋒", "前鋒"), _msT("先上場", "先上場"), front.length, "#ffc94d", "linear-gradient(180deg,rgba(150,88,14,.88),rgba(92,44,10,.88))", cf, hf)
+        + box("🛡 " + _msT("後衛", "後衛"), _msT("接力上場", "接力上場"), rear.length, "#6fc3ff", "linear-gradient(180deg,rgba(18,84,150,.88),rgba(12,44,100,.88))", cr, hr);
+      h += "</div><div id=\"ms-fp-pool\" style=\"flex:1 1 auto;min-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px;padding:6px;border-radius:14px;background:rgba(0,0,0,0.25);\">";
       own.forEach(function(n){ if(front.indexOf(n) >= 0 || rear.indexOf(n) >= 0) return; h += cellHtml(n, "p:" + n); });
       h += "</div><div class=\"ms-tp-btns\" style=\"margin-top:10px;\"><button id=\"ms-fp-go\" class=\"ms-tp-btn go\"" + (front.length ? "" : " disabled style=\"opacity:.5\"") + ">⚔️ " + _msT("出戰！", "出發！") + "</button></div>";
       card.innerHTML = h;
@@ -5204,7 +5218,8 @@
         };
       });
       card.querySelectorAll("[data-pt]").forEach(function(b){ b.onclick = function(){ applyPreset(presets[+b.getAttribute("data-pt")]); render(); }; });
-      var rb = card.querySelector("[data-rsv]"); if(rb) rb.onclick = function(){ applyRsv(); front = front.filter(function(n){ return rear.indexOf(n) < 0; }); render(); };
+      card.querySelectorAll("[data-ptr]").forEach(function(b){ b.onclick = function(){ applyPresetRear(presets[+b.getAttribute("data-ptr")]); render(); }; });
+      var rb = card.querySelector("[data-rsv]"); if(rb) rb.onclick = function(){ var hs = rsv.heroes || []; front = front.filter(function(n){ return hs.indexOf(n) < 0; }); applyRsv(); render(); };
       var go = card.querySelector("#ms-fp-go");
       if(go) go.onclick = function(){
         if(!front.length) return;

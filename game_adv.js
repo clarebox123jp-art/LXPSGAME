@@ -47815,7 +47815,7 @@ function _openSummonTicketPickModal(tier){
       const _imgHtml = _img
         ? '<img src="' + _img + '" alt="" loading="lazy" style="object-position:' + _op + ';" onload="window._lxpsFaceFitImg&&window._lxpsFaceFitImg(this)">'
         : '<div class="stp-ph">❓</div>';
-      return '<button class="stp-card" onclick="playSfx(\'sfx-sel\',0.6);_confirmSummonTicketPick(\'' + tier + '\',\'' + String(name).replace(/'/g,"\\'") + '\')" '
+      return '<button class="stp-card" data-ps-own="0" data-ps-n="' + String(name).replace(/"/g,'&quot;') + '" onclick="playSfx(\'sfx-sel\',0.6);_confirmSummonTicketPick(\'' + tier + '\',\'' + String(name).replace(/'/g,"\\'") + '\')" '
         + 'style="--stp-ac:' + _accent + ';">'
         + _imgHtml
         + '<div class="stp-nm">' + name + '</div>'
@@ -47830,12 +47830,12 @@ function _openSummonTicketPickModal(tier){
     try{
       const _dg = (typeof window._cstTicketStarDiag === 'function') ? window._cstTicketStarDiag(tier) : [];
       if(_dg.length){
-        _diagHtml = '<div class="stp-sec" style="flex-basis:100%;width:100%;margin:10px 0 2px;font-size:16px;color:#ffcf9a;text-align:center;line-height:1.5;">'
+        _diagHtml = '<div class="stp-sec" data-ps-sec="own" style="flex-basis:100%;width:100%;margin:10px 0 2px;font-size:16px;color:#ffcf9a;text-align:center;line-height:1.5;">'
           + '你已經有的 ' + tier + ' 這次不能換命星:' + _dg.map(function(x){ return x.n + '(' + x.why + ')'; }).join('、') + '</div>';
       }
     }catch(_){}
     const _unSecHd = (_pool.length && (_starSec || _diagHtml))
-      ? '<div class="stp-sec" style="flex-basis:100%;width:100%;margin:12px 0 4px;padding-top:12px;border-top:1px dashed rgba(255,200,255,0.4);font-size:21px;font-weight:900;color:#cfe8ff;text-align:center;">🆕 還沒有的 ' + tier + ' → 直接收進隊伍</div>'
+      ? '<div class="stp-sec" data-ps-sec="new" style="flex-basis:100%;width:100%;margin:12px 0 4px;padding-top:12px;border-top:1px dashed rgba(255,200,255,0.4);font-size:21px;font-weight:900;color:#cfe8ff;text-align:center;">🆕 還沒有的 ' + tier + ' → 直接收進隊伍</div>'
       : '';
     const _grid = (_starSec ? _starSec.replace('margin:12px 0 4px;padding-top:12px;border-top:1px dashed rgba(255,200,255,0.4);', 'margin:0 0 4px;') : '')
       + _diagHtml + _unSecHd + _pool.map(_heroCard).join('');
@@ -47854,6 +47854,7 @@ function _openSummonTicketPickModal(tier){
           + '點選你想要的英雄(共 <b style="color:' + _accent + ';">' + _pool.length + '</b> 名未收錄'
           + (_cstURList.length ? '、<b style="color:#ffd97a;">' + _cstURList.length + '</b> 名已收錄可換命星' : '')
           + ')・持有 <b style="color:#fff;">' + _have + '</b> 張</div>'
+        + ((typeof window._lxpsPickSortBar === 'function') ? window._lxpsPickSortBar() : '')
         + '<div class="stp-grid" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;overflow-y:auto;padding:4px;flex:1;min-height:0;">'
           + _grid
         + '</div>'
@@ -47865,6 +47866,7 @@ function _openSummonTicketPickModal(tier){
         + '</div>'
       + '</div>';
     document.body.appendChild(_modal);
+    try{ if(typeof window._lxpsPickSortApply === 'function') window._lxpsPickSortApply(_modal); }catch(_){}
     try{ if(typeof window._lxpsFaceFitIn === 'function') window._lxpsFaceFitIn(_modal); }catch(_){}   /* ★ v5.385.0 臉部對齊(含懶載入捲到才載的圖) */
     _modal.onclick = function(ev){ if(ev.target === _modal){ _modal.remove(); try{ _openSummonTicketModal(); }catch(_){} } };
   }catch(e){ console.warn('[自選召喚卷面板]', e); }
@@ -94720,19 +94722,82 @@ function makeRadar(dims, size) {
     if(!list || !list.length) return '';
     try{ if(typeof W._stpCssEnsure === 'function') W._stpCssEnsure(); }catch(_){}
     /* ★ v5.385.0 放大＋臉部對齊(同 _openSummonTicketPickModal 的 .stp-card) */
-    var h = '<div class="stp-sec" style="flex-basis:100%;width:100%;margin:12px 0 4px;padding-top:12px;border-top:1px dashed rgba(255,200,255,0.4);'
+    var h = '<div class="stp-sec" data-ps-sec="own" style="flex-basis:100%;width:100%;margin:12px 0 4px;padding-top:12px;border-top:1px dashed rgba(255,200,255,0.4);'
       + 'font-size:21px;font-weight:900;color:#ffd6f0;text-align:center;">' + _T('✨ 已經有的 ' + tier + ' → 換成 1 顆命星', '✨ 已擁有的 ' + tier + '(轉為 1 顆命星)') + '</div>';
     list.forEach(function(n){
       var img = (typeof HERO_IMGS !== 'undefined' && HERO_IMGS[n]) ? HERO_IMGS[n] : '';
       var op = 'center 15%';
       try{ if(typeof getHeroObjPos === 'function') op = getHeroObjPos(n) || op; }catch(_){}
-      h += '<button type="button" class="stp-card stp-star" data-cst-urtk="' + _esc(n) + '" data-cst-tktier="' + tier + '" style="--stp-ac:#ffb3e6;">'
+      h += '<button type="button" class="stp-card stp-star" data-ps-own="1" data-ps-n="' + _esc(n) + '" data-cst-urtk="' + _esc(n) + '" data-cst-tktier="' + tier + '" style="--stp-ac:#ffb3e6;">'
         + (img ? '<img src="' + _esc(img) + '" alt="" loading="lazy" style="object-position:' + op + ';" onload="window._lxpsFaceFitImg&&window._lxpsFaceFitImg(this)">' : '<div class="stp-ph">⭐</div>')
         + '<div class="stp-nm">' + _esc(n) + '</div>'
+        + '<div class="stp-lv">Lv.' + ((typeof getHeroLevel === 'function') ? getHeroLevel(n) : 1) + '</div>'
         + '<div class="stp-st">⭐ ' + W._cstHeld(n) + '/6 → +1</div></button>';
     });
     return h;
   };
+  /* ★ v5.880.0(老師 2026-12-24「選擇祈願或自選卷時,命星高的優先排在上方;新增篩選排列,可依命星數、等級(升/降)」)
+   *   祈願之星(#wish-ov)與自選召喚卷(#_summon-ticket-pick-modal)共用。預設 命星 高→低;再按同一顆鈕就換方向。
+   *   命星一樣多時再比等級;還沒有的英雄沒有命星和等級,固定排在已擁有的後面(想只看他們按「還沒有」)。
+   *   卡片要帶 data-ps-n(英雄名)、data-ps-own(1/0);只搬動卡片順序,不重畫、不重抓圖,點卡片的行為不變。 */
+  var _ps = W._lxpsPickSort = { key:'star', dir:-1, show:'all' };
+  W._lxpsPickSortBar = function(){
+    try{
+      if(!document.getElementById('lxps-psb-css')){
+        var st = document.createElement('style'); st.id = 'lxps-psb-css';
+        st.textContent = '.lxps-psb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:8px 0;flex:none;}'
+          + '.lxps-psb span{font-size:18px;font-weight:900;color:#d9ceff;}'
+          + '.lxps-psb button{min-height:44px;padding:4px 14px;border-radius:12px;border:2px solid rgba(180,150,255,.6);background:rgba(40,28,84,.9);color:#fff;font-family:inherit;font-size:18px;font-weight:900;cursor:pointer;touch-action:manipulation;white-space:nowrap;}'
+          + '.lxps-psb button.on{background:linear-gradient(180deg,#ffd766,#e39a1c);border-color:#fff0b8;color:#3a2200;}'
+          + '.lxps-psb i{width:2px;height:30px;background:rgba(200,180,255,.35);}'
+          + '.stp-lv,.wlv{font-size:15px;font-weight:900;color:#a9dcff;line-height:1.25;}.lxps-ps-no{display:none!important;}'
+          + '@media (orientation:landscape) and (max-height:520px){.lxps-psb{gap:5px;margin:3px 0;}.lxps-psb span{display:none;}.lxps-psb button{font-size:15px;padding:2px 10px;}.stp-lv,.wlv{font-size:13px;}}';
+        (document.head || document.documentElement).appendChild(st);
+      }
+    }catch(_){}
+    return '<div class="lxps-psb"><span>排列</span><button type="button" data-ps="star"></button><button type="button" data-ps="lv"></button><i></i>'
+      + '<button type="button" data-psf="all">全部</button><button type="button" data-psf="own">已擁有</button><button type="button" data-psf="new">還沒有</button></div>';
+  };
+  W._lxpsPickSortApply = function(root){
+    try{
+      if(!root) return;
+      var bar = root.querySelector('.lxps-psb'), cards = [].slice.call(root.querySelectorAll('[data-ps-n]'));
+      if(bar){
+        var ar = _ps.dir < 0 ? ' 高→低 ▼' : ' 低→高 ▲';
+        [].forEach.call(bar.querySelectorAll('[data-ps]'), function(b){
+          var k = b.getAttribute('data-ps'), on = k === _ps.key;
+          b.textContent = (k === 'star' ? '⭐ 命星' : '等級') + (on ? ar : ''); b.classList.toggle('on', on);
+          b.onclick = function(ev){ ev.stopPropagation(); if(_ps.key === k) _ps.dir = -_ps.dir; else { _ps.key = k; _ps.dir = -1; } if(_ps.show === 'new') _ps.show = 'all'; try{ playSfx('sfx-sel', 0.4); }catch(_){} W._lxpsPickSortApply(root); _psTop(root); };
+        });
+        [].forEach.call(bar.querySelectorAll('[data-psf]'), function(b){
+          var f = b.getAttribute('data-psf'); b.classList.toggle('on', f === _ps.show);
+          b.onclick = function(ev){ ev.stopPropagation(); _ps.show = f; try{ playSfx('sfx-sel', 0.4); }catch(_){} W._lxpsPickSortApply(root); _psTop(root); };
+        });
+      }
+      var rows = cards.map(function(c, i){
+        var n = c.getAttribute('data-ps-n'), own = c.getAttribute('data-ps-own') === '1', st = 0, lv = 0;
+        if(own){ try{ st = W._cstHeld(n) | 0; }catch(_){} try{ lv = (typeof getHeroLevel === 'function') ? (getHeroLevel(n) | 0) : 0; }catch(_){} }
+        return { c:c, i:i, own:own, st:st, lv:lv, o:+(c.getAttribute('data-ps-i') || i) };
+      });
+      rows.forEach(function(x){ if(!x.c.hasAttribute('data-ps-i')) x.c.setAttribute('data-ps-i', x.i); });
+      var a = _ps.key === 'lv' ? 'lv' : 'st', b2 = a === 'lv' ? 'st' : 'lv';
+      rows.sort(function(x, y){ return (y.own - x.own) || (x[a] - y[a]) * _ps.dir || (y[b2] - x[b2]) || (x.o - y.o); });
+      /* 已擁有、還沒有各自插回原本那一區的位置(自選卷兩區中間有標題) */
+      var _two = !!root.querySelector('[data-ps-sec="own"]');   /* 沒有分區標題(祈願)⇒ 整份一起排,已擁有在前 */
+      (_two ? [true, false] : [null]).forEach(function(own){
+        var g = rows.filter(function(x){ return own === null || x.own === own; }); if(!g.length) return;
+        var par = g[0].c.parentNode, first = g.reduce(function(m, x){ return x.i < m.i ? x : m; }), mark = document.createComment('ps');
+        par.insertBefore(mark, first.c); g.forEach(function(x){ par.insertBefore(x.c, mark); }); par.removeChild(mark);
+      });
+      var nOwn = 0, nNew = 0;
+      rows.forEach(function(x){ var hide = (_ps.show === 'own' && !x.own) || (_ps.show === 'new' && x.own); x.c.classList.toggle('lxps-ps-no', hide); if(x.own) nOwn++; else nNew++; });
+      [].forEach.call(root.querySelectorAll('[data-ps-sec]'), function(e){ var k = e.getAttribute('data-ps-sec'); e.classList.toggle('lxps-ps-no', (_ps.show === 'own' && k === 'new') || (_ps.show === 'new' && k === 'own')); });
+      var emp = root.querySelector('.lxps-ps-empty'), no = (_ps.show === 'own' && !nOwn) || (_ps.show === 'new' && !nNew);
+      if(no && !emp && cards.length){ emp = document.createElement('div'); emp.className = 'lxps-ps-empty'; emp.style.cssText = 'flex-basis:100%;grid-column:1/-1;width:100%;text-align:center;font-size:20px;font-weight:900;color:#ffd98a;padding:18px 0;'; cards[0].parentNode.appendChild(emp); }
+      if(emp){ emp.style.display = no ? '' : 'none'; emp.textContent = _ps.show === 'own' ? '這裡沒有已擁有、可以換命星的英雄' : '這個稀有度的英雄你都已經有了！'; }
+    }catch(e){ console.warn('[清單排列]', e); }
+  };
+  function _psTop(root){ try{ [].forEach.call(root.querySelectorAll('.stp-grid,.wgrid,.wcard'), function(e){ e.scrollTop = 0; }); }catch(_){} }
   /* ★ v5.385.0 自選召喚卷/命星視窗共用的放大卡片樣式(PC 由 #lxps-pc-zoom-js 依螢幕再放大;手機橫放縮小一級) */
   W._stpCssEnsure = function(){
     if(document.getElementById('stp-css')) return;
@@ -96152,17 +96217,17 @@ function makeRadar(dims, size) {
       '#wish-ov .wstate b{color:#ffe08a;}',
       '#wish-ov .wclr{min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid rgba(200,200,255,0.5);background:rgba(30,30,70,0.85);color:#fff;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;}',
       '#wish-ov .wgrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px;}',
-      '#wish-ov .whero{position:relative;width:108px;background:rgba(40,0,40,0.7);border:2px solid #ffb3e666;border-radius:11px;cursor:pointer;padding:0 0 6px;font-family:inherit;overflow:hidden;color:#fff;}',
-      '#wish-ov .whero img{width:100%;height:96px;object-fit:cover;border-radius:9px 9px 0 0;background:#0a0a18;display:block;}',
-      '#wish-ov .whero .wn{font-size:13px;font-weight:800;margin-top:5px;padding:0 4px;line-height:1.25;}',
-      '#wish-ov .whero .ws{font-size:11px;font-weight:800;color:#9fe8ff;}',
+      '#wish-ov .whero{position:relative;width:126px;background:rgba(40,0,40,0.7);border:2px solid #ffb3e666;border-radius:11px;cursor:pointer;padding:0 0 6px;font-family:inherit;overflow:hidden;color:#fff;}',
+      '#wish-ov .whero img{width:100%;height:112px;object-fit:cover;border-radius:9px 9px 0 0;background:#0a0a18;display:block;}',
+      '#wish-ov .whero .wn{font-size:17px;font-weight:800;margin-top:5px;padding:0 4px;line-height:1.25;}',
+      '#wish-ov .whero .ws{font-size:14px;font-weight:800;color:#9fe8ff;}',
       '#wish-ov .whero.sel{border-color:#ffe066;box-shadow:0 0 16px rgba(255,220,90,0.95);background:rgba(90,60,0,0.75);}',
       '#wish-ov .whero.sel::after{content:"🌠 指定中";position:absolute;top:4px;left:4px;font-size:11px;font-weight:900;background:#ffd23a;color:#3a1600;border-radius:8px;padding:2px 6px;}',
       '#wish-ov .whero:disabled{opacity:0.45;cursor:default;}',
       '#wish-ov .wnote{font-size:15px;color:#c8cff0;text-align:center;padding:14px;}',
       '@media (max-width:700px),(max-height:520px){',
       '  #wish-ov{padding:4px;} #wish-ov .wcard{max-height:98vh;padding:10px 10px 12px;} #wish-ov .wtitle{font-size:21px;} #wish-ov .wlore{font-size:13px;}',
-      '  #wish-ov .wx{width:44px;height:44px;top:6px;right:8px;font-size:20px;} #wish-ov .whero{width:92px;} #wish-ov .whero img{height:80px;}',
+      '  #wish-ov .wx{width:44px;height:44px;top:6px;right:8px;font-size:20px;} #wish-ov .whero{width:108px;} #wish-ov .whero img{height:88px;} #wish-ov .whero .wn{font-size:15px;} #wish-ov .whero .ws{font-size:13px;}',
       '}'
     ].join('\n');
     document.head.appendChild(st);
@@ -96228,23 +96293,25 @@ function makeRadar(dims, size) {
     if(x.used && x.uh && list.indexOf(x.uh) < 0) list.unshift(x.uh);
     if(!list.length) h += '<div class="wnote">目前沒有可以指定的 ' + t + ' 英雄。</div>';
     else {
-      h += '<div class="wgrid">';
+      h += (typeof W._lxpsPickSortBar === 'function' ? W._lxpsPickSortBar() : '') + '<div class="wgrid">';
       list.forEach(function(n){
         var img = (typeof HERO_IMGS !== 'undefined' && HERO_IMGS[n]) ? HERO_IMGS[n] : '';
         var own = _owned(n);
         var sel = x.used ? (n === x.uh) : (n === x.h);
-        h += '<button type="button" class="whero' + (sel ? ' sel' : '') + '" data-w="pick" data-v="' + _esc(n) + '"' + ((x.used || !_srvOk()) ? ' disabled' : '') + '>'
+        h += '<button type="button" class="whero' + (sel ? ' sel' : '') + '" data-ps-own="' + (own ? 1 : 0) + '" data-ps-n="' + _esc(n) + '" data-w="pick" data-v="' + _esc(n) + '"' + ((x.used || !_srvOk()) ? ' disabled' : '') + '>'
           /* ★ v5.377.0(老師 2026-11-11「召喚星空指定 up 的縮圖沒有調整到,很多角色臉部都被裁切到」):
              原本沒有 object-position(預設置中 50%)⇒ 直式立繪切到臉。改成先用英雄的縮圖位置(getHeroObjPos),
              圖載入後再由 _lxpsFaceFitImg 依臉部對照表的頭頂位置對齊(表裡沒有的圖維持 getHeroObjPos)。 */
           + (img ? '<img src="' + _esc(img) + '" alt="" loading="lazy" style="object-position:' + _esc((typeof getHeroObjPos === 'function') ? getHeroObjPos(n) : 'center 15%') + '" onload="window._lxpsFaceFitImg&&window._lxpsFaceFitImg(this)">' : '<div style="height:96px;display:flex;align-items:center;justify-content:center;font-size:34px;">🌟</div>')
           + '<div class="wn">' + _esc(n) + '</div>'
+          + (own ? '<div class="wlv">Lv.' + ((typeof getHeroLevel === 'function') ? getHeroLevel(n) : 1) + '</div>' : '')
           + '<div class="ws">' + (own ? '⭐ 命星 ' + _held(n) + '/6 → +1' : '🆕 尚未擁有') + '</div></button>';
       });
       h += '</div>';
     }
     h += '</div>';
     ov.innerHTML = h;
+    try{ W._lxpsPickSortApply && W._lxpsPickSortApply(ov); }catch(_ePs){}
     try{ window._lxpsFaceFitIn && window._lxpsFaceFitIn(ov); }catch(_eWff){}   /* ★ v5.377.0 縮圖依頭頂對齊(視窗大小/轉向改變也會重算) */
   }
   W._wishOpen = function(){
@@ -97773,7 +97840,10 @@ window._lxpsChibiHtml = function(name, em, front){
     pics.forEach(function(p){ if(!p.boss) maxW = Math.max(maxW, p.wu); });
     if(!maxW) pics.forEach(function(p){ maxW = Math.max(maxW, p.wu); });
     var topM = Math.max(8, vh * 0.04);
-    try{ Array.prototype.forEach.call(document.querySelectorAll('button'), function(b){ if(!b.offsetParent) return; var r = b.getBoundingClientRect(); if(r.width && r.top < vh * 0.15 && r.bottom < boxTop - 40) topM = Math.max(topM, r.bottom + 4); }); }catch(_){}   /* 頭不要蓋到上方按鈕(快轉、影音設定…) */
+    try{ Array.prototype.forEach.call(document.querySelectorAll('button'), function(b){ if(!b.offsetParent) return; var r = b.getBoundingClientRect(); if(!(r.width && r.top < vh * 0.15 && r.bottom < boxTop - 40) || r.bottom + 4 <= topM) return;
+      /* ★ v5.880.0(老師 2026-12-24 聖誕第 2 關立繪太小):被劇情蓋住、看不到的按鈕(後面的地圖關卡鈕)不算,否則頭頂上限被壓低、整排人縮成很小 */
+      var hit = document.elementFromPoint(Math.max(0, Math.min(vw - 1, r.left + r.width / 2)), Math.max(0, r.top + r.height / 2)); if(!hit || !(hit === b || b.contains(hit))) return;
+      topM = Math.max(topM, r.bottom + 4); }); }catch(_){}   /* 頭不要蓋到上方按鈕(快轉、影音設定…) */
     /* ★ v5.579.0 老師:對話框行數變了、換了一批人,立繪不可跟著變大變小 → 頭的大小用固定基準(不看這場有誰、不看上方按鈕),
      *   只有個別太高的人自己縮到不出畫面、不蓋按鈕 */
     var T = Math.min((boxTop - Math.max(8, vh * 0.08)) / SC_REF_WU, vh * 0.2);

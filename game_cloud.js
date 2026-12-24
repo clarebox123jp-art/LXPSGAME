@@ -6510,6 +6510,18 @@
     }
     // ★ v5.111.0 — 巢狀陣列安全網(同 _fbSave;live 槽走 Transaction.set,同樣會整份拋錯)
     data = window._lxpsSanitizeForFirestore(data, '_fbSaveLive');
+    // ★ v5.880.0(12-14 學生回報主管查到,當時漏推)即時槽的字串版英雄清單 unlockedHeroes_s 也要跟著存檔更新(主檔 v5.428.0 就修了,即時槽漏掉):
+    //   即時槽是 merge 寫入,存檔資料只帶陣列版 ⇒ 雲端舊的字串版一直停在舊清單(12-14 全校 72 位:少掉後來拿到的、留著已收回的)。
+    //   「先讀字串版」或「兩份聯集」的地方(整槽還原、載入基準)就會拿到舊清單。雲端已有字串版、這次沒帶 ⇒ 同步成陣列版;陣列版本身不動。
+    const _usSync = function(w, ex){
+      try{
+        if(w && Array.isArray(w.unlockedHeroes) && w.unlockedHeroes.length && typeof w.unlockedHeroes_s !== 'string' && ex && typeof ex.unlockedHeroes_s === 'string'){
+          const _s = JSON.stringify(w.unlockedHeroes);
+          if(ex.unlockedHeroes_s !== _s) return Object.assign({}, w, { unlockedHeroes_s: _s });
+        }
+      }catch(_eUs){}
+      return w;
+    };
     // ★ v3.5.37 — 健康度守門:寫入前比對雲端 live 槽,本地差太多就拒絕
     //   背景:老師回報「有學生帳號變回 Lv1」,根因是共用 iPad 上別人沒清乾淨
     //         的本地記憶體變數,在 _progressLoaded race condition 觸發 autosave,
@@ -6577,7 +6589,7 @@
           const _existingSummary = _existing && _existing._dataSummary;
           if(!_existingSummary){
             // 雲端 live 沒摘要(舊存檔) → 用「整體有資料就放行」的寬鬆模式
-            tx.set(_liveRef, _liveWriteData, { merge: true });
+            tx.set(_liveRef, _usSync(_liveWriteData, _existing), { merge: true });
             return { written: true, reason: 'no_existing_summary' };
           }
           // 兩邊都有摘要 → 做差距比對
@@ -6716,7 +6728,7 @@
             }
           }catch(_eUL){ console.warn('[_fbSaveLive v5.291.0 聯集] 例外(照原資料寫入)', _eUL); }
           // 通過 → 寫入(★ v3.13.47 用皮膚聯集後的 _liveWriteData,確保皮膚只增不減)
-          tx.set(_liveRef, _liveWriteData, { merge: true });
+          tx.set(_liveRef, _usSync(_liveWriteData, _existing), { merge: true });
           return { written: true, reason: 'health_check_passed' };
         });
         if(!_gateResult.written && _gateResult.reason === 'stale_session') return false;   // ★ v5.442.0 過時裝置:安靜拒寫(不跳紅框)
@@ -6848,6 +6860,7 @@
               { unlocked: _newUnlocked + ' vs ' + _existUnlocked, maxLv: _newMaxLv + ' vs ' + _existMaxLv });
             return false;
           }
+          _noSumWriteData = _usSync(_noSumWriteData, _existing2);   // ★ v5.880.0 字串版英雄清單同步(同上)
         }
       } catch(_eNoSum) { console.warn('[v3.11.3 無摘要保險] 雲端比對失敗 ⇒ v5.581.0 起不寫(讀不到雲端就不拿本機資料蓋)', _eNoSum); return false; }
       await setDoc(doc(_fbDb, 'players', uid, 'saves', 'live'), _noSumWriteData, { merge: true });
@@ -11908,8 +11921,15 @@
           return lines.join('\n');
         }catch(eS){ return '## ⚠ 快照失敗\n' + (eS && eS.message || eS); }
       })();
-      const _consoleDump = (typeof window._consoleDumpForBugReport === 'function')
+      let _consoleDump = (typeof window._consoleDumpForBugReport === 'function')
         ? window._consoleDumpForBugReport() : '(無 console buffer)';
+      // ★ v5.880.0(學生回報主管 12-15,當時漏推)一行超長的 log(例如存檔欄位清單 6000 多字)會把 8000 字上限吃光,
+      //   真正有用的最近紀錄被截掉 ⇒ 每行最多留 300 字。
+      try{
+        _consoleDump = String(_consoleDump).split('\n').map(function(l){
+          return l.length > 300 ? (l.slice(0, 300) + ' …(這行共 ' + l.length + ' 字,已截短)') : l;
+        }).join('\n');
+      }catch(_){}
 
       // 組裝 markdown 格式 content(管理員一鍵複製貼給 Claude 直接讀)
       const _fullContent = [
@@ -13422,8 +13442,12 @@
         const _srcAt = +srcData.savedAt || +srcData.updatedAt || +srcData._preRestoreAt || 0;
         const _L = window._lxpsHeroLedgerParse(_curD.heroOwnLedger_s) || { h:{} };
         const _SOFT = window._LXPS_HERO_SOFT_SRC || {}, _REM = window._LXPS_HERO_REMOVE_SRC || {};
-        const _list = (function(d){ try{ if(typeof d.unlockedHeroes_s === 'string'){ const p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes; }catch(_){} return null; })(srcData);
-        const _curList = (function(d){ try{ if(typeof d.unlockedHeroes_s === 'string'){ const p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes; }catch(_){} return []; })(_curD);
+        // ★ v5.880.0(12-14 學生回報主管)陣列版才是權威:即時槽的字串版以前不會跟著存檔更新,原本「先讀字串版」⇒ 從即時槽還原會拿到舊清單。
+        //   改成先讀陣列版,沒有陣列才讀字串版。
+        const _list = (function(d){ try{ if(Array.isArray(d.unlockedHeroes) && d.unlockedHeroes.length) return d.unlockedHeroes.slice(); if(typeof d.unlockedHeroes_s === 'string'){ const p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes.slice(); }catch(_){} return null; })(srcData);
+        const _curList = (function(d){ try{ if(Array.isArray(d.unlockedHeroes) && d.unlockedHeroes.length) return d.unlockedHeroes.slice(); if(typeof d.unlockedHeroes_s === 'string'){ const p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes.slice(); }catch(_){} return []; })(_curD);
+        // 來源槽的字串版若和陣列版不同(舊清單)⇒ 還原前先對齊,免得把舊清單一起蓋回主檔
+        try{ if(Array.isArray(srcData.unlockedHeroes) && srcData.unlockedHeroes.length && typeof srcData.unlockedHeroes_s === 'string'){ const _sFix = JSON.stringify(srcData.unlockedHeroes); if(srcData.unlockedHeroes_s !== _sFix) srcData.unlockedHeroes_s = _sFix; } }catch(_eSf){}
         if(_list && _srcAt > 0){
           const _keptOut = [], _added = [];
           const _out = _list.filter(function(n){

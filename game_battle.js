@@ -21677,7 +21677,12 @@ function _playBurstVideo(url, onEnd){
     //   最壞情況(完全載不出來)實際仍由 5s 載入兜底 + 重試 5s = 約 10s 內收尾,體感不變長。
     //   (原 v4.33.0 版本保留備查:setTimeout(_cleanup, 10000); )
     _hardId = setTimeout(_cleanup, 20000);
-  }catch(_){ /* 任何例外都不可影響爆發流程 */ }
+  }catch(_ePbv){
+    /* 任何例外都不可影響爆發流程;但也不可以「吞掉錯誤卻沒通知影片結束」—— 那樣傷害/收尾/換人永遠不會來(12-13 卡死回報的缺口之一)。
+       _cleanup 有 _done 守門不會重複;還沒建立 _cleanup 就出錯 ⇒ 這時 onEnd 一定還沒被叫過,直接叫一次。 */
+    try{ console.warn('[爆發影片 播放器內部例外 ⇒ 當作影片結束]', _ePbv); }catch(_){}
+    try{ if(typeof _cleanup === 'function') _cleanup(); else if(typeof onEnd === 'function') onEnd(); }catch(_){}
+  }
 }
 window._playBurstVideo = _playBurstVideo;
 
@@ -23022,13 +23027,16 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
       //   舊行備查：const rawDmg=Math.floor(h.atk*7.0*_burstMult);  // v1.0.20260501.5120 480%→700%
       const rawDmg=(h.name==='武士' && window._cstHasN(h,'b1','武士')) ? Math.floor(h.atk*11.5*_burstMult) : Math.floor(h.atk*9.5*_burstMult);   // ★ 命星 武士 爆·壹:950%→1150%
       let _cstWsB2 = false; try{ _cstWsB2 = !!(h.name==='武士' && window._cstHasN(h,'b2','武士')); }catch(_eCstWsB2){ _cstWsB2 = false; }   // ✨ 命星 ✦ 武士 b2「一閃連環星」
-      const overflow=Math.max(0,rawDmg-t.curHp);
-      doDmg(t,rawDmg,{actor:h,isSkill:true,ignoreBuffs:true,ignoreEvasion:true,noHidden:true});
+      // 🔧 v5.880.0(老師 2026-12-24「武士爆發的溢傷沒有轉移到旁邊小怪」)舊寫法 rawDmg-t.curHp 沒算屬性/爆擊/裝備加成 ⇒ 實際打倒了卻常算成沒溢出;改用真正扣血時的溢出量
+      const _wsHp0=t.curHp, _wsOv={v:0};
+      doDmg(t,rawDmg,{actor:h,isSkill:true,ignoreBuffs:true,ignoreEvasion:true,noHidden:true,_cstOvf:_wsOv});
+      const overflow=window._lxpsOvfLeft(rawDmg,_wsHp0,_wsOv);
       let _cstWsKo = (_cstWsB2 && t.curHp <= 0) ? 1 : 0;
       if(overflow>0){
-        const next2=G[opp].filter(x=>x.curHp>0).sort((a2,b2)=>a2.curHp-b2.curHp)[0];
+        const next2=G[opp].filter(x=>x.curHp>0&&x!==t).sort((a2,b2)=>a2.curHp-b2.curHp)[0];
+        if(next2){ log(`🗾 刀勢未盡!溢出的傷害轉移給 [${next2.name}]!`); try{ bannerFX(next2,'🗾 溢傷轉移!','#ff8866',900); }catch(_){} }
         if(next2 && _cstWsB2){ try{ _cstWsKo += window._cstWsB2Chain(h, next2, overflow, opp); }catch(_eCstWsB2c){ console.warn('[命星 武士 b2]', _eCstWsB2c); } }   // 第 1 段轉移照原本,擊倒後剩餘溢出再轉移(最多連鎖 2 次)
-        else if(next2) doDmg(next2,overflow,{actor:h,isSkill:true,ignoreBuffs:true});
+        else if(next2) doDmg(next2,overflow,{actor:h,isSkill:true,ignoreBuffs:true,ignoreEvasion:true,noHidden:true});
       }
       if(_cstWsB2 && _cstWsKo > 0){ try{ const _cstWsE = window._cstCap.gainEnergy(h.side, Math.min(2, _cstWsKo)); log('✨ [' + h.name + '] 命星:一閃連環!擊倒 ' + _cstWsKo + ' 名敵人,武士回復 ' + _cstWsE + ' 能量'); if(_cstWsE > 0) showPopup(h, '+' + _cstWsE + 'E', 'energy'); }catch(_eCstWsB2e){} }   // 自己回自己 ⇒ 不帶 gift
     };
@@ -28633,10 +28641,11 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
       let _sgCur = tg, _sgRemain = _sgBDmg, _sgChain = 0, _cstSgMulPrev = 1;   // 🔧 v5.258.0 舊 bug:(命星審查)射手 b1 用:上一次轉移套的加成倍率(未點亮恆 1、不使用)
       while(_sgCur && _sgRemain > 0 && _sgChain <= 3){
         const _sgBefore = _sgCur.curHp;
-        try{ doDmg(_sgCur, _sgRemain, {actor:h, isSkill:true, mustHit:true, ignoreBuffs:true, ignoreEvasion:true, element:'fire', elem:'fire'}); }catch(_){}
+        const _sgRec = {v:0};
+        try{ doDmg(_sgCur, _sgRemain, {actor:h, isSkill:true, mustHit:true, ignoreBuffs:true, ignoreEvasion:true, element:'fire', elem:'fire', _cstOvf:_sgRec}); }catch(_){}
         try{ renderCard(_sgCur); }catch(_){}
         if(_sgBefore > 0 && _sgCur.curHp <= 0) _cstSgKo = true;
-        const _sgOver = _sgRemain - _sgBefore;
+        const _sgOver = window._lxpsOvfLeft(_sgRemain, _sgBefore, _sgRec);   // v5.880.0 同武士:用真正扣血的溢出量
         if(_sgOver <= 0 || _sgChain >= 3) break;
         _sgChain++;
         const _sgPool = (G[opp] || []).filter(x => x && x.curHp > 0 && x !== _sgCur);
@@ -28825,6 +28834,62 @@ function _lxpsMuyunTakeHold(h){
     }catch(_eWd){}
   }, 3000);
 })();
+/* ★ 「已行動卻還是行動者」看門狗(12-13 學生回報:我方角色行動完,回合沒有交給下一位,戰鬥停住)
+   根因沒有確定(最像極限爆發的 影片→傷害→收尾→換人 中途斷掉),所以加一道不依賴根因的保險:
+   每 3 秒看一次:行動者已行動(或已倒下)、雙方血量沒變、沒有影片/答題/選目標/視窗/暫停在等,連續 12 秒 ⇒ 代為 startTurn。
+   爆發施放中(_burstCastActive)不介入,仍交給上面 45 秒的爆發看門狗;世界 BOSS 隊友端、對戰由對方/房主推進,不介入。
+   緊急關閉:localStorage.lxps_actedwd = 'off'(重開生效)。 */
+(function _lxpsActedStallWdInit(){
+  if(window._lxpsActedStallWdInt) return;
+  try{ if(localStorage.getItem('lxps_actedwd') === 'off') return; }catch(_){}
+  var st = { key: '', hp: -1, idle: 0 };
+  function shown(id){
+    try{
+      var el = document.getElementById(id); if(!el) return false;
+      var cs = getComputedStyle(el);
+      if(cs.display === 'none' || cs.visibility === 'hidden') return false;
+      return (el.offsetWidth > 0 || el.offsetHeight > 0);
+    }catch(_){ return false; }
+  }
+  window._lxpsActedStallWdTick = function(){
+    try{
+      if(typeof G === 'undefined' || !G || !G.p1 || !G.p2 || G._resultShown){ st.key = ''; st.idle = 0; return 'no-battle'; }
+      var a = G.activeChar;
+      if(!a || !(a.acted || a.curHp <= 0)){ st.key = ''; st.idle = 0; return 'normal'; }
+      if([].concat(G.p1, G.p2).indexOf(a) < 0){ st.key = ''; st.idle = 0; return 'not-in-field'; }
+      if(window._wbClientMode || window._wbConnectedClientMode) return 'wb-client';
+      if(window._pvpCtx && window._pvpCtx.battleLive) return 'pvp';
+      var hold = '';
+      try{ if(document.hidden) hold = 'hidden'; }catch(_){}
+      try{ if(!hold && window._burstCastActive) hold = 'burst'; }catch(_){}
+      try{ if(!hold && (document.getElementById('_bv-overlay') || shown('burst-cinematic'))) hold = 'video'; }catch(_){}
+      try{ if(!hold && typeof pendingCb !== 'undefined' && pendingCb) hold = 'pick'; }catch(_){}
+      try{ if(!hold && (window._advRoundQuizPending || window._advMiniResultShowing)) hold = 'quiz-pending'; }catch(_){}
+      try{ if(!hold && typeof _advQuizPhase !== 'undefined' && _advQuizPhase && _advQuizPhase !== 'idle') hold = 'quiz'; }catch(_){}
+      try{ if(!hold && typeof window._lxpsLegitModalOpen === 'function' && window._lxpsLegitModalOpen()) hold = 'modal'; }catch(_){}
+      try{ if(!hold && window._bugDialogOpen) hold = 'bug-dialog'; }catch(_){}
+      try{ if(!hold){ ['burst-target-pick','burst-confirm-modal','active-passive-modal','pause-overlay','adv-quiz-overlay','adv-result-overlay','adv-mini-result','adv-cutscene-overlay','_battle-help-menu','_deadlock-rescue-menu','hero-get-overlay','mainstory-overlay'].some(function(id){ if(shown(id)){ hold = 'ui:' + id; return true; } return false; }); } }catch(_){}
+      var hp = 0; [].concat(G.p1, G.p2).forEach(function(x){ hp += (x && x.curHp) || 0; });
+      var key = (G.round || 0) + '|' + a.side + '-' + a.pos + '|' + (a.name || '');
+      if(hold || key !== st.key || hp !== st.hp){ st.key = key; st.hp = hp; st.idle = 0; return hold ? 'hold:' + hold : 'reset'; }
+      st.idle += 3000;
+      if(st.idle < 12000) return 'wait:' + st.idle;
+      st.idle = 0;
+      console.warn('[已行動卡住看門狗] ' + (a.name || '?') + ' 已行動 12 秒仍是行動者 ⇒ 代為推進回合 (round ' + (G.round || 0) + ')');
+      try{ window._lxpsActedStallWdFired = (window._lxpsActedStallWdFired | 0) + 1; }catch(_){}
+      try{ if(typeof _gamePaused !== 'undefined' && _gamePaused){ _gamePaused = false; if(typeof _resumeTimers === 'function') _resumeTimers(); } }catch(_){}
+      setTimeout(function(){
+        try{
+          if(typeof G === 'undefined' || !G || G.activeChar !== a || !(a.acted || a.curHp <= 0)) return;   /* 這 150ms 內已經自己換人了 */
+          if(typeof checkWin === 'function' && checkWin()) return;
+          if(typeof startTurn === 'function') startTurn();
+        }catch(e){ try{ console.warn('[已行動卡住看門狗] startTurn 例外', e); }catch(_){} }
+      }, 150);
+      return 'fired';
+    }catch(_){ return 'err'; }
+  };
+  window._lxpsActedStallWdInt = setInterval(window._lxpsActedStallWdTick, 3000);
+})();
 function _burstFinish(h, _interrupted){
   // ★ v5.305.0 看門狗已代為收尾 ⇒ 晚到的這一次不再重複推進回合
   if(h && h._burstForceFinished){ try{ console.warn('[爆發看門狗] 已代為收尾,略過重複的 _burstFinish', h.name); }catch(_){} return; }
@@ -28840,7 +28905,7 @@ function _burstFinish(h, _interrupted){
     if(typeof _advQuizPhase !== 'undefined' && _advQuizPhase !== 'idle') _advQuizPhase = 'idle';
     if(typeof _advQuizActive !== 'undefined' && _advQuizActive) _advQuizActive = false;
   }catch(_){}
-  updateUI();
+  try{ updateUI(); }catch(_eBfUi){ try{ console.warn('[_burstFinish updateUI 例外,照常推進回合]', _eBfUi); }catch(_){} }
   if(checkWin()) return;
   try{ if(h && h._cstMmB2 && window._cstMmB2Next(h, _interrupted)) return; }catch(_eCstMmB2n){}   // ✨ v5.270.0 命星 ⚙ 凡人 b2:接著臨摹第 2 個爆發(只認命星寫入的欄位)
   try{ if(h && h._cstMyB2 && window._cstMyB2Next(h, _interrupted)) return; }catch(_eCstMyB2n){}   // ✨ v5.272.0 命星 ⚙ 沐雲雪 b2:雲中雙虹接著喚發第 2 名友方的爆發(只認命星寫入的欄位)
@@ -35644,17 +35709,24 @@ window._cstWsS2Low = function(t){
 };
 // ── 武士 b2「一閃連環星」:神鬼盡滅的溢出轉移;擊倒後剩餘溢出再轉移(最多連鎖 2 次);回傳轉移段擊倒數 ──
 //    第 1 段轉移 = 原機制;連鎖段 = 命星觸發的轉移 ⇒ 以第 1 段的 opts 問 reactOk/noteReact,傷害帶 _cstReact
+/* v5.880.0 溢傷共用算法:raw=送進 doDmg 的傷害,hp0=打之前的血,rec=doDmg 記下的真正溢出量(opts._cstOvf)。
+ *   換算回「還沒加成」的剩餘傷害 ⇒ 轉移到下一位時,屬性/爆擊加成由下一位自己再算一次,不會重複加成。 */
+window._lxpsOvfLeft = function(raw, hp0, rec){
+  var v = rec && rec.v > 0 ? rec.v : 0;
+  return v > 0 ? Math.max(1, Math.floor(raw * v / (v + Math.max(0, hp0 || 0)))) : 0;
+};
 window._cstWsB2Chain = function(h, first, overflow, opp){
   let _kills = 0, _ov = overflow, _tg = first, _hop = 0;
-  const _o1 = {actor:h, isSkill:true, ignoreBuffs:true};
+  const _o1 = {actor:h, isSkill:true, ignoreBuffs:true, ignoreEvasion:true, noHidden:true};
   while(_tg && _ov > 0){
     const _hp0 = _tg.curHp;
-    const _o = (_hop === 0) ? _o1 : {actor:h, isSkill:true, ignoreBuffs:true, _cstReact:1};
+    const _o = (_hop === 0) ? _o1 : {actor:h, isSkill:true, ignoreBuffs:true, ignoreEvasion:true, noHidden:true, _cstReact:1};
+    const _rec = {v:0}; _o._cstOvf = _rec;
     doDmg(_tg, _ov, _o);
     if(_tg.curHp > 0) break;
     _kills++;
     if(_hop >= 2) break;
-    const _rest = _ov - _hp0;
+    const _rest = window._lxpsOvfLeft(_ov, _hp0, _rec);
     if(_rest <= 0) break;
     const _nx = (G[opp] || []).filter(function(x){ return x && x.curHp > 0; }).sort(function(a2, b2){ return a2.curHp - b2.curHp; })[0];
     if(!_nx) break;
@@ -50597,9 +50669,10 @@ function execSkill(a, sk, cost, stype){
       let _zsSgMax = 2; try{ if(window._ZS12 && window._ZS12.isPrey(a, t)){ _zsSgMax = 3; log('🎯 [' + a.name + '] 瞄準獵物!溢出傷害可多轉移 1 次!'); } }catch(_eZsSg){ _zsSgMax = 2; }   // ★ v5.422.0 獵物 ⇒ 轉移上限 +1
       while(_curTarget && _remain > 0 && _chains <= _zsSgMax){
         const _before = _curTarget.curHp;
-        try{ doDmg(_curTarget, _remain, {actor:a, isSkill:true, elem:'fire', mustHit:true, ignoreEvasion:true}); }catch(_){}
+        const _sgRecP = {v:0};
+        try{ doDmg(_curTarget, _remain, {actor:a, isSkill:true, elem:'fire', mustHit:true, ignoreEvasion:true, _cstOvf:_sgRecP}); }catch(_){}
         try{ renderCard(_curTarget); }catch(_){}
-        const _overflow = _remain - _before;
+        const _overflow = window._lxpsOvfLeft(_remain, _before, _sgRecP);
         if(_overflow <= 0 || _chains >= _zsSgMax){ try{ if(_overflow > 0 && _curTarget.curHp <= 0) window._cstSgS2Store(a, _overflow); }catch(_eCstSgS2a){} break; }   // ✨ v5.272.0 命星 ⚙ 射手星神 s2:轉移完還剩 ⇒ 收進箭囊(點亮才記)
         _chains++;
         const _pool = (G[_oppSide]||[]).filter(h=>h && h.curHp>0 && h!==_curTarget);
@@ -56960,7 +57033,7 @@ function showTarotCardChoice(card, actor, cb){
   }
   var ov=document.createElement('div');
   ov.id='tarot-choice-overlay';
-  ov.style.cssText='position:absolute;inset:0;background:rgba(0,0,0,0.88);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-family:Share Tech Mono,monospace;';
+  ov.style.cssText='position:absolute;inset:0;background:rgba(0,0,0,0.88);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:26px;padding:16px;box-sizing:border-box;overflow-y:auto;font-family:Share Tech Mono,monospace;';
   var typeColors={'atk':'#ff6655','debuff':'#ff6655','heal':'#3ec87a','revive':'#3ec87a','buff':'#3ec87a','energy':'#4a9eff','field':'#f0c060','equip':'#d4a843'};
   var typeLabels={'atk':'⚔ 攻擊','debuff':'☠ 不利狀態','heal':'💚 治療','revive':'✨ 復活','buff':'⭐ 強化','energy':'⚡ 能量','field':'🃏 戰場卡','equip':'🐾 寵物'};
   var tc=typeColors[card.type]||'#aaaaaa';
@@ -56970,22 +57043,22 @@ function showTarotCardChoice(card, actor, cb){
   var useLabel = isEquip ? '🐾 攜帶寵物' : '▶ 立即使用';
   var _tSellBonus = (G._tarotSellBonus||0);
   var _tSellTotal = card.sell + _tSellBonus;
-  ov.innerHTML='<div style="font-size:22px;color:#9b6dff;letter-spacing:5px;text-shadow:0 0 20px rgba(155,109,255,0.9)">✦ 命運塔羅牌 ✦</div>'
-    +'<div style="background:linear-gradient(160deg,#1a1d2e,#0e1018);border:2px solid '+tc+';border-radius:14px;padding:28px 40px;min-width:360px;max-width:500px;text-align:center;box-shadow:0 0 40px '+tc+'55">'
-    +'<div style="font-size:12px;color:'+tc+';letter-spacing:3px;margin-bottom:10px;background:'+tc+'22;padding:4px 14px;border-radius:4px;display:inline-block">'+tl+'</div>'
-    +'<div style="font-size:28px;font-weight:500;color:#f0c060;margin:10px 0 14px;letter-spacing:1px">'+card.n+'</div>'
-    +'<div style="font-size:15px;font-weight:500;color:#ffffff;line-height:1.7;margin-bottom:8px">'+card.d+'</div>'
-    +'<div style="font-size:13px;color:#888;margin-top:6px">賣出可獲得：<span style="color:#4a9eff;font-weight:500;font-size:16px">'+_tSellTotal+' 🔷</span> 能量'+(_tSellBonus>0?' <span style="color:#ffcc44">(含升級+'+_tSellBonus+')</span>':'')+'</div>'
+  ov.innerHTML='<div style="font-size:46px;font-weight:bold;color:#b48cff;letter-spacing:5px;text-shadow:0 0 20px rgba(155,109,255,0.9)">✦ 命運塔羅牌 ✦</div>'
+    +'<div style="background:linear-gradient(160deg,#1a1d2e,#0e1018);border:4px solid '+tc+';border-radius:22px;padding:34px 48px;width:820px;max-width:94%;box-sizing:border-box;flex:none;text-align:center;box-shadow:0 0 40px '+tc+'55">'
+    +'<div style="font-size:28px;font-weight:bold;color:'+tc+';letter-spacing:3px;margin-bottom:12px;background:'+tc+'22;padding:6px 22px;border-radius:8px;display:inline-block">'+tl+'</div>'
+    +'<div style="font-size:58px;font-weight:bold;color:#f0c060;margin:10px 0 14px;letter-spacing:1px">'+card.n+'</div>'
+    +'<div style="font-size:34px;font-weight:bold;color:#ffffff;line-height:1.5;margin-bottom:8px">'+card.d+'</div>'
+    +'<div style="font-size:28px;color:#c4c8d4;margin-top:10px">賣出可獲得：<span style="color:#6fb4ff;font-weight:bold;font-size:36px">'+_tSellTotal+' 🔷</span> 能量'+(_tSellBonus>0?' <span style="color:#ffcc44">(含升級+'+_tSellBonus+')</span>':'')+'</div>'
     +'</div>'
-    +'<div style="display:flex;gap:18px;margin-top:4px">'
-    +(isEnergyOnly ? '' : '<button id="tarot-use-btn" style="padding:16px 48px;font-size:20px;font-family:Share Tech Mono,monospace;background:linear-gradient(135deg,#1a4a10,#0e6020);border:2px solid #3ec87a;color:#3ec87a;border-radius:8px;cursor:pointer;letter-spacing:3px;font-weight:bold;box-shadow:0 0 18px rgba(62,200,122,0.3)">'+useLabel+'</button>')
-    +'<button id="tarot-sell-btn" style="padding:16px 38px;font-size:20px;font-family:Share Tech Mono,monospace;background:linear-gradient(135deg,#101a40,#080e28);border:2px solid #4a9eff;color:#4a9eff;border-radius:8px;cursor:pointer;letter-spacing:2px;font-weight:bold;box-shadow:0 0 18px rgba(74,158,255,0.3)">💰 賣出 +'+_tSellTotal+'🔷</button>'
+    +'<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:24px;margin-top:4px;flex:none">'
+    +(isEnergyOnly ? '' : '<button id="tarot-use-btn" style="padding:22px 54px;min-height:96px;font-size:40px;font-family:Share Tech Mono,monospace;background:linear-gradient(135deg,#1a4a10,#0e6020);border:4px solid #3ec87a;color:#8dffb9;border-radius:16px;cursor:pointer;letter-spacing:3px;font-weight:bold;box-shadow:0 0 18px rgba(62,200,122,0.3)">'+useLabel+'</button>')
+    +'<button id="tarot-sell-btn" style="padding:22px 54px;min-height:96px;font-size:40px;font-family:Share Tech Mono,monospace;background:linear-gradient(135deg,#101a40,#080e28);border:4px solid #4a9eff;color:#a9d3ff;border-radius:16px;cursor:pointer;letter-spacing:2px;font-weight:bold;box-shadow:0 0 18px rgba(74,158,255,0.3)">💰 賣出 +'+_tSellTotal+'🔷</button>'
     +'</div>';
   document.getElementById('gc').appendChild(ov);
   if(!isEnergyOnly){
     var useBtn=document.getElementById('tarot-use-btn');
     useBtn.onmouseover=function(){this.style.background='#3ec87a';this.style.color='#000';};
-    useBtn.onmouseout=function(){this.style.background='linear-gradient(135deg,#1a4a10,#0e6020)';this.style.color='#3ec87a';};
+    useBtn.onmouseout=function(){this.style.background='linear-gradient(135deg,#1a4a10,#0e6020)';this.style.color='#8dffb9';};
     useBtn.onclick=function(){
       ov.remove();
       // 裝備卡走裝備流程，其他走自動使用
@@ -56998,7 +57071,7 @@ function showTarotCardChoice(card, actor, cb){
   }
   var sellBtn=document.getElementById('tarot-sell-btn');
   sellBtn.onmouseover=function(){this.style.background='#4a9eff';this.style.color='#000';};
-  sellBtn.onmouseout=function(){this.style.background='linear-gradient(135deg,#101a40,#080e28)';this.style.color='#4a9eff';};
+  sellBtn.onmouseout=function(){this.style.background='linear-gradient(135deg,#101a40,#080e28)';this.style.color='#a9d3ff';};
   sellBtn.onclick=function(){
     ov.remove();
     var _bns = (G._tarotSellBonus||0);
@@ -57142,20 +57215,20 @@ window._cstPickTarotModal = function(actor, cards, bonus, onPick){
     var tl = typeLabels[card.type] || card.type;
     var pr = window._cstTarotSellPrice(card, bonus);
     var useLabel = (card.type === 'equip') ? '🐾 攜帶寵物' : '▶ 使用';
-    return '<div style="background:linear-gradient(160deg,#1a1d2e,#0e1018);border:3px solid ' + tc + ';border-radius:16px;padding:22px 26px;width:560px;max-width:100%;box-sizing:border-box;text-align:center;box-shadow:0 0 36px ' + tc + '55;display:flex;flex-direction:column;align-items:center;gap:12px;">'
-      + '<div style="font-size:20px;color:' + tc + ';letter-spacing:3px;background:' + tc + '22;padding:4px 16px;border-radius:6px;">' + tl + '</div>'
-      + '<div style="font-size:34px;font-weight:bold;color:#f0c060;">' + card.n + '</div>'
-      + '<div style="font-size:22px;color:#ffffff;line-height:1.6;">' + card.d + '</div>'
-      + '<div style="font-size:19px;color:#999;">賣出可獲得:<span style="color:#4a9eff;font-weight:bold;font-size:24px;">' + pr.total + ' 🔷</span>'
+    return '<div style="background:linear-gradient(160deg,#1a1d2e,#0e1018);border:3px solid ' + tc + ';border-radius:16px;padding:26px 28px;width:700px;max-width:100%;box-sizing:border-box;text-align:center;box-shadow:0 0 36px ' + tc + '55;display:flex;flex-direction:column;align-items:center;gap:16px;">'
+      + '<div style="font-size:28px;font-weight:bold;color:' + tc + ';letter-spacing:3px;background:' + tc + '22;padding:4px 16px;border-radius:6px;">' + tl + '</div>'
+      + '<div style="font-size:50px;font-weight:bold;color:#f0c060;">' + card.n + '</div>'
+      + '<div style="font-size:32px;font-weight:bold;color:#ffffff;line-height:1.5;">' + card.d + '</div>'
+      + '<div style="font-size:26px;color:#c4c8d4;">賣出可獲得:<span style="color:#4a9eff;font-weight:bold;font-size:34px;">' + pr.total + ' 🔷</span>'
       + ' <span style="color:#ffcc44">(原 ' + pr.base + ',命星 +50%)</span></div>'
       + '<div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:4px;">'
-      + (card.type === 'energy' ? '' : '<button type="button" data-i="' + i + '" data-act="use" style="padding:16px 34px;font-size:26px;font-family:inherit;background:linear-gradient(135deg,#1a4a10,#0e6020);border:2px solid #3ec87a;color:#3ec87a;border-radius:10px;cursor:pointer;font-weight:bold;letter-spacing:2px;">' + useLabel + '</button>')
-      + '<button type="button" data-i="' + i + '" data-act="sell" style="padding:16px 34px;font-size:26px;font-family:inherit;background:linear-gradient(135deg,#101a40,#080e28);border:2px solid #4a9eff;color:#4a9eff;border-radius:10px;cursor:pointer;font-weight:bold;letter-spacing:2px;">💰 賣出 +' + pr.total + '🔷</button>'
+      + (card.type === 'energy' ? '' : '<button type="button" data-i="' + i + '" data-act="use" style="padding:20px 34px;min-height:88px;font-size:36px;font-family:inherit;background:linear-gradient(135deg,#1a4a10,#0e6020);border:2px solid #3ec87a;color:#3ec87a;border-radius:10px;cursor:pointer;font-weight:bold;letter-spacing:2px;">' + useLabel + '</button>')
+      + '<button type="button" data-i="' + i + '" data-act="sell" style="padding:20px 34px;min-height:88px;font-size:36px;font-family:inherit;background:linear-gradient(135deg,#101a40,#080e28);border:2px solid #4a9eff;color:#4a9eff;border-radius:10px;cursor:pointer;font-weight:bold;letter-spacing:2px;">💰 賣出 +' + pr.total + '🔷</button>'
       + '</div></div>';
   }).join('');
-  ov.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:1400px;max-height:calc(var(--gc-h,1080px)*0.94);overflow-y:auto;box-sizing:border-box;padding:8px;">'
-    + '<div style="font-size:32px;color:#9b6dff;letter-spacing:5px;text-shadow:0 0 20px rgba(155,109,255,0.9);">✦ 命運塔羅牌・雙牌 ✦</div>'
-    + '<div style="font-size:22px;color:#ffcc66;">✨ 命星「塔羅雙牌星」:2 張中選 1 張使用或賣出(另一張棄置)</div>'
+  ov.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:1500px;max-height:calc(var(--gc-h,1080px)*0.94);overflow-y:auto;box-sizing:border-box;padding:8px;">'
+    + '<div style="font-size:46px;font-weight:bold;color:#b48cff;letter-spacing:5px;text-shadow:0 0 20px rgba(155,109,255,0.9);">✦ 命運塔羅牌・雙牌 ✦</div>'
+    + '<div style="font-size:30px;font-weight:bold;color:#ffcc66;">✨ 命星「塔羅雙牌星」:2 張中選 1 張使用或賣出(另一張棄置)</div>'
     + '<div style="display:flex;flex-wrap:wrap;gap:24px;justify-content:center;width:100%;">' + cardsHtml + '</div>'
     + '</div>';
   (document.getElementById('gc') || document.body).appendChild(ov);
@@ -67142,9 +67215,10 @@ function aiUseSkill(a,sk,cost,pref){
     let _zsSgMaxA = 2; try{ if(t && window._ZS12 && window._ZS12.isPrey(a, t)) _zsSgMaxA = 3; }catch(_eZsSgA){ _zsSgMaxA = 2; }   // ★ v5.422.0 獵物 ⇒ 轉移上限 +1(AI)
     while(_sagCur && _sagRem>0 && _sagChain<=_zsSgMaxA){
       const _sagBefore=_sagCur.curHp;
-      doDmg(_sagCur,_sagRem,{actor:a,isSkill:true,element:'fire',elem:'fire',mustHit:true,ignoreEvasion:true});
+      const _sgRecA={v:0};
+      doDmg(_sagCur,_sagRem,{actor:a,isSkill:true,element:'fire',elem:'fire',mustHit:true,ignoreEvasion:true,_cstOvf:_sgRecA});
       try{ renderCard(_sagCur); }catch(_){}
-      const _sagOverflow=_sagRem-_sagBefore;
+      const _sagOverflow=window._lxpsOvfLeft(_sagRem,_sagBefore,_sgRecA);
       if(_sagOverflow<=0 || _sagChain>=_zsSgMaxA){ try{ if(_sagOverflow > 0 && _sagCur.curHp <= 0) window._cstSgS2Store(a, _sagOverflow); }catch(_eCstSgS2c){} break; }   // ✨ v5.272.0 命星 ⚙ 射手星神 s2(AI)
       _sagChain++;
       const _sagPool=G[_opp].filter(h=>h&&h.curHp>0&&h!==_sagCur);
