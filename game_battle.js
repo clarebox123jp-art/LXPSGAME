@@ -100965,8 +100965,8 @@ window._FM_DEFS = {
       fxCard('tpl/T13', t, { k:1.4, ms:1000 }); snd('sfx-fantasy', 0.7);
       try{ addStatus(t, 'stun', 1); }catch(_){}
       var stuck = false; try{ stuck = hasStatus(t, 'stun'); }catch(_){}
-      if(stuck){ say('🟢 [' + a.name + '] 黏鉛球命中![' + t.name + '] 被黏住,1 回合不能行動'); fxCard('tpl/T19', t, { k:1.1, ms:1100 }); }
-      else { try{ addStatus(t, 'spddown', 1); }catch(_){} say('🟢 [' + a.name + '] 黏鉛球命中![' + t.name + '] 太強壯黏不住,改為速度下降 1 回合'); }
+      if(stuck){ say('🟢 [' + a.name + '] 丟鉛球命中![' + t.name + '] 被黏住,1 回合不能行動'); fxCard('tpl/T19', t, { k:1.1, ms:1100 }); }
+      else { try{ addStatus(t, 'spddown', 1); }catch(_){} say('🟢 [' + a.name + '] 丟鉛球命中![' + t.name + '] 太強壯黏不住,改為速度下降 1 回合'); }
       if(cst(a, 's2')){ try{ addStatus(t, 'weakened', 2); }catch(_){} }
       ban(t, '🟢 黏住!', '#a8f0b8', 1000); rc(t);
     }

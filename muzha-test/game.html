@@ -6359,7 +6359,7 @@ const SK_ELF={
  reg('elfsup',{n:N4P.elfsup.n,el:'grass',cls:'r',hp:Math.round(56*1.3),atk:8,sp:18,spd:16,melee:0,motion:'走路',
   tal:'小藥櫃：自己被攻擊時回復 20＋最大血量 5%（每回合最多 3 次）；如果自己血是滿的，改送給血量比例最低的隊友。',
   s1:{n:'製藥',c:4,d:'全隊立刻回復最大血量 25%，並各拿到 1 瓶「隨身藥瓶」（每人最多 2 瓶）：血量掉到 50% 以下時自動喝掉，回復最大血量 25%。'},
-  s2:{n:'黏鉛球',c:4,d:'丟出黏鉛球：1 名敵人被黏住 1 回合（不能動）；BOSS 改為變慢 1 回合、下一招延後。'},
+  s2:{n:'丟鉛球',c:4,d:'丟出丟鉛球：1 名敵人被黏住 1 回合（不能動）；BOSS 改為變慢 1 回合、下一招延後。'},
   bu:{n:'萬用藥',d:'範圍內全部敵人各中 1 種隨機不利狀態 2 回合（中毒／燃燒／麻痺／失明／易傷／緩速）；我方全體解除全部不利狀態，隨身藥瓶補滿 2 瓶。'}},SK_ELF,{role:['heal','sup'],pj:'leaf',pjT:'leaf',area:'f e460 m420'});}
 const MZ_READY=Object.assign({},window.MZ_READY_LIST,MZTEST?window.MZ_READY_TEST_LIST:null)
 for(const [k,[name]] of Object.entries(forestSSR))MZ_READY[name]=k
@@ -19346,7 +19346,7 @@ if(LEO_ON){
  /* ---------- 輔助精靈 ---------- */
  const POT=[['r','#ff8a8a','紅藥：回血','holy'],['b','#8ac8ff','藍藥：回能量','water'],['g','#9cf0a8','綠藥：解除不利','leaf']];
  const potDraw=(i,x,y,w,a)=>{const im=n4Tmp('elfsup')?null:n4Img('fx_elfsup_pot_'+POT[i][0]);if(im){const c=ctx,g=c.globalAlpha;c.globalAlpha=g*(a==null?1:a);c.drawImage(im,x-w/2,y-w,w,w);c.globalAlpha=g;return true}return SGF.pj(POT[i][3],x,y-w*.5,w,a)};
- set4('elfsup',{skf:{s1:'h',s2:'t'},ic:{'製藥':['🧪','heal'],'黏鉛球':['🟢','ctrl'],'萬用藥':['💊','ctrl']},fxT:['T25az','T15e1'],code:'N4',buSide:'ta',
+ set4('elfsup',{skf:{s1:'h',s2:'t'},ic:{'製藥':['🧪','heal'],'丟鉛球':['🟢','ctrl'],'萬用藥':['💊','ctrl']},fxT:['T25az','T15e1'],code:'N4',buSide:'ta',
   sg:{
    /* 天賦：小藥櫃 */
    hurt(h,lost,amt,src,o){if(!h.alive||(o&&(o.dot||o.self))||S0.mp===2)return;const C=N4C.elf,w=(h.elfW&&time<h.elfW.e)?h.elfW:(h.elfW={e:time+R,n:0});if(w.n>=C.TAL_N+(cstHas(h,'t1')?1:0))return;w.n++;
@@ -19369,7 +19369,7 @@ if(LEO_ON){
    t1:{n:'常備藥星',d:'「小藥櫃」每回合可發動次數 +1（3 → 4）。'},
    t2:{n:'特效藥星',d:'「小藥櫃」回復量提高 20%。'},
    s1:{n:'濃縮製藥星',d:'「製藥」立即回復量提高 15%。'},
-   s2:{n:'強力黏膠星',d:'「黏鉛球」黏住的時間延長 50%。'},
+   s2:{n:'強力黏膠星',d:'「丟鉛球」黏住的時間延長 50%。'},
    b1:{n:'萬用配方星',d:'「萬用藥」不利狀態多持續 1 回合。'},
    b2:{n:'護身糖衣星',d:'「萬用藥」讓我方全體 1 回合內免疫不利狀態。'}}}});
 }
