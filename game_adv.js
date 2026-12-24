@@ -19140,6 +19140,7 @@ window._lxpsQUnseen = _lxpsQUnseen;
 window._lxpsQUnseenFirst = _lxpsQUnseenFirst;
 
 function advPickQuestion() {
+  if(window._fxsPickQ){ const _fxQ = window._fxsPickQ(); if(_fxQ) return _fxQ; }   // ★ 聖誕活動關卡(fest_xmas_stage.js):戰鬥中改出活動題庫
   // ★ v1.0.20260424.0680 — 照顧/狗狗題庫:不彈「重選題目」視窗,自動重洗繼續
   // ★ v3.11.2(2026-05-27) — 修補「會一直出同樣的題目」(BUG #3,玩家 5/27 9:49 回報)
   //   災情:玩家在 maokong 關卡選「五下自然第三單元」,連續幾回合都看到同樣的題目。
@@ -19788,7 +19789,7 @@ function advSubmitAnswer(letter, isCorrectOverride) {
   const isCorrect = (isCorrectOverride !== undefined) ? isCorrectOverride : (letter === q.answer);
   // ★ v5.362.0 各科答對率/答對率排行(答錯也記;龍王戰「全隊同時作答」由房主代結算的那一下不算,避免算成房主個人的作答)
   try{ if(typeof window._lxqOnAnswer === 'function') window._lxqOnAnswer(!!isCorrect, q, 'boss'); }catch(_eLxqB){}   // ★ v5.720.0 答對幣/連對寶箱(內部只認故事冒險)
-  try{ if(window._quizAcc && q && !window._wbTeamQuizSubmitting && !window._wbRelayingRemoteAnswer) window._quizAcc.record(q, isCorrect, 'battle'); }catch(_eQa){}
+  try{ if(window._quizAcc && q && !q._noRec && !window._wbTeamQuizSubmitting && !window._wbRelayingRemoteAnswer) window._quizAcc.record(q, isCorrect, 'battle'); }catch(_eQa){}   /* _noRec = GM 試玩聖誕關卡,不計入 */
 
   // ★ 幸運流星沙判斷：若答錯且還有第二機會，先不公布正確答案
   const _hasExtraChance = !isCorrect && q && q._extraChance;
@@ -86894,6 +86895,7 @@ function _ucBuildAdvMap(){
   const m = {}, tot = {};
   try{ (typeof ADV_QUIZ_DB !== 'undefined' ? ADV_QUIZ_DB : []).forEach(function(q){ if(q && q.id != null){ const t = String(q.subject || '其他'); m[String(q.id)] = { g: 'adv', t: t }; tot['adv|' + t] = (tot['adv|' + t] || 0) + 1; } }); }catch(_){}
   try{ (typeof TAIWAN_QUIZ_DB !== 'undefined' ? TAIWAN_QUIZ_DB : []).forEach(function(q){ if(q && q.id != null){ m[String(q.id)] = { g: 'tw', t: '台灣關' }; tot['tw|台灣關'] = (tot['tw|台灣關'] || 0) + 1; } }); }catch(_){}
+  try{ (window.FEST_XMAS_QUIZ || []).forEach(function(q){ m[String(q.id)] = { g: 'fest', t: '聖誕活動' }; tot['fest|聖誕活動'] = (tot['fest|聖誕活動'] || 0) + 1; }); }catch(_){}
   _ucAdvMap = { m: m, tot: tot };
   return _ucAdvMap;
 }
@@ -86948,13 +86950,14 @@ window._quizUcBreakdownHtml = async function(keyStr, cute){
   const GROUPS = [
     { g: 'adv',  icon: '🗺️', name: cute ? '冒險題庫(故事冒險、知識王、龍王戰)' : '冒險題庫(故事冒險／知識王／龍王戰)' },
     { g: 'tw',   icon: '🏝️', name: cute ? '台灣關 BOSS 題' : '台灣關 BOSS 專屬題' },
+    { g: 'fest', icon: '🎄', name: '節慶活動題' },
     { g: 'exam', icon: '📝', name: cute ? '考試複習(三個版本加起來)' : '考試複習(南一・翰林・康軒合計)' },
     { g: 'mg',   icon: '🎮', name: '小遊戲' },
     { g: 'isl',  icon: '🌴', name: '荒島求生' },
     { g: 'etc',  icon: '❓', name: cute ? '其他' : '其他' }
   ];
   const totOf = function(g, t){
-    if(g === 'adv' || g === 'tw') return A.tot[g + '|' + t] || 0;
+    if(g === 'adv' || g === 'tw' || g === 'fest') return A.tot[g + '|' + t] || 0;
     if(g === 'exam') return exTot[t] || 0;
     if(g === 'mg') return _UC_MG_TOTAL;
     if(g === 'isl') return _UC_ISL_TOTAL;
@@ -97467,6 +97470,8 @@ window._lxpsChibiHtml = function(name, em, front){
       if(wi) return { src: wi.src, cut: true, pet: true, w: wi.w, h: wi.h, f: 1, emo: '🐾', fh: 0.3, fb: 0.5, x0: 0, x1: 1 };
     }
     /* ★ v5.788.0 老師 12-13:NPC 墨靈(坐在大毛筆上的小書僮)整個人飄在對話框上方,不切腰 */
+    var _fa = W._scNpcArt && (W._scNpcArt[key] || W._scNpcArt[stripEmo(label)]);   /* 節慶關卡的 NPC 去背圖:{src,w,h,z=幾個頭高} */
+    if(_fa) return { src: _fa.src, cut: true, npc: _fa.z, w: _fa.w, h: _fa.h, f: 1, emo: emoOf(label) || '🎄', fh: 0.3, fb: 0.5, x0: 0, x1: 1 };
     var npk = key ? '' : stripEmo(label), np = NPC_CUT[npk];
     if(np) return { src: './cast/' + encodeURIComponent(npk) + '.webp?v=' + ver(), cut: true, npc: np[2], w: np[0], h: np[1], f: 1, emo: emoOf(label) || '🖌️', fh: 0.3, fb: 0.5, x0: 0, x1: 1 };
     var im = heroImgs(), d = heroDb(), url = (im && key) ? im[key] : '';

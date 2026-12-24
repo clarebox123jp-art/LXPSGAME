@@ -43,6 +43,7 @@
   }
   function _msAsset(name){
     if(!name) return "";
+    if(/^fest\//.test(name)) return "./" + name;   // ★ 節慶關卡素材在子資料夾 fest/,斜線不能編碼
     /* ★ v5.758.0(老師「每次重開遊戲都重新下載找回不見的檔案」)— 主線素材網址不再帶 ?v=版本號:
        舊碼用 index.html 的版本號當破快取參數 ⇒ 每升一版網址就變,整章圖片/音效/影片都被當成新檔重抓一次,
        舊版號那份還永遠留在平板裡。素材換圖一律用新檔名(與其他素材同規則),不靠版本號。 */
@@ -3912,7 +3913,24 @@
   };
   var _MS_PROTAG_FALLBACK = ["動物學家","小劇團員","直笛團員","弦樂團員","籃球隊員","田徑隊員","程式設計師","電腦繪圖師"];
   // 敵方陣容(全部現成敵人·零新建·balance 零改動;鐵律 1.31:真 BOSS 在 _ZEUS_TRUE_BOSSES 尊嚴保護自動生效)
-  function _msBattleEnemies(key){
+  /* ★ 節慶專屬關卡(fest_xmas_stage.js,老師 2026-12-24)借用主線的「劇情演出／自選隊伍／實戰」:
+     window._msExt.battle(key, {team, star, enemies(), done(win)}) 登記一場;結算只回報勝敗,不走主線的獎勵與撤退流程。 */
+  var _MS_EXT = {};
+  window._msExt = {
+    playScene: function(sc, cb){ _msPlayScene(sc, "fest", cb); },
+    endScene: function(){
+      ["mainstory-overlay", "mainstory-overlay-prev"].forEach(function(id){ try{ var o = document.getElementById(id); if(o) o.remove(); }catch(_){} });
+      try{ window._msInStory = false; window._msCurBgm = null; }catch(_){}
+      try{ _msRemoveBackdrop(); }catch(_){} try{ _msStopAmb(); }catch(_){} try{ _msStopHeldSfx(); }catch(_){}
+    },
+    battle: function(key, o){ _MS_EXT[key] = o; _MS_BATTLE_TEAMS[key] = o.team; _MS_STORY_STAR[key] = o.star; },
+    pick: function(host, key, onGo){ _msTpStyle(); _msFreeTeamPicker(host, key, onGo); },
+    start: function(key){ _msStartRealBattle(key, function(){}); },
+    abort: function(){ var c = window._msBattleCtx; if(c && !c.settled){ c.forceSettle = true; window._msBattleResult(false); } },   // 玩家按「放棄」⇒ 當成這場沒贏,回節慶關卡
+    clear: function(){ _msClearBattleField(); }
+  };
+  function _msBattleEnemies(key, p1){
+    if(_MS_EXT[key]){ var _exE = _MS_EXT[key], _exL = _exE.enemies(p1 || []); _MS_STORY_STAR[key] = _exE.star; return _exL; }   // 我方已建好 ⇒ 可依真正的能力決定星級
     try{
       if(key === "battle_ch1_1" || key === "battle_ch1_2"){
         var pool = (typeof MINI_MONSTERS !== "undefined" && MINI_MONSTERS.length) ? MINI_MONSTERS.slice() : ["偷喝茶的史萊姆"];
@@ -4489,7 +4507,7 @@
       if(built) p1.push(built);
     }
     // ── 建 G.p2(被魅惑敵人素質繼承照 confirmHeroPick 前例)──
-    var defs = _msBattleEnemies(key);
+    var defs = _msBattleEnemies(key, p1);
     /* ★ v5.714.0 第十一章:影子隊伍 ⇒ body 加 ms-shadow-fight,敵方卡片肖像套紫黑濾鏡(結算時移除) */
     try{
       var _hasSh = defs.some(function(d){ return d && d.shadow; });
@@ -4540,6 +4558,7 @@
     try{ _adventureMode = _amPrevB; }catch(_eAmR){}
     if(!p1.length || !p2.length){
       console.error("[主線戰鬥] 隊伍建構失敗(p1=" + p1.length + " p2=" + p2.length + ") → 退回純演出,絕不擋劇情");
+      if(_MS_EXT[key]){ _msShowStoryLayers(); _MS_EXT[key].done(false, true); return; }   // 節慶關卡:回報「沒有開打」
       /* ★ v4.91.0 —— 退回演出前必須把主線圖層還原 + backdrop 重建(否則劇情底層會露出關卡頁) */
       _msShowStoryLayers();
       try{ if(typeof _msEnsureBackdrop === "function") _msEnsureBackdrop(); }catch(_){}
@@ -4839,6 +4858,7 @@
     _msShowStoryLayers();
     var ov = document.getElementById("mainstory-overlay");
     try{ if(ov) ov.style.display = ""; }catch(_){}
+    if(_MS_EXT[ctx.key]){ setTimeout(function(){ _MS_EXT[ctx.key].done(!!win); }, 480); return; }   // 節慶關卡:自己的結算
     try{ if(typeof _msEnsureBackdrop === "function") _msEnsureBackdrop(); }catch(_){}
     try{ if(ctx.ambBack) _msStartAmb(ctx.ambBack); }catch(_){}
     setTimeout(function(){
@@ -5156,7 +5176,7 @@
         + "<div style=\"font-size:clamp(13px,1.4vw,17px);font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">" + (n ? String(_msDispHeroName(n)).replace(/[<>&"]/g, "") : "") + "</div></div>";
     };
     var render = function(){
-      var h = "<div style=\"font-size:clamp(24px,3vw,34px);font-weight:900;color:#ffe08a;letter-spacing:2px;\">🛡 " + _msT("最終決戰・自由派隊伍", "最後一戰・自己選隊伍") + "</div>"
+      var h = "<div style=\"font-size:clamp(24px,3vw,34px);font-weight:900;color:#ffe08a;letter-spacing:2px;\">🛡 " + (team.pickTitle || _msT("最終決戰・自由派隊伍", "最後一戰・自己選隊伍")) + "</div>"
         + "<div style=\"font-size:clamp(14px,1.6vw,19px);color:#cfe4ff;margin:4px 0 8px;\">" + _msT("點下面的英雄加入隊伍；點隊伍裡的英雄可以拿掉。前鋒全倒時，後衛會自動接力上場。", "點英雄加進隊伍，再點一次可以拿掉！前鋒倒了，後衛會接力！") + "</div>"
         + "<div style=\"display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px;\">";
       presets.forEach(function(pt, i){
