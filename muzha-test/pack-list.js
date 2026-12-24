@@ -4187,7 +4187,7 @@ self.MZ_PACK=[
 ["muzha-test/fx1223_herofx.js", 14955, "57d79701555affca47a21b7b"],
 ["muzha-test/fx1223_scene.js", 11046, "af80d37890469dd296315c35"],
 ["lxfs_refine.js", 12287, "44f09e70f03862ecf2b93b65"],
-["muzha-test/mz_wip.js", 1559, "dcc9b087bcf08d4155ec7801"],
+["muzha-test/mz_wip.js", 2056, "12abf618d98df96edd870ba2"],
 ["muzha-test/img/fx_leona_bu_guard.webp", 1197698, "d676e52f65ecd463e3e3a22a"],
 ["muzha-test/img/fx_leona_bu_heal.webp", 1261786, "c40cd9465d07648c082f464a"],
 ["muzha-test/img/fx_leona_bu_rain.webp", 1526480, "3734db61627cf7875ccda94f"],

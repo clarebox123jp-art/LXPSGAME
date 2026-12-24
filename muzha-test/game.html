@@ -1822,7 +1822,9 @@ for(const k of 'alchem|ama|aquar|archer|aries|assn|astro|athena|bajie|bard|bombe
 const WIN_T=new Set(['h_hexdoll_win','h_locklord_win','h_mona_win','h_mooncap_win','h_solfall_win','h_striker_win','h_voidgod_win']);   /* ★ 12-19 試玩資料夾只有這幾張勝利圖，其他英雄的勝利圖借正式版 ../muzha/img(原本試玩版線上 404，小劇團員謝幕、偶像唱歌看不到勝利姿勢) */
 /* ★ 12-23 新英雄蕾歐娜的圖：正式圖放 muzha-test/img/h_leona_*.webp；測試(未開放)時暫用主遊戲走路小人(玩家看不到，開關在 mz_wip.js) */
 function leoImU(k){const s=k.slice(8);if(window.MZ_WIP&&window.MZ_WIP.tmpArt('leona')){const m={walk:'w',run:'r',jump:'j',roll:'j',atk:'atk',chant:'chant',hit:'hit',win:'win',sit:'w'}[s];if(m)return '../walk/'+encodeURIComponent('大小姐·蕾歐娜_'+m)+'.webp'}return '../muzha-test/img/'+k+'.webp?v=1223nh'}
-function imU(k){if(k.slice(0,8)==='h_leona_')return leoImU(k);if(/^h_[a-z0-9]+_win$/.test(k)&&!WIN_T.has(k))return '../muzha/img/'+k+'.webp';return (k==='wq_props'||forestSprite.test(k)||HI192.test(k)||/^pn_\d\d_walk$/.test(k)||k.startsWith('n_food_')?'../muzha-test/img/':'img/')+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:/^h_[a-z0-9]+_sit$/.test(k)?'?v=1220s':'')}   /* ★ 12-20 老師「坐姿已經有圖了要更新」：Codex sit1220 151 位 192 格坐姿圖(同檔名換圖，加 ?v 清舊快取) */
+/* ★ 12-24 四位新英雄：正式圖放 muzha-test/img/h_<代號>_*.webp；測試(未開放)時暫用現成英雄 px 的動作圖(玩家看不到) */
+const N4P={angking:{n:'天使王守護者',px:'angel'},dartman:{n:'飛鏢客',px:'assn'},luarmor:{n:'陸・戰甲型態',px:'samurai'},elfsup:{n:'輔助精靈',px:'priest'}},N4RE=/^h_(angking|dartman|luarmor|elfsup)_(.+)$/;
+function imU(k){if(k.slice(0,8)==='h_leona_')return leoImU(k);{const m=N4RE.exec(k);if(m)return (window.MZ_WIP&&window.MZ_WIP.tmpArt(m[1]))?imU('h_'+N4P[m[1]].px+'_'+m[2]):'../muzha-test/img/'+k+'.webp?v=1224n4'}if(/^h_[a-z0-9]+_win$/.test(k)&&!WIN_T.has(k))return '../muzha/img/'+k+'.webp';return (k==='wq_props'||forestSprite.test(k)||HI192.test(k)||/^pn_\d\d_walk$/.test(k)||k.startsWith('n_food_')?'../muzha-test/img/':'img/')+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:/^h_[a-z0-9]+_sit$/.test(k)?'?v=1220s':'')}   /* ★ 12-20 老師「坐姿已經有圖了要更新」：Codex sit1220 151 位 192 格坐姿圖(同檔名換圖，加 ?v 清舊快取) */
 const HLEFT=new Set(['angel','bball','catbunny','chiyou','dmage','hacker','itteach','kinder','lavas','match','mazu','miko','mortal','necro','odin','paladin','pastry','robo2','solfall','steam','strat','sword','tengu','timemage','vamp','violin','virgo','windmage','yangjian','zcg','zeus','zhaoyun','zhuge','zoo']);   /* ★ T1218al Codex 1219：有獨立左向圖(h_<k>_walk_left/run_left/jump_left，單列 384×96 已朝左)的英雄，朝左時直接用、不鏡射 */
 /* ★ T1218al Codex 1219 沙漠九區新場景圖 sc_desert0～8(+_fg)，1021×864 比照木柵；只在進沙漠時才載(muzha-test/img) */
 for(let i=0;i<9;i++)for(const s of ['','_fg'])IMVM['sc_desert'+i+s]='1220a';   /* ★ T1218at Codex desert_v2 新底圖；12-20 老師「壓小再推送」：重新壓縮(約 630→220KB)，換 ?v= 清舊快取 */
@@ -3843,7 +3845,7 @@ function slashDraw(f,p){const R=46,w=(15*(1-p)+3),N=18,a0=f.a-1.1,sp=2.2;ctx.sav
  ctx.restore();if(f.el)elSlashTrail(f,p)}
 /* ★ 12-08 中遠程飛行物：每位英雄一種圖(火球、籃球、音符…)，朝飛的方向轉 */
 const HPJ={fmage:'fire',bball:'ball',flute:'note',cg:'paint',violin:'vnote',coder:'code',twin:'star',nerd:'plane',zoo:'leaf',miko:'ofuda',tengu:'wind',priest:'holy',ugod:'plasma',odin:'bolt',mazu:'water',zcg:'cannon',ama:'sun',tsuk:'moon'};
-const PJI={};function pjImg(n){let im=PJI[n];if(!im){im=PJI[n]=new Image();im.src=(n==='coin'?'../muzha-test/img/pj_coin.webp?v=1223nh':'img/pj_'+n+'.webp')}return im.complete&&im.naturalWidth?im:null}
+const PJI={};function pjImg(n){let im=PJI[n];if(!im){im=PJI[n]=new Image();im.src=(n==='coin'?'../muzha-test/img/pj_coin.webp?v=1223nh':n==='dart'?'../muzha-test/img/pj_dart.webp?v=1224n4':'img/pj_'+n+'.webp')}return im.complete&&im.naturalWidth?im:null}
 /* ★ 12-08 老師：戰鬥中的子彈特效縮小 50%，蓄力重擊的子彈才是原本大小；中程蓄力範圍、遠程蓄力貫穿、近戰蓄力擊退 */
 // 以臉寬作為圖像長邊，蓄力等比放大；傷害、碰撞與技能彈不跟著縮放。
 function pjFace(p){return p.own==='p'&&(p.charged||p.o?.heavy?32:p.basicShot||p.o?.normal?16:0)||0}
@@ -6277,9 +6279,92 @@ if(LEO_ON){
  if(window.MZT_RAR)window.MZT_RAR[LEO.N]='SSR';
  if(window.__mzLabPics)window.__mzLabPics[LEO.N]=LEO.N+'.webp';
 }
+/* ===== ★ 12-24 四位學生原創新英雄(SSR)迷宮版：天使王守護者／飛鏢客／陸・戰甲型態／輔助精靈 =====
+   老師 12-24「直接設計有特色的戰鬥機制(不要再用上一批的印記層數增傷)和迷宮專屬玩法」；設計定稿見 _tmp_claude/給老師/四位新英雄設計_1224.md。
+   鐵則「新增角色都要放入迷宮」「圖到齊才開放」：開關在 muzha-test/mz_wip.js(angking／dartman／luarmor／elfsup，0＝未開放)。
+   未開放時完全不登記(HD／SK／名單都沒有)；測試只在 127.0.0.1 用 window.__mzWipDev=1 打開，暫用現成英雄的動作圖(N4P 的 px)。
+   技能照主遊戲文本換成即時版(1 回合＝R 秒、無敵 1 回合＝INV_R 秒)；數字集中在 N4C(方便老師調)。專屬玩法、天賦、命星在後面 SG 那一段。 */
+const N4C={
+ ang:{SHARE:.3,SHARE_B:.6,SELF:.5,STOP:.3,H1:1,D2:2.5,POOL_D:3,HB:.4,WIDE:2*R,DOME:4,DOME_R:150,DOME_DR:.3,DOME_CD:14,WAVE:2,WAVE_L:300},
+ dart:{MAX:7,REGEN:2.5,PICK:4,EV:.6,HIT:.7,RIC:.35,SKY:3,SKY_HIT:.8,BU:10,PARA:.5,HASTE:20,BM_CD:5,BM_L:330,BM_SP:560,BM_D:1.2},
+ lu:{REG:.08,REG_C:.12,N1:4,D1:.8,CL:.4,SH_N:3,SH_D:1,BU_T:3*R,BU_D:6,BOOM:1.3,SIG_T:12,SIG_CD:16,SWAP_CD:3,OFF:78},
+ elf:{TAL:.05,TAL_F:20,TAL_N:3,H1:.25,POT:.25,POT_MAX:2,POT_AT:.5,S2:1,BU_ST:2,DROP_CD:5,DROP_T:14,DROP_N:3,RED:.2,BLUE:1.5,SLOW:1.5}};
+const n4On=k=>!!(window.MZ_WIP&&window.MZ_WIP.open(k)),n4Tmp=k=>!!(window.MZ_WIP&&window.MZ_WIP.tmpArt(k));
+const n4Cst=(h,s)=>{try{return !!(window.__n4cst&&window.__n4cst(h,s))}catch(e){return false}};
+const n4Txt=(s,c,dy)=>addTxt(S0.x,S0.y-(dy||118),s,c||'#ffe9a8',1);
+const n4Allies=()=>spellTeam().filter(t=>t.alive&&!t.inTea&&!t.port);
+/* ---- 天使王守護者 ---- */
+function angPool(h,v){const C=N4C.ang;if(v){h.agL=Math.max(0,Math.min(h.mh,(h.agL||0)+v))}return h.agL||0}
+const SK_ANG={
+ s1(h){const C=N4C.ang,T2=n4Allies();if(!T2.length)return false;const k=n4Cst(h,'s1')?1.15:1;
+  T2.forEach(t=>healE(t,h.d.sp*C.H1*HEALM*k,1));
+  const half=angPool(h)*.5,W=T2.filter(t=>t.hp<t.mh-1);if(half>1&&W.length&&S0.mp!==2){h.agL-=half;W.forEach(t=>healE(t,half/W.length,0,h,true));n4Txt('聖光化為治療 +'+Math.round(half),'#fff3b0',138)}
+  const low=T2.slice().sort((a,b)=>a.hp/a.mh-b.hp/b.mh)[0];if(low){addSt(low,'invinc',1,1);n4Txt('天使之光：'+low.d.n+' 無敵','#fff3b0')}
+  areaFx(S0.x,S0.y,220,'#fff3b0')},
+ s2(h){const C=N4C.ang,t=needT(230);if(!t)return false;const pool=angPool(h),ex=h.d.atk*C.POOL_D*SKM*Math.min(1,pool/Math.max(1,h.mh))*(n4Cst(h,'s2')?1.2:1),a=Math.atan2(t.y-S0.y,t.x-S0.x),act=S0.ai;
+  S0.sched.push({act,t:.15,f:()=>{if(t.hp<=0)return;dmgEnemy(t,h.d.atk*C.D2*SKM,{skill:1,el:'light'});fx({k:'slash',x:t.x,y:t.y-30,a,c:'#fff3b0'})}});
+  if(ex>1){h.agL=0;S0.sched.push({act,t:.4,f:()=>{if(t.hp>0){dmgEnemy(t,ex,{skill:1,el:'light',n4x:1});addTxt(t.x,t.y-110,'聖光審判！','#fff3b0',1);fx({k:'spark',x:t.x,y:t.y-30,c:'#fff3b0',life:.3})}}})}},
+ bu(h){const C=N4C.ang;spellTeam().forEach(t=>{if(!t.alive||t.inTea||t.port)return;addSt(t,'invinc',1,1);healE(t,t.mh*C.HB*(n4Cst(h,'b1')?1.2:1),1,h,true);clearDebuff(t)});
+  h.agWide=time+C.WIDE*(n4Cst(h,'b2')?1.5:1);areaFx(S0.x,S0.y,280,'#fff3b0');n4Txt('天使之心！全隊無敵・六翼全開','#fff3b0',130)}};
+/* ---- 飛鏢客 ---- */
+function dartN(h,v){const C=N4C.dart;if(h.dtA==null)h.dtA=C.MAX;if(v)h.dtA=Math.max(0,Math.min(C.MAX,h.dtA+v));return h.dtA}
+const SK_DART={
+ s1(h){const C=N4C.dart,have=dartN(h);if(have<1){toast('手上沒有星鏢了，先普攻撿鏢');return false}if(!rndE(460)){toast('附近沒有敵人');return false}
+  const n=have<3?have:3+Math.floor(Math.random()*(Math.min(5,have)-2)),act=S0.ai,seen=new Map(),k=n4Cst(h,'s1')?1.1:1;dartN(h,-n);n4Txt('飛鏢閃射 ×'+n,'#ffe27a');
+  for(let i=0;i<n;i++)S0.sched.push({act,t:.05+i*.11,f:()=>{const e=rndE(460);if(!e)return;dmgEnemy(e,h.d.atk*C.HIT*SKM*k,{skill:1,el:'thunder'});fx({k:'spark',x:e.x,y:e.y-30,c:'#ffe27a',life:.25});
+    const c=(seen.get(e)||0)+1;seen.set(e,c);if(c>=2){const o=enemiesNear(e.x,e.y,170).filter(x=>x!==e)[0];if(o)S0.sched.push({act,t:.1,f:()=>{if(o.hp>0){dmgEnemy(o,h.d.atk*C.RIC*SKM*k,{skill:1,el:'thunder',n4x:1});fx({k:'line',x:e.x,y:e.y-30,a:Math.atan2(o.y-e.y,o.x-e.x),len:dist(e.x,e.y,o.x,o.y),c:'#ffe27a',life:.2})}}})}}})},
+ s2(h){const C=N4C.dart,n=dartN(h);if(n<2){toast('至少要有 2 枚星鏢才能朝天丟');return false}const act=S0.ai,k=n4Cst(h,'s2')?1.15:1;dartN(h,-n);h.dtSky={n,t:time+C.SKY};
+  addSt(h,'evade',C.SKY/R,1,{v:C.EV});n4Txt('星鏢朝天！'+n+' 枚　'+C.SKY+' 秒後落下','#ffe27a');
+  S0.sched.push({act,t:C.SKY,f:()=>{h.dtSky=null;if(!h.alive)return;dartN(h,n);const es=enemiesNear(S0.x,S0.y,480);if(!es.length)return;
+    for(let i=0;i<n;i++){const e=es[Math.floor(Math.random()*es.length)];S0.sched.push({act,t:i*.07,f:()=>{if(e.hp>0){dmgEnemy(e,h.d.atk*C.SKY_HIT*SKM*k,{skill:1,ignore:1,el:'thunder',n4x:1});fx({k:'spark',x:e.x,y:e.y-30,c:'#ffe27a',life:.25})}}})}
+    n4Txt('鏢雨落下！','#ffe27a')}})},
+ bu(h){const C=N4C.dart,es=enemiesNear(S0.x,S0.y,420);if(!es.length){toast('附近沒有敵人');return false}areaFx(S0.x,S0.y,420,'#9fe8ff');
+  splitHit(es,h.d.atk*C.BU*SKM*(n4Cst(h,'b1')?1.15:1),{skill:1,el:'thunder'},e=>{if(Math.random()<C.PARA+(n4Cst(h,'b2')?.2:0))addSt(e,'para',1)});
+  h.dtA=C.MAX;n4Txt('雷射！星鏢補滿 ★×'+C.MAX,'#9fe8ff',130)}};
+/* ---- 陸・戰甲型態---- */
+function luCl(h){const c=h.luC;return c&&c.n>0&&time<c.t?c.n:0}
+function luCall(h,sec,sig){h.luC={n:3,t:time+sec,sig:!!sig,p:[0,1,2].map(i=>({x:S0.x,y:S0.y,i}))}}
+const SK_LU={
+ s1(h){const C=N4C.lu;if(!rndE(210)){toast('附近沒有敵人');return false}const act=S0.ai,cl=luCl(h),k=n4Cst(h,'s1')?1.1:1;h.luFT=time+1.2;
+  for(let i=0;i<C.N1+cl;i++){const ghost=i>=C.N1;S0.sched.push({act,t:.05+i*.12,f:()=>{const e=rndE(230);if(!e)return;dmgEnemy(e,h.d.atk*(ghost?C.CL:C.D1)*SKM*k,{skill:1,n4x:ghost?1:0});fx({k:'slash',x:e.x,y:e.y-30,a:Math.random()*6.28,c:ghost?'#ffd27a':'#fff'})}})}},
+ s2(h){const C=N4C.lu;addSt(h,'invinc',1,1);h.luSh={t:time+INV_R,n:C.SH_N+(n4Cst(h,'s2')?1:0)};enemiesNear(S0.x,S0.y,320).forEach(e=>tauntE(e,INV_R,1));areaFx(S0.x,S0.y,320,'#ffd27a');n4Txt('盾牌防護！無敵・嘲諷','#ffd27a')},
+ bu(h){const C=N4C.lu,es=enemiesNear(S0.x,S0.y,380);luCall(h,C.BU_T*(n4Cst(h,'b2')?1.3:1),0);areaFx(S0.x,S0.y,380,'#ffd27a');h.luFT=time+1;
+  if(es.length)splitHit(es,h.d.atk*C.BU_D*SKM*(n4Cst(h,'b1')?1.15:1),{skill:1});n4Txt('上吧！複製人！','#ffd27a',130)}};
+/* ---- 輔助精靈 ---- */
+const SK_ELF={
+ s1(h){const C=N4C.elf,T2=n4Allies();if(!T2.length)return false;const k=n4Cst(h,'s1')?1.15:1;T2.forEach(t=>{healE(t,t.mh*C.H1*k,1,h,true);t.elfPot=Math.min(C.POT_MAX,(t.elfPot||0)+1)});areaFx(S0.x,S0.y,220,'#9cf0a8');n4Txt('製藥！全隊回血＋隨身藥瓶','#9cf0a8')},
+ s2(h){const C=N4C.elf,t=needT(460);if(!t)return false;const d=n4Cst(h,'s2')?1.5:1;
+  bolt(t,h.d.sp*.5*SKM,{skill:1,el:'grass'},'#9cf0a8',e=>{if(e.boss){addSt(e,'slow',C.S2*d);if(e.cd&&e.cd.map)e.cd=e.cd.map(c=>Math.max(c,4));addTxt(e.x,e.y-100,'黏住了：變慢・出招延後','#9cf0a8')}else{strongCtrl(e,'stun',C.S2*d);addSt(e,'root',C.S2*d);addTxt(e.x,e.y-100,'黏住了！','#9cf0a8')}})},
+ bu(h){const C=N4C.elf,es=enemiesNear(S0.x,S0.y,420),L=['poison','burn','para','blind','vuln','slow'];areaFx(S0.x,S0.y,420,'#c9a6ff');
+  es.forEach(e=>{const ty=L[Math.floor(Math.random()*L.length)],r=C.BU_ST+(n4Cst(h,'b1')?1:0);addSt(e,ty,r,0,ty==='vuln'?{v:.3}:undefined);addTxt(e.x,e.y-100,STN[ty]||ty,'#c9a6ff')});
+  spellTeam().forEach(t=>{if(t.alive){clearDebuff(t);t.elfPot=C.POT_MAX;if(n4Cst(h,'b2'))addSt(t,'pure',1,1)}});n4Txt('萬用藥！藥瓶補滿','#c9a6ff',130)}};
+{const C=N4C,reg=(k,d,sk,o)=>{if(!n4On(k))return;HD[k]=d;SK[k]=sk;for(const set of [HATK,HCHANT,HHIT])set.add(k);if(!n4Tmp(k)){HROLL.add(k);HLEFT.add(k)}
+  HROLE[k]=o.role;CHANT_EL[k]=d.el;if(o.pj)HPJ[k]=n4Tmp(k)?o.pjT:o.pj;areaCodes[k]=o.area;if(o.blade)HBLADE.add(k);if(o.fly)FLOATK.add(k);
+  if(window.MZT_RAR)window.MZT_RAR[d.n]='SSR';if(window.__mzLabPics)window.__mzLabPics[d.n]=d.n+'.webp'};
+ reg('angking',{n:N4P.angking.n,el:'light',cls:'m',hp:Math.round(74*1.3),atk:16,sp:14,spd:14,melee:1,motion:'飛行',
+  tal:'六翼守護：隊友被直接攻擊時，'+C.ang.SHARE*100+'% 改由天使王代為承受（他只吃其中一半），代受的量存成「聖光」（上限＝自己的最大血量）。自己血量低於 30% 時暫停。持續傷害不代受。',
+  s1:{n:'天使之光',c:3,d:'全隊回血（特技 100%）；再把目前聖光的一半變成追加治療，平分給受傷的隊友。血量比例最低的 1 名隊友無敵 1 回合。'},
+  s2:{n:'天使劍擊',c:4,d:'攻擊 250% 光屬性傷害 1 名敵人，並把剩下的聖光全部化為追加傷害（聖光存滿時 +攻擊 300%），聖光歸零。'},
+  bu:{n:'天使之心',d:'全隊無敵 1 回合、回復最大血量 40%、解除全部不利狀態；之後 2 回合代受比例由 30% 提高為 60%（六翼全開）。'}},SK_ANG,{role:['tank','sup'],area:'f e230 f',blade:1,fly:1});
+ reg('dartman',{n:N4P.dartman.n,el:'thunder',cls:'r',hp:Math.round(52*1.3),atk:19,sp:6,spd:24,melee:0,motion:'走路',
+  tal:'七星鏢匣：開場有 7 枚星鏢，普攻丟 1 枚，每 '+C.dart.REGEN+' 秒補 1 枚（上限 7）。手上 0 枚時普攻變成「撿鏢」：撿回 4 枚並獲得閃避。手上滿 7 枚時速度 +20%。星鏢數量不會提高傷害倍率，只決定能丟幾枚。',
+  s1:{n:'飛鏢閃射',c:3,d:'一口氣丟出 3～5 枚星鏢（手上不夠就丟到剩 0），每枚攻擊 70%、各自隨機選敵人；同一個敵人被打中第 2 枚起，會彈射到旁邊另一名敵人（攻擊 35%）。'},
+  s2:{n:'吞射朝天',c:4,d:'把手上所有星鏢丟上天（至少 2 枚），自己獲得閃避；'+C.dart.SKY+' 秒後落下，每枚對隨機敵人攻擊 80%（必中）。落下後星鏢全部回到手上。'},
+  bu:{n:'雷射朝水',d:'星鏢通電變成雷射：攻擊 1000% 雷屬性傷害平分給範圍內全部敵人，50% 機率麻痺 1 回合；放完星鏢補滿 7 枚。'}},SK_DART,{role:[],pj:'dart',pjT:'star',area:'e460 e480 m420'});
+ reg('luarmor',{n:N4P.luarmor.n,el:'earth',cls:'m',hp:Math.round(72*1.3),atk:20,sp:6,spd:16,melee:1,motion:'走路',
+  tal:'自我修復：每回合回復自己最大血量 8%；有複製人在場時改為 12%。',
+  s1:{n:'亂刀揮擊',c:3,d:'對附近隨機敵人連砍 4 刀，每刀攻擊 80%；每個在場的複製人各補 1 刀（攻擊 40%）。'},
+  s2:{n:'盾牌防護',c:4,d:'自己無敵 1 回合，並吸引附近敵人來打自己；無敵期間每擋下 1 次攻擊，用盾牌反擊攻擊 100%（最多 3 次）。'},
+  bu:{n:'上吧！複製人',d:'召喚 3 個複製人 3 回合：召喚當下一起衝鋒，攻擊 600% 平分給範圍內全部敵人；陸每次攻擊，每個複製人各補一刀（攻擊 40%）；陸被打時由 1 個複製人代擋並消失；時間到剩下的複製人各自衝向敵人自爆（攻擊 130%）。'}},SK_LU,{role:['tank'],area:'e230 a320 m380',blade:1});
+ reg('elfsup',{n:N4P.elfsup.n,el:'grass',cls:'r',hp:Math.round(56*1.3),atk:8,sp:18,spd:16,melee:0,motion:'走路',
+  tal:'小藥櫃：自己被攻擊時回復 20＋最大血量 5%（每回合最多 3 次）；如果自己血是滿的，改送給血量比例最低的隊友。',
+  s1:{n:'製藥',c:4,d:'全隊立刻回復最大血量 25%，並各拿到 1 瓶「隨身藥瓶」（每人最多 2 瓶）：血量掉到 50% 以下時自動喝掉，回復最大血量 25%。'},
+  s2:{n:'黏鉛球',c:4,d:'丟出黏鉛球：1 名敵人被黏住 1 回合（不能動）；BOSS 改為變慢 1 回合、下一招延後。'},
+  bu:{n:'萬用藥',d:'範圍內全部敵人各中 1 種隨機不利狀態 2 回合（中毒／燃燒／麻痺／失明／易傷／緩速）；我方全體解除全部不利狀態，隨身藥瓶補滿 2 瓶。'}},SK_ELF,{role:['heal','sup'],pj:'leaf',pjT:'leaf',area:'f e460 m420'});}
 const MZ_READY=Object.assign({},window.MZ_READY_LIST,MZTEST?window.MZ_READY_TEST_LIST:null)
 for(const [k,[name]] of Object.entries(forestSSR))MZ_READY[name]=k
 if(LEO_ON)MZ_READY[LEO.N]='leona'
+for(const k in N4P)if(n4On(k))MZ_READY[N4P[k].n]=k
    /* 名單搬到 mz_ready.js(迷宮與小遊戲共用同一份) */
 const HKEYS=Object.values(MZ_READY).filter(k=>HD[k]&&SK[k]);
 /* ★ T1218o 存檔隊伍在英雄資料全部載入後才檢查;舊預設(劍士/籃球/直笛/田徑、劍士當隊長)一次性改成新預設,自己換過的隊伍不動 */
@@ -13025,7 +13110,7 @@ const FACE_S={sword:1.08,bball:.9,flute:.96,track:.98,mjj:.92},CARD_S={guard:1.0
    巨型 118／高大成人 112／成人偏高 106／一般成人 100／少年少女 94(籃球隊員光頭 90)／孩童小型 88(木靈使、菇女、雙星姊妹是幼兒體型)；係數＝預定身高×0.86÷該英雄走路圖本體高。沒列的＝1。
    這一行由 python tools/check_sprite_size.py --js 產生，不要手改；HEADH／FACE_S 保留當資料，不再拿來縮放。 */
 const BODY_H={alchboy:.88,alchem:1.02,ama:1.05,aquar:1.08,archer:1.01,aries:1.08,aso:1.21,assn:1.05,astro:1.01,athena:1.07,bajie:1.1,baleng:1.01,bard:1.01,bball:.89,biyung:1.07,blade:1.13,bluedragon:1.19,bomber:1.01,bullking:1.2,bunai:.96,cancer:1.02,capri:1.13,catbunny:.96,catchief:1.04,cg:.95,chef:1.01,chiyou:1.19,cloud:1.02,clown:1.02,coder:.94,crimson:1.22,cyborg:1.2,detainer:1.07,dmage:1.01,dolphin:.95,drama:.96,flamegirl:.96,flute:.93,fmage:.99,gemini:1.02,ghostfox:1.02,guanyu:1.13,guard:1.17,gunner:1.07,hacker:1.01,hadesch:1.19,hellg:1.16,holynec:1.06,hotgirl:1.01,image:.99,inventor:1.01,itteach:1.01,jiang:1.1,kinder:.88,lava:1.23,lavas:1.07,leo:1.15,libra:1.09,liubei:1.07,lmage:1.01,lubu:1.13,magician:1.02,match:1.02,mayaw:1.07,mazu:1.01,mech:1.01,medhorse:1.01,mermaid:1.06,mgirl:.94,miko:1.06,milin:.96,monk:1.07,mortal:1.01,nail:1.01,necro:1.08,nerd:.95,nezha:.96,nico:.97,odin:1.17,oniking:1.22,onmyo:1.07,paladin:1.15,pastry:1.02,pharaoh:1.13,phoenix:1.01,pisces:1.01,protag:.93,qiongqi:1.13,reaper:1.28,redp:1.07,robo2:1.03,sagit:1.06,samurai:1.07,scholar:1.01,sci:.95,scorpio:1.1,sheriff:1.06,shroomgirl:.91,shuten:1.17,simalao:1.06,slimeman:.94,smith:1.08,steam:1.13,strat:1.08,strong:1.13,sword:.99,tamamo:1.06,tangseng:1.07,taurus:1.16,tengu:1.15,thief:1.01,timemage:1.02,track:.93,trex:1.24,tsuk:1.06,twin:.92,ugod:1.18,vamp:1.07,viking:1.13,violin:.94,watan:1.06,wfox:.89,wood:.89,wspirit:1.07,wujing:1.12,wukong:1.02,xiaoli:.94,xue:1.14,yangjian:1.07,youyou:.89,zcg:1.05,zeus:1.15,zhangfei:1.13,zhaoyun:1.07,zhuge:1.07,zoo:.96,mona:1.02,mooncap:1.01,striker:1,voidgod:1,hexdoll:.75,locklord:.83,solfall:1.06};
-const SIZE_T={leona:0.9,/* ★ T1218et 蕾歐娜(少女體型含皇冠)：比照魔法少女、偶像的畫面身高 */mazu:1.05,odin:0.9,bball:0.88,flute:0.88,track:0.95,cg:0.88,violin:0.9,coder:0.9,twin:0.95,drama:0.88,nerd:0.9,zoo:0.9,mjj:0.92,miko:0.86,tengu:0.88,fmage:0.94,priest:0.9,guard:0.92,assn:0.96,ugod:1.1,angel:0.85,zcg:1.12,ama:1.06,onmyo:0.87,xue:0.92,tamamo:0.88,redp:0.95,vamp:0.88,tmage:1.02,astro:0.89,shuten:0.94,archer:0.93,wood:1.08,steam:1.1,sci:1.03,crimson:1.1,dragcall:0.85,lava:1.2,flamegirl:0.88,ghostfox:0.79,nico:0.7,catchief:0.82,detainer:0.97,cloud:0.88,inventor:0.9,itteach:0.96,smith:0.96,magician:0.95,holynec:0.88,blade:0.95,paladin:0.92,image:0.92,lmage:0.92,thief:0.89,bard:1.05,dancer:0.89,sheriff:0.9,alchem:0.92,monk:0.93,strat:0.9,strong:0.92,mortal:0.96,mech:0.88,scholar:0.9,timemage:0.88,xiaoli:0.68,kinder:0.9,trex:1.1,oniking:0.93,necro:0.89,bunai:0.5,bomber:0.97,hadesch:0.85,medhorse:0.92,milin:0.8,viking:0.96,zeus:0.94,wspirit:0.8,gunner:0.93,match:0.8,phoenix:0.84,shroomgirl:1.1,mermaid:0.88,hotgirl:1.05,youyou:0.75,hacker:0.88,dolphin:0.8,robo2:0.9,athena:0.94,reaper:0.7,zhuyue:0.86,catbunny:0.89,nezha:0.96,wukong:1.01,jiang:0.97,zhuge:0.91,taurus:0.93,leo:0.94,virgo:1.02,scorpio:1.03,sagit:0.9,aquar:1.04,liubei:0.96,zhangfei:1.05,zhaoyun:1.03,tangseng:0.98,bajie:0.86,wujing:0.9,watan:0.88,biyung:0.88,lavas:0.93,baleng:0.87,simalao:0.86,mgirl:0.92,idol:0.9,pastry:0.9,manga:0.9,beauty:0.92,astron:0.9,cleo:0.9,lubu:1.1,mona:0.94,solfall:1.06,voidgod:1.1,striker:0.88,mooncap:0.85};   /* ★ 12-21 老師尺寸調整 LXPS-size-207-HD.json 英雄 126 筆(基準 9d3d9f33＋heroHD1220)：在預定身高表 BODY_H 上只乘一次；只改畫圖大小，不動判定與戰鬥數值 */
+const SIZE_T={angking:1.05,dartman:1,luarmor:1,elfsup:0.86,/* ★ 12-24 四位新英雄暫定身高倍率(圖到齊後照實量調整) */leona:0.9,/* ★ T1218et 蕾歐娜(少女體型含皇冠)：比照魔法少女、偶像的畫面身高 */mazu:1.05,odin:0.9,bball:0.88,flute:0.88,track:0.95,cg:0.88,violin:0.9,coder:0.9,twin:0.95,drama:0.88,nerd:0.9,zoo:0.9,mjj:0.92,miko:0.86,tengu:0.88,fmage:0.94,priest:0.9,guard:0.92,assn:0.96,ugod:1.1,angel:0.85,zcg:1.12,ama:1.06,onmyo:0.87,xue:0.92,tamamo:0.88,redp:0.95,vamp:0.88,tmage:1.02,astro:0.89,shuten:0.94,archer:0.93,wood:1.08,steam:1.1,sci:1.03,crimson:1.1,dragcall:0.85,lava:1.2,flamegirl:0.88,ghostfox:0.79,nico:0.7,catchief:0.82,detainer:0.97,cloud:0.88,inventor:0.9,itteach:0.96,smith:0.96,magician:0.95,holynec:0.88,blade:0.95,paladin:0.92,image:0.92,lmage:0.92,thief:0.89,bard:1.05,dancer:0.89,sheriff:0.9,alchem:0.92,monk:0.93,strat:0.9,strong:0.92,mortal:0.96,mech:0.88,scholar:0.9,timemage:0.88,xiaoli:0.68,kinder:0.9,trex:1.1,oniking:0.93,necro:0.89,bunai:0.5,bomber:0.97,hadesch:0.85,medhorse:0.92,milin:0.8,viking:0.96,zeus:0.94,wspirit:0.8,gunner:0.93,match:0.8,phoenix:0.84,shroomgirl:1.1,mermaid:0.88,hotgirl:1.05,youyou:0.75,hacker:0.88,dolphin:0.8,robo2:0.9,athena:0.94,reaper:0.7,zhuyue:0.86,catbunny:0.89,nezha:0.96,wukong:1.01,jiang:0.97,zhuge:0.91,taurus:0.93,leo:0.94,virgo:1.02,scorpio:1.03,sagit:0.9,aquar:1.04,liubei:0.96,zhangfei:1.05,zhaoyun:1.03,tangseng:0.98,bajie:0.86,wujing:0.9,watan:0.88,biyung:0.88,lavas:0.93,baleng:0.87,simalao:0.86,mgirl:0.92,idol:0.9,pastry:0.9,manga:0.9,beauty:0.92,astron:0.9,cleo:0.9,lubu:1.1,mona:0.94,solfall:1.06,voidgod:1.1,striker:0.88,mooncap:0.85};   /* ★ 12-21 老師尺寸調整 LXPS-size-207-HD.json 英雄 126 筆(基準 9d3d9f33＋heroHD1220)：在預定身高表 BODY_H 上只乘一次；只改畫圖大小，不動判定與戰鬥數值 */
 function hScale(k){return (BODY_H[k]||1)*(SIZE_T[k]||1)}
 /* ★ 12-21 老師「檢查所有用到走路小人的地方」：介面裡的小人(編組、圖鑑、隊伍詳情、勝利…)也乘同一個 hScale，腳底對齊 */
 function hsSty(k){const v=hScale(k);return v===1?'':';scale:'+v.toFixed(3)+';transform-origin:50% 100%'}window.hScale=hScale;window.hsSty=hsSty;
@@ -19151,6 +19236,142 @@ if(LEO_ON){
   s2:{n:'慈善晚宴星',d:'「大小姐的施捨」的治療量提高 10%（花費不變）。'},
   b1:{n:'黃金噴泉星',d:'「全部買下來！」的傷害提高 15%（花費不變）。'},
   b2:{n:'皇家金庫星',d:'「全部買下來！」的治療量提高 15%（花費不變）。'}}};
+}
+/* ===== ★ 12-24 四位新英雄：天賦＋專屬玩法＋命星(數字在上面的 N4C；開關在 mz_wip.js) =====
+   天使王守護者「聖翼庇護」：重擊張開六翼光罩 4 秒，罩內全隊受傷 -30%，減掉的量存成聖光；光罩結束時把聖光化為一道向前的劍光波。
+   飛鏢客「回力星鏢」：重擊丟出一枚回力星鏢，碰到牆會彈一次、飛到盡頭自己飛回來，去程回程都會打到怪；接住才拿回那一枚。
+   陸「複製人小隊」：重擊叫出 3 個複製人；複製人在場時再按重擊＝和最遠的複製人交換位置(瞬間換位躲招)。
+   輔助精靈「調藥師」：重擊往前丟一瓶藥(紅→藍→綠輪流)，變成地上的補給點：隊友走過去就喝；怪踩到會被黏住變慢。 */
+{
+ window.__n4cst=(t,s)=>cstHas(t,s);
+ const TMPFX=k=>n4Tmp(k),IMV='?v=1224n4',n4Img=f=>SGF.img('../muzha-test/img/'+f+'.webp'+IMV);
+ const hpDirect=(t,v)=>{if(S0.mp===2||!(v>0)||!t.alive)return;t.hp=Math.max(1,t.hp-v)};
+ const set4=(k,o)=>{if(!n4On(k))return;SKF[k]=o.skf;Object.assign(SKIC,o.ic);SG[k]=o.sg;INFO[k]=o.info;CSTT[k]=o.cst;
+  try{if(FXT&&FXT.D){const n=HD[k].n,d=HD[k];
+   if(TMPFX(k)){FXT.D.SK[n+'|'+d.s1.n]=[o.fxT[0]];FXT.D.SK[n+'|'+d.s2.n]=[o.fxT[1]];if(!FXT.D.BN[d.bu.n])FXT.D.BN[d.bu.n]=[]}
+   else{const c=o.code;Object.assign(FXT.D.TPL,{[c+'1']:[1,1100],[c+'2']:[1,1200]});
+    Object.assign(FXB_MZ,{['tpl/'+c+'1']:'../muzha-test/img/fx_'+k+'_s1.webp'+IMV,['tpl/'+c+'2']:'../muzha-test/img/fx_'+k+'_s2.webp'+IMV,['burst/'+k+'_bu']:'../muzha-test/img/fx_'+k+'_bu.webp'+IMV});
+    FXT.D.SK[n+'|'+d.s1.n]=[c+'1'+o.fxT[0].slice(3)];FXT.D.SK[n+'|'+d.s2.n]=[c+'2'+o.fxT[1].slice(3)];FXT.D.BN[d.bu.n]=[[k+'_bu',o.buSide,1400]]}}}catch(e){console.warn('[四位新英雄特效表]',k,e)}};
+ /* ---------- 天使王守護者 ---------- */
+ set4('angking',{skf:{s1:'h',s2:'d'},ic:{'天使之光':['✨','heal'],'天使劍擊':['🗡️','atk'],'天使之心':['💛','heal']},fxT:['T25az','T15e1'],code:'N1',buSide:'aa',
+  sg:{
+   /* 天賦：代受聖光(隊友被打，天使王分擔)；專屬玩法：光罩內全隊減傷並存聖光 */
+   dr(t,h,amt,o,src){if(!(amt>0)||!o||o.dot||o.self||!t.alive||!(h===H()||S0.mp))return 1;const C=N4C.ang;let m=1;
+    if(t.agDome>time){const a=pos(t),b=pos(h);if(a&&b&&dist(a.x,a.y,b.x,b.y)<=C.DOME_R){m*=1-C.DOME_DR;angPool(t,amt*C.DOME_DR);t.agHitT=time+.5}}
+    if(h!==t&&t.hp/t.mh>=C.STOP){const p=(t.agWide>time?C.SHARE_B:C.SHARE)+(cstHas(t,'t1')?.05:0),sh=amt*m*p;m*=1-p;hpDirect(t,sh*(cstHas(t,'t2')?.4:C.SELF));angPool(t,sh);
+     if(!(t.agSayT>time)){t.agSayT=time+2;const q=pos(t);if(q)say(q.x,q.y-120,'🕊 代受！聖光 +'+Math.round(sh),'#fff3b0')}}
+    return m},
+   heavy(h){const C=N4C.ang;if(!cdOk(h,'dome',C.DOME_CD))return;h.agDome=time+C.DOME;h.agWave=1;say(S0.x,S0.y-140,'🕊 聖翼庇護！','#fff3b0')},
+   tick(t,dt,act){if(t.agWave&&!(t.agDome>time)){t.agWave=0;if(!t.alive)return;const C=N4C.ang,p=pos(t)||S0,pool=angPool(t);if(pool<1)return;
+     const f=t===H()?(S0.face||1):((t.ps&&t.ps.face)||1),k=Math.min(1,pool/Math.max(1,t.mh)),L=C.WAVE_L*(.6+.4*k),W=40+60*k;t.agL=0;t.agWv={x:p.x,y:p.y,f,L,W,t:time+.45};
+     for(const e of foes(p.x,p.y,L+60))if((e.x-p.x)*f>-20&&Math.abs(e.x-p.x)<=L&&Math.abs(e.y-p.y)<=W)dmgEnemy(e,t.d.atk*C.WAVE*SKM*k,{skill:1,el:'light',sgAoe:1,n4x:1});
+     say(p.x,p.y-140,'⚔ 聖光劍波！','#fff3b0')}},
+   draw(t){if(!SGF.ok())return;const p=pos(t);if(!p)return;const C=N4C.ang,k=Math.min(1,(t.agL||0)/Math.max(1,t.mh));
+    if(t.agDome>time){const a=Math.min(1,t.agDome-time);if(!n4Tmp('angking')&&SGF.prop('../muzha-test/img/fx_angking_dome.webp'+IMV,p.x,p.y+C.DOME_R*.5,C.DOME_R*2*(1+.02*Math.sin(time*3)),(.75+(t.agHitT>time?.2:0))*a));else SGF.zone(p.x,p.y,C.DOME_R,C.DOME_R*.62,'#fff3b0',.2*a);if(n4Tmp('angking'))SGF.bubble(p.x,p.y-34,C.DOME_R*.5,C.DOME_R*.42,'#fff3b0',(.3+(t.agHitT>time?.3:0))*a)}
+    if(k>.02&&t.alive){SGF.ringG(p.x,p.y,16+10*k,.5,'#fff3b0',.35+.5*k);if(MZQ<2&&k>.5)SGF.stamp('star',p.x,p.y-86+Math.sin(time*4)*2,10+6*k)}
+    const w=t.agWv;if(w&&w.t>time){const u=1-(w.t-time)/.45;SGF.band(w.x+w.f*w.L*u*.2,w.y-30,w.x+w.f*w.L*u,w.y-30,'#fff3b0',w.W*.5*(1-u*.5),1-u)}}},
+  info:{role:'守護坦克',feat:'聖翼庇護：光罩替全隊擋傷害，再變成劍光波',how:'重擊張開六翼光罩 4 秒(14 秒一次)：罩內全隊受到的傷害少 30%，少掉的量存成「聖光」；光罩結束時把聖光化為一道向前的劍光波(聖光越多越寬越痛)。平常隊友被打時，他也會自動代受 30% 並存聖光。',ctl:'按重擊'},
+  cst:{c:'六翼守護座',l:'六片光羽圍成一圈，守著中央那把發亮的長劍。',s:{
+   t1:{n:'羽翼廣護星',d:'「六翼守護」代受比例提高 5%（30% → 35%）。'},
+   t2:{n:'不壞聖軀星',d:'「六翼守護」代受時自己只承受四成（原本五成）。'},
+   s1:{n:'晨光祝禱星',d:'「天使之光」的治療量提高 15%。'},
+   s2:{n:'審判之刃星',d:'「天使劍擊」聖光追加傷害提高 20%。'},
+   b1:{n:'天使之心星',d:'「天使之心」的回復量提高 20%（40% → 48%）。'},
+   b2:{n:'六翼全開星',d:'「天使之心」六翼全開的時間延長 50%。'}}}});
+ /* ---------- 飛鏢客 ---------- */
+ const dartIm=()=>n4Tmp('dartman')?null:n4Img('pj_dart');
+ const dartDraw=(x,y,w,a,rot)=>{const im=dartIm();if(im){const c=ctx,g=c.globalAlpha;c.save();c.globalAlpha=g*(a==null?1:a);c.translate(x,y);if(rot)c.rotate(rot);c.drawImage(im,-w/2,-w/2,w,w);c.restore();return true}return SGF.pj('star',x,y,w,a,rot)};
+ set4('dartman',{skf:{s1:'d',s2:'d'},ic:{'飛鏢閃射':['⭐','atk'],'吞射朝天':['🌠','atk'],'雷射朝水':['⚡','atk']},fxT:['T15e1','T15e1'],code:'N2',buSide:'ta',
+  sg:{
+   /* 天賦：0 枚時普攻變成撿鏢；有鏢時普攻丟 1 枚 */
+   atk(h){const C=N4C.dart;if(S0.atkT>0||S0.roll>0||S0.guard||S0.chant||ctrlLocked(h)||(h.st&&h.st.rest))return false;
+    if(dartN(h)>0){dartN(h,-1);return false}
+    dartN(h,C.PICK+(cstHas(h,'t1')?1:0));addSt(h,'evade',INV_R/R,1,{v:C.EV});S0.atkT=recOf(h,.6);say(S0.x,S0.y-130,'★ 撿鏢 +'+C.PICK+'・閃避','#ffe27a');try{sfx('coin')}catch(e){}return true},
+   tick(t,dt,act){const C=N4C.dart;if(!t.alive)return;if(dartN(t)<C.MAX){t.dtR=(t.dtR||0)+dt;const iv=C.REGEN*(cstHas(t,'t2')?.8:1);if(t.dtR>=iv){t.dtR=0;dartN(t,1)}}else{t.dtR=0;if(!(t.dtHT>time)){t.dtHT=time+1;addSt(t,'spdUp',1.2/R,1,{v:C.HASTE})}}},
+   /* 專屬玩法：回力星鏢 */
+   heavy(h){const C=N4C.dart;if(!cdOk(h,'boom',C.BM_CD))return;if(dartN(h)<1){say(S0.x,S0.y-130,'沒有星鏢了','#ccc');return}dartN(h,-1);
+    const ap=aimPt();let a=ap?Math.atan2(ap.y-S0.y,ap.x-S0.x):(S0.dir===0?-Math.PI/2:S0.dir===2?Math.PI/2:S0.face>0?0:Math.PI);if(!isFinite(a))a=0;
+    say(S0.x,S0.y-140,'★ 回力星鏢！','#ffe27a');
+    zone({k:'n4boom',end:time+4,x:S0.x,y:S0.y-4,vx:Math.cos(a),vy:Math.sin(a),go:C.BM_L,bn:0,back:0,hit:new Set(),h,
+     tick(z,dt){const sp=C.BM_SP*dt;let me=pos(z.h)||S0;
+      if(z.back){const d=dist(z.x,z.y,me.x,me.y)||1;if(d<26){z.end=time;if(z.h.alive){dartN(z.h,1);say(me.x,me.y-130,'★ 接住了','#ffe27a')}return}z.vx=(me.x-z.x)/d;z.vy=(me.y-z.y)/d;z.x+=z.vx*sp;z.y+=z.vy*sp}
+      else{const nx=z.x+z.vx*sp,ny=z.y+z.vy*sp;if(blockedP(nx,ny,0)){if(z.bn<1){z.bn=1;if(blockedP(nx,z.y,0))z.vx=-z.vx;else z.vy=-z.vy;z.hit.clear()}else{z.back=1;z.hit.clear()}}else{z.x=nx;z.y=ny}
+       z.go-=sp;if(z.go<=0){z.back=1;z.hit.clear()}}
+      for(const e of foes(z.x,z.y,34))if(!z.hit.has(e)){z.hit.add(e);dmgEnemy(e,naAtk(z.h)*C.BM_D,{normal:1,sgAoe:1,el:'thunder'});fx({k:'spark',x:e.x,y:e.y-30,c:'#ffe27a',life:.2})}},
+     draw(z){if(MZQ<2)SGF.glow(z.x,z.y-22,16,'#ffe27a',.6);dartDraw(z.x,z.y-22,26,1,time*18)}})},
+   draw(t){if(!SGF.ok()||!t.alive)return;const p=pos(t);if(!p)return;const n=dartN(t),C=N4C.dart;
+    if(t===H()||MZQ<2)for(let i=0;i<n;i++)dartDraw(p.x+(i-(n-1)/2)*11,p.y-92+Math.sin(time*3+i)*1.2,10,.95,0);
+    if(t.dtSky){const u=1-Math.max(0,t.dtSky.t-time)/C.SKY;SGF.reticle(p.x,p.y,60+30*u,'#ffe27a');if(MZQ<2)for(let i=0;i<Math.min(4,t.dtSky.n);i++)dartDraw(p.x+(i-1.5)*22,p.y-150-90*Math.sin(u*3.14)+i*6,14,.8,time*10+i)}}},
+  info:{role:'連擊輸出',feat:'回力星鏢：碰牆會彈、會自己飛回來',how:'重擊丟出一枚回力星鏢(5 秒一次，用掉 1 枚)：碰到牆會彈一次，飛到盡頭自己飛回來，去程回程都會打到怪；接住才拿回那一枚。星鏢最多 7 枚，丟光了普攻會變成「撿鏢」。',ctl:'按重擊；沒鏢時按普攻撿鏢'},
+  cst:{c:'七星飛鏢座',l:'七顆星排成一枚旋轉的飛鏢，劃過夜空。',s:{
+   t1:{n:'快手拾星星',d:'「七星鏢匣」撿鏢一次多撿 1 枚（4 → 5）。'},
+   t2:{n:'鏢匣速填星',d:'「七星鏢匣」補鏢速度加快 20%。'},
+   s1:{n:'連星閃射星',d:'「飛鏢閃射」每枚傷害提高 10%。'},
+   s2:{n:'流星墜落星',d:'「吞射朝天」落下的傷害提高 15%。'},
+   b1:{n:'雷光貫穿星',d:'「雷射朝水」傷害提高 15%。'},
+   b2:{n:'麻痺電網星',d:'「雷射朝水」麻痺機率由 50% 提高為 70%。'}}}});
+ /* ---------- 陸・戰甲型態---------- */
+ const luPts=(t)=>{const c=t.luC,p=pos(t)||S0,C=N4C.lu;if(!c)return [];c.p.forEach(q=>{if(q.i>=c.n)return;const a=q.i*2.094+time*.5,tx=p.x+Math.cos(a)*C.OFF,ty=p.y+Math.sin(a)*C.OFF*.6;q.x+=(tx-q.x)*.12;q.y+=(ty-q.y)*.12});return c.p.filter(q=>q.i<c.n)};
+ set4('luarmor',{skf:{s1:'d',s2:'s'},ic:{'亂刀揮擊':['⚔️','atk'],'盾牌防護':['🛡️','def'],'上吧！複製人':['👥','atk']},fxT:['T15e1','T27az'],code:'N3',buSide:'ta',
+  sg:{
+   dr(t,h,amt,o,src){if(t!==h||!(amt>0)||!o||o.dot||o.self||!(h===H()||S0.mp))return 1;const C=N4C.lu,p=pos(t)||S0;
+    if(t.luSh&&t.luSh.t>time){if(t.luSh.n>0&&src&&src.hp>0&&S0.mp!==2){t.luSh.n--;const act=S0.ai;S0.sched.push({act,t:.08,f:()=>{if(src.hp>0){dmgEnemy(src,t.d.atk*C.SH_D*SKM,{skill:1,n4x:1});fx({k:'spark',x:src.x,y:src.y-30,c:'#ffd27a',life:.3})}}});say(p.x,p.y-120,'🛡 盾反！','#ffd27a')}return 0}
+    if(luCl(t)>0&&time>=(t.luBT||0)){t.luBT=time+.35;const q=t.luC.p.find(x=>x.i===t.luC.n-1);t.luC.n--;if(q)fx({k:'poof',x:q.x,y:q.y-20,c:'#ffd27a'});say(p.x,p.y-120,'👥 複製人代擋！','#ffd27a');return 0}
+    return 1},
+   /* 複製人跟著補刀(普攻、技能；同一次出手只補一輪) */
+   dmg(t,e,amt,o){if(H()!==t||!e||e.hp<=0||o.dot||o.pet||o.n4x||o.sgAoe)return 1;const n=luCl(t);if(!n||time<(t.luFT||0))return 1;
+    const C=N4C.lu,act=S0.ai,sk=!!o.skill;t.luFT=time+(sk?.8:.3);if(S0.mp===2)return 1;
+    for(let i=0;i<n;i++)S0.sched.push({act,t:.08+i*.07,f:()=>{if(e.hp>0){dmgEnemy(e,sk?t.d.atk*C.CL*SKM:naAtk(t)*C.CL,sk?{skill:1,n4x:1}:{normal:1,chain:1,n4x:1});fx({k:'slash',x:e.x,y:e.y-30,a:i*2.1,c:'#ffd27a'})}}});return 1},
+   tick(t,dt,act){const C=N4C.lu;if(!t.alive)return;const n=luCl(t);
+    if(S0.mp!==2&&t.hp<t.mh){t.luRg=(t.luRg||0)+dt;if(t.luRg>=1){t.luRg=0;heal(t,t.mh*((n?C.REG_C:C.REG)+(cstHas(t,'t1')?.02:0))/R,t)}}
+    const c=t.luC;if(c&&c.n>0&&time>=c.t){const left=c.n,sig=c.sig,p=pos(t)||S0;c.n=0;if(S0.mp===2||sig)return;
+     for(let i=0;i<left;i++){const e=foes(p.x,p.y,300)[i%Math.max(1,foes(p.x,p.y,300).length)];if(e){dmgEnemy(e,t.d.atk*C.BOOM*SKM*(cstHas(t,'t2')?1.2:1),{skill:1,n4x:1,sgAoe:1});fx({k:'poof',x:e.x,y:e.y-24,c:'#ffd27a'})}}
+     say(p.x,p.y-140,'👥 複製人自爆！','#ffd27a')}},
+   /* 專屬玩法：複製人小隊(叫出／交換位置) */
+   heavy(h){const C=N4C.lu;
+    if(luCl(h)>0){if(!cdOk(h,'swap',C.SWAP_CD))return;const L2=luPts(h);let b=null,bd=-1;for(const q of L2){const d=dist(q.x,q.y,S0.x,S0.y);if(d>bd&&!blockedP(q.x,q.y,0)){bd=d;b=q}}if(!b)return;
+     const ox=S0.x,oy=S0.y;fx({k:'poof',x:ox,y:oy-20,c:'#ffd27a'});S0.x=b.x;S0.y=b.y;b.x=ox;b.y=oy;S0.iv=Math.max(S0.iv||0,.5);fx({k:'poof',x:S0.x,y:S0.y-20,c:'#ffd27a'});say(S0.x,S0.y-140,'👥 換位！','#ffd27a');return}
+    if(!cdOk(h,'squad',C.SIG_CD))return;luCall(h,C.SIG_T,1);say(S0.x,S0.y-140,'👥 複製人小隊！再按重擊＝換位','#ffd27a')},
+   draw(t){if(!SGF.ok()||!t.alive)return;const p=pos(t);if(!p)return;
+    if(luCl(t)>0){const left=t.luC.t-time,a=left<1?Math.max(.2,left):.78;for(const q of luPts(t)){if(!SGF.ghost(t.k,q.x,q.y,'#ffd27a',a,q.x<p.x))SGF.glow(q.x,q.y-34,22,'#ffd27a',a)}}
+    if(t.luSh&&t.luSh.t>time)SGF.bubble(p.x,p.y-30,30,40,'#ffd27a',.75)}},
+  info:{role:'近戰坦克',feat:'複製人小隊：分身補刀、代擋、換位',how:'重擊叫出 3 個複製人 12 秒(16 秒一次)：你每次出手，每個複製人各補一刀(40%)；你被打時由 1 個複製人代擋並消失。複製人在場時再按重擊，會和最遠的複製人瞬間交換位置(3 秒一次，換位瞬間不會受傷)。',ctl:'按重擊叫出；再按重擊換位'},
+  cst:{c:'戰甲三影座',l:'一副戰甲的星影後面，跟著三個一模一樣的影子。',s:{
+   t1:{n:'戰甲自癒星',d:'「自我修復」每回合多回復最大血量 2%。'},
+   t2:{n:'影爆星',d:'複製人到期自爆的傷害提高 20%。'},
+   s1:{n:'亂刃星',d:'「亂刀揮擊」傷害提高 10%。'},
+   s2:{n:'鐵壁星',d:'「盾牌防護」盾牌反擊次數 +1（3 → 4）。'},
+   b1:{n:'衝鋒號令星',d:'「上吧！複製人」衝鋒傷害提高 15%。'},
+   b2:{n:'影不滅星',d:'「上吧！複製人」複製人存在時間延長 30%。'}}}});
+ /* ---------- 輔助精靈 ---------- */
+ const POT=[['r','#ff8a8a','紅藥：回血','holy'],['b','#8ac8ff','藍藥：回能量','water'],['g','#9cf0a8','綠藥：解除不利','leaf']];
+ const potDraw=(i,x,y,w,a)=>{const im=n4Tmp('elfsup')?null:n4Img('fx_elfsup_pot_'+POT[i][0]);if(im){const c=ctx,g=c.globalAlpha;c.globalAlpha=g*(a==null?1:a);c.drawImage(im,x-w/2,y-w,w,w);c.globalAlpha=g;return true}return SGF.pj(POT[i][3],x,y-w*.5,w,a)};
+ set4('elfsup',{skf:{s1:'h',s2:'t'},ic:{'製藥':['🧪','heal'],'黏鉛球':['🟢','ctrl'],'萬用藥':['💊','ctrl']},fxT:['T25az','T15e1'],code:'N4',buSide:'ta',
+  sg:{
+   /* 天賦：小藥櫃 */
+   hurt(h,lost,amt,src,o){if(!h.alive||(o&&(o.dot||o.self))||S0.mp===2)return;const C=N4C.elf,w=(h.elfW&&time<h.elfW.e)?h.elfW:(h.elfW={e:time+R,n:0});if(w.n>=C.TAL_N+(cstHas(h,'t1')?1:0))return;w.n++;
+    const v=(C.TAL_F+h.mh*C.TAL)*(cstHas(h,'t2')?1.2:1);let tg=h;if(h.hp>=h.mh-1){tg=alive().filter(t=>t!==h).sort((a,b)=>a.hp/a.mh-b.hp/b.mh)[0]||h}heal(tg,v,h);const p=pos(tg);if(p)say(p.x,p.y-120,'🧪 小藥櫃 +'+Math.round(v),'#9cf0a8')},
+   /* 隨身藥瓶：血量掉到一半以下自動喝 */
+   tick(t,dt,act){const C=N4C.elf;for(const a of alive())if(a.elfPot>0&&a.hp>0&&a.hp/a.mh<C.POT_AT&&time>=(a.elfPT||0)){a.elfPot--;a.elfPT=time+1;if(S0.mp!==2)heal(a,a.mh*C.POT,t);const p=pos(a);if(p)say(p.x,p.y-126,'🧪 自動喝藥 +'+Math.round(a.mh*C.POT),'#9cf0a8')}},
+   /* 專屬玩法：調藥師 */
+   heavy(h){const C=N4C.elf;if(!cdOk(h,'brew',C.DROP_CD))return;const i=(h.elfI=((h.elfI==null?-1:h.elfI)+1)%3),f=S0.face||1;capZ('n4pot',C.DROP_N);
+    const tg=foes(S0.x,S0.y,5*TL).sort((a,b)=>dist(S0.x,S0.y,a.x,a.y)-dist(S0.x,S0.y,b.x,b.y))[0];let x=tg?(S0.x+tg.x)/2:S0.x+f*80,y=tg?(S0.y+tg.y)/2:S0.y;if(blockedP(x,y,0)){x=S0.x;y=S0.y}
+    say(S0.x,S0.y-140,'🧪 '+POT[i][2],POT[i][1]);
+    zone({k:'n4pot',end:time+C.DROP_T,x,y,i,t0:time,h,
+     tick(z){if(time<z.t0+.5)return;for(const e of foes(z.x,z.y,46))if(!(e.n4SlT>time)){e.n4SlT=time+1;slow(e,C.SLOW)}
+      for(const a of alive()){const p=pos(a);if(!p||dist(p.x,p.y,z.x,z.y)>34)continue;
+       if(z.i===0){if(a.hp>=a.mh-1)continue;heal(a,a.mh*C.RED,z.h)}else if(z.i===1){if(S0.en>=10)continue;S0.en=Math.min(10,S0.en+C.BLUE)}else{clearDebuff(a);addSt(a,'pure',.5,1)}
+       z.end=time;say(z.x,z.y-50,'🧪 喝下'+POT[z.i][2],POT[z.i][1]);try{sfx('coin')}catch(e){}break}},
+     draw(z){const left=z.end-time,a=left<1?Math.max(0,left):1,dp=Math.max(0,1-(time-z.t0)/.4);SGF.zone(z.x,z.y,24,15,POT[z.i][1],.25*a);potDraw(z.i,z.x,z.y-2-dp*dp*60+Math.sin(time*3)*1.5,30,a)}})},
+   draw(t){if(!SGF.ok())return;for(const a of alive()){const n=a.elfPot|0;if(!n)continue;const p=pos(a);if(!p)continue;for(let i=0;i<n;i++)potDraw(0,p.x-24+i*12,p.y-70+Math.sin(time*3+i)*1.2,13,.95)}}},
+  info:{role:'輔助治療',feat:'調藥師：把藥瓶放在地上當補給點',how:'重擊往前丟一瓶藥(5 秒一次，紅→藍→綠輪流，地上最多 3 瓶、放 14 秒)：紅藥回血 20%、藍藥全隊能量 +1.5、綠藥解除不利狀態；自己或隊友走過去就喝。怪踩到藥瓶會被黏住變慢。技能「製藥」給的隨身藥瓶，會在血量掉到一半以下時自動喝掉。',ctl:'按重擊丟藥，再走過去喝'},
+  cst:{c:'小藥瓶座',l:'三顆不同顏色的星，排成一只冒著泡泡的小藥瓶。',s:{
+   t1:{n:'常備藥星',d:'「小藥櫃」每回合可發動次數 +1（3 → 4）。'},
+   t2:{n:'特效藥星',d:'「小藥櫃」回復量提高 20%。'},
+   s1:{n:'濃縮製藥星',d:'「製藥」立即回復量提高 15%。'},
+   s2:{n:'強力黏膠星',d:'「黏鉛球」黏住的時間延長 50%。'},
+   b1:{n:'萬用配方星',d:'「萬用藥」不利狀態多持續 1 回合。'},
+   b2:{n:'護身糖衣星',d:'「萬用藥」讓我方全體 1 回合內免疫不利狀態。'}}}});
 }
 function infoMerge(){try{for(const k in INFO){const o=SIG_INFO[k];if(!o)SIG_INFO[k]=INFO[k];else if(!o.sg2){o.sg2=1;o.how=(o.how?o.how+'　':'')+'★ '+INFO[k].feat+'：'+INFO[k].how}}}catch(e){}}
 window.MZ_SG_MERGE=infoMerge;infoMerge();
