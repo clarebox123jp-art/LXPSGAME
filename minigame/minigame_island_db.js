@@ -6870,6 +6870,33 @@ window.ISL_DB = (function(){
   }
 })();
 
+/* ★ 2026-12-24 老師「活動新增物件 聖誕帽(可以戴)、聖誕襪掛飾、槲寄生花圈、聖誕樹、雪人、雪橇、禮物堆、聖誕卡、聖誕節裝扮…荒島製作和阿獺商店每日商品額外新增聖誕節系列」
+   fest:'xmas' = 節慶限定:只有活動期間能製作／上架(index islFestOn),季外已擁有的照樣可以擺放、收回、賣出;
+   抽「今日裝飾」時一律跳過(不影響原本的抽選)。以後加別的節日:D.FEST_DECO 加一組、裝飾寫 fest:'<節日 id>' 即可。
+   圖:img/island_deco_<id>.webp(側面)＋island_deco_<id>_front.webp(正面),512×512 透明底;正面缺圖會自動改用側面。 */
+(function(){
+  var D = window.ISL_DB; if(!D || !D.DECOS || !D.IMG) return;
+  D.FEST_DECO = { xmas: { n:'聖誕節系列', e:'🎄', start:'12-25', end:'01-10', shopN:3, buyLimit:1,
+    hi:'把用過的布、樹葉和木頭變成禮物,是最有心意的聖誕節。', shop:'每天 0:00 換 3 件,每件每天限購 1 個。' } };
+  var L = [
+    { id:'xmas_stocking', n:'聖誕襪掛飾', e:'🧦', comfort:3, p:30, z:5, sz:1.4, cost:{fiber:6, wood:2},           d:'破洞的襪子縫一縫、補一補,掛起來就是裝禮物的好地方——舊東西也有新用途。' },
+    { id:'xmas_wreath',   n:'槲寄生花圈', e:'🌿', comfort:3, p:30, z:6, sz:1.3, cost:{leaf:5, berry:3, fiber:2},  d:'槲寄生長在別的樹上,從大樹那裡得到水分;冬天大樹落葉了,它還是綠色的。' },
+    { id:'xmas_tree',     n:'聖誕樹',     e:'🎄', comfort:6, p:70, z:5, sz:2.4, cost:{wood:8, leaf:8, shell:3},   d:'冷杉的葉子細細尖尖、還有一層蠟,水分不容易跑掉,所以冬天也不落葉。裝飾收好,明年還能再用。' },
+    { id:'xmas_snowman',  n:'雪人',       e:'⛄', comfort:4, p:45, z:5, sz:1.6, out:1, cost:{water:6, pebble:3, wood:2}, d:'雪裡藏著很多空氣,熱不容易傳進去,所以幫雪人圍圍巾,反而會融化得比較慢。' },
+    { id:'xmas_sleigh',   n:'雪橇',       e:'🛷', comfort:6, p:75, z:4, sz:2.2, out:1, cost:{wood:12, fiber:4, shell:2}, d:'長長的滑板把重量分散開,摩擦力又小,在雪地上輕輕一拉就會滑。' },
+    { id:'xmas_gifts',    n:'禮物堆',     e:'🎁', comfort:4, p:40, z:5, sz:1.5, cost:{fiber:4, leaf:4, wood:2},   d:'用布巾和樹葉包禮物,拆開後還能再用。收到禮物,記得好好說一聲謝謝。' },
+    { id:'xmas_card',     n:'聖誕卡',     e:'💌', comfort:3, p:28, z:6, sz:1.1, cost:{leaf:4, berry:2, wood:1},   d:'一張卡片要剪、要畫、要寫,花掉的時間就是心意。把感謝的話寫下來,可以留很久。' },
+    { id:'xmas_hat',      n:'聖誕帽架',   e:'🎅', comfort:3, p:32, z:5, sz:1.5, cost:{fiber:5, wood:3, feather:1}, d:'絨布的毛毛之間有很多空氣,戴在頭上才會暖。用完洗乾淨、曬乾再收,就能戴好多年。' },
+    { id:'xmas_outfit',   n:'聖誕裝扮衣架', e:'🧥', comfort:4, p:48, z:4, sz:1.7, cost:{fiber:8, wood:4, feather:2}, d:'衣服掛起來通風,才不會悶出霉味。穿不下了別丟掉,送給需要的人,衣服會有第二個主人。' }
+  ], i, k;
+  for(i = 0; i < L.length; i++){
+    k = 'deco_' + L[i].id; L[i].fest = 'xmas'; L[i].img = k; L[i].front = k + '_front';
+    D.IMG[k] = 'island_' + k + '.webp'; D.IMG[k + '_front'] = 'island_' + k + '_front.webp';
+    D.DECOS.push(L[i]);
+  }
+  if(D.NIGHT_GLOW && D.NIGHT_GLOW.deco) D.NIGHT_GLOW.deco.push('xmas_tree');
+})();
+
 ISL_DB.IMG.angle_boy_h0 = 'island_angle_boy_h0.webp';
 ISL_DB.IMG.angle_boy = 'island_angle_boy.webp';
 ISL_DB.IMG.angle_girl = 'island_angle_girl.webp';

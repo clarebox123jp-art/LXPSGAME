@@ -389,6 +389,8 @@ var AVATAR_HEAD_GEO = {
   2: { cx:251, top:22, eyeY:110, headW:116 },   /* 男童 */
   3: { cx:251, top:19, eyeY:107, headW:120 }    /* 女童(側馬尾偏斜·寬取中位法) */
 };
+/* ★ 2026-12-24 畫面右邊那隻手的手掌中心(504 座標,四體型素體實測) */
+var AVATAR_HAND_GEO = { 0:{ x:327, y:378 }, 1:{ x:328, y:364 }, 2:{ x:334, y:382 }, 3:{ x:331, y:382 } };
 var _avTintCache = {};function _avHex2Rgb(hx){
   return [parseInt(hx.slice(1,3),16), parseInt(hx.slice(3,5),16), parseInt(hx.slice(5,7),16)];
 }
@@ -1014,7 +1016,12 @@ P.held = [
   { id:9, n:'不屈之盾', ns:'大盾牌', lock:{t:'soon'},
     svg:'<path d="M240 280 c14 -6 30 -6 44 0 2 26 -4 48 -22 60 -18 -12 -24 -34 -22 -60 z" fill="#5a8ad4" stroke="__LN__" stroke-width="3.5"/><path d="M262 288 l6 10 -6 10 -6 -10 z" fill="#ffd35a" stroke="__LN__" stroke-width="2.5"/>' },
   { id:10, n:'空手魔法', ns:'手手魔法', lock:{t:'soon'},
-    svg:'<circle cx="266" cy="300" r="13" fill="#ffdf8a" opacity="0.9" stroke="#ffb84f" stroke-width="3"/><path d="M266 284 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 z" fill="#fff"/><circle cx="286" cy="286" r="3.5" fill="#ffdf8a"/><circle cx="250" cy="284" r="2.8" fill="#ffdf8a"/>' }
+    svg:'<circle cx="266" cy="300" r="13" fill="#ffdf8a" opacity="0.9" stroke="#ffb84f" stroke-width="3"/><path d="M266 284 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 z" fill="#fff"/><circle cx="286" cy="286" r="3.5" fill="#ffdf8a"/><circle cx="250" cy="284" r="2.8" fill="#ffdf8a"/>' },
+  /* ★ 2026-12-24 聖誕節系列:單張道具圖＋prop 定位(k:'held' 對四體型的手;gx/gy=圖上被手抓住的位置比例,wf=寬是頭寬的幾倍) */
+  { id:11, n:'聖誕襪', ns:'聖誕襪襪', lock:{t:'fest', f:'xmas'}, svg:'', img:'held_xmas_stocking.webp', prop:{k:'held', ar:0.80, wf:0.95, gx:0.50, gy:0.06} },
+  { id:12, n:'槲寄生花圈', ns:'聖誕花圈', lock:{t:'fest', f:'xmas'}, svg:'', img:'held_xmas_wreath.webp', prop:{k:'held', ar:0.95, wf:1.05, gx:0.50, gy:0.08} },
+  { id:13, n:'聖誕卡', ns:'聖誕卡片', lock:{t:'fest', f:'xmas'}, svg:'', img:'held_xmas_card.webp', prop:{k:'held', ar:0.80, wf:0.85, gx:0.30, gy:0.85} },
+  { id:14, n:'聖誕禮物', ns:'禮物盒', lock:{t:'fest', f:'xmas'}, svg:'', img:'held_xmas_gifts.webp', prop:{k:'held', ar:0.95, wf:1.10, gx:0.50, gy:0.06} }
 ];
 
 /* ── 配件:帽 / 眼鏡 / 項鍊 / 手鐲 / 披風 ── */
@@ -1037,7 +1044,8 @@ P.hat = [
   { id:10, n:'星星魔法帽', ns:'魔法帽', lock:null, img:'hat_witch.png', prop:{k:'hat', ar:1.210, wf:1.45, dy:0} },
   { id:11, n:'針織毛帽', ns:'毛毛帽', lock:null, img:'hat_beanie.png', prop:{k:'hat', ar:1.117, wf:1.18, dy:2} },
   { id:12, n:'畫家貝雷帽', ns:'貝雷帽', lock:null, img:'hat_beret.png', prop:{k:'hat', ar:1.585, wf:1.26, dy:0} },
-  { id:13, n:'緞帶平頂草帽', ns:'平頂草帽', lock:null, img:'hat_boater.png', prop:{k:'hat', ar:1.739, wf:1.46, dy:2} }
+  { id:13, n:'緞帶平頂草帽', ns:'平頂草帽', lock:null, img:'hat_boater.png', prop:{k:'hat', ar:1.739, wf:1.46, dy:2} },
+  { id:14, n:'聖誕帽', ns:'聖誕帽帽', lock:{t:'fest', f:'xmas'}, img:'hat_santa.webp', prop:{k:'hat', ar:1.25, wf:1.40, dy:4} }   /* ★ 2026-12-24 聖誕節系列(節慶限定) */
 ];
 P.glasses = [
   { id:0, n:'無', ns:'不戴', lock:null, svg:'' },
@@ -1400,7 +1408,9 @@ P.outfit = [
   { id:19, n:'薄荷綠連帽外套', ns:'薄荷帽帽外套', lock:null, head:[null,null,null,null], hhRef:[null,null,null,null], body:[null,'girl_src05_body.png',null,null] },
   { id:20, n:'陽光橘連帽衫', ns:'橘橘帽帽衣', lock:null, head:[null,null,null,null], hhRef:[null,null,null,null], body:[null,null,'kidboy_src07_body.png',null] },
   { id:21, n:'紫羅蘭百褶裙裝', ns:'紫色裙裙', lock:null, head:[null,null,null,null], hhRef:[null,null,null,null], body:[null,null,null,'kidgirl_src08_body.png'] },
-  { id:22, n:'檸檬黃吊帶裙', ns:'吊帶裙裙', lock:null, head:[null,null,null,null], hhRef:[null,null,null,null], body:[null,null,null,'kidgirl_src09_body.png'] }
+  { id:22, n:'檸檬黃吊帶裙', ns:'吊帶裙裙', lock:null, head:[null,null,null,null], hhRef:[null,null,null,null], body:[null,null,null,'kidgirl_src09_body.png'] },
+  { id:23, n:'聖誕節裝扮', ns:'聖誕裝', lock:{t:'fest', f:'xmas'}, head:[null,null,null,null], hhRef:[null,null,null,null],   /* ★ 2026-12-24 只換衣服,可搭任何髮型 */
+    body:['bodyfull_xmas_boy.webp','bodyfull_xmas_girl.webp','bodyfull_xmas_kidboy.webp','bodyfull_xmas_kidgirl.webp'] }
 ];
 
 /* ── ★ v4.64.0 嘴部飾品(P.mouthacc)— 老師嘴飾圖 9 款(2026-07-20 第二輪) ──
@@ -1454,6 +1464,7 @@ P.bg = [
   { id:14, n:'至寶星空', ns:'星空', lock:null, file:'至寶背景.png', grp:'free' },
   { id:20, n:'力行走廊', ns:'學校走廊', lock:null, file:'力行走廊.png', grp:'free' },
   { id:21, n:'不可思議超商', ns:'超商', lock:null, file:'不可思議超商.png', grp:'free' },
+  { id:60, n:'聖誕雪地小屋', ns:'聖誕小屋', lock:{t:'fest', f:'xmas'}, file:'avatar_parts/bg_xmas.webp', grp:'fest' },   /* ★ 2026-12-24 聖誕節系列 */
 
   /* ── BOSS 純背景(解鎖=以「我很會」難度通關該 BOSS)───────────────────
    *   ★ id2~7/9/13 是 v4.60.0 既有款,原為免費;本版依老師裁定改為 BOSS 解鎖制。
@@ -1582,7 +1593,7 @@ function _avImgFor(val, bodyIdx){
 }
 
 window._avatarRenderSVG = function(cfg, sizeCss, portrait){
-  cfg = cfg || window._avatarDefaultCfg();
+  cfg = _avFestGuard(cfg || window._avatarDefaultCfg());   /* ★ 節慶部件缺圖保護 */
   /* ★ v4.61.0 特寫模式(老師需求2):等比例放大上半身(胸部以上+完整頭部·看清瞳色);
    * ★ v4.62.0 需求3改法:看特寫時「只放大人物·背景尺寸保持不變」——
    *   PNG 路徑改為 viewBox 維持全幅 0 0 360 480(背景照常鋪滿),
@@ -1666,7 +1677,7 @@ window._avatarRenderSVG = function(cfg, sizeCss, portrait){
     /* ★ v4.64.0 部件 XY 微調 + ★ v4.69.0 尺寸縮放(全部件·2乙)·全走 _avEffPos(玩家自訂或管理員預設)
      *   cfg.pos[key]=[dx,dy,尺寸%];飾品件(hat/gls/macc)尺寸由 _avAccLayer 處理→此處只平移;
      *   其餘全畫布件在此套尺寸縮放(頭群組=瞳孔中線為軸·身/持物群組=下半身中心為軸) */
-    var _ACC_KEYS = { hat:1, gls:1, macc:1 };
+    var _ACC_KEYS = { hat:1, gls:1, macc:1, held: _pick(P.held, cfg.held).prop ? 1 : 0 };   /* held 有 prop 時尺寸由 _avAccLayer 處理,不重複縮放 */
     var _HEADG_KEYS = { baseH:1, ofh:1, hh:1, mouth:1 };
     function _ofsWrap(key, inner){
       if(!inner) return '';
@@ -1731,6 +1742,11 @@ window._avatarRenderSVG = function(cfg, sizeCss, portrait){
         w504 = geo.headW * (pr.wf || 1.25);
         x504 = geo.cx - w504/2 + pdx;
         y504 = geo.eyeY - (w504/pr.ar) * 0.46 + pdy;
+      } else if(pr.k === 'held'){
+        /* ★ 2026-12-24 手持物:圖上的抓握點(gx,gy)對到畫面右邊那隻手 */
+        var hd = AVATAR_HAND_GEO[cfg.body] || AVATAR_HAND_GEO[0];
+        w504 = geo.headW * (pr.wf || 1);
+        x504 = hd.x - w504 * (pr.gx || 0) + pdx; y504 = hd.y - (w504/pr.ar) * (pr.gy || 0) + pdy;
       } else {   /* macc 嘴飾 */
         var mouthY = geo.eyeY + (chin - geo.eyeY) * 0.60;
         w504 = geo.headW * (pr.wf || 0.45);
@@ -1918,7 +1934,7 @@ window._avatarRenderSVG = function(cfg, sizeCss, portrait){
       + _ofsWrap('gls', _avAccLayer(_pick(P.glasses, cfg.gls), 'gls'))   /* ★ v4.64.0 眼鏡改 prop 引擎(舊全畫布件自動相容)+XY微調+尺寸+鏡片雙版 */
       + _ofsWrap('mask', _avAccLayer(_pick(P.mask, cfg.mask), 'mask'))   /* ★ v5.10.0 動物面具(prop 引擎 mask 錨點·不因整頭件隱藏·蓋過眼鏡)+XY微調+尺寸 */
       + _ofsWrap('hat', _avAccLayer(_pick(P.hat, cfg.hat), 'hat'))   /* ★ v4.64.0 頭戴改 prop 引擎+XY微調+尺寸 */
-      + _ofsWrap('held', _imgLayer(_pick(P.held, cfg.held).img, tf))   /* ★ v4.64.0 手持+XY微調 */
+      + _ofsWrap('held', _pick(P.held, cfg.held).prop ? _avAccLayer(_pick(P.held, cfg.held), 'held') : _imgLayer(_pick(P.held, cfg.held).img, tf))   /* ★ v4.64.0 手持+XY微調 */
       + _charClose;   /* ★ v4.62.0 特寫人物群組關閉 */
     return '<svg viewBox="' + _pngVb + '" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="'
       + (sizeCss || 'width:100%;height:100%;') + 'display:block;">' + png + '</svg>';
@@ -1994,6 +2010,61 @@ window._avatarRenderSVG = function(cfg, sizeCss, portrait){
  *   ★ v4.83.0 已補入 hatC/glsC/maccC(飾品染色·批B)與 bgType/bgC(卡片背景型別/顏色)。 */
 window._AV_NON_PART_CATS = { skin:1, hairC:1, eyeC:1, browC:1, clothC:1, glsClear:1, q:1,
                              hatC:1, glsC:1, maccC:1, bgType:1, bgC:1 };
+/* ══ ★ 2026-12-24 老師「聖誕節系列…可以用在主遊戲造型工坊」節慶限定部件 lock:{t:'fest', f:節慶 id}
+ *   ・活動期間(window._lxpsFest.active)人人可直接用;存檔時身上穿的那幾件寫進 unlock 帳本 ⇒ 活動後照樣可以穿。
+ *   ・沒穿過的活動後變回 🔒,說明「活動期間開放,明年再來」。GM 不分日期都能用。
+ *   ・圖還沒上傳:選單不列出、畫面不套用(不會出現沒有身體的人),上傳後不必改程式。帽子/手持的寬高比直接讀圖。 */
+var _avFestImg = {};   /* 檔名 → 0 讀取中 / 1 有圖 / -1 沒圖 */
+function _avFestActive(f){ try{ return !!(window._lxpsFest && window._lxpsFest.active(f)); }catch(_e){ return false; } }
+function _avFestIs(it){ return !!(it && it.lock && it.lock.t === 'fest'); }
+function _avFestFiles(it, bodyIdx){ return it.file || _avImgFor(it.body || it.img, bodyIdx) || ''; }
+function _avFestProbe(it, bodyIdx, cb){
+  var f = _avFestFiles(it, bodyIdx), im, u;
+  if(!f) return -1;
+  if(_avFestImg[f] !== undefined) return _avFestImg[f];
+  _avFestImg[f] = 0;
+  u = (it.file ? './' : AVATAR_IMG_BASE) + f + '?v=' + (window.AVATAR_DB_VERSION || '');
+  im = new Image();
+  im.onload = function(){ _avFestImg[f] = 1; if(it.prop && im.naturalHeight > 0) it.prop.ar = im.naturalWidth / im.naturalHeight; if(cb) cb(1); };
+  im.onerror = function(){ _avFestImg[f] = -1; setTimeout(function(){ if(_avFestImg[f] === -1) delete _avFestImg[f]; }, 60000); if(cb) cb(-1); };   /* 可能只是斷線 ⇒ 一分鐘後可再試 */
+  im.src = (window._lxpsPngAlt ? window._lxpsPngAlt(u) : u);
+  return _avFestImg[f];
+}
+function _avFestById(list, id){ for(var i = 0; i < list.length; i++) if(list[i] && list[i].id === id) return list[i]; return null; }
+var _avFestT = 0;
+function _avFestRedraw(){   /* 多張一起回來只重畫一次 */
+  if(_avFestT) return;
+  _avFestT = setTimeout(function(){
+    _avFestT = 0;
+    try{ if(document.getElementById('_avatar-panel')){ _avRefreshPreview(); _avRenderOpts(); } }catch(_e){}
+    try{ if(typeof window._avatarCardRerender === 'function') window._avatarCardRerender(); }catch(_e2){}
+  }, 60);
+}
+/* 畫之前:身上的節慶部件若確定沒有圖 ⇒ 用副本把那一格拿掉(存檔不動) */
+function _avFestGuard(cfg){
+  var S = [['of', P.outfit], ['hat', P.hat], ['held', P.held], ['bg', P.bg]], i, it, out = cfg, k;
+  for(i = 0; i < S.length; i++){
+    it = (cfg[S[i][0]] | 0) ? _avFestById(S[i][1], cfg[S[i][0]] | 0) : null;
+    if(!_avFestIs(it)) continue;
+    if(_avFestProbe(it, cfg.body, _avFestRedraw) !== -1) continue;
+    if(out === cfg){ out = {}; for(k in cfg) if(cfg.hasOwnProperty(k)) out[k] = cfg[k]; }
+    out[S[i][0]] = 0;
+  }
+  return out;
+}
+/* 存檔時:活動中穿著的節慶部件記進帳本 */
+function _avFestKeep(){
+  try{
+    var card = window._avatarLocalCard, cfg = card && card.cfg, S = [['outfit','of'], ['hat','hat'], ['held','held'], ['bg','bg']], i, it, key;
+    if(!cfg) return;
+    for(i = 0; i < S.length; i++){
+      it = (cfg[S[i][1]] | 0) ? _avFestById(P[S[i][0]], cfg[S[i][1]] | 0) : null;
+      if(!_avFestIs(it) || !_avFestActive(it.lock.f)) continue;
+      key = S[i][0] + ':' + it.id; if(!card.unlock) card.unlock = [];
+      if(card.unlock.indexOf(key) < 0) card.unlock.push(key);
+    }
+  }catch(_e){}
+}
 window._avatarIsUnlocked = function(cat, id){
   if(window._AV_NON_PART_CATS[cat]) return true;   /* ★ v4.82.0 色票/開關類永不做解鎖判定 */
   var list = P[{ gls:'glasses', sh:'shoe' }[cat] || cat]; if(!list) return false;   /* ★ v4.60.1 gls/sh 短名映射(同 _avRenderOpts 修正) */
@@ -2006,6 +2077,7 @@ window._avatarIsUnlocked = function(cat, id){
   var gmLocked = !!(window._avatarGmLocks && window._avatarGmLocks[gmKey] === true);
   if(!item.lock && !gmLocked) return true;
   if(gmLocked && typeof window._isAdminUser === 'function' && window._isAdminUser()) return true;
+  if(_avFestIs(item) && !gmLocked && (_avFestActive(item.lock.f) || (typeof window._isAdminUser === 'function' && window._isAdminUser()))) return true;   /* ★ 節慶限定 */
   var card = window._avatarLocalCard || {};
   var un = card.unlock || [];
   if(un.indexOf(gmKey) >= 0) return true;
@@ -2330,6 +2402,7 @@ window._avatarBgGrantByIds = function(ids){ return _avBgGrantList(ids || []); };
 
 /* 解鎖說明查詢:查無 → null(呼叫端顯示「敬請期待」) */
 window._avatarUnlockHow = function(cat, id){
+  try{ var _fi = _avFestById(P[cat] || [], id); if(_avFestIs(_fi)) return { p:'聖誕節活動期間（12/25～1/10）可以直接穿。活動中穿過並按「確認儲存」的，活動結束後也能繼續穿；沒穿過的明年聖誕節再來喔！', c:'聖誕節的時候就能穿！那時候穿上存起來，之後也可以一直穿喔！' }; }catch(_ef){}
   try{ return window.AVATAR_UNLOCK_HOW[cat + ':' + id] || null; }catch(_e){ return null; }
 };
 
@@ -2705,6 +2778,7 @@ window._avatarSaveToCloud = function(){
       try{ if(document.getElementById('_avatar-panel')){ _avRefreshPreview(); _avRenderOpts(); } }catch(_eR){}
     }
   }catch(_eS){ window._avLastStripped = []; }
+  _avFestKeep();   /* ★ 節慶部件:活動中穿過就保留 */
   window._avatarSaveLocal();
   var uid = window._gUserId;
   if(!uid || !window._fbDb || !window._fbFns){ return Promise.resolve(false); }
@@ -3745,9 +3819,10 @@ function _avRenderOpts(){
       for(var j=0;j<list.length;j++){
         var it = list[j];
         /* ★ v4.83.0 背景圖選單:依 grp 欄位插入分群標題(學生一眼看懂怎麼拿) */
-        if(cat === 'bg' && it.grp && !_bgGrpSeen[it.grp]){
+        if(cat === 'bg' && it.grp && !_bgGrpSeen[it.grp] && !(_avFestIs(it) && _avFestImg[it.file] !== 1)){
           _bgGrpSeen[it.grp] = 1;
-          var _GT = { free:   ['⭐ 一開始就有', '⭐ 本來就有'],
+          var _GT = { fest:   ['🎄 聖誕節限定(活動期間都能用)', '🎄 聖誕節才有'],
+                      free:   ['⭐ 一開始就有', '⭐ 本來就有'],
                       boss:   ['ὀ9 BOSS 戰場(用「我很會」難度打贏該 BOSS 取得)', 'ὀ9 BOSS 場地(用「我很會」打贏它就有)'],
                       scene:  ['Ὗa️ 關卡場景(通關時每張各 5% 機率取得)', 'Ὗa️ 關卡場景(過關有小小機率拿到)'],
                       special:['✨ 特殊管道', '✨ 特別的'],
@@ -3757,6 +3832,7 @@ function _avRenderOpts(){
               + _avT(_GT[0], _GT[1]) + '</div><div style="display:flex;flex-wrap:wrap;gap:8px;">';
           }
         }
+        if(_avFestIs(it) && _avFestProbe(it, cfg.body, _avFestRedraw) !== 1) continue;   /* ★ 節慶部件:圖還沒上傳就先不列出 */
         /* ★ PNG 模式:只顯示「當前體型」有素材的款式(fImg/img/bImg 支援四體型陣列,
          *   缺格為 null → 該體型自動隱藏);j===0 的預設款(素體內建外觀)永遠顯示 — v4.58.0 */
         if(pngMode && j !== 0 && cat !== 'bg'){   /* ★ v4.60.0 背景項用 file 欄位·不做素材過濾 */
