@@ -4871,6 +4871,8 @@ function wfxMove(o,x,y){
  if(o.px===px&&o.py===py)return;
  o.px=px;o.py=py;o.im.style.transform='translate('+px+'px,'+py+'px) translate(-50%,-50%)'
 }
+const WFX_CAP={};   /* ★ 12-24 這支動畫最大顯示寬度(道具類的圖比英雄大太多時縮小) */
+const WFX_BOT={};   /* ★ 12-24 這支動畫的「地面線」在圖中心下方多少(占顯示寬度)：有登記的，播在隊友身上時地面線對齊腳底 */
 function wfxPos(o){
  if(o.scr){wfxMove(o,VW/2,VH/2);return}
  let lift=0;
@@ -4880,13 +4882,13 @@ function wfxPos(o){
   const p=ally?(t===hero()?S0:t.ps):t;
   if(!p){o.im.style.visibility='hidden';return}
   o.im.style.visibility='';o.x=p.x;o.y=p.y;
-  lift=(p.gh||0)*12+(ally?42+floatHeight(p.z||0,p.fly,S0.team.indexOf(t)):skyHeight(t)+(t.jz||0)+t.d.h*(t.el?1.2:1)*(t.scl||1)*.5);
+  lift=(p.gh||0)*12+(ally?(WFX_BOT[o.p]?WFX_BOT[o.p]*o.w:42)+floatHeight(p.z||0,p.fly,S0.team.indexOf(t)):skyHeight(t)+(t.jz||0)+t.d.h*(t.el?1.2:1)*(t.scl||1)*.5);
  }
  const [x,y]=screen3(o.x,o.y);
  wfxMove(o,x*SC,(y-lift)*SC);
 }
 function wfxAt(p,x,y,w,ms,scr,target){
- if(!sndFx())return;
+ if(!sndFx())return;if(WFX_CAP[p])w=Math.min(w,WFX_CAP[p]);
  const group=target?.group||{count:0};
  fxBlob(p).then(b=>{
   if(!b||!sndFx()||(target&&!castHere(target.c)))return;
@@ -4897,7 +4899,7 @@ function wfxAt(p,x,y,w,ms,scr,target){
   }
   group.count++;
   const im=new Image();im.style.left=im.style.top='0';if(target&&target.flt)im.style.filter=target.flt;im.src=group.url;im.style.width=(scr?w:w*SC)+'px';
-  const o={im,x,y,scr,target,group};WFX.push(o);wfxPos(o);$('wfx').appendChild(im);
+  const o={im,x,y,scr,target,group,p,w};WFX.push(o);wfxPos(o);$('wfx').appendChild(im);
   setTimeout(()=>{im.remove();if(!--group.count){URL.revokeObjectURL(group.url);group.url=null}
    const i=WFX.indexOf(o);if(i>=0)WFX.splice(i,1)},(ms||1200)+120)
  })
@@ -6282,7 +6284,7 @@ if(LEO_ON){
 /* ===== ★ 12-24 聖誕節限定 SSR「聖誕快遞員」迷宮版(代號 xmasboy) =====
    開關在 mz_wip.js(xmasboy:0＝未開放，完全不登記)；測試只在 127.0.0.1 用 window.__mzWipDev=1。
    技能照主遊戲文本換成即時版(1 回合＝R 秒、躲避 1 回合＝INV_R 秒)；數字集中在 XM。天賦、專屬玩法「派送路線」、命星在後面 SG 那一段。
-   禮物圖和主遊戲共用 fx/xmas/gift_*.webp(還沒有圖就用現成小圖示)。 */
+   禮物圖和主遊戲共用 fx/xmas/gift_*.webp；專屬特效 muzha-test/img/fx_xmasboy_*.webp。 */
 const XM={N:'聖誕快遞員',COCOA:.8,SCARF:.8,GINGER:.2,BELL:1,COAL:2,SOCK:.2,RIB:2,BOX:.6,S1:.5,GLOBE:.8,STAR:2,FEAST:.25,S2:2,S2_CD:12,BH:.5,BS:.5,BB:.4,BR:400,
  DROP:12,DROP_MIN:6,DROP_T:20,DROP_N:3,TR_T:4,TR_V:25,TR_GAP:26,
  G:[['cocoa','熱可可','holy','#ffd9a0'],['scarf','暖暖圍巾','star','#ff9a8a'],['ginger','薑餅人','leaf','#ffcf8a'],['bell','星星鈴鐺','vnote','#ffe27a']],
@@ -6290,6 +6292,8 @@ const XM={N:'聖誕快遞員',COCOA:.8,SCARF:.8,GINGER:.2,BELL:1,COAL:2,SOCK:.2,
 const XM_ON=!!(window.MZ_WIP&&window.MZ_WIP.open('xmasboy')),XM_TMP=!!(window.MZ_WIP&&window.MZ_WIP.tmpArt('xmasboy'));
 const xmCst=(h,s)=>{try{return !!(window.__xmcst&&window.__xmcst(h,s))}catch(e){return false}};
 const xmAllies=()=>spellTeam().filter(t=>t.alive&&!t.inTea&&!t.port);
+/* 躲在煙囪裡：不畫本人，改畫煙囪(進場動畫的前 0.45 秒先留給動畫) */
+function xmChimD(h,x,y){if(!(h.xmChim>time)||XM_TMP||!window.MZ_SGF)return false;const im=window.MZ_SGF.img('../fx/xmas/chimney.webp');if(!im)return false;const e=INV_R-(h.xmChim-time),a=OP_FXOFF||window._mzFxOff?1:Math.max(0,Math.min(1,(e-.45)/.2));if(a>0)window.MZ_SGF.prop('../fx/xmas/chimney.webp',x,y+5,54,a);return true}
 const xmSay=(s,c,dy)=>addTxt(S0.x,S0.y-(dy||118),s,c||'#ffe9a8',1);
 /* 送一個好禮物／壞禮物(m＝爆發時下修的倍率) */
 function xmGood(h,t,i){const g=XM.G[i],b=xmCst(h,'t1')?.2:0;if(S0.mp===2)return g[1];
@@ -6311,11 +6315,11 @@ if(XM_ON){
    else{L.forEach(t=>healE(t,t.mh*XM.FEAST,1,h,true));xmSay('🍗 聖誕大餐：全隊回血 25%','#ffcf8a')}},
   s2(h){if(h.xmChim>time||time<(h.xmLock||0)){toast('煙囪還很燙，等 '+Math.ceil(Math.max((h.xmLock||0),(h.xmChim||0))-time)+' 秒再爬');return false}
    h.xmLock=time+XM.S2_CD;if(!xmAllies().some(t=>t!==h)){addSt(h,'evade',INV_R/R,1,{v:.6});xmSay('沒有人掩護：獲得閃避','#ffe9a8');return}
-   h.xmChim=time+INV_R;addSt(h,'invinc',INV_R/R,1);h.xmGift=1;areaFx(S0.x,S0.y,70,'#ffb0a0');xmSay('🏠 躲進煙囪！','#ffe9a8')},
+   h.xmChim=time+INV_R;addSt(h,'invinc',INV_R/R,1);h.xmGift=1;xmSay('🏠 躲進煙囪！','#ffe9a8')},
   bu(h){const L=xmAllies(),k=XM.BH+(xmCst(h,'b1')?.15:0),q=XM.BS+(xmCst(h,'b1')?.15:0),es=enemiesNear(S0.x,S0.y,XM.BR);areaFx(S0.x,S0.y,XM.BR,'#ffe9a8');
    L.forEach(t=>{healE(t,h.d.sp*k*HEALM,1);giveShield(t,h.d.sp*q*SHM);addSt(t,'atkup',2,1,{v:XM.GINGER})});S0.en=Math.min(10,S0.en+1);
    es.forEach(e=>{dmgEnemy(e,h.d.sp*(XM.BB+(xmCst(h,'b2')?.2:0))*SKM,{skill:1,el:'light'});if(e.hp>0){addSt(e,'burn',1);addSt(e,'slow',1);e.xmSock=Math.max(e.xmSock||0,time+R)}});
-   const c=currentCastFx;if(c)try{castPart(c,'tpl/T16',1350,'e',240)}catch(e){}xmSay('🎅 全世界的聖誕夜！','#ffe9a8',130)}};
+   const c=currentCastFx;if(c)try{castPart(c,XM_TMP?'tpl/T16':'burst/xmas_bu',1400,XM_TMP?'e':'s',XM_TMP?240:340)}catch(e){}xmSay('🎅 全世界的聖誕夜！','#ffe9a8',130)}};
  for(const set of [HATK,HCHANT,HHIT])set.add('xmasboy');if(!XM_TMP){HROLL.add('xmasboy');HLEFT.add('xmasboy')}
  HROLE.xmasboy=['heal','sup'];CHANT_EL.xmasboy='light';HPJ.xmasboy='star';areaCodes.xmasboy='f f m400';
  if(window.MZT_RAR)window.MZT_RAR[XM.N]='SSR';if(window.__mzLabPics)window.__mzLabPics[XM.N]=XM.N+'.webp';
@@ -6323,7 +6327,7 @@ if(XM_ON){
 const MZ_READY=Object.assign({},window.MZ_READY_LIST,MZTEST?window.MZ_READY_TEST_LIST:null)
 for(const [k,[name]] of Object.entries(forestSSR))MZ_READY[name]=k
 if(LEO_ON)MZ_READY[LEO.N]='leona'
-if(XM_ON)MZ_READY[XM.N]='xmasboy'
+if(XM_ON){MZ_READY[XM.N]='xmasboy';MZ_EYE.xmasboy=['聖誕快遞員.webp',.556,.1273,.0362]}   /* 立繪雙眼位置(量藍色虹膜，1024×1536) */
    /* 名單搬到 mz_ready.js(迷宮與小遊戲共用同一份) */
 const HKEYS=Object.values(MZ_READY).filter(k=>HD[k]&&SK[k]);
 /* ★ T1218o 存檔隊伍在英雄資料全部載入後才檢查;舊預設(劍士/籃球/直笛/田徑、劍士當隊長)一次性改成新預設,自己換過的隊伍不動 */
@@ -13057,7 +13061,7 @@ const CELL=96,DRAW=39,DRAW0=78,FOOT=120/128;   /* ★ v5.632.0 老師：角色�
 const HEADH={ama:25,angel:25,assn:30,bball:34,cg:34,coder:36,drama:36,flute:34,fmage:34,guard:28,mazu:29,miko:30,mjj:28,nerd:34,odin:24,priest:32,sword:32,tengu:26,track:34,tsuk:32,twin:30,ugod:24,violin:32,zcg:28,zoo:30,
  /* ★ 12-13 老師「迷宮中的角色尺寸要統一頭部大小，請檢查核對所有角色尺寸」：後來加入的 19 位英雄原本沒填頭高(一律照原圖大小畫，頭從 10 到 15 點不等)，補量後填上，大家的頭都是畫面上 13 點左右 */
  archer:35,astro:35,crimson:28,dmage:30,hellg:25,nail:34,onmyo:35,qiongqi:30,redp:28,samurai:32,sci:34,shuten:34,slimeman:34,steam:30,tamamo:32,tmage:32,vamp:35,wood:28,xue:34};
-const FOOTY={guard:88,tsuk:89,sword:89,nerd:89,twin:89,zoo:89};
+const FOOTY={xmasboy:92,guard:88,tsuk:89,sword:89,nerd:89,twin:89,zoo:89};
 /* ★ 12-14 老師：「頭部尺寸是不包含頭髮和帽子，看臉部的膚色和眼睛嘴巴的高度位置」「籃球員要比劍士縮小一點才會合理」
    FACE_S＝已經放大 12 倍加格線、人工量過臉(臉頰寬＋兩眼距離，不含頭髮帽子)的角色，直接用這個係數；還沒人工量的沿用上面的頭高表。
    迷宮、茶館(tea.js 經 __mzTeaApi.hScale)都呼叫同一個 hScale()，不要各處各一套。
@@ -13067,8 +13071,8 @@ const FACE_S={sword:1.08,bball:.9,flute:.96,track:.98,mjj:.92},CARD_S={guard:1.0
    舊做法依頭高把整隻放大 0.9～1.3 倍(藝天使 1.28、鄭成功 1.14、月讀 1.0)，體型順序亂掉。改用老師核定的「預定身高表」tools/sprite_height.json：
    巨型 118／高大成人 112／成人偏高 106／一般成人 100／少年少女 94(籃球隊員光頭 90)／孩童小型 88(木靈使、菇女、雙星姊妹是幼兒體型)；係數＝預定身高×0.86÷該英雄走路圖本體高。沒列的＝1。
    這一行由 python tools/check_sprite_size.py --js 產生，不要手改；HEADH／FACE_S 保留當資料，不再拿來縮放。 */
-const BODY_H={alchboy:.88,alchem:1.02,ama:1.05,aquar:1.08,archer:1.01,aries:1.08,aso:1.21,assn:1.05,astro:1.01,athena:1.07,bajie:1.1,baleng:1.01,bard:1.01,bball:.89,biyung:1.07,blade:1.13,bluedragon:1.19,bomber:1.01,bullking:1.2,bunai:.96,cancer:1.02,capri:1.13,catbunny:.96,catchief:1.04,cg:.95,chef:1.01,chiyou:1.19,cloud:1.02,clown:1.02,coder:.94,crimson:1.22,cyborg:1.2,detainer:1.07,dmage:1.01,dolphin:.95,drama:.96,flamegirl:.96,flute:.93,fmage:.99,gemini:1.02,ghostfox:1.02,guanyu:1.13,guard:1.17,gunner:1.07,hacker:1.01,hadesch:1.19,hellg:1.16,holynec:1.06,hotgirl:1.01,image:.99,inventor:1.01,itteach:1.01,jiang:1.1,kinder:.88,lava:1.23,lavas:1.07,leo:1.15,libra:1.09,liubei:1.07,lmage:1.01,lubu:1.13,magician:1.02,match:1.02,mayaw:1.07,mazu:1.01,mech:1.01,medhorse:1.01,mermaid:1.06,mgirl:.94,miko:1.06,milin:.96,monk:1.07,mortal:1.01,nail:1.01,necro:1.08,nerd:.95,nezha:.96,nico:.97,odin:1.17,oniking:1.22,onmyo:1.07,paladin:1.15,pastry:1.02,pharaoh:1.13,phoenix:1.01,pisces:1.01,protag:.93,qiongqi:1.13,reaper:1.28,redp:1.07,robo2:1.03,sagit:1.06,samurai:1.07,scholar:1.01,sci:.95,scorpio:1.1,sheriff:1.06,shroomgirl:.91,shuten:1.17,simalao:1.06,slimeman:.94,smith:1.08,steam:1.13,strat:1.08,strong:1.13,sword:.99,tamamo:1.06,tangseng:1.07,taurus:1.16,tengu:1.15,thief:1.01,timemage:1.02,track:.93,trex:1.24,tsuk:1.06,twin:.92,ugod:1.18,vamp:1.07,viking:1.13,violin:.94,watan:1.06,wfox:.89,wood:.89,wspirit:1.07,wujing:1.12,wukong:1.02,xiaoli:.94,xue:1.14,yangjian:1.07,youyou:.89,zcg:1.05,zeus:1.15,zhangfei:1.13,zhaoyun:1.07,zhuge:1.07,zoo:.96,mona:1.02,mooncap:1.01,striker:1,voidgod:1,hexdoll:.75,locklord:.83,solfall:1.06};
-const SIZE_T={xmasboy:1.1,/* ★ 12-24 聖誕快遞員(含雪橇麋鹿)暫定，圖到了照實量調整 */leona:0.9,/* ★ T1218et 蕾歐娜(少女體型含皇冠)：比照魔法少女、偶像的畫面身高 */mazu:1.05,odin:0.9,bball:0.88,flute:0.88,track:0.95,cg:0.88,violin:0.9,coder:0.9,twin:0.95,drama:0.88,nerd:0.9,zoo:0.9,mjj:0.92,miko:0.86,tengu:0.88,fmage:0.94,priest:0.9,guard:0.92,assn:0.96,ugod:1.1,angel:0.85,zcg:1.12,ama:1.06,onmyo:0.87,xue:0.92,tamamo:0.88,redp:0.95,vamp:0.88,tmage:1.02,astro:0.89,shuten:0.94,archer:0.93,wood:1.08,steam:1.1,sci:1.03,crimson:1.1,dragcall:0.85,lava:1.2,flamegirl:0.88,ghostfox:0.79,nico:0.7,catchief:0.82,detainer:0.97,cloud:0.88,inventor:0.9,itteach:0.96,smith:0.96,magician:0.95,holynec:0.88,blade:0.95,paladin:0.92,image:0.92,lmage:0.92,thief:0.89,bard:1.05,dancer:0.89,sheriff:0.9,alchem:0.92,monk:0.93,strat:0.9,strong:0.92,mortal:0.96,mech:0.88,scholar:0.9,timemage:0.88,xiaoli:0.68,kinder:0.9,trex:1.1,oniking:0.93,necro:0.89,bunai:0.5,bomber:0.97,hadesch:0.85,medhorse:0.92,milin:0.8,viking:0.96,zeus:0.94,wspirit:0.8,gunner:0.93,match:0.8,phoenix:0.84,shroomgirl:1.1,mermaid:0.88,hotgirl:1.05,youyou:0.75,hacker:0.88,dolphin:0.8,robo2:0.9,athena:0.94,reaper:0.7,zhuyue:0.86,catbunny:0.89,nezha:0.96,wukong:1.01,jiang:0.97,zhuge:0.91,taurus:0.93,leo:0.94,virgo:1.02,scorpio:1.03,sagit:0.9,aquar:1.04,liubei:0.96,zhangfei:1.05,zhaoyun:1.03,tangseng:0.98,bajie:0.86,wujing:0.9,watan:0.88,biyung:0.88,lavas:0.93,baleng:0.87,simalao:0.86,mgirl:0.92,idol:0.9,pastry:0.9,manga:0.9,beauty:0.92,astron:0.9,cleo:0.9,lubu:1.1,mona:0.94,solfall:1.06,voidgod:1.1,striker:0.88,mooncap:0.85};   /* ★ 12-21 老師尺寸調整 LXPS-size-207-HD.json 英雄 126 筆(基準 9d3d9f33＋heroHD1220)：在預定身高表 BODY_H 上只乘一次；只改畫圖大小，不動判定與戰鬥數值 */
+const BODY_H={xmasboy:1.14,alchboy:.88,alchem:1.02,ama:1.05,aquar:1.08,archer:1.01,aries:1.08,aso:1.21,assn:1.05,astro:1.01,athena:1.07,bajie:1.1,baleng:1.01,bard:1.01,bball:.89,biyung:1.07,blade:1.13,bluedragon:1.19,bomber:1.01,bullking:1.2,bunai:.96,cancer:1.02,capri:1.13,catbunny:.96,catchief:1.04,cg:.95,chef:1.01,chiyou:1.19,cloud:1.02,clown:1.02,coder:.94,crimson:1.22,cyborg:1.2,detainer:1.07,dmage:1.01,dolphin:.95,drama:.96,flamegirl:.96,flute:.93,fmage:.99,gemini:1.02,ghostfox:1.02,guanyu:1.13,guard:1.17,gunner:1.07,hacker:1.01,hadesch:1.19,hellg:1.16,holynec:1.06,hotgirl:1.01,image:.99,inventor:1.01,itteach:1.01,jiang:1.1,kinder:.88,lava:1.23,lavas:1.07,leo:1.15,libra:1.09,liubei:1.07,lmage:1.01,lubu:1.13,magician:1.02,match:1.02,mayaw:1.07,mazu:1.01,mech:1.01,medhorse:1.01,mermaid:1.06,mgirl:.94,miko:1.06,milin:.96,monk:1.07,mortal:1.01,nail:1.01,necro:1.08,nerd:.95,nezha:.96,nico:.97,odin:1.17,oniking:1.22,onmyo:1.07,paladin:1.15,pastry:1.02,pharaoh:1.13,phoenix:1.01,pisces:1.01,protag:.93,qiongqi:1.13,reaper:1.28,redp:1.07,robo2:1.03,sagit:1.06,samurai:1.07,scholar:1.01,sci:.95,scorpio:1.1,sheriff:1.06,shroomgirl:.91,shuten:1.17,simalao:1.06,slimeman:.94,smith:1.08,steam:1.13,strat:1.08,strong:1.13,sword:.99,tamamo:1.06,tangseng:1.07,taurus:1.16,tengu:1.15,thief:1.01,timemage:1.02,track:.93,trex:1.24,tsuk:1.06,twin:.92,ugod:1.18,vamp:1.07,viking:1.13,violin:.94,watan:1.06,wfox:.89,wood:.89,wspirit:1.07,wujing:1.12,wukong:1.02,xiaoli:.94,xue:1.14,yangjian:1.07,youyou:.89,zcg:1.05,zeus:1.15,zhangfei:1.13,zhaoyun:1.07,zhuge:1.07,zoo:.96,mona:1.02,mooncap:1.01,striker:1,voidgod:1,hexdoll:.75,locklord:.83,solfall:1.06};
+const SIZE_T={xmasboy:.98,/* ★ 12-24 聖誕快遞員：男孩本體 133/192 格＝66.5(孩童小型 88×.86÷66.5＝1.14)；合計 1.12，男孩的頭和幼兒園小孩相近，整組雪橇略高於守衛 */leona:0.9,/* ★ T1218et 蕾歐娜(少女體型含皇冠)：比照魔法少女、偶像的畫面身高 */mazu:1.05,odin:0.9,bball:0.88,flute:0.88,track:0.95,cg:0.88,violin:0.9,coder:0.9,twin:0.95,drama:0.88,nerd:0.9,zoo:0.9,mjj:0.92,miko:0.86,tengu:0.88,fmage:0.94,priest:0.9,guard:0.92,assn:0.96,ugod:1.1,angel:0.85,zcg:1.12,ama:1.06,onmyo:0.87,xue:0.92,tamamo:0.88,redp:0.95,vamp:0.88,tmage:1.02,astro:0.89,shuten:0.94,archer:0.93,wood:1.08,steam:1.1,sci:1.03,crimson:1.1,dragcall:0.85,lava:1.2,flamegirl:0.88,ghostfox:0.79,nico:0.7,catchief:0.82,detainer:0.97,cloud:0.88,inventor:0.9,itteach:0.96,smith:0.96,magician:0.95,holynec:0.88,blade:0.95,paladin:0.92,image:0.92,lmage:0.92,thief:0.89,bard:1.05,dancer:0.89,sheriff:0.9,alchem:0.92,monk:0.93,strat:0.9,strong:0.92,mortal:0.96,mech:0.88,scholar:0.9,timemage:0.88,xiaoli:0.68,kinder:0.9,trex:1.1,oniking:0.93,necro:0.89,bunai:0.5,bomber:0.97,hadesch:0.85,medhorse:0.92,milin:0.8,viking:0.96,zeus:0.94,wspirit:0.8,gunner:0.93,match:0.8,phoenix:0.84,shroomgirl:1.1,mermaid:0.88,hotgirl:1.05,youyou:0.75,hacker:0.88,dolphin:0.8,robo2:0.9,athena:0.94,reaper:0.7,zhuyue:0.86,catbunny:0.89,nezha:0.96,wukong:1.01,jiang:0.97,zhuge:0.91,taurus:0.93,leo:0.94,virgo:1.02,scorpio:1.03,sagit:0.9,aquar:1.04,liubei:0.96,zhangfei:1.05,zhaoyun:1.03,tangseng:0.98,bajie:0.86,wujing:0.9,watan:0.88,biyung:0.88,lavas:0.93,baleng:0.87,simalao:0.86,mgirl:0.92,idol:0.9,pastry:0.9,manga:0.9,beauty:0.92,astron:0.9,cleo:0.9,lubu:1.1,mona:0.94,solfall:1.06,voidgod:1.1,striker:0.88,mooncap:0.85};   /* ★ 12-21 老師尺寸調整 LXPS-size-207-HD.json 英雄 126 筆(基準 9d3d9f33＋heroHD1220)：在預定身高表 BODY_H 上只乘一次；只改畫圖大小，不動判定與戰鬥數值 */
 function hScale(k){return (BODY_H[k]||1)*(SIZE_T[k]||1)}
 /* ★ 12-21 老師「檢查所有用到走路小人的地方」：介面裡的小人(編組、圖鑑、隊伍詳情、勝利…)也乘同一個 hScale，腳底對齊 */
 function hsSty(k){const v=hScale(k);return v===1?'':';scale:'+v.toFixed(3)+';transform-origin:50% 100%'}window.hScale=hScale;window.hsSty=hsSty;
@@ -13249,6 +13253,7 @@ function drawPlayer0(depth=0){const h=hero();const k=h.k;const x=S0.x,y=S0.y-S0.
   const r=Math.max(6,18-lift*.16);shadow(x,y,r*1.35);shadow(x,y,r)
  }else shadow(x,y,Math.max(5,12-lift*.09));
  ctx.restore();if(!(S0.fly>0)&&(!S0.chg||S0.chg.t<.18))teamMark(x,y);
+ if(h.xmChim>time&&xmChimD(h,x,y-lift))return;
  let {facing,sheet,row,fr,flip,sw,rolling,turn,leftRoll,rlI,flipJump}=playerPose(h,k)
  if(k==='sword'&&sheet==='walk'&&S0.moving===1&&!S0.guard&&!v3active&&swordWalkRows.has(h)){
   const eight=oImg('h_sword_walk8')
@@ -19200,12 +19205,20 @@ if(XM_ON){
  window.__xmcst=(t,s)=>cstHas(t,s);
  const gi=(a,x,y,w,al)=>{const im=SGF.img('../fx/xmas/gift_'+a[0]+'.webp');if(!im)return SGF.pj(a[2],x,y-w*.5,w*.8,al);const g=ctx.globalAlpha;ctx.globalAlpha=g*(al==null?1:al);ctx.drawImage(im,x-w/2,y-w,w,w);ctx.globalAlpha=g;return true};
  SKF.xmasboy={s1:'h',s2:'h'};Object.assign(SKIC,{'聖誕工坊':['🎄','heal'],'爬煙囪':['🏠','heal'],'全世界的聖誕夜':['🎁','heal']});
- try{if(FXT&&FXT.D){FXT.D.SK[XM.N+'|聖誕工坊']=['T25az'];FXT.D.SK[XM.N+'|爬煙囪']=['T27az'];if(!FXT.D.BN['全世界的聖誕夜'])FXT.D.BN['全世界的聖誕夜']=[]}}catch(e){console.warn('[聖誕快遞員特效表]',e)}
+ Object.assign(FXB_MZ,{'tpl/X01':'../muzha-test/img/fx_xmasboy_s1.webp?v=1224xm','tpl/X02':'../muzha-test/img/fx_xmasboy_s2.webp?v=1224xm','burst/xmas_bu':'../muzha-test/img/fx_xmasboy_bu.webp?v=1224xm',
+  'burst/xmas_good':'../fx/n4/xmas_give_good.webp','burst/xmas_bad':'../fx/n4/xmas_give_bad.webp','burst/xmas_out':'../fx/n4/xmas_chimney_out.webp'});
+ Object.assign(WFX_BOT,{'tpl/X01':.41,'tpl/X02':.42,'burst/xmas_out':.45,'burst/xmas_good':.35,'burst/xmas_bu':.08});Object.assign(WFX_CAP,{'tpl/X01':150,'tpl/X02':135,'burst/xmas_out':135,'burst/xmas_good':125,'burst/xmas_bad':190});   /* 圖中地面線在中心下方多少(占寬度)：對齊腳底 */
+ if(!XM_TMP&&FXT&&FXT.D)FXT.D.BN['全世界的聖誕夜']=[['xmas_good','aa',700],['xmas_bad','ta',700]];   /* 雪橇本體由 SK.bu 播在施放者頭上一次 */
+ /* 送禮物的小動畫：跟著收到的人(天賦、踩到地上的禮物共用) */
+ const wOn=(p,t,ally,w,ms)=>{if(XM_TMP||!t||MZQ>=2)return;try{wfxAt(p,0,0,w,ms,0,{t,ally,c:{game:S0,room:L,battle:S0.bt||null}})}catch(e){}},gfx=(t,ally,good)=>wOn(good?'burst/xmas_good':'burst/xmas_bad',t,ally,ally?120:Math.max(120,Math.min(200,((t&&t.d.h)||60)*1.8)),700);
+ try{if(FXT&&FXT.D){Object.assign(FXT.D.TPL,{X01:[1,1100],X02:[1,650]});   /* 單體型：每個目標身上各播一次 */
+  /* 爬煙囪：X02 是「鑽進去→跳出來」一整段，躲的那 3 秒中間由 draw 畫煙囪，所以進場只播前半(650 毫秒)、出來時改播 xmas_out */
+  FXT.D.SK[XM.N+'|聖誕工坊']=[XM_TMP?'T25az':'X01az'];FXT.D.SK[XM.N+'|爬煙囪']=[XM_TMP?'T27az':'X02s'];if(!FXT.D.BN['全世界的聖誕夜'])FXT.D.BN['全世界的聖誕夜']=[]}}catch(e){console.warn('[聖誕快遞員特效表]',e)}
  /* 在地上放 1 個禮物：隊友踩到＝下一個好禮物、怪踩到＝下一個壞禮物 */
  const drop=(h,x,y)=>{capZ('xmgift',XM.DROP_N);h.xmDT=time;const p=pos(h);if(blockedP(x,y,0)){x=p.x;y=p.y}say(p.x,p.y-132,'🎁 放下禮物！','#ffd9a0');
   zone({k:'xmgift',end:time+XM.DROP_T,x,y,t0:time,h,
-   tick(z){if(time<z.t0+.6)return;for(const a of alive()){if(a===z.h)continue;const q=pos(a);if(!q||dist(q.x,q.y,z.x,z.y)>34)continue;const i=(z.h.xmPG|0)%4;z.h.xmPG=i+1;z.end=time;say(z.x,z.y-54,'🎁 '+xmGood(z.h,a,i)+'！',XM.G[i][3]);try{sfx('coin')}catch(e){}return}
-    for(const e of foes(z.x,z.y,46)){const i=(z.h.xmPB|0)%4;z.h.xmPB=i+1;z.end=time;say(e.x,e.y-eH(e)-30,'🎁 '+xmBad(z.h,e,i)+'！',XM.B[i][3]);return}},
+   tick(z){if(time<z.t0+.6)return;for(const a of alive()){if(a===z.h)continue;const q=pos(a);if(!q||dist(q.x,q.y,z.x,z.y)>34)continue;const i=(z.h.xmPG|0)%4;z.h.xmPG=i+1;z.end=time;gfx(a,true,1);say(z.x,z.y-54,'🎁 '+xmGood(z.h,a,i)+'！',XM.G[i][3]);try{sfx('coin')}catch(e){}return}
+    for(const e of foes(z.x,z.y,46)){const i=(z.h.xmPB|0)%4;z.h.xmPB=i+1;z.end=time;gfx(e,false,0);say(e.x,e.y-eH(e)-30,'🎁 '+xmBad(z.h,e,i)+'！',XM.B[i][3]);return}},
    draw(z){const l=z.end-time,a=l<1?Math.max(0,l):1,dp=Math.max(0,1-(time-z.t0)/.4);SGF.zone(z.x,z.y,25,15,'#ffd9a0',.25*a);const im=SGF.img('../fx/xmas/gift_drop.webp');const y=z.y-2-dp*dp*70+Math.sin(time*3)*1.5;if(im){const g=ctx.globalAlpha;ctx.globalAlpha=g*a;ctx.drawImage(im,z.x-19,y-38,38,38);ctx.globalAlpha=g}else gi(XM.G[0],z.x,y,30,a)}})};
  SG.xmasboy={
   atk(h){return h.xmChim>time},                       /* 躲在煙囪裡不能普攻 */
@@ -19214,9 +19227,9 @@ if(XM_ON){
   heavy(h){if(h.xmChim>time||time-(h.xmDT==null?-99:h.xmDT)<XM.DROP_MIN)return;drop(h,S0.x+(S0.face||1)*62,S0.y)},
   tick(t,dt,act){if(!t.alive){t.xmChim=0;t.xmGift=0;return}const p=pos(t);if(!p)return;
    /* 煙囪時間到：跳出來送聖誕驚喜 */
-   if(t.xmGift&&!(t.xmChim>time)){t.xmGift=0;const L=alive().sort((a,b)=>a.hp/a.mh-b.hp/b.mh),a=L[0];if(a){const q=pos(a)||p;if(S0.mp!==2){const d=DEBUFF.find(x=>a.st[x]);if(d)delete a.st[d];healE(a,t.d.sp*(XM.S2+(cstHas(t,'s2')?.5:0))*HEALM*mzCastPower(),0,t,true)}say(q.x,q.y-126,'🎁 聖誕驚喜！','#ffd9a0')}}
+   if(t.xmGift&&!(t.xmChim>time)){t.xmGift=0;wOn('burst/xmas_out',t,true,200,900);const L=alive().sort((a,b)=>a.hp/a.mh-b.hp/b.mh),a=L[0];if(a){const q=pos(a)||p;if(S0.mp!==2){const d=DEBUFF.find(x=>a.st[x]);if(d)delete a.st[d];healE(a,t.d.sp*(XM.S2+(cstHas(t,'s2')?.5:0))*HEALM*mzCastPower(),0,t,true)}say(q.x,q.y-126,'🎁 聖誕驚喜！','#ffd9a0')}}
    /* 雪痕：移動時沿路留下，隊友踩到加速 */
-   const T=t.xmTr||(t.xmTr=[]),b=T[T.length-1];if(!b||dist(b.x,b.y,p.x,p.y)>=XM.TR_GAP){if(!b||dist(b.x,b.y,p.x,p.y)<220)T.push({x:p.x,y:p.y,t:time+XM.TR_T});else t.xmTr=[{x:p.x,y:p.y,t:time+XM.TR_T}]}
+   const T=t.xmTr||(t.xmTr=[]),b=T[T.length-1];if(!b||dist(b.x,b.y,p.x,p.y)>=XM.TR_GAP){if(!b||dist(b.x,b.y,p.x,p.y)<220)T.push({x:p.x,y:p.y,t:time+XM.TR_T,v:b&&Math.abs(p.y-b.y)>Math.abs(p.x-b.x)?1:0});else t.xmTr=[{x:p.x,y:p.y,t:time+XM.TR_T}]}
    while(T.length&&(T[0].t<=time||T.length>24))T.shift();
    if(!(t.xmTT>time)){t.xmTT=time+.25;for(const a of alive()){if(a===t)continue;const q=pos(a);if(q&&T.some(z=>dist(z.x,z.y,q.x,q.y)<26))addSt(a,'spdUp',.06,1,{v:XM.TR_V})}}
    const near=foes(p.x,p.y,460);if(!near.length)return;
@@ -19224,11 +19237,10 @@ if(XM_ON){
    if(t.xmDT==null)t.xmDT=time-XM.DROP+3;if(time-t.xmDT>=XM.DROP&&!(t.xmChim>time)){const e=near.sort((a,c)=>dist(p.x,p.y,a.x,a.y)-dist(p.x,p.y,c.x,c.y))[0];drop(t,(p.x+e.x)/2,(p.y+e.y)/2)}
    /* 天賦：每回合輪流送 1 名隊友好禮物、1 名敵人壞禮物 */
    if(t.xmNT==null)t.xmNT=time+2;if(time>=t.xmNT){t.xmNT=time+R;const L=alive(),a=L[(t.xmAI|0)%L.length],e=near[(t.xmEI|0)%near.length],i=(t.xmG|0)%4;t.xmAI=(t.xmAI|0)+1;t.xmEI=(t.xmEI|0)+1;t.xmG=i+1;
-     if(a){const q=pos(a)||p;say(q.x,q.y-120,'🎁 '+xmGood(t,a,i),XM.G[i][3])}if(e)say(e.x,e.y-eH(e)-30,'🎁 '+xmBad(t,e,i),XM.B[i][3])}},
+     if(a){gfx(a,true,1);const q=pos(a)||p;say(q.x,q.y-120,'🎁 '+xmGood(t,a,i),XM.G[i][3])}if(e){gfx(e,false,0);say(e.x,e.y-eH(e)-30,'🎁 '+xmBad(t,e,i),XM.B[i][3])}}},
   draw(t){if(!SGF.ok()||!t.alive)return;const p=pos(t);if(!p)return;const T=t.xmTr||[],im=SGF.img('../muzha-test/img/fx_xmasboy_trail.webp');
-   if(MZQ<2)T.forEach((z,i)=>{const a=Math.min(1,(z.t-time)/1.2)*.8;if(im){const g=ctx.globalAlpha;ctx.globalAlpha=g*a;ctx.drawImage(im,z.x-20,z.y-10,40,20);ctx.globalAlpha=g}else SGF.glow(z.x,z.y,11,'#dff4ff',a)});
-   if(t.xmChim>time){const c=SGF.img('../fx/xmas/chimney.webp');if(c)SGF.prop('../fx/xmas/chimney.webp',p.x,p.y+8,84,1);else SGF.bubble(p.x,p.y-30,32,42,'#ffb0a0',.85)}
-   else if(t===H()){gi(XM.G[(t.xmG|0)%4],p.x-13,p.y-84+Math.sin(time*3)*1.5,18,.95);gi(XM.B[(t.xmG|0)%4],p.x+13,p.y-84+Math.sin(time*3+1)*1.5,18,.95)}}};
+   if(MZQ<2)T.forEach((z,i)=>{const a=Math.min(1,(z.t-time)/1.2)*.8;if(im){const g=ctx.globalAlpha;ctx.globalAlpha=g*a;if(z.v){ctx.save();ctx.translate(z.x,z.y);ctx.rotate(Math.PI/2);ctx.drawImage(im,-20,-10,40,20);ctx.restore()}else ctx.drawImage(im,z.x-20,z.y-10,40,20);ctx.globalAlpha=g}else SGF.glow(z.x,z.y,11,'#dff4ff',a)});
+   if(!(t.xmChim>time)&&t===H()){gi(XM.G[(t.xmG|0)%4],p.x-13,p.y-104+Math.sin(time*3)*1.5,18,.95);gi(XM.B[(t.xmG|0)%4],p.x+13,p.y-104+Math.sin(time*3+1)*1.5,18,.95)}}};
  INFO.xmasboy={role:'輔助治療',feat:'派送路線：把禮物放在地上，踩到的人收到不同的禮物',how:'戰鬥中每 12 秒會在地上放下 1 個禮物（也可以用重擊提早放，至少隔 6 秒；地上最多 3 個、放 20 秒）：隊友踩到＝好禮物，怪物踩到＝壞禮物。雪橇走過的地方會留下雪痕，隊友踩在上面跑得更快。頭上的小圖示是下一個要送的禮物。',ctl:'按重擊提早放禮物；把怪引過去踩'};
  CSTT.xmasboy={c:'雪橇鈴鐺座',l:'兩隻麋鹿拉著小雪橇，在夜空劃出一道會叮噹響的星光。',s:{
   t1:{n:'禮物滿袋星',d:'熱可可與暖暖圍巾由特技 80% 提高到 100%。'},

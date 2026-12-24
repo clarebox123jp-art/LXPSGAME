@@ -20750,7 +20750,7 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '太陽系・殞': { url: _BV_RAW('太陽系・殞動畫.mp4') },
   '墮落戰神・虛空型態': { url: _BV_RAW('墮落戰神・虛空型態動畫.mp4') },
   '墨娜': { url: _BV_RAW('墨娜動畫.mp4') },
-  ...(window._XMC && window._XMC.released ? { '聖誕快遞員': { url: _BV_RAW('聖誕快遞員動畫.mp4') } } : {}),   /* ★ 12-24 聖誕快遞員(開放後才登記) */
+  ...(window._XMC ? { '聖誕快遞員': { url: _BV_RAW('聖誕快遞員動畫.mp4') } } : {}),   /* ★ 12-24 聖誕快遞員(沒開放時 _XMC 不存在＝不登記；GM 預覽看得到) */
   '大小姐·蕾歐娜': { url: _BV_RAW('大小姐·蕾歐娜動畫.mp4') }   /* ★ 12-22 Codex Google Vids 直式 540×960 3 秒無聲(SHA256 CA71331E…)；語音獨立先行見 burst_voice_db lead */
 };
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
@@ -100681,6 +100681,26 @@ window._FM_DEFS = {
   function fxOk(){ try{ return typeof _lxFxOk === 'function' && _lxFxOk() && !W._lxpsAnimOff && !document.hidden; }catch(_){ return false; } }
   function fxCard(p, h, o){ try{ if(h && fxOk()) LXPS_FX.cardFx(p, h, o || { k:1.2, ms:900 }); }catch(_){} }
   function fxSide(p, side, ms){ try{ if(fxOk()) LXPS_FX.sideFx(p, side, ms || 1300); }catch(_){} }
+  /* 專屬動畫 fx/n4/xmas_*.webp：抓得到才播；抓不到(或太慢才到)就安靜改用現成模板 fb */
+  function fxOwn(p, play, fb){
+    if(!fxOk()) return;
+    var t0 = Date.now(), done = false, back = function(){ if(!done){ done = true; try{ fb && fb(); }catch(_){} } };
+    try{ LXPS_FX.load('n4/' + p, function(b){
+      if(!b){ back(); return; }
+      if(done || Date.now() - t0 > 1500 || !fxOk()) return;
+      done = true; try{ play('n4/' + p); }catch(_){}
+    }); }catch(_){ back(); }
+  }
+  function fxOwnCard(p, h, o, fb){ if(h) fxOwn(p, function(q){ LXPS_FX.cardFx(q, h, o); }, fb); }
+  /* 爆發「聖誕夜」：原圖上方是雪橇、左半落好禮物、右半落壞禮物；但戰場是上下兩排，不是左右 ⇒
+     自己這排放「雪橇＋左半」，對面那排放「右半」，好壞禮物各自落在該收到的那一隊身上(不管哪一隊放都對) */
+  function fxNight(side, fb){ fxOwn('xmas_night', function(q){
+    var m = LXPS_FX.sideRect(side), e = LXPS_FX.sideRect(opp(side)), w = 1160, h = w / 2;
+    var y = function(r){ return Math.max(h / 2 - 20, r.bottom - h / 2 + 24); };       // 禮物落點對齊那一排卡片，最上面不超出畫面
+    if(e) LXPS_FX.pointFx(q, e.x - w / 4, y(e), w, { ms:1400, z:6, clip:'polygon(50% 36%,100% 36%,100% 100%,50% 100%)' });
+    if(m) LXPS_FX.pointFx(q, m.x + w / 4, y(m), w, { ms:1400, z:7, clip:'polygon(0% 0%,100% 0%,100% 34%,50% 34%,50% 100%,0% 100%)' });
+  }, fb); }
+  try{ (LXPS_FX.extraPre = LXPS_FX.extraPre || {})[N] = ['give_good','give_bad','workshop','chimney_in','chimney_out','night'].map(function(k){ return 'n4/xmas_' + k; }); }catch(_){}
   function pct(h){ return h.curHp / (h.hp || 1); }
   function low(side){ return seen(side).sort(function(x, y){ return pct(x) - pct(y); })[0] || null; }
 
@@ -100692,17 +100712,20 @@ window._FM_DEFS = {
       var im = new Image(); im.onload = function(){ ART[p] = 1; }; im.src = p;
     });
   }catch(_){}
-  function gimg(o, px){ return ART[o.art] ? '<img src="' + o.art + '" alt="" draggable="false" style="width:' + px + 'px;height:' + px + 'px;object-fit:contain;vertical-align:middle;">' : o.e; }
-  function giftPop(h, o){                                  // 禮物落到卡片上的小動畫(有圖才播)
+  /* 小標用底圖不用 <img>：renderCard 會把卡片裡第一個 <img> 當英雄立繪搬走，用 <img> 會讓重畫卡片出錯 */
+  function bgPic(u, css){ return '<span style="' + css + 'background:url(' + u + ') center/contain no-repeat;"></span>'; }
+  function gimg(o, px){ return ART[o.art] ? bgPic(o.art, 'display:inline-block;vertical-align:middle;width:' + px + 'px;height:' + px + 'px;') : o.e; }
+  function giftPop(h, o, delay){                           // 禮物從盒子裡跳出來的小動畫(有圖才播)；放在卡片下半，不擋臉
+    if(delay){ setTimeout(function(){ if(h.curHp > 0) giftPop(h, o); }, delay); return; }
     try{
       if(!ART[o.art] || !fxOk()) return;
       var el = document.getElementById('card-' + h.side + '-' + h.pos); if(!el) return;
-      var r = el.getBoundingClientRect(), w = Math.max(48, Math.min(110, r.width * 0.5)), im = document.createElement('img');
+      var r = el.getBoundingClientRect(), w = Math.max(40, Math.min(90, r.width * 0.42)), im = document.createElement('img');
       im.src = o.art; im.alt = '';
-      im.style.cssText = 'position:fixed;z-index:9000;pointer-events:none;width:' + w + 'px;left:' + (r.left + r.width / 2 - w / 2) + 'px;top:' + (r.top + r.height * 0.35 - w / 2) + 'px;';
+      im.style.cssText = 'position:fixed;z-index:9000;pointer-events:none;width:' + w + 'px;left:' + (r.left + r.width / 2 - w / 2) + 'px;top:' + (r.top + r.height * 0.66 - w / 2) + 'px;';
       document.body.appendChild(im);
-      if(im.animate) im.animate([{ transform:'translateY(-70px) scale(.6)', opacity:0 }, { transform:'translateY(0) scale(1.08)', opacity:1, offset:0.35 }, { transform:'translateY(0) scale(1)', opacity:1, offset:0.75 }, { transform:'translateY(-10px) scale(1.1)', opacity:0 }], { duration:1100, easing:'ease-out' });
-      setTimeout(function(){ try{ im.remove(); }catch(_){} }, 1090);
+      if(im.animate) im.animate([{ transform:'translateY(18px) scale(.5)', opacity:0 }, { transform:'translateY(0) scale(1.08)', opacity:1, offset:0.3 }, { transform:'translateY(0) scale(1)', opacity:1, offset:0.75 }, { transform:'translateY(-10px) scale(1.1)', opacity:0 }], { duration:850, easing:'ease-out', fill:'forwards' });
+      setTimeout(function(){ try{ im.remove(); }catch(_){} }, 850);
     }catch(_){}
   }
 
@@ -100763,10 +100786,12 @@ window._FM_DEFS = {
   function energy(side, n){ G.energy[side] = Math.min(10, (G.energy[side] || 0) + n); }
   function cleanse(h, n){ try{ return _ur4CleanseN(h, n) || 0; }catch(_){ return 0; } }
 
+  var GIFT_O = { k:1.15, dy:0.14, ms:700, light:true };     // 每回合都會播：短、落在卡片下半、畫面太忙就略過
   /* 送出一個禮物；k＝倍率(天賦等級)；o＝爆發時的下修數值 */
   function good(a, t, g, k){
     var n = spv(a);
-    giftPop(t, g); fxCard(g.k === 'scarf' ? 'tpl/T26' : g.k === 'cocoa' ? 'tpl/T31' : 'tpl/T28', t, { k:1.1, ms:900 });
+    fxOwnCard('xmas_give_good', t, GIFT_O, function(){ fxCard(g.k === 'scarf' ? 'tpl/T26' : g.k === 'cocoa' ? 'tpl/T31' : 'tpl/T28', t, { k:1.1, ms:900 }); });
+    giftPop(t, g, 420);
     ban(t, g.e + ' ' + g.n + '！', '#ffe9a0', 1000);
     if(g.k === 'cocoa'){ var p = C.COCOA + (cst(a, 't1') ? 20 : 0); say('☕ [' + a.name + '] 送給 [' + t.name + '] 一杯熱可可：回復特技 ' + Math.round(p * k) + '%'); heal(a, t, n * p / 100 * k); }
     else if(g.k === 'scarf'){ var q = C.SCARF + (cst(a, 't1') ? 20 : 0); say('🧣 [' + a.name + '] 替 [' + t.name + '] 圍上暖暖圍巾：護盾 ' + Math.floor(n * q / 100 * k) + '，2 回合'); shield(t, n * q / 100 * k, C.SCARF_T); }
@@ -100775,7 +100800,8 @@ window._FM_DEFS = {
     rc(t);
   }
   function bad(a, t, g, k){
-    giftPop(t, g); fxCard(g.k === 'box' ? 'hit/H_light' : 'tpl/T23', t, { k:1.1, ms:900, light:g.k === 'box' });
+    fxOwnCard('xmas_give_bad', t, GIFT_O, function(){ fxCard(g.k === 'box' ? 'hit/H_light' : 'tpl/T23', t, { k:1.1, ms:900, light:g.k === 'box' }); });
+    giftPop(t, g, 420);
     ban(t, g.e + ' ' + g.n + '！', '#c9b6ff', 1000);
     var ex = cst(a, 't2') ? 1 : 0;
     if(g.k === 'coal'){ addStatus(t, 'hellfire', C.COAL_T + ex); say('🪨 [' + a.name + '] 送給 [' + t.name + '] 一塊煤炭' + (hasStatus(t, 'hellfire') ? '：燃燒 ' + (C.COAL_T + ex) + ' 回合' : '，但是沒有效果')); }
@@ -100809,12 +100835,13 @@ window._FM_DEFS = {
   };
 
   /* ───── 煙囪 ───── */
+  var CHIM_O = { k:1.25, dy:0.12, ms:1100, z:6, big:true };
   function chimOut(h, why){
     var p = h._mzPort; if(!p || !p.xm) return;
     delete h._mzPort;
     if(!(h.curHp > 0)){ rc(h); return; }
     say('🏠 [' + h.name + '] ' + (why || '從煙囪裡跳了出來！'));
-    ban(h, '🎁 聖誕驚喜！', '#ffe9a0', 1100); fxCard('tpl/T33', h, { k:1.2, ms:1000 });
+    ban(h, '🎁 聖誕驚喜！', '#ffe9a0', 1100); fxOwnCard('xmas_chimney_out', h, CHIM_O, function(){ fxCard('tpl/T33', h, { k:1.2, ms:1000 }); });
     var t = low(h.side);
     if(t){
       var c = cleanse(t, 1);
@@ -100913,6 +100940,7 @@ window._FM_DEFS = {
     a._xmLast = { k:fx.xm, t:now };
     if(fx.xm === 's1'){
       p = C.S1_HEAL + (cst(a, 's1') ? 15 : 0); k = skM(a, 's1');
+      fxOwnCard('xmas_workshop', a, { k:1.25, dy:0.12, ms:1100, z:6, big:true });
       fxSide('tpl/T25', side, 1300); snd('sfx-heal', 0.7);
       seen(side).forEach(function(t){ heal(a, t, n * p / 100 * k); });
       if(s.cards >= C.CARD_MAX){ say('🎄 [' + a.name + '] 聖誕工坊的材料用完了(每場最多 ' + C.CARD_MAX + ' 張)，這次只有補血。'); return; }
@@ -100930,18 +100958,21 @@ window._FM_DEFS = {
       p = C.S2_HEAL + (cst(a, 's2') ? 50 : 0);
       a._mzPort = { r:1e9, xm:1, b:bid(), amt:Math.max(1, Math.floor(n * p / 100 * skM(a, 's2'))) };
       say('🏠 [' + a.name + '] 一溜煙鑽進煙囪！誰都打不到他，下一次輪到他時會跳出來送驚喜');
-      ban(a, '🏠 躲進煙囪！', '#ffe9a0', 1100); fxCard('tpl/T33', a, { k:1.15, ms:900 }); snd('sfx-powerup', 0.6); rc(a);
+      ban(a, '🏠 躲進煙囪！', '#ffe9a0', 1100); snd('sfx-powerup', 0.6);
+      fxOwnCard('xmas_chimney_in', a, CHIM_O, function(){ fxCard('tpl/T33', a, { k:1.15, ms:900 }); });
+      if(fxOk()){ s.chimT = now + 1050; setTimeout(function(){ rc(a); }, 1080); }   // 動畫播完才換成靜態煙囪圖，不會同時出現兩個
+      rc(a);
     }
     else if(fx.xm === 'bu'){
       k = opts.mult > 0 ? opts.mult : 1;
       var ph = C.BU_HEAL + (cst(a, 'b1') ? 15 : 0), ps = C.BU_SHIELD + (cst(a, 'b1') ? 15 : 0), pd = C.BU_BOX + (cst(a, 'b2') ? 20 : 0);
       say('🎅 [' + a.name + '] 駕著雪橇飛上夜空，禮物像雪花一樣落下來！');
-      fxSide('tpl/T25', side, 1400); fxSide('tpl/T14', o, 1400); snd('sfx-heal', 0.7);
-      seen(side).forEach(function(t, i){ giftPop(t, X.GOOD[i % 4]); heal(a, t, n * ph / 100 * k); shield(t, n * ps / 100 * k, C.BU_SHIELD_T); statOn(t, UP, C.BU_GINGER, C.BU_GINGER_T); rc(t); });
+      fxNight(side, function(){ fxSide('tpl/T25', side, 1400); fxSide('tpl/T14', o, 1400); }); snd('sfx-heal', 0.7);
+      seen(side).forEach(function(t, i){ giftPop(t, X.GOOD[i % 4], 800); heal(a, t, n * ph / 100 * k); shield(t, n * ps / 100 * k, C.BU_SHIELD_T); statOn(t, UP, C.BU_GINGER, C.BU_GINGER_T); rc(t); });
       energy(side, C.BU_EN);
       say('🎁 我方全體：回復特技 ' + Math.round(ph * k) + '%、護盾特技 ' + Math.round(ps * k) + '%、攻擊與特技 +' + C.BU_GINGER + '%(2 回合)，能量 +' + C.BU_EN);
       seen(o).forEach(function(t, i){
-        giftPop(t, X.BAD[i % 4]);
+        giftPop(t, X.BAD[i % 4], 800);
         hit(a, t, n * pd / 100 * k, { isSkill:false, isBurst:true, isAoe:true, skillLabel:X.hero.bu.n });
         if(t.curHp > 0){ addStatus(t, 'hellfire', C.BU_BAD_T); addStatus(t, 'spddown', C.BU_BAD_T); statOn(t, DN, C.BU_SOCK, C.BU_BAD_T); rc(t); }
       });
@@ -100958,7 +100989,7 @@ window._FM_DEFS = {
       try{
         if(!h || h.name !== N || !(h.curHp > 0)) return base;
         var s = S(h), out;
-        if(h._mzPort && h._mzPort.xm) out = (ART['fx/xmas/chimney.webp'] ? '<img src="fx/xmas/chimney.webp" alt="" draggable="false" style="display:block;margin:0 auto;height:110px;max-width:100%;object-fit:contain;">' : '') + chip('🏠 躲在煙囪裡', '#ffe9a0');
+        if(h._mzPort && h._mzPort.xm) out = (ART['fx/xmas/chimney.webp'] && !(s.chimT > Date.now()) ? bgPic('fx/xmas/chimney.webp', 'display:block;margin:0 auto;height:110px;width:110px;max-width:100%;') : '') + chip('🏠 躲在煙囪裡', '#ffe9a0');
         else { var g = X.GOOD[s.g % 4], b = X.BAD[s.bd % 4]; out = chip('好禮 ' + gimg(g, 22) + g.n, '#a8f0b8') + chip('壞禮 ' + gimg(b, 22) + b.n, '#d9b8ff'); }
         return base + '<div class="xm-chip" style="position:absolute;left:2px;right:2px;bottom:2px;text-align:center;pointer-events:none;z-index:3;">' + out + '</div>';
       }catch(_){ return base; }
@@ -100979,7 +101010,7 @@ window._FM_DEFS = {
     return _est0.apply(this, arguments);
   };
 
-  /* ───── 命星表(圖鑑/命星畫面用)、爆發影片與字幕(開放後才登記，避免一直去要不存在的檔案) ───── */
+  /* ───── 命星表(圖鑑/命星畫面用)、爆發影片與字幕 ───── */
   function cstReg(){
     try{
       if(!W.CONSTELLATION_DB) return false;
@@ -100992,7 +101023,7 @@ window._FM_DEFS = {
   }
   function lateReg(){
     cstReg();
-    try{ if(X.released && W._BURST_VOICE_DB && !W._BURST_VOICE_DB[N]) W._BURST_VOICE_DB[N] = { burst:{ file:'voice/burst/xmasboy.mp3', ja:'', zh:'叮叮噹！全世界的聖誕夜，禮物準時送達！' } }; }catch(_){}
+    try{ if(W._BURST_VOICE_DB && !W._BURST_VOICE_DB[N]) W._BURST_VOICE_DB[N] = { burst:{ ja:''/* 還沒有配音檔：只出字幕；有了再補 file:'voice/burst/xmasboy.mp3' */, zh:'叮叮噹！全世界的聖誕夜，禮物準時送達！' } }; }catch(_){}
   }
   lateReg(); setTimeout(lateReg, 0); setTimeout(lateReg, 1500); document.addEventListener('DOMContentLoaded', lateReg);
   X.S = S; X.statOn = statOn; X.mkCard = mkCard;

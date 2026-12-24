@@ -202,7 +202,8 @@ function onCard(p, h, ms, k){ var r = rectOf(h); if(r){ try{ _cardBig[h.side + '
    回傳 true = 這裡處理了(含「太忙所以略過」);false = 播不了(WebP 被關、圖讀不到),呼叫端自己退回舊畫法 */
 var _cfLast = {}, _cfN = 0;
 function _slow(){ try{ return !!((window._lxpsLiteOn && window._lxpsLiteOn()) || window._lxpsIsTablet); }catch(e){ return false; } }
-function hueCss(o){ var c = ''; if(o && o.hue) c += 'filter:hue-rotate(' + Math.round(o.hue) + 'deg);'; if(o && o.z) c += 'z-index:' + (+o.z || 5) + ';'; return c; }
+function hueCss(o){ var c = ''; if(o && o.hue) c += 'filter:hue-rotate(' + Math.round(o.hue) + 'deg);'; if(o && o.z) c += 'z-index:' + (+o.z || 5) + ';'; if(o && o.clip) c += 'clip-path:' + o.clip + ';'; return c; }   /* ★ 12-24 o.clip 只露出圖的一部分(聖誕夜爆發：好禮物／壞禮物分到兩隊) */
+FX.sideRect = function(side){ return sideRect(side); };
 FX.pointFx = function(p, x, y, w, o){
   o = o || {};
   if(off() || !p || _bad[p]) return false;
@@ -484,6 +485,7 @@ FX.preloadHero = function(h){
   if(off() || !h || !h.name) return;
   var k, s, j;
   try{ FX.preloadCommon(); enqueue('hit/H_' + elemOf(h)); }catch(e){}
+  try{ var xf = FX.extraPre && FX.extraPre[h.name]; if(xf) for(j = 0; j < xf.length; j++) enqueue(xf[j]); }catch(e){}   /* ★ 12-24 專屬特效(不在對照表)先抓好 */
   for(k in D.SK){ if(D.SK.hasOwnProperty(k) && k.indexOf(h.name + '|') === 0){ s = D.SK[k];
     for(j = 0; j < s.length; j++){ if(s[j] === 1) continue; if(s[j].charAt(0) === 'F'){ var el = ELT[elemOf(h)]; enqueue('tpl/' + (s[j].charAt(1) === 'A' ? el[1] : el[0])); } else enqueue('tpl/' + s[j].slice(0, 3)); } } }
   try{ var bd = (typeof BURST_DB !== 'undefined') ? BURST_DB[h.name] : null, bn = bd && bd.n;
