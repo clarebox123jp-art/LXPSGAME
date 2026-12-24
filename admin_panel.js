@@ -6880,6 +6880,7 @@ async function _showAdminStatsPanelImpl(){
           if(s === 'admin_grant' || s === 'compensation') return '<span style="color:#9effb0;font-weight:700;">🎁 老師發放/補償</span>';
           if(s === 'treasure_pick_ticket')   return '<span style="color:#ffd98a;">🎫 自選至寶卷兌換(券來源見上方)</span>';
           if(s === 'treasure_random_ticket') return '<span style="color:#ffd98a;">🎫 隨機至寶卷兌換</span>';
+          if(s === 'event_xmas') return '<span style="color:#9effb0;font-weight:700;">🎄 聖誕節活動贈送(每人一件)</span>';
           if(s === 'taiwan_clear') return '<span style="color:#9fd6ff;">🗺 台灣關首通必得(學生自己)</span>';
           if(s === 'japan_clear')  return '<span style="color:#9fd6ff;">🗺 日本關首通必得(學生自己)</span>';
           if(s === 'china_clear' || s.indexOf('china') === 0) return '<span style="color:#9fd6ff;">🗺 中國關路線首通必得(學生自己)</span>';
@@ -18704,6 +18705,7 @@ async function _showAdminStatsPanelImpl(){
       if(s === 'japan_boss_5pct') return '日本 BOSS 獲得';
       if(s === 'yamata_miko_5pct') return '八岐大蛇(巫女)';
       if(s === 'taiwan_clear') return '台灣通關獲得';
+      if(s === 'event_xmas') return '聖誕節活動贈送';
       if(s === 'japan_clear') return '日本通關獲得';
       if(s === 'event_quest') return '答題解鎖(活動英雄)';
       if(s === 'shop_purchase') return '商店購買';

@@ -9160,6 +9160,19 @@ function addStatus(h,t,dur=1){
     }
   }catch(_eTwDh){ console.warn('[v5.312.0 至寶 不利狀態回血]', _eTwDh); }
 }
+/* ★ v5.883.0 至寶「聖誕襪」:有些技能不走 addBuff、直接把有利狀態放到身上 ⇒ 在「每次行動開始」和「回合倒數之前」各補一次。
+   每個狀態只處理一次(_xsk);內部標記(底線開頭)不算有利狀態;永久型(dur≥90)只變強力、不加回合;原本強力版/爆發給的只加回合。 */
+function _xmasSockSweep(h){
+  try{
+    if(!h || !(h._treasureEff && h._treasureEff.buffStrongUp) || !Array.isArray(h.buffs)) return;
+    h.buffs.forEach(function(b){
+      if(!b || b._xsk || !b.type || String(b.type).charAt(0) === '_') return;
+      b._xsk = 1;
+      if(!b._fromBurst) b._strong = true;
+      if(b.dur > 0 && b.dur < 90) b.dur++;
+    });
+  }catch(_){}
+}
 function addBuff(h,t,dur=1){
   try{ if(window.LXPS_FX && LXPS_FX.noteAct) LXPS_FX.noteAct(h); }catch(_eFxNa){}   /* ★ v5.497.0 記下 BOSS 技能的目標(只記不改) */
   if(!h||h.curHp<=0) return;
@@ -9193,14 +9206,17 @@ function addBuff(h,t,dur=1){
   const _isBurstCast = !!window._burstCastActive;
   // 去重：同類buff只刷新持續時間，不重複疊加
   const _existIdx=h.buffs.findIndex(b=>b.type===t);
+  const _sockUp = !!(t && !String(t).startsWith('_') && h._treasureEff && h._treasureEff.buffStrongUp);   // ★ v5.883.0 至寶「聖誕襪」
   if(_existIdx>=0){
     h.buffs[_existIdx].dur=Math.max(h.buffs[_existIdx].dur,dur);
+    if(_sockUp){ if(!h.buffs[_existIdx]._fromBurst && !_isBurstCast) h.buffs[_existIdx]._strong = true; h.buffs[_existIdx]._xsk = 1; }
     if(_isBurstCast) h.buffs[_existIdx]._fromBurst = true;
     renderCard(h);
     return;
   }
   const _newBuff = {type:t,dur};
   if(_isBurstCast) _newBuff._fromBurst = true;
+  if(_sockUp){ if(!_isBurstCast) _newBuff._strong = true; _newBuff._xsk = 1; }
   h.buffs.push(_newBuff);
   renderCard(h);
   // 能力提升類buff播放專屬音效
@@ -10092,6 +10108,7 @@ function tickStatus(h){
   let _cstB4Ex = null; try{ _cstB4Ex = window._cstS4BufPre(h); }catch(_eCstB4p){ _cstB4Ex = null; }   // ✨ v5.267.0 命星 炎火 b2/Nico s2/哪吒 b2:即將結束?(唯讀)
   let _cstB5Ex = null; try{ _cstB5Ex = window._cstS5BufPre(h); }catch(_eCstB5p){ _cstB5Ex = null; }   // ✨ v5.268.0 命星 金牛星神 b2:審判即將結束?(唯讀)
   let _cstB7Ex = null; try{ _cstB7Ex = window._cstS7BufPre(h); }catch(_eCstB7p){ _cstB7Ex = null; }   // ✨ v5.270.0 命星 武鬥家 b2:明鏡止水即將結束?(唯讀)
+  _xmasSockSweep(h);   // ★ v5.883.0 聖誕襪
   h.buffs=h.buffs.map(b=>({...b,dur:b.dur-1})).filter(b=>b.dur>0);
   try{ if(_cstAzEx) window._cstAzT2Exp(h, _cstAzEx); }catch(_eCstAzT2x){}   // ✨ v5.265.0 命星 青炎龍王 t2:護盾完整撐到結束 ⇒ 回血
   try{ if(_cstB3Ex) window._cstS3BufExp(h, _cstB3Ex); }catch(_eCstB3x){}   // ✨ v5.266.0 命星 幽幽 s2 影中伏獵
@@ -60180,6 +60197,7 @@ function startTurn(){
   // ★★ v5.80.0(老師裁定⑤)— 出血觸發用「行動序號」:一次 startTurn = 一次行動。
   //   多段技(哪吒六臂/呂布戟舞/雉雞精亂羽…)在同一次 startTurn 內共用同一個 seq → 出血只觸發 1 次。
   try{ if(typeof G !== 'undefined' && G) G._actSeq = (G._actSeq || 0) + 1; }catch(_eActSeq){}
+  try{ if(typeof G !== 'undefined' && G) (G.p1 || []).concat(G.p2 || []).forEach(_xmasSockSweep); }catch(_eXsk){}   // ★ v5.883.0 聖誕襪
   // ✨ 命星 米鈴 b1:茶會期間,每位友方『行動結束』(acted 由 false→true)時回復米鈴特技 20% HP。
   //   AI 路徑多數不走 endAction(直接 a.acted=true → startTurn),故改在每次 startTurn(=一次行動後)掃描轉換;
   //   _cstTeaSeq 須與上一個行動序號連續,否則視為剛拿到茶會,只記錄不治療。只處理帶『點亮米鈴 b1 的 _teaParty』者。
@@ -60613,6 +60631,21 @@ function startTurn(){
           });
         }
       }catch(_twClE){ console.warn('[v5.312.0 至寶 每回合淨化]', _twClE); }
+      // ★ v5.883.0 至寶「聖誕襪」roundItem:每回合開始依機率得 1 張物品卡(不含寵物卡;物品欄滿了就放不下)
+      try{
+        (G.p1 || []).forEach(function(h){
+          const c = (h && h.curHp > 0 && h._treasureEff && (!h._wbOwnerUid || h._wbOwnerUid === window._gUserId) && h._treasureEff.roundItem) || 0;   // 龍王連線戰:只有自己的英雄會放進自己的物品欄
+          if(!c || !Array.isArray(G.inv) || Math.random() >= c / 100) return;
+          const i = G.inv.findIndex(function(x){ return !x; });
+          if(i < 0){ log(`🧦 [${h.name}] 聖誕襪裡有驚喜,可是物品欄滿了,放不下!`); return; }
+          let k = drawItem(), n = 0;
+          while(k && k.type === 'equip' && n++ < 20) k = drawItem();
+          if(!k || k.type === 'equip') return;
+          G.inv[i] = k; renderItems();
+          log(`🧦 [${h.name}] 從聖誕襪裡拿到物品卡：${k.n}`);
+          try{ bannerFX(h, '🧦 ' + k.n + '！', '#ffe9a0', 1000); }catch(_){}
+        });
+      }catch(_xsE){ console.warn('[聖誕襪 物品卡]', _xsE); }
     }
   }catch(_){}
   // ★ 每回合開始儲存快照（F8密技）
@@ -74099,33 +74132,6 @@ function showHeroPreview(h, isEnemy){
       if(_eqT.length > 0){
         const _RC = { mythic:'#ff44ff', legend:'#ffaa44', epic:'#aa66ff', rare:'#66ddff' };
         const _RN = { mythic:'神話', legend:'傳說', epic:'史詩', rare:'稀有' };
-        const _effLabels = {
-          critRate:'爆擊率', dodgeRate:'閃避率', hitRate:'命中率',
-          dmgReduce:'受傷減免', healReceived:'治療效果', reflectChance:'反彈機率',
-          skillDmgBonus:'技能傷害', normalAtkDmgBonus:'普攻傷害',
-          dropRateBonus:'掉寶率', hpRegenPercent:'每回合自動回血',
-          bossDmgBonus:'對BOSS傷害', critDmgBonus:'爆擊傷害', atkPerHeroLvPct:'攻擊隨等級成長(等級×%)',  // ★ v5.43.0 中華三至寶
-          blockRateFlat:'格擋率(固定)', dodgeRateFlat:'迴避率(固定)',  // ★ v5.154.0 新增鍵(目前無至寶使用中,保留供未來)
-          stunChance:'攻擊暈眩機率',  // ★ v5.155.0 金箍棒(隨等級成長)
-          // ★ v3.12.0(2026-05-29)— 火龍王之牙 3 個 specialEffects
-          fireDmgReduce:'受火屬性減免', grassDmgBonus:'對草屬性加成', immuneBurn:'免疫燃燒',
-          // ★ v3.13.73 — 草龍王之鬚 3 效果
-          grassDmgReduce:'受草屬性減免', earthDmgBonus:'對土屬性加成', immuneHealBlock:'免疫減療/禁療',
-          // ★ v3.15.17 — 地龍王之麟 2 個百分比效果(布林旗標另列白名單)
-          earthDmgReduce:'受土屬性減免', windDmgBonus:'對風屬性加成',
-          // ★ v3.15.51 — 5 新龍王至寶百分比效果
-          windDmgReduce:'受風屬性減免', waterDmgReduce:'受水屬性減免', waterDmgBonus:'對水屬性加成',
-          fireDmgBonus:'對火屬性加成', lightDmgReduce:'受光屬性減免', lightDmgBonus:'對光屬性加成',
-          darkDmgReduce:'受暗屬性減免', darkDmgBonus:'對暗屬性加成', normalAtkDmgReduce:'受普攻減免',
-          // ★ v5.312.0 — 台灣第二章至寶「有利/不利狀態」系列
-          debuffResist:'抵抗不利狀態', vsDebuffedDmgBonus:'對有不利狀態敵人傷害', perBuffDmgBonus:'每個有利狀態增傷',
-          perDebuffDmgReduce:'每個不利狀態減傷', cleanseRound:'每回合解除不利狀態', debuffHealPct:'中不利狀態時回血',
-        };
-        // ★ v1.0.20260501.5080 — 布林旗標型效果(非百分比),由 abilityText 完整描述,
-        //   不要在這裡用 「+N%」格式顯示(會變成 「healPurifyOne +1%」很怪)
-        // ★ v3.12.0 — immuneBurn 加入旗標白名單(跟 _formatTreasureEff 同步)
-        // ★ v3.15.17 — 地龍王之麟 immuneStun/immuneStatDown/dmgReduceRampPerRound 加入白名單
-        const _effFlagSkip = new Set(['debuffDurCut', 'buffDurPlus', 'healPurifyOne','immuneBurn', 'immuneHealBlock', 'atkRampPerRound', 'healRampPerRound', 'immuneStun', 'immuneStatDown', 'dmgReduceRampPerRound', 'immuneNoatk', 'immuneSleep', 'immunePoison', 'immuneParalyze', 'immuneSlow', 'immuneReflect', 'immuneFreeze', 'immuneNosell', 'immuneDeathmark', 'immuneSeal', 'immuneBlind', 'immuneCharm', 'immuneTaunt', 'spdRampPerRound', 'hpMaxRampPerRound', 'skillCostReducePerRound']);  // ★ v3.15.17;★ v3.15.51 +5 龍王至寶免疫/遞減旗標
         const _items = _eqT.map(e => {
           if(!e || !e.def || !e.record) return '';
           const def = e.def, rec = e.record;
@@ -74145,13 +74151,7 @@ function showHeroPreview(h, isEnemy){
           };
           _addStatText('hp','HP'); _addStatText('atk','攻擊');
           _addStatText('sp','特技'); _addStatText('spd','速度');
-          const _bonus = (typeof _getTaiwanTreasureEffectBonus === 'function')
-            ? _getTaiwanTreasureEffectBonus(e.id, rec.lv) : {};
-          const _effTexts = [];
-          Object.keys(_bonus).forEach(k => {
-            if(_effFlagSkip.has(k)) return; // 布林旗標型不在這裡顯示
-            _effTexts.push((_effLabels[k] || k) + ' +' + _bonus[k] + '%');
-          });
+          const _effTexts = _lxpsTreasureDesc(e.id, rec.lv).lines;   // ★ v5.883.0 和圖鑑同一份說明
           return '<div style="background:rgba(40,20,60,0.5);border:1.5px solid '+rc+'77;border-radius:10px;padding:8px 12px;display:flex;align-items:flex-start;gap:10px;">'
             + '<span style="font-size:38px;flex-shrink:0;line-height:1;">' + (def.icon || '💎') + '</span>'
             + '<div style="flex:1;min-width:0;">'
@@ -80765,6 +80765,19 @@ const TAIWAN_TREASURES = {
     abilityText: '基礎攻擊+15;爆擊率 +20%(每級+2%)、爆擊傷害 +30%(每級+2%)',
     noSummon: true, isChinaTreasure: true, routeLabel: '虎牢關三國路線(擊敗 呂布)',
   },
+  // ═══ ★ v5.883.0(老師 12-24)聖誕活動贈送全體玩家的至寶:第一次看完活動序幕劇情就送一件(fest_xmas_stage.js claimSock → lxps_festival.js giveGift)═══
+  //   buffStrongUp:自己獲得的有利狀態自動變強力版(_strong ⇒ 不能被消除/奪取、金框);buffDurPlus:多 1 回合(和其他同類至寶不疊加)。
+  xmas_stocking: {
+    id: 'xmas_stocking',
+    name: '聖誕襪',
+    rarity: 'legend', slot: 'accessory', icon: '🧦',
+    iconUrl: './items/relic/xmas_stocking.webp',
+    desc: '掛在壁爐邊的紅色毛線襪,聖誕老人悄悄塞進了滿滿的祝福,暖暖的,還會微微發光。',
+    baseStats: { hp: 5, atk: 0, sp: 5, spd: 5 },
+    specialEffects: { roundItem: 50, buffStrongUp: 1, buffDurPlus: 1 }, perLv: 3,   // roundItem:每回合開始機率得 1 張物品卡,每級 +3%(老師指定)
+    abilityText: '基礎 HP+5、特技+5、速度+5;【聖誕驚喜】每回合開始時,有 50% 機率隨機獲得 1 張物品卡;【聖誕祝福】獲得有利狀態時,自動升級為強力版(不能被消除或奪取;原本就是強力版的不再提升),並延長 1 回合',
+    noSummon: true, isFestTreasure: true, festText: '聖誕節活動限定(12/25～1/10):第一次進入聖誕活動關卡,看完序幕劇情就會得到',
+  },
 };
 // ★ v3.13.49(2026-06-05)— 暴露到 window(比照 _getHeroRarity):讓 admin_panel / 其餘模組能查至寶名稱,
 //   同時修好既有 window.TAIWAN_TREASURES 參照(之前 const 沒掛 window → 那些參照其實取到 undefined)。
@@ -80875,7 +80888,7 @@ window._wbShowDragonTreasureInfo = function(){
       '    <div style="font-size:13px;color:#ff8866;font-weight:700;margin-bottom:6px;' +
       '      letter-spacing:1px;">🔥 特殊效果</div>' +
       '    <div style="font-size:15px;color:#fff1d8;line-height:1.65;">' +
-      '      ' + (_t.abilityText || '無描述') +
+      '      ' + _lxpsTreasureDescHtml(_t.id, 1, false) +
       '    </div>' +
       '  </div>' +
       '  <div style="margin-top:14px;text-align:center;font-size:12px;color:#aa8866;">' +
@@ -81146,11 +81159,11 @@ function _getTaiwanTreasureEffectBonus(treasureId, lv){
   if(!def || !def.specialEffects) return {};
   // ★ v3.12.0(2026-05-29)— 龍王至寶白名單:每級 +3%(其他至寶維持 +2%)
   //   isDragonTreasure 標記在至寶定義上(目前 8 隻龍王至寶都有標記)
-  const _perLv = (def.isDragonTreasure === true) ? 3 : 2;
+  const _perLv = def.perLv || ((def.isDragonTreasure === true) ? 3 : 2);   // ★ v5.883.0 聖誕襪自訂每級 +3%
   const _addPct = Math.max(0, ((lv||0) - 1)) * _perLv;
   // 「布林旗標」類效果:這些 key 是布林意義(0/1),不是百分比,不參與 +2%/級的加成
   // ★ v3.12.0 — immuneBurn 加入旗標白名單(火龍王之牙的免疫燃燒,永遠 1,不成長)
-  const _flagKeys = new Set(['debuffDurCut', 'buffDurPlus', 'healPurifyOne','immuneBurn', 'immuneHealBlock', 'atkRampPerRound', 'healRampPerRound', 'immuneStun', 'immuneStatDown', 'dmgReduceRampPerRound', 'immuneNoatk', 'immuneSleep', 'immunePoison', 'immuneParalyze', 'immuneSlow', 'immuneReflect', 'immuneFreeze', 'immuneNosell', 'immuneDeathmark', 'immuneSeal', 'immuneBlind', 'immuneCharm', 'immuneTaunt', 'spdRampPerRound', 'hpMaxRampPerRound', 'skillCostReducePerRound', 'blockRateFlat', 'dodgeRateFlat']);  // ★ v3.15.17;★ v3.15.51 +5 龍王至寶免疫/遞減旗標;★ v5.154.0 +2 金箍棒固定格擋/迴避(不隨等級成長)
+  const _flagKeys = new Set(['debuffDurCut', 'buffDurPlus', 'buffStrongUp', 'healPurifyOne','immuneBurn', 'immuneHealBlock', 'atkRampPerRound', 'healRampPerRound', 'immuneStun', 'immuneStatDown', 'dmgReduceRampPerRound', 'immuneNoatk', 'immuneSleep', 'immunePoison', 'immuneParalyze', 'immuneSlow', 'immuneReflect', 'immuneFreeze', 'immuneNosell', 'immuneDeathmark', 'immuneSeal', 'immuneBlind', 'immuneCharm', 'immuneTaunt', 'spdRampPerRound', 'hpMaxRampPerRound', 'skillCostReducePerRound', 'blockRateFlat', 'dodgeRateFlat']);  // ★ v3.15.17;★ v3.15.51 +5 龍王至寶免疫/遞減旗標;★ v5.154.0 +2 金箍棒固定格擋/迴避(不隨等級成長)
   const out = {};
   Object.keys(def.specialEffects).forEach(k => {
     if(_flagKeys.has(k)){
@@ -81165,6 +81178,50 @@ function _getTaiwanTreasureEffectBonus(treasureId, lv){
   return out;
 }
 
+/* ★ v5.883.0(老師 12-24「固有效果和特有效果合併,不重複」)至寶說明唯一來源:
+   把 abilityText 拆成一條一條,百分比直接換成「目前等級」的數字。回傳 { base:'HP +5 / 特技 +5', lines:[…], note:'每升 1 級…' } */
+function _lxpsTreasureDesc(id, lv){
+  const def = TAIWAN_TREASURES[id];
+  if(!def) return { base:'', lines:[], note:'' };
+  lv = Math.max(1, lv || 1);
+  const bs = def.baseStats || {};
+  const base = [['hp','HP'],['atk','攻擊'],['sp','特技'],['spd','速度']].filter(a => bs[a[0]]).map(a => a[1] + ' +' + bs[a[0]]).join(' / ');
+  const raw = def.specialEffects || {}, now = _getTaiwanTreasureEffectBonus(id, lv), lv2 = _getTaiwanTreasureEffectBonus(id, 2), ex = (def.excl && def.excl.eff) || {};
+  const pool = Object.keys(raw).map(k => [raw[k], now[k], raw[k] !== lv2[k]]);
+  Object.keys(ex).forEach(k => { const flag = k === 'twiXMarch' || k === 'twiXEmberD' || k === 'twiXVowCost'; pool.push([ex[k], ex[k] + (flag ? 0 : (lv - 1) * 2), !flag]); });
+  let grow = false, buf = '', dep = 0;
+  const text = String(def.abilityText || ''), cut = text.indexOf('【專屬】'), parts = [];
+  for(const c of (cut >= 0 ? text.slice(0, cut) : text)){
+    if(c === '(' || c === '（') dep++;
+    if(c === ')' || c === '）') dep--;
+    if(!dep && (c === ';' || c === '；' || c === '、')){ parts.push(buf); buf = ''; } else buf += c;
+  }
+  parts.push(buf); if(cut >= 0) parts.push(text.slice(cut));
+  const lines = [];
+  parts.forEach(p => {
+    p = p.trim();
+    if(!p || /^(基礎)?\s*((HP|攻擊|特技|速度)\s*\+\d+\/?)+$/.test(p)) return;
+    p = p.replace(/\((每級\s*\+\d+%|百分比隨至寶等級成長)\)/g, '').replace(/,每級\s*\+\d+%/g, '');
+    p = p.replace(/(上限 \+?|→|最大HP |攻擊 )?(\d+)%/g, (m, pre, n) => {
+      if(pre) return m;
+      const i = pool.findIndex(x => x && x[0] === +n && x[2]); if(i < 0) return m;
+      const v = pool[i][1]; pool[i] = null; grow = true; return v + '%';
+    });
+    if(raw.dropRateBonus) p = p.replace('1.3 倍', () => { grow = true; return (1 + now.dropRateBonus / 100).toFixed(2).replace(/0$/, '') + ' 倍'; });
+    if(ex.twiXTribe) p = p.replace('60%→80%', '60%→' + (60 + ex.twiXTribe + (lv - 1) * 2) + '%');
+    lines.push(p);
+  });
+  const layer = raw.perBuffDmgBonus || raw.perDebuffDmgReduce;
+  const note = grow ? '以上是 Lv.' + lv + ' 的數字；每升 1 級，百分比效果 +' + (def.perLv || (def.isDragonTreasure === true ? 3 : 2)) + '%' + (layer ? '（「每有 1 個狀態」的效果是 +1%）' : '') : '';
+  return { base: base, lines: lines, note: note };
+}
+/* 一格說明:withBase = 要不要先列基礎能力(已經有「屬性加成」格的地方不用再列) */
+function _lxpsTreasureDescHtml(id, lv, withBase){
+  const d = _lxpsTreasureDesc(id, lv), li = d.lines.slice();
+  if(withBase && d.base) li.unshift(d.base);
+  return (li.length ? li.map(x => '<div style="padding:3px 0 3px 1.1em;text-indent:-1.1em;">・' + x + '</div>').join('') : '<div style="color:#999;">(沒有額外效果)</div>')
+    + (d.note ? '<div style="font-size:14px;opacity:.75;margin-top:4px;">' + d.note + '</div>' : '');
+}
 // 取得至寶玩家投資的屬性點(每升一級可投資 1 點到任一屬性)
 function _getTaiwanTreasureInvested(treasureId){
   const rec = _taiwanTreasureData && _taiwanTreasureData[treasureId];
@@ -81291,6 +81348,7 @@ function _lxpsUnlockSourceLabel(source){
   var s = String(source || '').toLowerCase();
   if(s === 'player_confirmed') return { icon:'✅', text:'你已確認擁有' };
   if(s === 'admin_delete')     return { icon:'🗑', text:'已被回收' };
+  if(s === 'event_xmas') return { icon:'🎄', text:'聖誕節活動贈送' };   // ★ v5.883.0
   if(s === 'ticket_xmas_courier') return { icon:'🎄', text:'聖誕快遞員召喚卷' };   // ★ 12-24
   if(s === 'initial')          return { icon:'🎒', text:'初始角色' };
   if(s === 'event_quest' || s.indexOf('quiz') >= 0 || s.indexOf('quest') >= 0) return { icon:'📝', text:'答題獎勵英雄' };
@@ -83000,7 +83058,7 @@ function _getTaiwanTreasureRecord(id){
   return _taiwanTreasureData[id] || null;
 }
 // 玩家獲得至寶(BOSS 戰勝利後呼叫)
-function _grantTaiwanTreasure(id){
+function _grantTaiwanTreasure(id, src){   // ★ v5.883.0 src:取得來源(不給＝台灣關首通)
   if(!TAIWAN_TREASURES[id]) return false;
   if(!_taiwanTreasureData[id]){
     _taiwanTreasureData[id] = { lv:1, exp:0, equippedTo:null };
@@ -83010,7 +83068,7 @@ function _grantTaiwanTreasure(id){
     try{ if(typeof window._checkTaiwanTreasureMedals === 'function') window._checkTaiwanTreasureMedals(id); }catch(_){}
     // ★ v3.11.34(2026-05-29) — 寫至寶解鎖歷史(供 GM 異常偵測 + 玩家活動記錄查詢用)
     try{ if(typeof window._advSaveTreasureUnlockHistory === 'function')
-      window._advSaveTreasureUnlockHistory(id, 'taiwan_clear'); }catch(_){}
+      window._advSaveTreasureUnlockHistory(id, src || 'taiwan_clear'); }catch(_){}
     return true;
   }
   return false;
@@ -86180,7 +86238,7 @@ window._onTaiwanBossDefeated = function(){
 };
 
 // 顯示獲得至寶彈窗(BOSS 戰勝利首次獲得時)
-function _showTaiwanTreasureGrantedModal(treasureId){
+function _showTaiwanTreasureGrantedModal(treasureId, subText){
   const treas = TAIWAN_TREASURES[treasureId];
   if(!treas) return;
   const old = document.getElementById('taiwan-treasure-granted-modal');
@@ -86208,11 +86266,12 @@ function _showTaiwanTreasureGrantedModal(treasureId){
       'border:3px solid '+rarityColor+';border-radius:24px;padding:36px 48px;max-width:560px;text-align:center;' +
       'box-shadow:0 0 60px '+rarityColor+'88;">' +
       '<div style="font-size:44px;font-weight:900;color:'+rarityColor+';letter-spacing:6px;margin-bottom:8px;text-shadow:0 0 20px '+rarityColor+';">🏆 獲得至寶!</div>' +
-      '<div style="font-size:18px;color:#ddccff;letter-spacing:3px;margin-bottom:24px;">擊敗 BOSS 的證明,加入你的收藏</div>' +
+      '<div style="font-size:18px;color:#ddccff;letter-spacing:3px;margin-bottom:24px;">' + (subText || '擊敗 BOSS 的證明,加入你的收藏') + '</div>' +
       '<div style="font-size:200px;line-height:1;animation:taiwanTreasureGlow 2s ease-in-out infinite;margin:20px 0;">' + _renderTaiwanTreasureIconHtml(treas, 200, rarityColor) + '</div>' +
       '<div style="display:inline-block;padding:6px 18px;font-size:18px;font-weight:800;background:'+rarityColor+';color:#fff;border-radius:8px;margin-bottom:12px;text-align:center;">' + rarityText + _rarStarsHtml(rarityText) + '</div>' +
       '<div style="font-size:32px;font-weight:900;color:'+rarityColor+';margin-bottom:14px;">' + treas.name + '</div>' +
-      '<div style="font-size:16px;color:#ccddee;line-height:1.7;background:rgba(0,0,0,0.4);padding:14px;border-radius:10px;border-left:4px solid '+rarityColor+';margin-bottom:24px;text-align:left;">' + treas.desc + '</div>' +
+      '<div style="font-size:16px;color:#ccddee;line-height:1.7;background:rgba(0,0,0,0.4);padding:14px;border-radius:10px;border-left:4px solid '+rarityColor+';margin-bottom:24px;text-align:left;">' + treas.desc + (subText ? '<div style="margin-top:8px;color:#ffe8a0;">' + _lxpsTreasureDescHtml(treasureId, 1, true) + '</div>' : '') + '</div>' +
+      (subText ? '<style>#taiwan-treasure-granted-modal{z-index:99990!important}#taiwan-treasure-granted-modal>div{box-sizing:border-box;max-height:96vh;overflow:auto}@media(max-height:900px){#taiwan-treasure-granted-modal>div{max-width:min(860px,94vw)!important;padding:14px 32px!important}#taiwan-treasure-granted-modal>div>div{margin-top:4px!important;margin-bottom:8px!important}#taiwan-treasure-granted-modal img{height:min(200px,24vh)!important;width:auto!important}}@media(max-height:760px){#taiwan-treasure-granted-modal>div{padding:8px 28px!important}#taiwan-treasure-granted-modal>div>div:first-child{font-size:min(34px,6vh)!important}#taiwan-treasure-granted-modal>div>div:nth-child(3){font-size:0!important}#taiwan-treasure-granted-modal img{height:19vh!important}#taiwan-treasure-granted-ok{padding:min(12px,1.6vh) 48px!important}}@media(max-height:480px){#taiwan-treasure-granted-modal img{height:40vh!important}#taiwan-treasure-granted-modal>div>div:nth-child(6){line-height:1.35!important;padding:6px 12px!important}}</style>' : '') +
       '<button id="taiwan-treasure-granted-ok" style="padding:14px 48px;font-size:24px;font-weight:900;letter-spacing:4px;' +
         'background:linear-gradient(135deg,'+rarityColor+',rgba(0,0,0,0.4));color:#fff;border:2.5px solid '+rarityColor+';' +
         'border-radius:12px;cursor:pointer;font-family:inherit;box-shadow:0 0 24px '+rarityColor+'aa;">' +
@@ -86393,6 +86452,7 @@ const _TAIWAN_TREASURE_ORDER = [
   'dashen_whip',
   'jingu_bang',
   'qinglong_blade',
+  'xmas_stocking',   // ★ v5.883.0 聖誕襪
 ];
 
 // ★ v1.1.0 — 台灣至寶對應的「特產科普介紹」(學生友善文字,1-2 段)
@@ -86603,6 +86663,8 @@ function _renderTaiwanTreasureDetail(treasureId){
                     '⚔ 或於 <b style="color:#9be0b0;">鬥技場兌換商店「自選至寶召喚卷」</b>(40 鬥技之證)親自挑選' +
                   '</div>' +
                   '<div style="margin-top:10px;font-size:13px;color:#ff9988;font-weight:700;">※ 中華至寶<b>無法</b>從星空召喚(召喚池)抽到</div>';
+    }else if(def.isFestTreasure){
+      _howToGet = '🎁 <b style="color:#ffcc66;">' + def.festText + '</b>';   // ★ v5.883.0
     }else if(def.bossId && typeof TAIWAN_BOSSES === 'object' && TAIWAN_BOSSES[def.bossId]){
       const _bossInfo = TAIWAN_BOSSES[def.bossId];
       _howToGet = '🗺️ 在<b style="color:#ffcc66;">' + _bossInfo.location + '</b>擊敗 BOSS<br>' +
@@ -86646,28 +86708,9 @@ function _renderTaiwanTreasureDetail(treasureId){
           '<div style="font-size:14px;color:#ddc;line-height:1.85;text-align:justify;">' + _trivia.text + '</div>' +
         '</div>';
       })()) +
-      // ★ v3.13.4(2026-05-31)— 老師回報:固有效果與基礎能力重複(玩家誤以為基礎能力加了兩次)
-      //   根因:幾乎所有 abilityText 開頭都已寫「基礎 HP+X/攻擊+X/...」,
-      //         v3.12.18 又在前面加一行「基礎能力」→ 重複顯示
-      //   修法:只在 abilityText 不含「基礎」二字時(極少數例外)才補顯示 baseStats
-      //         一般情況下這段直接 return '' 不渲染,讓固有效果作為單一來源
-      ((function(){
-        const _abilityHasBase = (def.abilityText || '').indexOf('基礎') >= 0;
-        if(_abilityHasBase) return ''; // abilityText 已涵蓋 → 不重複
-        const _bs = def.baseStats || {};
-        const _list = [];
-        if(_bs.hp)  _list.push('❤️ HP +' + _bs.hp);
-        if(_bs.atk) _list.push('⚔ 攻擊 +' + _bs.atk);
-        if(_bs.sp)  _list.push('✨ 特技 +' + _bs.sp);
-        if(_bs.spd) _list.push('🌀 速度 +' + _bs.spd);
-        if(_list.length === 0) return '';
-        return '<div style="font-size:14px;color:#ffe8a0;line-height:1.7;background:rgba(255,200,80,0.08);padding:12px 14px;border-radius:10px;border:1px solid rgba(255,200,80,0.3);margin-bottom:10px;">' +
-          '⚡ <b>基礎能力</b>:' + _list.join(' / ') +
-          '</div>';
-      })()) +
-      // 固有效果預覽
-      '<div style="font-size:14px;color:#ffe8a0;line-height:1.7;background:rgba(255,200,80,0.08);padding:12px 14px;border-radius:10px;border:1px solid rgba(255,200,80,0.3);margin-bottom:14px;">' +
-        '✨ <b>固有效果</b>:' + def.abilityText +
+      // ★ v5.883.0 基礎能力＋固有效果合併成一格(內容唯一來源 _lxpsTreasureDesc)
+      '<div style="font-size:16px;color:#ffe8a0;line-height:1.6;background:rgba(255,200,80,0.08);padding:12px 14px;border-radius:10px;border:1px solid rgba(255,200,80,0.3);margin-bottom:14px;">' +
+        '<div style="font-weight:900;margin-bottom:2px;">✨ 至寶效果</div>' + _lxpsTreasureDescHtml(treasureId, 1, true) +
       '</div>' +
       // 獲得管道(主要資訊)
       '<div style="background:linear-gradient(135deg,rgba(120,180,255,0.18),rgba(80,140,220,0.12));' +
@@ -86682,7 +86725,6 @@ function _renderTaiwanTreasureDetail(treasureId){
   const _stats = _getTaiwanTreasureStats(treasureId, rec.lv);  // 基礎
   const _inv = _getTaiwanTreasureInvested(treasureId);  // 玩家投入
   const _free = _getTaiwanTreasureFreePts(treasureId);  // 可投資點數
-  const _eff = _getTaiwanTreasureEffectBonus(treasureId, rec.lv);  // 特殊效果(已含等級加成)
 
   // 升級進度
   const _isMax = rec.lv >= TAIWAN_TREASURE_MAX_LV;
@@ -86703,63 +86745,7 @@ function _renderTaiwanTreasureDetail(treasureId){
     return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,0.1);"><span>' + label + '</span><span style="color:' + _color + ';font-weight:800;">' + (total>0?'+':'') + total + _bonusTag + '</span></div>';
   };
 
-  // 特殊效果顯示
-  const _EFF_LABELS = {
-    hpRegenPercent: '每回合回復 HP',
-    reflectChance: '受傷反彈機率',
-    dropRateBonus: '掉寶率',
-    bossDmgBonus: '對 BOSS 傷害',
-    critDmgBonus: '爆擊傷害',
-    atkPerHeroLvPct: '攻擊隨等級成長(等級×%)',
-    blockRateFlat: '格擋率(固定)', dodgeRateFlat: '迴避率(固定)',  // ★ v5.154.0 新增鍵(目前無至寶使用中,保留供未來)
-    stunChance: '攻擊暈眩機率',  // ★ v5.155.0 金箍棒(隨等級成長)
-    critRate: '爆擊率',
-    skillDmgBonus: '特技傷害',
-    normalAtkDmgBonus: '普攻傷害',
-    hitRate: '命中率',
-    dmgReduce: '受傷減免',
-    healReceived: '受到治療',
-    dodgeRate: '閃避率',
-    // ★ v3.12.0(2026-05-29)— 火龍王之牙 3 個 specialEffects
-    fireDmgReduce: '受火屬性減免',
-    grassDmgBonus: '對草屬性加成',
-    immuneBurn: '免疫燃燒',  // 布林旗標,實際顯示在 _EFF_FLAG_SKIP 內被跳過,abilityText 會描述
-    // ★ v3.13.73 — 草龍王之鬚 3 個 specialEffects
-    grassDmgReduce: '受草屬性減免',
-    earthDmgBonus: '對土屬性加成',
-    immuneHealBlock: '免疫減療/禁療',  // 布林旗標
-    // ★ v3.15.17 — 地龍王之麟 2 個百分比 specialEffects(布林旗標另列白名單)
-    earthDmgReduce: '受土屬性減免',
-    windDmgBonus: '對風屬性加成',
-    // ★ v3.15.51 — 5 新龍王至寶百分比效果
-    windDmgReduce: '受風屬性減免',
-    waterDmgReduce: '受水屬性減免',
-    waterDmgBonus: '對水屬性加成',
-    fireDmgBonus: '對火屬性加成',
-    lightDmgReduce: '受光屬性減免',
-    lightDmgBonus: '對光屬性加成',
-    darkDmgReduce: '受暗屬性減免',
-    darkDmgBonus: '對暗屬性加成',
-    normalAtkDmgReduce: '受普攻減免',
-    // ★ v5.312.0 — 台灣第二章至寶「有利/不利狀態」系列
-    debuffResist: '抵抗不利狀態機率',
-    vsDebuffedDmgBonus: '對有不利狀態的敵人傷害',
-    perBuffDmgBonus: '每個有利狀態增傷(最多5層)',
-    perDebuffDmgReduce: '每個不利狀態減傷(最多5層)',
-    cleanseRound: '每回合解除不利狀態機率',
-    debuffHealPct: '被施加不利狀態時回復 HP',
-  };
-  // ★ v1.0.20260501.5080 — 布林旗標型效果不在 +N% 列表顯示,改在 abilityText 描述
-  // ★ v3.12.0 — immuneBurn 加入旗標白名單(跟前兩處同步)
-  // ★ v3.15.17 — 地龍王之麟 immuneStun/immuneStatDown/dmgReduceRampPerRound 加入白名單
-  const _EFF_FLAG_SKIP = new Set(['debuffDurCut', 'buffDurPlus', 'healPurifyOne','immuneBurn', 'immuneHealBlock', 'atkRampPerRound', 'healRampPerRound', 'immuneStun', 'immuneStatDown', 'dmgReduceRampPerRound', 'immuneNoatk', 'immuneSleep', 'immunePoison', 'immuneParalyze', 'immuneSlow', 'immuneReflect', 'immuneFreeze', 'immuneNosell', 'immuneDeathmark', 'immuneSeal', 'immuneBlind', 'immuneCharm', 'immuneTaunt', 'spdRampPerRound', 'hpMaxRampPerRound', 'skillCostReducePerRound']);  // ★ v3.15.17;★ v3.15.51 +5 龍王至寶免疫/遞減旗標
-  let _effHtml = '';
-  Object.keys(_eff).forEach(k => {
-    if(_EFF_FLAG_SKIP.has(k)) return;
-    const _label = _EFF_LABELS[k] || k;
-    _effHtml += '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed rgba(255,200,80,0.2);"><span>' + _label + '</span><span class="tt-stat-bonus">+' + _eff[k] + '%</span></div>';
-  });
-
+  // ★ v5.883.0 原本「固有效果」文字＋「特殊效果」清單各寫一次 ⇒ 合併成一格,由 _lxpsTreasureDesc 產生(百分比＝目前等級)
   // 投資按鈕
   const _statBtn = (key, label) => {
     const _disabled = (_free <= 0);
@@ -86804,9 +86790,6 @@ function _renderTaiwanTreasureDetail(treasureId){
             '<div style="font-size:14px;color:#ddc;line-height:1.85;text-align:justify;">' + _trivia.text + '</div>' +
           '</div>';
         })()) +
-        '<div style="font-size:13px;color:#ffe8a0;line-height:1.6;background:rgba(255,200,80,0.08);padding:10px 12px;border-radius:8px;border:1px solid rgba(255,200,80,0.3);">' +
-          '✨ <b>固有效果</b>:' + def.abilityText +
-        '</div>' +
       '</div>' +
     '</div>' +
     // 等級進度
@@ -86819,7 +86802,7 @@ function _renderTaiwanTreasureDetail(treasureId){
         '<div style="height:100%;width:' + _progPct + '%;background:linear-gradient(90deg,#ffcc44,#ffaa00);transition:width 0.3s;"></div>' +
       '</div>' +
       '<div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:#aaa;">' +
-        '<span>EXP = 該關卡累積答對題數</span>' +
+        '<span>' + (def.isFestTreasure ? '戴著打聖誕關卡：答對 +5、打贏 +10' : 'EXP = 該關卡累積答對題數') + '</span>' +
         '<span>' + (_isMax ? '<b style="color:#ffcc44;">MAX</b>' : ((rec.exp||0) + '/' + _need)) + '</span>' +
       '</div>' +
       // ★ v1.1.0 — 顯示升級需要的知識幣
@@ -86847,8 +86830,8 @@ function _renderTaiwanTreasureDetail(treasureId){
       '</div>' +
       // 特殊效果
       '<div style="background:rgba(120,80,40,0.2);border:1.5px solid rgba(255,200,80,0.3);border-radius:10px;padding:12px 14px;font-size:14px;color:#ffe8d8;">' +
-        '<div style="font-size:15px;font-weight:900;color:#ffcc44;margin-bottom:8px;letter-spacing:1px;">✨ 特殊效果</div>' +
-        (_effHtml || '<div style="color:#888;text-align:center;padding:8px 0;">(無特殊效果)</div>') +
+        '<div style="font-size:15px;font-weight:900;color:#ffcc44;margin-bottom:8px;letter-spacing:1px;">✨ 至寶效果</div>' +
+        '<div style="font-size:16px;line-height:1.6;">' + _lxpsTreasureDescHtml(treasureId, rec.lv, false) + '</div>' +
       '</div>' +
     '</div>' +
     // 投資點數區(只在有可分配點時顯示)
@@ -91398,7 +91381,7 @@ function _showNewHeroAnnouncement(forceShow){
       + hd('🦌 新英雄登場：SSR 聖誕快遞員')
       + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 16px;' + box + 'background:url(./fest/xmas/island.webp) center/cover;">'
       +   '<img src="./聖誕快遞員_去背.webp" alt="" style="flex:0 1 240px;width:240px;max-width:44%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6));">'
-      +   '<div style="flex:1 1 260px;padding:14px 16px;border-radius:14px;background:rgba(40,6,18,.84);color:#fff3dc;font-size:20px;line-height:1.8;"><b style="font-size:26px;color:#fff;">聖誕快遞員</b><br>駕著馴鹿雪橇，把禮物送到每個孩子手上！<br><b style="color:#ffe08a;">累積登入第 10 天</b>就能拿到專屬召喚卷；完成五個關卡再送一張。<br><img src="./fest/xmas/ticket_courier.webp" alt="" style="height:120px;display:block;margin:4px auto 0;"></div></div>'
+      +   '<div style="flex:1 1 260px;padding:14px 16px;border-radius:14px;background:rgba(40,6,18,.84);color:#fff3dc;font-size:20px;line-height:1.8;"><b style="font-size:26px;color:#fff;">聖誕快遞員</b><br>駕著馴鹿雪橇，把禮物送到每個孩子手上！<br><b style="color:#ffe08a;">累積登入第 10 天</b>就能拿到專屬召喚卷；完成五個關卡再送一張。<br><b style="color:#ffe08a;">第一次看完活動序幕劇情</b>，還會得到傳說至寶「聖誕襪」！<br><img src="./fest/xmas/ticket_courier.webp" alt="" style="height:120px;display:block;margin:4px auto 0;"></div></div>'
       + hd('🎄 五個聖誕關卡：找回大家的願望')
       + '<div style="font-size:17px;color:#ffeecf;margin-bottom:9px;">聖誕老人不見了！和聖誕快遞員一起環遊世界，猜出孩子們的心願、打敗搗蛋的精靈。開放時間由老師公布。</div>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">' + ST.map(function(s, i){

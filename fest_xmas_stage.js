@@ -481,6 +481,30 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if((r.ok || r.already) && c) c.hard[n] = 1;
     return r;
   }
+  /* ★ v5.883.0(老師 12-24)第一次看完序幕劇情 ⇒ 送傳說至寶「聖誕襪」(每人一件,雲端登記);當下沒連上,下次打開地圖再補 */
+  async function claimSock(){
+    var f = F(), id = 'xmas_stocking'; if(!f || typeof f.giveGift !== 'function') return;
+    if(S.trial){ if(S.mem.sock) return; S.mem.sock = 1; return sockShow(id, 'GM 試玩預覽：學生第一次看完序幕劇情時，會得到這件至寶'); }
+    if(!uid()) return;
+    var r = await f.giveGift(FEST);
+    if(r.ok) await sockShow(id, '聖誕節活動的特別禮物，已經放進你的至寶圖鑑，快讓英雄戴上吧！');
+    else if(r.err) console.warn('[聖誕關卡] 聖誕襪還沒發出', r.err);
+  }
+  function sockShow(id, txt){
+    return new Promise(function(res){
+      try{ _showTaiwanTreasureGrantedModal(id, txt); sfx('sfx-summon-reveal', .6); }catch(x){ console.warn('[聖誕關卡] 聖誕襪', x); }
+      (function w(){ if(document.getElementById('taiwan-treasure-granted-modal') && S.ov) setTimeout(w, 200); else res(); })();
+    });
+  }
+  /* 聖誕襪戴在「自己這場的隊員」身上時,打聖誕關卡得經驗:答對一題 +5、打贏 +10(和台灣關 BOSS 戰同樣的算法) */
+  function sockExp(n, why){
+    try{
+      if(S.trial || !uid()) return 0;
+      var t = _getTaiwanTreasureRecord('xmas_stocking'); if(!t || !t.equippedTo || t.lv >= TAIWAN_TREASURE_MAX_LV) return 0;
+      if(!((S.B && S.B.sock) || (G.p1 || []).some(function(h){ return h && h.name === t.equippedTo && h._treasureEff && h._treasureEff.buffStrongUp; }))) return 0;
+      _addTaiwanTreasureExp('xmas_stocking', n); if(why) log('🧦 聖誕襪得到 ' + n + ' 點經驗（' + why + '）'); return n;
+    }catch(x){ console.warn('[聖誕關卡] 聖誕襪經驗', x); return 0; }
+  }
   async function claimAll(){
     var c = cloud(); if(!c || c.all) return { already:true };
     for(var n = 1; n <= 5; n++) if(!c.got[n]) return { err:'五關的首通獎勵都領到後，就會送出召喚卷' };
@@ -692,7 +716,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       closeOv(); if(a === 0) open(); return;
     }
     if(!prog().p){ await story(STORY.pro); if(!S.ov) return; prog().p = 1; saveProg(); bgm(mapBgm()); }
-    map(); await catchUp();
+    map(); await claimSock(); if(!S.ov) return; await catchUp();
     if(S.ov && !S.B && !S.run && !S.trial && uid() === u && all5() && !prog().e){ await ending(false); if(S.ov){ bgm(mapBgm()); map(); } }   // 上次結局沒看完
   }
   /* 五關戰鬥曲(老師 2026-12-24 指定 Suno 聖誕緊湊活潑版):檔案放進 fest/xmas/ 後把檔名填進 BTL_BGM 就會輪流用;還沒有檔案時照舊用原本的頭目曲 */
@@ -803,9 +827,13 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     }
     return { says:[{ who:1, liar:true }, { who:2, liar:false }, { who:0, liar:true }], liar:1 };
   }
-  function quizFor(n, ids){                                     // 沒答對過的優先,這一輪不重複
-    var all = W.FEST_XMAS_QUIZ.filter(function(q){ return q._st === n && !ids[q.id]; });
-    if(!all.length){ Object.keys(ids).forEach(function(k){ delete ids[k]; }); all = W.FEST_XMAS_QUIZ.filter(function(q){ return q._st === n; }); }
+  /* 出題:沒答對過的優先,這一輪不重複。★ v5.883.0 老師 12-24:六成聖誕(典故/特色/藝術)、二成五各國節慶、其餘才是做禮物與愛惜物品;每關只出自己那 60 題 */
+  var QG = { H:0, S:0, A:0, T:0, W:1 };
+  function quizFor(n, ids){
+    function pool(f){ return W.FEST_XMAS_QUIZ.filter(function(q){ return q._st === n && !ids[q.id] && (!f || f(q)); }); }
+    var x = Math.random(), g = x < .6 ? 0 : x < .85 ? 1 : 2, all = pool(function(q){ var c = QG[q._cat]; return (c === undefined ? 2 : c) === g; });
+    if(!all.length) all = pool();
+    if(!all.length){ Object.keys(ids).forEach(function(k){ delete ids[k]; }); all = pool(); }
     try{ if(typeof W._lxpsQUnseen === 'function') all = W._lxpsQUnseen(all); }catch(_){}
     var q = pickOne(all); ids[q.id] = 1; return q;
   }
@@ -1127,7 +1155,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     var B = S.B, tries = 0, tm = setInterval(function(){                          // 等戰場好了再給開場幫助
       if(S.B !== B || ++tries > 60){ clearInterval(tm); return; }
       if(!W._msRealBattleActive || !G || !G.p1 || !G.p1.length || !G.activeChar || G.p1.concat(G.p2).indexOf(G.activeChar) < 0) return;
-      clearInterval(tm);
+      clearInterval(tm); B.sock = G.p1.some(function(h){ return h && h._treasureEff && h._treasureEff.buffStrongUp; });
       try{
         if(B.star >= 2 && G.energy) G.energy.p1 = Math.min(G.energyMax || 10, (G.energy.p1 || 0) + 1);
         if(B.star !== 2) G.p1.forEach(function(h){ if(h && h.curHp > 0) W._cn2ApplyBuff(h, { b:'shield', pct:B.star === 3 ? 15 : 8 }); });
@@ -1165,7 +1193,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       return r;
     };
     W._lxqOnAnswer = function(ok){
-      try{ if(on() && ok){ if(S.B.n === 4) mood(); if(S.B.n === 5) recall(true); } }catch(_){}
+      try{ if(on() && ok){ sockExp(5, '答對題目'); if(S.B.n === 4) mood(); if(S.B.n === 5) recall(true); } }catch(_){}
       return oa ? oa.apply(this, arguments) : undefined;
     };
     var ds = W.doSurrender;                                        // 按「放棄」⇒ 回這一關的「再試一次」,不要跳回冒險首頁
@@ -1215,6 +1243,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
 
   /* ═════════ 十三、戰鬥結算 ═════════ */
   async function battleEnd(R, win, fail){
+    var sx = win && !fail && R.uid === uid() ? sockExp(10) : 0;
     S.B = null; var n = R.n, s = STAGES[n - 1];
     if(!S.ov){ try{ W._msExt.clear(); }catch(_){} return; }
     S.ov.style.display = ''; page('st' + n, '');
@@ -1233,7 +1262,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     p.c[n] = p.c[n] || Date.now(); if(isBest) p.b[n] = rec;
     var hw = R.hard && !S.trial && !(p.h && p.h[n]); if(hw){ p.h = p.h || {}; p.h[n] = Date.now(); }
     if(first || isBest || hw) await saveProg();
-    var h = '<p style="color:#e09a00;font-size:44px;line-height:1">' + '★'.repeat(R.star) + '</p><p>剩下 ' + R.fl + ' 片雪花　用時 ' + clock(R.sec) + (isBest && !first ? '　<b style="color:#c42a3e">新紀錄！</b>' : '') + (R.hard ? '　挑戰成功！' : '') + '</p>' + (first || S.trial ? '<p>找到信的碎片：「' + LETTER[n - 1] + '」</p>' : '');
+    var h = '<p style="color:#e09a00;font-size:44px;line-height:1">' + '★'.repeat(R.star) + '</p><p>剩下 ' + R.fl + ' 片雪花　用時 ' + clock(R.sec) + (isBest && !first ? '　<b style="color:#c42a3e">新紀錄！</b>' : '') + (R.hard ? '　挑戰成功！' : '') + '</p>' + (sx ? '<p>🧦 聖誕襪得到 ' + sx + ' 點經驗</p>' : '') + (first || S.trial ? '<p>找到信的碎片：「' + LETTER[n - 1] + '」</p>' : '');
     if(S.trial){ await dialog('第 ' + n + ' 關通關！', h + '<p>GM 試玩：不發獎。學生第一次通關會得到</p>' + itemsHtml(s.rw), ['回地圖']); }
     else {
       if(uid() && (needFirst || R.hard)) pend(true); var d = el('<div class="dl"><div class="db fxcard"><h2>雪橇送禮中……</h2><p>正在向雲端確認獎勵</p></div></div>'); S.ov.appendChild(d); _busy = true;

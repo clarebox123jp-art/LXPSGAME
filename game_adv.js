@@ -49470,7 +49470,7 @@ window._lxpsAllTreasureIds = function(){
     var T = (typeof TAIWAN_TREASURES !== 'undefined' && TAIWAN_TREASURES) ? TAIWAN_TREASURES : (window.TAIWAN_TREASURES || {});
     Object.keys(T).forEach(function(id){
       var d = T[id];
-      if(!d || !d.name) return;
+      if(!d || !d.name || d.isFestTreasure) return;   // ★ v5.883.0 節慶贈送的至寶不列入自選卷(登入就送,不要浪費券)
       try{ if(window._isJapanTreasureKey && window._isJapanTreasureKey(id)) return; }catch(_){}
       out.push(id);
     });
@@ -63228,6 +63228,8 @@ const _TAIWAN_TREASURE_EFFECT_LABEL = {
   debuffResist:          '抵抗不利狀態機率',
   debuffDurCut:          '受到的不利狀態 -1 回合',
   buffDurPlus:           '獲得的有利狀態 +1 回合',
+  roundItem:             '每回合開始得到物品卡的機率',   // ★ v5.883.0 聖誕襪
+  buffStrongUp:          '獲得的有利狀態升級為強力版(不能被消除/奪取)',   // ★ v5.883.0 聖誕襪
   vsDebuffedDmgBonus:    '對有不利狀態的敵人傷害',
   perBuffDmgBonus:       '每個有利狀態增傷(最多5層)',
   perDebuffDmgReduce:    '每個不利狀態減傷(最多5層)',
@@ -63239,7 +63241,7 @@ const _TAIWAN_TREASURE_EFFECT_LABEL = {
 function _formatTreasureEff(effObj){
   if(!effObj || typeof effObj !== 'object') return [];
   // ★ v3.12.0(2026-05-29)— immuneBurn 加入旗標白名單(跟 _getTaiwanTreasureEffectBonus 同步)
-  const _flagKeys = new Set(['debuffDurCut', 'buffDurPlus', 'healPurifyOne','immuneBurn', 'immuneHealBlock', 'atkRampPerRound', 'healRampPerRound', 'immuneStun', 'immuneStatDown', 'dmgReduceRampPerRound', 'immuneNoatk', 'immuneSleep', 'immunePoison', 'immuneParalyze', 'immuneSlow', 'immuneReflect', 'immuneFreeze', 'immuneNosell', 'immuneDeathmark', 'immuneSeal', 'immuneBlind', 'immuneCharm', 'immuneTaunt', 'spdRampPerRound', 'hpMaxRampPerRound', 'skillCostReducePerRound', 'blockRateFlat', 'dodgeRateFlat']);  // ★ v3.15.17;★ v3.15.51 +5 龍王至寶免疫/遞減旗標;★ v5.154.0 +2 金箍棒固定格擋/迴避(不隨等級成長)
+  const _flagKeys = new Set(['debuffDurCut', 'buffDurPlus', 'buffStrongUp', 'healPurifyOne','immuneBurn', 'immuneHealBlock', 'atkRampPerRound', 'healRampPerRound', 'immuneStun', 'immuneStatDown', 'dmgReduceRampPerRound', 'immuneNoatk', 'immuneSleep', 'immunePoison', 'immuneParalyze', 'immuneSlow', 'immuneReflect', 'immuneFreeze', 'immuneNosell', 'immuneDeathmark', 'immuneSeal', 'immuneBlind', 'immuneCharm', 'immuneTaunt', 'spdRampPerRound', 'hpMaxRampPerRound', 'skillCostReducePerRound', 'blockRateFlat', 'dodgeRateFlat']);  // ★ v3.15.17;★ v3.15.51 +5 龍王至寶免疫/遞減旗標;★ v5.154.0 +2 金箍棒固定格擋/迴避(不隨等級成長)
   const out = [];
   Object.keys(effObj).forEach(k => {
     const label = _TAIWAN_TREASURE_EFFECT_LABEL[k] || k;
@@ -64661,7 +64663,7 @@ function _renderHeroDetail(name, box) {
                 const _color = _RARITY_COLOR[_def.rarity] || '#aaaaaa';
                 const _icon  = _def.icon || '💎';
                 const _name2 = _def.name || e.id;
-                const _ab    = _def.abilityText || '';
+                const _ab    = (typeof _lxpsTreasureDesc === 'function') ? _lxpsTreasureDesc(e.id, _rec.lv).lines.join('、') : (_def.abilityText || '');   // ★ v5.883.0 目前等級的數字
                 const _lvTxt = (_rec.lv && _rec.lv > 1) ? ` <span style="color:#aab;font-size:14px;">Lv.${_rec.lv}</span>` : '';
                 return `
                   <div style="display:flex;gap:8px;align-items:flex-start;margin-top:6px;">
@@ -68329,6 +68331,7 @@ window._openRescueReq = async function(){
     if(s === 'japan_boss_5pct') return '日本 BOSS 獲得';
     if(s === 'yamata_miko_5pct') return '八岐大蛇(巫女)';
     if(s === 'taiwan_clear') return '台灣通關獲得';
+    if(s === 'event_xmas') return '聖誕節活動贈送';
     if(s === 'japan_clear') return '日本通關獲得';
     if(s === 'event_quest') return '答題解鎖(活動英雄)';
     if(s === 'shop_purchase') return '商店購買';
@@ -68645,6 +68648,7 @@ window._openAccountAudit = async function(){
     if(s === 'japan_boss_5pct') return '日本 BOSS 獲得';
     if(s === 'yamata_miko_5pct') return '八岐大蛇(巫女)';
     if(s === 'taiwan_clear') return '台灣通關獲得';
+    if(s === 'event_xmas') return '聖誕節活動贈送';
     if(s === 'japan_clear') return '日本通關獲得';
     if(s === 'event_quest') return '答題解鎖(活動英雄)';
     if(s === 'shop_purchase') return '商店購買';

@@ -14267,6 +14267,7 @@
       if(s === 'japan_boss_5pct') return '日本 BOSS 獲得';
       if(s === 'yamata_miko_5pct') return '八岐大蛇(巫女)';
       if(s === 'taiwan_clear') return '台灣通關獲得';
+      if(s === 'event_xmas') return '聖誕節活動贈送';
       if(s === 'japan_clear') return '日本通關獲得';
       if(s === 'mainstory_clear') return '主線劇情獲得';
       if(s === 'event_quest') return '答題解鎖(活動英雄)';
@@ -20205,7 +20206,7 @@
     if(!s) return 'other';                       // 有紀錄但無來源標記 = 舊資料,非汙染
     if(s === 'admin_delete') return 'deleted';   // 刪除稽核紀錄(不算擁有來源)
     if(s.indexOf('summon') === 0 || s.indexOf('ticket') === 0) return 'summon';
-    if(s === 'admin_grant' || s === 'compensation' || s === 'student_designer' || s === 'event_quest') return 'gm';
+    if(s === 'admin_grant' || s === 'compensation' || s === 'student_designer' || s === 'event_quest' || s === 'event_xmas') return 'gm';
     if(s === 'pollution_attrib') return 'gm';   // ★ v5.307.0 老師裁定汙染英雄正式解鎖(GM 判定的正式來源,稽核不再當可疑)
     if(s === 'maokong_50pct' || s === 'darkorb_5pct' || s === 'japan_boss_5pct' || s === 'yamata_miko_5pct'
        || s === 'taiwan_clear' || s === 'japan_clear' || s === 'boss_drop' || s === 'wb_drop'
@@ -21649,6 +21650,7 @@
       'shop','shop_purchase','arena_shop',                                     // 商店/兌換
       'event_quest','student_designer',                                        // 活動/設計師
       'admin_grant','admin_restore',                                           // GM 操作(合法)
+      'event_xmas',                                                            // ★ v5.883.0 聖誕節活動贈送的至寶(聖誕襪)
       'ticket_xmas_courier',                                                   // ★ 12-24 聖誕快遞員召喚卷(聖誕活動獎勵,合法來源)
       'ticket_ssr_pick','ticket_sr_pick','ticket_ur_pick','ticket_ur_swap',    // ★ v5.694.0 自選卷/替換卷(老師發的券;全體道歉補償 SSR×2＋SR×3 不可被標可疑)
     ]);
@@ -24479,8 +24481,9 @@
       legitSrc:   { 'taiwan_clear':1, 'japan_clear':1, 'china_clear':1,
                     'treasure_random_ticket':1, 'wb_rank_reward':1, 'wb_rank_reward_dragon':1,
                     'wb_rank_compensate':1, 'wb_rank_compensate_exact':1, 'wb_rank_compensate_dragon':1,
+                    'event_xmas':1,                                   // ★ v5.883.0 聖誕節活動贈送(聖誕襪)
                     'player_confirmed':1 },
-      extraKey:   'summon_ticket_treasure_pick',         // _ticketExtraGrants／_ticketScrollUses 的 item 值
+      extraKey:   'summon_ticket_treasure_pick',        // _ticketExtraGrants／_ticketScrollUses 的 item 值
       quotaField: '_treQuotaAdjust',
       compField:  '_treAuditCompensated'
     }

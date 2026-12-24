@@ -43,7 +43,7 @@
   var FESTS = [
     { id:'xmas', name:'聖誕節活動', title:'聖誕節每日登入', icon:'🎄', src:'聖誕節每日登入',
       start:'12-25', end:'01-10', mode:'total', cover:true, bgm:true,
-      coverFile:'fest/xmas/cover.webp', homeBg:'fest/xmas/st5.webp', bgmFile:'fest/xmas/bgm_home.mp3', loginBg:'fest/xmas/login_bg.webp', cellBg:'fest/xmas/day_', sideL:'fest/xmas/santa.webp', sideR:'聖誕快遞員_去背.webp',   // ★ v5.881.0 每格一張聖誕插畫、兩側人物
+      coverFile:'fest/xmas/cover.webp', homeBg:'fest/xmas/st5.webp', giftTreasure:'xmas_stocking', giftSrc:'event_xmas', bgmFile:'fest/xmas/bgm_home.mp3', loginBg:'fest/xmas/login_bg.webp', cellBg:'fest/xmas/day_', sideL:'fest/xmas/santa.webp', sideR:'聖誕快遞員_去背.webp',   // ★ v5.881.0 每格一張聖誕插畫、兩側人物
       theme:{ a:'#7d1420', b:'#4a0c18', c:'#0f4a33', gold:'#ffd97a' },
       stageCount:5, heroFlag:'_LXPS_XMAS_HERO_ON',
       rewards:[
@@ -259,6 +259,29 @@
     return { cur: (prev !== null && todayIdx - prev <= 1) ? run : 0, best:best };
   }
 
+  /* ★ v5.883.0 活動特別禮物(至寶,每人一件):活動關卡序幕看完時呼叫(fest_xmas_stage.js)。
+     先存檔 → 雲端登記(一季一次)→ 放進至寶圖鑑 → 再存檔。登記過但身上沒有＝上次沒存成功 ⇒ 補放(至寶只有「有或沒有」,不會變兩件)。
+     回傳 { ok, id } / { have:true } / { err } */
+  function giftNeed(id){
+    try{ return typeof _grantTaiwanTreasure === 'function' && !!TAIWAN_TREASURES[id] && !!_taiwanTreasureData && !_taiwanTreasureData[id]; }catch(_){ return false; }
+  }
+  async function giveGift(id){
+    var f = F(id), u = uidNow(), t = f && f.giftTreasure;
+    if(!t || !u) return { err:'nouser' };
+    if(W._progressLoaded !== true || typeof W._lxpsClaim !== 'function' || typeof gameCloudSave !== 'function') return { err:'wait' };
+    if(!giftNeed(t)) return { have:true };
+    try{
+      if(!active(id) && !stageOpen(id, 1)) return { err:'closed' };
+      var ok = await gameCloudSave(); if(uidNow() !== u) return { err:'switched' };
+      if(ok !== true) return { err:'save' };
+      var z = await W._lxpsClaim('festRw', season(id) + '_gift'); if(uidNow() !== u) return { err:'switched' };
+      if(!z || z.error) return { err:'net' };
+      if(!giftNeed(t)) return { have:true };
+      if(!_grantTaiwanTreasure(t, f.giftSrc)) return { err:'net' };
+      await W._lxpsSaveNow(12000);
+      return { ok:true, id:t };
+    }catch(e){ try{ console.warn('[節慶活動] 特別禮物', e); }catch(_){} return { err:'net' }; }
+  }
   /* ── 簽到主流程:late = 活動剛結束,只補之前「準備中/背包滿」還沒領到的格子 ── */
   function checkin(id, uid){
     var f = F(id), out = { id:id, uid:uid, got:[], pend:{}, newDay:false };
@@ -581,7 +604,7 @@
     defaults: function(id){ var f = F(id); return f ? merge(f, null) : null; },
     clean: function(id, o){ var f = F(id); return f ? merge(f, o) : null; },
     range: function(id, ms){ var c = cfg(id); return c ? range(c, ms || nowMs()) : null; },
-    progress: progress, preview: preview, open: openBy, close: close, setCloud: setCloud,
+    progress: progress, preview: preview, open: openBy, close: close, setCloud: setCloud, giveGift: giveGift,
     _t: { S:S, checkin:checkin, range:range, merge:merge, mdOk:mdOk, ymdOk:ymdOk, openDateOk:function(o){ return openDateOk(merge(F(o.id), o)); }, idxYmd:idxYmd, tick:tick, showResult:showResult, idle:idle }
   };
 })();
