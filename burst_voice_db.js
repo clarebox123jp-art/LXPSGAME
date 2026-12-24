@@ -15,6 +15,8 @@
  * 本檔只放資料,新增英雄語音 = 加一筆＋放 mp3,不用改程式。
  */
 window._BURST_VOICE_DB = {
+  /* ★ 12-24 聖誕快遞員：英文語音(老師指定)；ja 欄＝第一行大字，這裡放英文，第二行中文翻譯 */
+  "聖誕快遞員": { burst:{ file:'voice/burst/xmasboy.mp3', ja:"Ho ho ho! Special delivery! Merry Christmas!", zh:"呵呵呵！特快禮物送到！聖誕快樂！" } },
   /* ★ 12-22 蕾歐娜(Codex 交件)：lead = 語音比影片先開始幾毫秒(影片延後起播，靜音/關語音時不延後)；
        at = 影片開始後第幾毫秒補播的音效(片內金幣聲，跟音效音量走，關語音也照播) */
   "大小姐·蕾歐娜": { burst:{ file:'voice/burst/leona.mp3', ja:"全部、買い占めますわ！　おーっほっほっほっほっ！", zh:"全部都買下來！哦～呵呵呵呵！", lead:367, at:[['sfx2/leona_burst.mp3',930]] } },

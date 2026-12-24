@@ -101023,7 +101023,7 @@ window._FM_DEFS = {
   }
   function lateReg(){
     cstReg();
-    try{ if(W._BURST_VOICE_DB && !W._BURST_VOICE_DB[N]) W._BURST_VOICE_DB[N] = { burst:{ ja:''/* 還沒有配音檔：只出字幕；有了再補 file:'voice/burst/xmasboy.mp3' */, zh:'叮叮噹！全世界的聖誕夜，禮物準時送達！' } }; }catch(_){}
+    try{ if(W._BURST_VOICE_DB && !W._BURST_VOICE_DB[N]) W._BURST_VOICE_DB[N] = { burst:{ file:'voice/burst/xmasboy.mp3', ja:'Ho ho ho! Special delivery! Merry Christmas!', zh:'呵呵呵！特快禮物送到！聖誕快樂！' } }; }catch(_){}
   }
   lateReg(); setTimeout(lateReg, 0); setTimeout(lateReg, 1500); document.addEventListener('DOMContentLoaded', lateReg);
   X.S = S; X.statOn = statOn; X.mkCard = mkCard;

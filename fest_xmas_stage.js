@@ -359,7 +359,7 @@
     kids:['fest/xmas/kids.webp', ''], gifts:['fest/xmas/gifts.webp', ''], santa:['fest/xmas/santa.webp', ''], courier:['聖誕快遞員_去背.webp', ''], ticket:['fest/xmas/ticket_courier.webp', 'items/item_summon_ticket_ssr.webp']
   };
   STAGES.forEach(function(s, i){ ART_LIST['st' + (i + 1)] = [s.bg, s.fb]; });
-  for(var _e = 0; _e <= 5; _e++) ART_LIST['elf' + _e] = ['fest/xmas/elf' + _e + '.webp', ''];
+  for(var _e = 0; _e <= 5; _e++) ART_LIST['elf' + _e] = ['fest/xmas/elf' + _e + '.webp', '']; ART_LIST.elf0b = ['fest/xmas/elf0b.webp', 'fest/xmas/elf0.webp']; ART_LIST.elf0c = ['fest/xmas/elf0c.webp', 'fest/xmas/elf0.webp'];   // 第 5 關松果、糖霜
   var _artP = {};
   function probe(k){
     if(_artP[k]) return _artP[k];
@@ -901,12 +901,12 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
   async function liarPuzzle(R, k, T){
     var Z = T.liar, kid = KIDS[4][k];
     page('st5', '<div class="top"><h1>聖誕老人村　' + kid[0] + '的願望 ' + (k + 1) + '/3</h1>' + gmTag() + '<button class="b n" data-a="x">離開</button></div><div class="wk fxcard"><h3>三位小精靈幫忙傳話，其中正好一位只說反話。是誰呢？</h3><div class="el3" style="margin-top:auto">' +
-      Z.says.map(function(s, i){ return '<div class="e3"><img src="' + (artUrl('elf0') || './' + encodeURI('管狐.webp')) + '" alt=""><b>' + LIARS[i] + '</b><span>「' + LIARS[s.who] + (s.liar ? '說的是反話。' : '說的是真話。') + '」</span><button class="b" data-l="' + i + '">是他說反話</button></div>'; }).join('') + '</div><p class="hint" style="text-align:center;margin:0 0 auto;font-weight:800">先假設一位說反話，再看看另外兩位說的話對不對得起來。</p></div>');
+      Z.says.map(function(s, i){ return '<div class="e3"><img src="' + (artUrl(['elf0', 'elf0b', 'elf0c'][i]) || './' + encodeURI('管狐.webp')) + '" alt=""><b>' + LIARS[i] + '</b><span>「' + LIARS[s.who] + (s.liar ? '說的是反話。' : '說的是真話。') + '」</span><button class="b" data-l="' + i + '">這位說反話</button></div>'; }).join('') + '</div><p class="hint" style="text-align:center;margin:0 0 auto;font-weight:800">先假設一位說反話，再看看另外兩位說的話對不對得起來。</p></div>');
     return new Promise(function(res){
       $('[data-a=x]').onclick = quit;
       $$('[data-l]').forEach(function(b){ b.onclick = async function(){
         var i = +b.getAttribute('data-l');
-        if(i === Z.liar){ sfx('sfx-quiz-correct', .6); await dialog('找到了！', '<p>說反話的是<b>' + LIARS[i] + '</b>。</p><p>等一下他說「是」，其實是「不是」；說「不是」，其實是「是」。</p>', ['記住了']); res(S.run === R); }
+        if(i === Z.liar){ sfx('sfx-quiz-correct', .6); await dialog('找到了！', '<p>說反話的是<b>' + LIARS[i] + '</b>。</p><p>等一下這位說「是」，其實是「不是」；說「不是」，其實是「是」。</p>', ['記住了']); res(S.run === R); }
         else { T.miss++; if(T.left > 3) T.left--; b.disabled = true; sfx('sfx-quiz-wrong', .5);
           var bad = Z.says.map(function(s, j){ var truth = (s.who === i) === s.liar; return (j === i) === truth ? j : -1; }).filter(function(j){ return j >= 0; })[0];
           $('.hint').innerHTML = '如果' + LIARS[i] + '說反話，' + LIARS[bad] + '說的話就' + (bad === i ? '變成真的了' : '不對了') + '，所以不是' + LIARS[i] + '。'; }
