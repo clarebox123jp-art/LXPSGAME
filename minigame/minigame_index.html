@@ -32802,7 +32802,8 @@ var ISL_PET4 = {"bear":0.045,"bear_cub":0.045,"owl":0.033,"owl_cub":0.031,"gull"
 /* ★ v1.675.0 老師 12-19「荒島的水中生物移動時也要保持魚缸推車在」:魚缸名單上的夥伴在陸地/營地走路時不換四向裸魚表(那張沒有推車),改用原本會套推車的走路圖;海底照舊直接游 */
 function islPet4Tank(k){ try{ return !!ISL_PET_TANK[k] && !islUnderwater(); }catch(e){ return false; } }
 function islPet4Ok(fk){ return Object.prototype.hasOwnProperty.call(ISL_PET4, fk); }
-function islPet4Html(fk, sz, d4){ var u = mgPicUrl('island_pet4_' + fk + '.webp'); return '<span class="p4" style="width:' + sz + 'px;height:' + sz + 'px;background-image:url(' + u + ');background-position-y:' + ((d4 || 0) * 100 / 3).toFixed(3) + '%;transform:translateY(' + (ISL_PET4[fk] * sz).toFixed(1) + 'px)"></span>'; }
+var ISL_PET4_K = { snakeking: 1.28, snakeking_cub: 1.28 };   /* ★ v1.699.0 四向走路圖畫得比站立圖小的夥伴 ⇒ 放大到同樣大小(老師鐵則：走路尺寸要一致) */
+function islPet4Html(fk, sz, d4){ var u = mgPicUrl('island_pet4_' + fk + '.webp'), kk = ISL_PET4_K[fk]; return '<span class="p4" style="' + (kk ? 'transform-origin:50% 92%;' : '') + 'width:' + sz + 'px;height:' + sz + 'px;background-image:url(' + u + ');background-position-y:' + ((d4 || 0) * 100 / 3).toFixed(3) + '%;transform:translateY(' + (ISL_PET4[fk] * sz).toFixed(1) + 'px)' + (kk ? ' scale(' + kk + ')' : '') + '"></span>'; }
 function islPet4Dir(dx, dy, old){ var ax = Math.abs(dx), ay = Math.abs(dy); if(ax < 0.5 && ay < 0.5) return old || 0; return ax >= ay * 0.9 ? (dx < 0 ? 2 : 3) : (dy < 0 ? 1 : 0); }   /* 0 下 1 上 2 左 3 右(畫面方向) */
 function islPet4Set(el, d4){ var p = el && el.querySelector('.p4'); if(p) p.style.backgroundPositionY = ((d4 || 0) * 100 / 3).toFixed(3) + '%'; }
 function islFpetRender(o){
@@ -37756,7 +37757,7 @@ function islW19PetSrc(o, fk, fish, s, still){   /* 水裡要畫的圖:魚缸類�
   if((fish || o.p4) && islPet4Ok(fk)){
     im = islW19Img(mgPicUrl('island_pet4_' + fk + '.webp')); if(!im) return null;
     c = im.naturalWidth / 4;   /* 4×4 每格同大;列 = 下上左右,欄 = 動畫格,不另外鏡射 */
-    return { img: im, src: [c * (still ? 0 : Math.floor(s / 0.12) % 4), c * (((o.d4 || 0) % 4 + 4) % 4), c, c], comp: ISL_PET4[fk] || 0 };
+    return { img: im, src: [c * (still ? 0 : Math.floor(s / 0.12) % 4), c * (((o.d4 || 0) % 4 + 4) % 4), c, c], comp: ISL_PET4[fk] || 0, k: ISL_PET4_K[fk] || 1 };
   }
   if(fish) return null;
   pe = o.el && o.el.querySelector('.pp img');
@@ -37794,8 +37795,8 @@ function islW19Zone(t){
     if(!(d > 0)){ if(o.w19) islW19Off1(o); continue; }
     fk = islPetFk(o.k, o.r); sp = islW19PetSrc(o, fk, islW19IsFish(fk), s, still);
     if(!sp){ if(o.w19) islW19Off1(o); continue; }
-    S = o.sz || 64; if(!o.w19id) o.w19id = 'z' + (o.pid || i);
-    islW19Draw(o, zm, mp, o.x - S / 2, o.y + 8 - S + sp.comp * S, S, S, o.x, o.y, window.getComputedStyle(o.el).zIndex, night, s, still, low, fk, sp);
+    S = o.sz || 64; if(!o.w19id) o.w19id = 'z' + (o.pid || i); var _k9 = sp.k || 1;
+    islW19Draw(o, zm, mp, o.x - S * _k9 / 2, o.y + 8 - S + sp.comp * S - S * 0.92 * (_k9 - 1), S * _k9, S * _k9, o.x, o.y, window.getComputedStyle(o.el).zIndex, night, s, still, low, fk, sp);
     islW19On1(o);
   }
 }
@@ -37825,6 +37826,7 @@ function islW19Camp(t, key){
     sx = host.offsetWidth / P.width; sy = host.offsetHeight / P.height;
     mp = { ax: B.width / 1024 * sx, bx: (B.left - P.left) * sx, ay: B.height / 768 * sy, by: (B.top - P.top) * sy, res: Math.min(2, Math.max(1, (window.devicePixelRatio || 1) / sx)) };
     bl = (E.left - P.left) * sx; bw = E.width * sx; bh = E.height * sy; bt = (E.top - P.top) * sy + sp.comp * bh; fy = (E.bottom - E.height * 0.04 - P.top) * sy;
+    if(sp.k > 1){ bl -= bw * (sp.k - 1) / 2; bt -= bh * 0.92 * (sp.k - 1); bw *= sp.k; bh *= sp.k; }
     if(!o.w19id) o.w19id = 'c' + (o.pid || o.id || i);
     islW19Draw(o, o.el.parentNode, mp, bl, bt, bw, bh, bl + bw / 2, fy, window.getComputedStyle(o.el).zIndex, night, s, still, low, fk, sp);
     islW19On1(o);
