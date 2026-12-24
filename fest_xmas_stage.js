@@ -110,12 +110,12 @@
     scarf:{ m:['毛線球','棒針','流蘇毛線'], s:['在棒針上起好第一排針','一排一排往上織','織到夠長後收針','兩端綁上流蘇'] },
     bear:{ m:['絨毛布','人造棉','鈕扣眼睛'], x:['碎花布'], s:['照紙型剪下絨毛布','把布縫起來，留一個小洞','從小洞塞進人造棉','縫好小洞，再縫上眼睛'] },
     mug:{ m:['陶土','清水','釉藥'], s:['把陶土揉勻，趕出空氣','捏出杯身，接上把手','陰乾後，送進窯裡燒','塗上釉藥，再燒一次'] },
-    kite:{ m:['細竹條','薄棉紙','長線軸'], x:['竹片'], s:['把竹條綁成十字骨架','貼上薄棉紙','黏上長長的尾巴','綁好線，到空曠處試飛'] },
+    kite:{ m:['細竹條','薄棉紙','長線軸'], x:['竹片','細木棒'], s:['把竹條綁成十字骨架','貼上薄棉紙','黏上長長的尾巴','綁好線，到空曠處試飛'] },
     ginger:{ m:['麵粉','薑粉','糖霜'], s:['把麵粉和薑粉揉成麵團','擀平，切出牆和屋頂','請大人幫忙放進烤箱烤','放涼後，用糖霜黏起來'] },
     choco:{ m:['可可塊','模型','乾淨紙盒'], x:['蠟塊'], s:['把可可塊切小塊','隔著熱水慢慢融化','倒進模型，輕敲出氣泡','冷卻變硬，脫模裝盒'] },
     candle:{ m:['蠟塊','棉線燭芯','玻璃罐'], s:['把燭芯固定在罐子中間','請大人隔水把蠟融化','慢慢把蠟倒進罐子','完全變硬後，修短燭芯'] },
     gloves:{ m:['毛線球','短棒針','縫針'], x:['棒針'], s:['量一量手掌的大小','從手腕開始往上織','分開織出五根手指','收針，把線頭藏好'] },
-    copter:{ m:['竹片','細竹柄','砂紙'], x:['細竹條'], s:['把竹片削成薄薄的葉片','兩邊削出相反的斜面','在正中間鑽一個小洞','插上竹柄，轉轉看平不平衡'] },
+    copter:{ m:['竹片','細竹柄','砂紙'], x:['細竹條','細木棒','圓木輪'], s:['把竹片削成薄薄的葉片','兩邊削出相反的斜面','在正中間鑽一個小洞','插上竹柄，轉轉看平不平衡'] },
     puppet:{ m:['碎花布','鈕扣','針線'], x:['縫針','絨毛布','鈕扣眼睛'], s:['照著手的大小畫紙型','剪下兩片一樣的布','沿著邊縫合，底下留開口','翻回正面，縫上五官'] },
     diary:{ m:['一疊白紙','布書皮','麻線'], s:['把白紙對摺成一疊','在摺線上打出小洞','用麻線把紙縫在一起','包上布書皮'] }
   };
@@ -271,13 +271,16 @@
   function loadArt(){
     return Promise.all(Object.keys(ART_LIST).map(probe)).then(function(){
       var c = W._scNpcArt = W._scNpcArt || {};
-      function put(nm, k, z){ var a = ART[k]; if(a && a.ok) c[nm] = { src:'./' + encodeURI(a.src), w:a.w, h:a.h, z:z }; }
-      if(ART.courier && ART.courier.ok) try{            // 立繪是整台雪橇,對話時只取快遞員上半身才看得清楚臉
-        var im = ART.courier, cv = document.createElement('canvas'), k = im.w / 1024; cv.width = 608; cv.height = 400;
-        cv.getContext('2d').drawImage(im.im, 250 * k, 30 * k, 760 * k, 500 * k, 0, 0, 608, 400);
-        c[X] = c[X] || { src:cv.toDataURL('image/webp', .9), w:608, h:400, z:2.5 };
-      }catch(_){ put(X, 'courier', 6.6); } put(SC, 'santa', 4.4);
-      Object.keys(ELF).forEach(function(n){ put(n, ELF[n].img, n === '遺忘精靈王' ? 4.4 : 3.4); });
+      /* 對話立繪只取上半身(整張站姿會浮在對話框上面、臉也太小):x,y,w,h=取原圖的哪一塊(比例),z=裁完大約幾個頭高 */
+      function put(nm, k, x, y, w, h, z){
+        var a = ART[k]; if(!a || !a.ok || c[nm]) return;
+        try{ var cv = document.createElement('canvas'), W0 = Math.round(a.w * w), H0 = Math.round(a.h * h), r = Math.min(1, 640 / W0); cv.width = W0 * r; cv.height = H0 * r;
+          cv.getContext('2d').drawImage(a.im, a.w * x, a.h * y, W0, H0, 0, 0, cv.width, cv.height);
+          c[nm] = { src:cv.toDataURL('image/webp', .9), w:cv.width, h:cv.height, z:z };
+        }catch(_){ c[nm] = { src:'./' + encodeURI(a.src), w:a.w, h:a.h, z:z * 1.6 }; }
+      }
+      put(X, 'courier', .244, .02, .742, .326, 2.5); put(SC, 'santa', 0, 0, 1, .56, 2.6);
+      Object.keys(ELF).forEach(function(n){ put(n, ELF[n].img, 0, 0, 1, n === '遺忘精靈王' ? .56 : .62, n === '遺忘精靈王' ? 2.9 : 2.1); });
       regElves();
     });
   }
@@ -919,9 +922,12 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       }catch(x){ console.warn('[聖誕關卡] 精靈登錄', n, x); }
     });
   }
-  function avgLv(names){ var s = 0; names.forEach(function(n){ var v = 1; try{ v = +_heroLevels[n] || 1; }catch(_){} s += Math.min(50, Math.max(1, v)); }); return names.length ? s / names.length : 1; }
-  /* 敵人強度(主線星級口徑):依出戰隊伍平均等級＋關數微增;挑戰難度再加 */
-  function starOf(n, lv, hard){ return Math.round((1.2 + Math.min(4.2, (lv - 1) * 0.16) + (n - 1) * 0.12 + (hard ? 1.2 : 0)) * 100) / 100; }
+  /* 敵人強度(主線星級口徑):看這一隊建好之後真正的攻擊力與血量(含等級、裝備、至寶),一般隊伍都能過;挑戰難度再加 1.2 星 */
+  function starOf(n, p1, hard){
+    var A = 0, H0 = 0; (p1 || []).forEach(function(h){ if(h){ A += Math.max(+h.atk || 0, +h.sp || 0); H0 += +h.curHp || +h.hp || 0; } });
+    var pw = Math.sqrt(Math.max(.3, A / 70) * Math.max(.3, H0 / 340));                // 1 = 四位沒練過的英雄
+    return Math.round((Math.max(1.4, Math.min(7.2, 3.6 + 2.2 * Math.log(pw) / Math.LN2)) + (n - 1) * 0.12 + (hard ? 1.2 : 0)) * 100) / 100;
+  }
   async function prefight(n){
     var R = S.run, s = STAGES[n - 1], e = ELF[s.elf], hard = false;
     page('st' + n, '');
@@ -932,22 +938,21 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     hard = again && k === 1; R.hard = hard;
     var key = 'fest_xmas_' + n, host = el('<div style="position:fixed;inset:0;z-index:9860;display:flex;align-items:center;justify-content:center;background:rgba(6,10,26,.86)"></div>'); host.id = 'mainstory-fest-pick';
     var team = { heroes:['主角', '劍士', '祭司', '火法師'], elems:['light', 'fire', 'grass', 'fire'], exp:0, freePick:true, protagFb:'小劇團員', pickTitle:'挑戰' + s.elf + '・自己選隊伍', bgm:['bgm-boss-01', 'bgm-japan-boss', 'bgm-egypt-boss', 'bgm-boss-02', 'bgm-boss-darkorb'][n - 1], bg:(ART['st' + n] && ART['st' + n].src) || s.fb };
-    var def = { team:team, star:1, enemies:function(){ var el0 = ['water', 'fire', 'grass', 'earth', 'dark'][n - 1]; return [{ name:'搗蛋小精靈', element:el0 }, { name:s.elf, element:e.el, isMainBoss:true, sbHpMul:HPM[n - 1] }, { name:'搗蛋小精靈', element:e.el }]; }, done:function(win, fail){ battleEnd(R, win, fail); } };
+    var def = { team:team, star:1, enemies:function(p1){ def.star = starOf(n, p1, hard); R.lvStar = def.star; var el0 = ['water', 'fire', 'grass', 'earth', 'dark'][n - 1]; return [{ name:'搗蛋小精靈', element:el0 }, { name:s.elf, element:e.el, isMainBoss:true, sbHpMul:HPM[n - 1] }, { name:'搗蛋小精靈', element:e.el }]; }, done:function(win, fail){ battleEnd(R, win, fail); } };
     W._msExt.battle(key, def); document.body.appendChild(host);
     host.addEventListener('click', function(ev){ if(ev.target === host){ host.remove(); prefight(n); } });
     W._msExt.pick(host, key, function(){ host.remove(); R.key = key; fight(R, def); });
   }
-  var HPM = [1.0, 1.05, 1.1, 1.15, 1.25];
+  var HPM = [1.6, 1.65, 1.7, 1.75, 1.9];                      // 頭目血量倍率:讓每一位精靈的招牌花樣至少看得到兩三次
   function fight(R, def){
-    var t = W._msTeamOf ? W._msTeamOf(R.key) : def.team;
-    def.star = starOf(R.n, avgLv(t.heroes), R.hard); W._msExt.battle(R.key, def);
+    W._msExt.battle(R.key, def);
     hooks();
     S.B = { n:R.n, boss:STAGES[R.n - 1].elf, pocket:0, drop:null, tired:0, mood:0, weak:0, forgot:null, star:R.star, hard:R.hard, ids:{} };
     try{ W._msExt.endScene(); }catch(_){}
     W._msExt.start(R.key);
     var B = S.B, tries = 0, tm = setInterval(function(){                          // 等戰場好了再給開場幫助
       if(S.B !== B || ++tries > 60){ clearInterval(tm); return; }
-      if(!W._msRealBattleActive || !G || !G.p1 || !G.p1.length || !G.turnOrder || !G.turnOrder.length) return;
+      if(!W._msRealBattleActive || !G || !G.p1 || !G.p1.length || !G.activeChar || G.p1.concat(G.p2).indexOf(G.activeChar) < 0) return;
       clearInterval(tm);
       try{
         if(B.star >= 2 && G.energy) G.energy.p1 = Math.min(G.energyMax || 10, (G.energy.p1 || 0) + 1);
@@ -964,7 +969,10 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
   function hooks(){
     if(_hk) return; _hk = true;
     var nr = W.nextRound, dd = W.doDmg, dh = W.doHeal, oa = W._lxqOnAnswer;
-    W.nextRound = function(){ if(on()) try{ onRound(); }catch(x){ console.warn('[聖誕關卡] 回合', x); } return nr.apply(this, arguments); };
+    W.nextRound = function(){ if(on()) try{ onRound(); }catch(x){ console.warn('[聖誕關卡] 回合', x); }
+      var r = nr.apply(this, arguments);
+      if(on() && S.B.n === 2) try{ dropCard(); }catch(x){ console.warn('[聖誕關卡] 丟卡', x); }     // 等這一回合的新卡發完再丟
+      return r; };
     W.doDmg = function(t, raw, o){
       if(!on() || !t || !(raw > 0) || !o || !o.actor) return dd.apply(this, arguments);
       var B = S.B, foe = o.actor.side === 'p2';
@@ -995,10 +1003,6 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     var B = S.B, b = boss(); if(!b) return;
     var live = (G.p1 || []).filter(function(h){ return h && h.curHp > 0; });
     if(B.n === 1 && B.pocket < 3 && G.energy && G.energy.p1 > 0){ G.energy.p1--; B.pocket++; log('💰 [貪心精靈] 搶走了 1 點能量！（布袋裡有 ' + B.pocket + ' 點，打中他就會還回來）'); say2(b, '能量是我的！'); }
-    if(B.n === 2){
-      give(); var idx = (G.inv || []).map(function(x, i){ return x ? i : -1; }).filter(function(i){ return i >= 0; });
-      if(idx.length){ var i = pickOne(idx); B.drop = G.inv[i]; G.inv[i] = null; renderItems(); log('🗑 [浪費精靈] 丟掉了 1 張物品卡！打中他就能撿回來。'); say2(b, '用不到，丟掉！'); }
-    }
     if(B.n === 4){
       if(B.weak > 0){ B.weak--; if(!B.weak) log('😮‍💨 [抱怨精靈] 又開始抱怨了……'); }
       else if(B.tired < 3){ B.tired++; log('😮‍💨 [抱怨精靈] 嘆了好大一口氣！我方傷害 −' + B.tired * 8 + '%。'); say2(b, '唉——好無聊喔'); }
@@ -1010,6 +1014,11 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
         if(h){ addStatus(h, 'stun', 1); if(hasStatus(h, 'stun')){ B.forgot = h; log('🌫 [' + h.name + '] 被「遺忘」了！這一回合不能行動。答對題目，大家就會想起他！'); say2(h, '被遺忘了……', '#c9b6ff'); renderCard(h); } }
       }
     }
+  }
+  function dropCard(){
+    var B = S.B, b = boss(); if(!b) return;
+    give(); var idx = (G.inv || []).map(function(x, i){ return x ? i : -1; }).filter(function(i){ return i >= 0; });
+    if(idx.length){ var i = pickOne(idx); B.drop = G.inv[i]; G.inv[i] = null; renderItems(); log('🗑 [浪費精靈] 丟掉了 1 張物品卡！打中他就能撿回來。'); say2(b, '用不到，丟掉！'); }
   }
   function onHit(b){
     var B = S.B;

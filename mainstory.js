@@ -3924,12 +3924,12 @@
       try{ _msRemoveBackdrop(); }catch(_){} try{ _msStopAmb(); }catch(_){} try{ _msStopHeldSfx(); }catch(_){}
     },
     battle: function(key, o){ _MS_EXT[key] = o; _MS_BATTLE_TEAMS[key] = o.team; _MS_STORY_STAR[key] = o.star; },
-    pick: function(host, key, onGo){ _msFreeTeamPicker(host, key, onGo); },
+    pick: function(host, key, onGo){ _msTpStyle(); _msFreeTeamPicker(host, key, onGo); },
     start: function(key){ _msStartRealBattle(key, function(){}); },
     clear: function(){ _msClearBattleField(); }
   };
-  function _msBattleEnemies(key){
-    if(_MS_EXT[key]) return _MS_EXT[key].enemies();
+  function _msBattleEnemies(key, p1){
+    if(_MS_EXT[key]){ var _exE = _MS_EXT[key], _exL = _exE.enemies(p1 || []); _MS_STORY_STAR[key] = _exE.star; return _exL; }   // 我方已建好 ⇒ 可依真正的能力決定星級
     try{
       if(key === "battle_ch1_1" || key === "battle_ch1_2"){
         var pool = (typeof MINI_MONSTERS !== "undefined" && MINI_MONSTERS.length) ? MINI_MONSTERS.slice() : ["偷喝茶的史萊姆"];
@@ -4506,7 +4506,7 @@
       if(built) p1.push(built);
     }
     // ── 建 G.p2(被魅惑敵人素質繼承照 confirmHeroPick 前例)──
-    var defs = _msBattleEnemies(key);
+    var defs = _msBattleEnemies(key, p1);
     /* ★ v5.714.0 第十一章:影子隊伍 ⇒ body 加 ms-shadow-fight,敵方卡片肖像套紫黑濾鏡(結算時移除) */
     try{
       var _hasSh = defs.some(function(d){ return d && d.shadow; });
