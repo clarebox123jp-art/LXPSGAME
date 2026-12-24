@@ -11420,7 +11420,7 @@ var MG_ACC_ASK = '⏳ <b style="color:#ffd166">正在確認是否開放</b>，�
 function mgLobbyPaint(){
   var h = $('page-home'), g;
   if(MG._accKind === 'isl' || !h) return;
-  if(h.classList.contains('hidden') || document.documentElement.classList.contains('isl-direct')){ mgAccHide('mg'); return; }
+  if(h.classList.contains('hidden') || /(^| )(isl-direct|art-mode|dsg-mode)( |$)/.test(document.documentElement.className)){ mgAccHide('mg'); return; }
   g = mgLobbyGate();
   if(g === 'ok'){ mgAccHide('mg'); return; }
   if(g === 'closed') mgAccShow('mg', '🎮 迷你遊戲', '🔒 <b style="color:#ffd166">目前未開放</b><br>等老師打開以後就可以玩了，先玩別的模式吧！', [['🗺 回到首頁', mgAccHome, 1]].concat(MG.user ? [] : [MG_ACC_LOGIN]));
