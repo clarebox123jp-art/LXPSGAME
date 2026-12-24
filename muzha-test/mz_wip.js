@@ -9,11 +9,12 @@
   xmasboy:0,  /* ★ 12-24 聖誕快遞員(聖誕活動限定 SSR)：程式已做好；等動作圖(img/h_xmasboy_*.webp 12 張)與禮物圖(fx/xmas/*.webp)到齊才改 1 */
   leona:1   /* 大小姐·蕾歐娜(SSR，主遊戲 v5.869.0)：Codex 動作圖 12 張(mazeArt1223/22)＋特效 9 張(27/leonaFX)到齊，老師 12-23「已全部生好，做進迷宮中」⇒ T1218et 開放 */
  };
+ var ART={xmasboy:1};   /* 正式圖已到齊(只是還沒開放)：測試時直接用正式圖，不用暫代圖 */
  var dev=false;
  try{dev=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&window.__mzWipDev===1}catch(e){dev=false}
  window.MZ_WIP={
   list:OPEN,
   open:function(k){return !!(OPEN[k]===1||(dev&&Object.prototype.hasOwnProperty.call(OPEN,k)))},
-  tmpArt:function(k){return OPEN[k]!==1&&dev}   /* 測試時用暫代圖(玩家看不到) */
+  tmpArt:function(k){return OPEN[k]!==1&&dev&&!ART[k]}   /* 測試時用暫代圖(玩家看不到) */
  };
 })();
