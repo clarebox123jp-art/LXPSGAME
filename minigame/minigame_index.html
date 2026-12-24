@@ -40033,7 +40033,7 @@ window.islDecoOpen = function(){
   /* ★ v1.130.0 三欄大卡片(比照建造視窗);圖改用 islIcoHtml 讀 deco_* 實圖,缺圖才退 emoji */
   h += '<div class="isl-bagbox"><h3>🪴 裝飾 <span style="font-size:17px;opacity:.85">😊 舒適 ' + islComfort() + '/' + islComfortRule().max + '</span><span class="grow"></span><button data-act="close">✕</button></h3>';
   /* ★ v1.333.0 裝飾變多(50 種新款),分「🌳 戶外」「🪑 家具」兩頁;在小木屋裡打開時只列家具,做好直接放進目前這個房間 */
-  islFestFetch(false);
+  islFestAsk(function(){ if($('isl-deco-make')) islDecoOpen(); });
   var _fIds = islFestIds(), _fTab = String(_IS.decoTab || '').replace(/^fest_/, ''), _fi, dList = [];
   if(/^fest_/.test(_IS.decoTab || '') && _fIds.indexOf(_fTab) < 0) _IS.decoTab = 'out';   /* 活動結束 ⇒ 分頁收掉 */
   var inCab = !!_IS.cabin, tab = inCab ? 'in' : (_IS.decoTab || 'out'), cabRm = inCab ? islCabinRoomDef(_IS.cabin.room) : null;
@@ -40047,7 +40047,7 @@ window.islDecoOpen = function(){
   }
   for(i = 0; i < db.DECOS.length; i++) if(db.DECOS[i].fest && _fIds.indexOf(db.DECOS[i].fest) >= 0) dList.push(db.DECOS[i]);   /* 節慶裝飾排前面(小木屋裡沒有分頁) */
   for(i = 0; i < db.DECOS.length; i++) if(!db.DECOS[i].fest) dList.push(db.DECOS[i]);
-  h += '<div class="isl-cards">';
+  h += '<div class="isl-cards" id="isl-deco-make">';
   for(i = 0; i < dList.length; i++){
     d = dList[i]; if(d.shop) continue;   /* ★ v1.98.0 商店限定裝飾只能向阿獺買 */
     if(d.needIsle && !islNeedIsleOk(d.needIsle)) continue;   /* ★ v1.408.0 外島裝飾:登上那座外島後才出現 */
@@ -43189,7 +43189,12 @@ function islFestFetch(force, cb){
     })['catch'](function(){ _mgFestAt = 0; });
   }catch(e){}
 }
-setTimeout(function(){ islFestFetch(false); try{ islRealSync(false); }catch(_rs){} }, 6000);
+/* 開商店／製作台時才問(5 分鐘內不重問,省讀取);問回來若活動開關變了或日期校正了,用 again 重畫 */
+function islFestAsk(again){
+  var b4 = islFestIds().join() + islFestDay(), chk = function(){ if(islFestIds().join() + islFestDay() !== b4) again(); };
+  islFestFetch(false, chk);
+  try{ if(_islRealOff === null) islRealSync(false).then(chk, function(){}); }catch(_rs){}
+}
 function islFestDay(){ return Math.floor((Date.now() + (_islRealOff || 0) + 8 * 3600000) / 86400000); }   /* 台灣日曆日序號 */
 function islFestIn(id){   /* 活動真的開放中(不含老師預覽) */
   var F = (islDB().FEST_DECO || {})[id], c, ok = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, s, e, t, md;
@@ -43408,7 +43413,7 @@ window.islShopOpen = function(tab){
   if(tab === 'quest'){ h += islQuestPaint(); }
   else if(tab === 'buy'){
     h += '<i id="isl-shop-buy" style="display:none"></i>';
-    var _fs0 = islFestIds().join(); islFestFetch(false, function(){ if(islFestIds().join() !== _fs0 && _IS.shopTab === 'buy' && $('isl-shop-buy')) islShopOpen('buy'); });   /* 開關剛改 ⇒ 重畫一次 */
+    islFestAsk(function(){ if(_IS.shopTab === 'buy' && $('isl-shop-buy')) islShopOpen('buy'); });
     var _festL = islShopFestEntries(), buyList = _festL.concat(islShopDailyEntries()).concat(S.buy), today = islShopToday(), festHd = '';   /* ★ v1.333.0 今日限定排最上面 */
     h += '<p style="font-size:15px;opacity:.8;margin:0 0 4px">🗓 阿獺每天換一批材料和料理,偶爾會進夥伴裝備。🪴 今日裝飾每天 00:00、12:00 換新(每人看到的不一樣,還有 ' + islShopSlotLeftText() + ' 換貨),可以按 🎁 送給好友。</p>';   /* ★ v1.418.0 */
     for(i = 0; i < buyList.length; i++){
