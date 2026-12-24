@@ -6,6 +6,7 @@
    【測試】只有在自己電腦(127.0.0.1／localhost)而且測試程式先設 window.__mzWipDev=1 才會暫時打開，並改用暫代圖；正式網站上這個旗標沒有作用。 */
 (function(){
  var OPEN={
+  xmasboy:0,  /* ★ 12-24 聖誕快遞員(聖誕活動限定 SSR)：程式已做好；等動作圖(img/h_xmasboy_*.webp 12 張)與禮物圖(fx/xmas/*.webp)到齊才改 1 */
   leona:1   /* 大小姐·蕾歐娜(SSR，主遊戲 v5.869.0)：Codex 動作圖 12 張(mazeArt1223/22)＋特效 9 張(27/leonaFX)到齊，老師 12-23「已全部生好，做進迷宮中」⇒ T1218et 開放 */
  };
  var dev=false;

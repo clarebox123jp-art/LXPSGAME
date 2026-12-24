@@ -14022,6 +14022,7 @@
     'summon_ticket_treasure':1,'summon_ticket_treasure_pick':1,
     'pet_summon_ticket':1,  /* ★ v4.0.0 隨機寵物召喚卷(使用紀錄供 GM 稽核) */
     'summon_ticket_ur_swap':1,  /* ★ v5.246.0 UR 英雄替換卷(取得/使用寫帳本,GM「🔁 UR轉換紀錄」讀) */
+    'summon_ticket_xmas_courier':1,  /* ★ 12-24 SSR 聖誕快遞員召喚卷(聖誕活動;取得/使用寫帳本) */
     'summon_ticket_ssr_swap':1, 'summon_ticket_sr_swap':1   /* ★ v5.454.0 SSR/SR 英雄替換券(超商每月免費 2 張;取得/使用寫帳本) */
   };
   const _LXPS_TL_OPT = {
@@ -21559,6 +21560,7 @@
       'shop','shop_purchase','arena_shop',                                     // 商店/兌換
       'event_quest','student_designer',                                        // 活動/設計師
       'admin_grant','admin_restore',                                           // GM 操作(合法)
+      'ticket_xmas_courier',                                                   // ★ 12-24 聖誕快遞員召喚卷(聖誕活動獎勵,合法來源)
       'ticket_ssr_pick','ticket_sr_pick','ticket_ur_pick','ticket_ur_swap',    // ★ v5.694.0 自選卷/替換卷(老師發的券;全體道歉補償 SSR×2＋SR×3 不可被標可疑)
     ]);
     const _isSuspiciousSrc = (s) => {
@@ -23530,6 +23532,7 @@
     'summon_ticket_ssr':'SSR 召喚卷', 'summon_ticket_sr':'SR 召喚卷',
     'summon_ticket_ssr_pick':'SSR 自選卷', 'summon_ticket_ur_pick':'UR 自選卷', 'summon_ticket_sr_pick':'SR 自選卷',
     'summon_ticket_treasure':'至寶召喚卷', 'summon_ticket_treasure_pick':'至寶自選卷',
+    'summon_ticket_xmas_courier':'聖誕快遞員召喚卷',   /* ★ 12-24 */
     'pet_summon_ticket':'寵物召喚卷', 'summon_ticket_ur_swap':'UR 英雄替換卷',
     'summon_ticket_ssr_swap':'SSR 英雄替換券', 'summon_ticket_sr_swap':'SR 英雄替換券'   /* ★ v5.454.0 */
   };
@@ -25116,10 +25119,11 @@
     var _KIND = {
       'summon_ticket_ur_pick':       { k:'ur',      nm:'👑 UR 自選卷' },
       'summon_ticket_treasure_pick': { k:'tre',     nm:'💠 自選至寶卷' },
+      'summon_ticket_xmas_courier':  { k:'xmas',    nm:'🎅 聖誕快遞員召喚卷' },   // ★ 12-24 只顯示,不參與 UR/至寶對帳
       'summon_ticket_ssr_pick':      { k:'ssrPick', nm:'🌟 SSR 自選卷' }
     };
     var _uses = [];
-    var _usedN = { ur:0, tre:0, ssrPick:0 };
+    var _usedN = { ur:0, tre:0, ssrPick:0, xmas:0 };
     _led.forEach(function(e){
       if(!e || e.ev !== 'use') return;
       var _m = _KIND[String(e.item || '')];
@@ -25457,6 +25461,7 @@
       var _TKK = {
         'summon_ticket_ur_pick':1,       'gm_summon_ticket_ur_pick':1,
         'summon_ticket_treasure_pick':1, 'gm_summon_ticket_treasure_pick':1,
+        'summon_ticket_xmas_courier':1,  // ★ 12-24
         'summon_ticket_ssr_pick':1,      'gm_summon_ticket_ssr_pick':1
       };
       _led.forEach(function(e){

@@ -4581,6 +4581,7 @@ try {
 var _STAGE_LOCKED_EXTRA_HEROES = new Set();   // 動態登記用(預設空,零行為變更)
 // ★ v5.541.0 — 台灣原住民《部族傳說》6 位勇士:只能靠台灣關第三章傳說試煉取得(老師:「解鎖條件不是抽取」)⇒ 召喚水晶/黑暗球排除
 try{ if(window._TWI && window._TWI.heroNames) window._TWI.heroNames.forEach(function(n){ _STAGE_LOCKED_EXTRA_HEROES.add(n); }); }catch(_eTwiLock){}
+try{ if(window._XMC) _STAGE_LOCKED_EXTRA_HEROES.add(window._XMC.name); }catch(_eXmLock){}   // ★ 12-24 聖誕快遞員:只能用聖誕活動的專屬召喚卷取得 ⇒ 召喚水晶/黑暗球排除
 var _SUMMON_STAGE_LOCK_SETS = [];             // 關卡限定英雄集合註冊表
 // ════════════════════════════════════════════════════════════════════════════
 // ★★ v5.101.0(老師 2026-08-21 裁定二·重新定義)— 判準由「哪一關」改為「是不是 BOSS」★★
@@ -4747,6 +4748,7 @@ var _SUMMON_TEST_PHASE_GROUPS = [
 //   ★ 未來若有其他「永久不進券池」的角色,在本表 push 一組即全自動生效,不必再改召喚邏輯。
 // ════════════════════════════════════════════════════════════════════════════
 var _SUMMON_PERMA_LOCK_GROUPS = [
+  { id:'xmas_hero', names: function(){ return window._XMC ? [[window._XMC.name]] : []; } },   // ★ 12-24 聖誕快遞員:隨機/鬥技場召喚卷永久排除(自選卷在 game_adv.js 另外排除)
   {
     id: 'tw_tribe_heroes',   // ★ v5.541.0 部族傳說勇士:隨機/自選/鬥技場召喚卷也永久排除(只能打傳說試煉取得)
     names: function(){ try{ return (window._TWI && window._TWI.heroSet) ? [window._TWI.heroSet] : []; }catch(_){ return []; } }
@@ -9225,6 +9227,7 @@ function _restoreStatDebuffOnRemove(h, removedStatuses){
 function _lxpsStatFxRestoreOne(h, e){
   if(!h || !e || e._fxDone) return false;
   let did = false;
+  if((e.type === '_xmGinger' || e.type === '_xmSock') && window._xmStatOff) return window._xmStatOff(h, e.type);   // ★ 12-24 聖誕快遞員 薑餅人/臭襪子:被消除時立刻還原攻特
   try{
     switch(e.type){
       // ── 有利(buffs)──
@@ -9310,7 +9313,7 @@ function _lxpsStatFxRestoreAll(h, which){
 //   數值被整批重設(回到 _initState 等)時用:只丟掉英雄身上的記帳欄位,不做還原(避免之後又被扣一次)
 function _lxpsStatFxForget(h){
   if(!h) return;
-  ['_weakenOrigAtk','_weakenOrigSp','_weakenOrigSpd','_aquWeakOrigAtk','_aquWeakOrigSp','_mirrorOrigAtk',
+  ['_weakenOrigAtk','_weakenOrigSp','_weakenOrigSpd','_aquWeakOrigAtk','_aquWeakOrigSp','_mirrorOrigAtk','_xmUp','_xmDn',
    '_amaSunAtk','_bugStackAtk','_bugStackSp','_scholarSpdBonus','_ponyHpBonus','_ponyMaxHpBaseline'].forEach(function(k){
     try{ delete h[k]; }catch(_){}
   });
@@ -16580,6 +16583,7 @@ function _inventTalentHeal(a, invSpv){
 }
 // 套用 6 種新發明卡效果(side-agnostic:以 a.side 判定友/敵)
 function _applyInventCard(card, a, target, invSpv){
+  if(card && card.xm){ if(window._xmApplyCard) window._xmApplyCard(card, a, target); return; }   // ★ 12-24 聖誕物品卡
   var side=a.side, opp=side==='p1'?'p2':'p1';
   try{ log('🔬 ['+a.name+'] 使用新發明物品卡【'+card.n+'】!'); }catch(_){}
   try{ if(a&&a.curHp>0) showActionLabel(a,'🔬 '+card.n,'#88ddaa'); }catch(_){}
@@ -16648,6 +16652,7 @@ function _applyInventCard(card, a, target, invSpv){
 }
 // 玩家(p1)用新發明卡流程:單體卡(nuke_para)走 setPending 選敵,其餘 AOE 立即套用;結束扣 invent 卡 + 天賦治療 + 結束行動
 function _useInventCardFlow(card, a){
+  if(card && card.xm){ if(window._xmUseCard) window._xmUseCard(card, a); return; }   // ★ 12-24 聖誕物品卡
   G.selItem=card;
   var side=a.side, opp=side==='p1'?'p2':'p1';
   var invSpv = card.inventorSpv || _inventSpvOf(_liveInventorOnSide(side)) || 20;
@@ -17998,12 +18003,12 @@ function updateUI(){
     const isSealed = hasStatus(a,'seal') || fieldHas('sealall', a.side) || _ilResting;
     // 按鈕 disabled 判斷：已行動 or 能量不足 or 封印 or 被動
     s1b.disabled = a.acted || _monaLocked(a,a.s1.n) || s1IsPassive || G.energy.p1<c1 || isSealed;
-    s2b.disabled = a.acted || _monaLocked(a,a.s2.n) || s2IsPassive || G.energy.p1<c2 || (a.s2.once&&a.s2used) || isSealed;
+    s2b.disabled = a.acted || _monaLocked(a,a.s2.n) || s2IsPassive || G.energy.p1<c2 || (a.s2.once&&a.s2used) || isSealed || !!(window._xmBlocked && window._xmBlocked(a, a.s2.n));
     // ★ v5.770.0 能量不足時在技能鈕右上角標「能量不足」(純顯示,由 CSS [data-lx-why] 畫;不改 disabled 判定)
     /* ★ 12-12 技能類型旗(老師 12-12)不能施放的原因全部標出來,可同時多個:seal=被封印 / rest=調息中 / used=本場已用過 / en=能量不足(純顯示,由 CSS [data-lx-why] 畫;不改 disabled 判定) */
     try{ var _lxWhy = function(pas, once, c){ if(a.acted || pas) return ''; var w = []; if(_ilResting) w.push('rest'); else if(isSealed) w.push('seal'); if(once) w.push('used'); if(G.energy.p1 < c) w.push('en'); return w.join(' '); };
          s1b.setAttribute('data-lx-why', _lxWhy(s1IsPassive, false, c1));
-         s2b.setAttribute('data-lx-why', _lxWhy(s2IsPassive, !!(a.s2.once&&a.s2used), c2)); }catch(_){}
+         s2b.setAttribute('data-lx-why', (!a.acted && window._xmBlocked && window._xmBlocked(a, a.s2.n)) ? 'cd' : _lxWhy(s2IsPassive, !!(a.s2.once&&a.s2used), c2)); }catch(_){}
     try{ if(window._lxApDeco) window._lxApDeco(a, c1, c2); }catch(_){}
     // 連招疲勞提示：在技能名稱後顯示額外費用
     // ★ v5.240.0 — 停用:這段讀的是「全場共用」的舊 G.comboFatigue(不影響實際消耗),且 regex 抓第一個 🔷 會打進劃掉的原價格,
@@ -18701,6 +18706,7 @@ window._cstPgS1Live = function(a){
   // ── v5.541.0:台灣部族傳說勇士 6 位 36 顆(資料驅動:hero_db window._TWI.heroes[].cst.s[].m)──
   try{ (window._TWI && window._TWI.heroNames || []).forEach(function(n){ mark(n, ['t1','t2','s1','s2','b1','b2']); }); }catch(_eTwiMk){}
   // ── 學生設計 SSR 五位 30 顆(資料驅動:hero_db window._STU5.heroes[].cst.s[].m ⇒ _cn2FxCst/_cn2TraitsOf 套用)──
+  try{ if(window._XMC) mark(window._XMC.name, ['t1','t2','s1','s2','b1','b2']); }catch(_eXmMk){}   // ── 12-24 聖誕快遞員 6 顆(效果在檔尾聖誕快遞員區塊)──
   try{ if(window._LEONA) mark(window._LEONA.name, ['t1','t2','s1','s2','b1','b2']); }catch(_eLeonaMk){}   // ── 12-22 蕾歐娜 6 顆(效果在檔尾蕾歐娜區塊＋CN2 命座 m)──
   try{ (window._STU5?.heroNames || []).concat(window._STU7?.heroNames || []).forEach(function(n){ mark(n, ['t1','t2','s1','s2','b1','b2']); }); }catch(_eStuMk){}
   // ── v5.314.0:R 卡 11 位 66 顆一次接齊(老師 2026-10-30 裁定 3乙;效果本體在 window._cstR 與各招式內 ✨ v5.314.0 標記處)──
@@ -20744,6 +20750,7 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '太陽系・殞': { url: _BV_RAW('太陽系・殞動畫.mp4') },
   '墮落戰神・虛空型態': { url: _BV_RAW('墮落戰神・虛空型態動畫.mp4') },
   '墨娜': { url: _BV_RAW('墨娜動畫.mp4') },
+  ...(window._XMC && window._XMC.released ? { '聖誕快遞員': { url: _BV_RAW('聖誕快遞員動畫.mp4') } } : {}),   /* ★ 12-24 聖誕快遞員(開放後才登記) */
   '大小姐·蕾歐娜': { url: _BV_RAW('大小姐·蕾歐娜動畫.mp4') }   /* ★ 12-22 Codex Google Vids 直式 540×960 3 秒無聲(SHA256 CA71331E…)；語音獨立先行見 burst_voice_db lead */
 };
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
@@ -21787,6 +21794,7 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
   // ════════════════════════════════════════════════════════════════
   const _pickAutoBurstTarget = (foes) => {
     if(!foes || !foes.length) return null;
+    { const _vis = foes.filter(x => x && !x._mzPort); if(_vis.length) foes = _vis; }   // ★ 12-24 躲在煙囪裡(聖誕快遞員)、回港中的英雄不是目標
     // 主關卡 BOSS / 世界 BOSS(對齊 markAdventureBossCards line 47090)
     const _mainBossNames = [
       '九尾空貓怪','杏花妖',
@@ -29411,7 +29419,7 @@ function onCard(h, _evt){
   if(pt==='ally_or_dead' && h.side===a.side) valid=true;
   if(pt==='self_or_ally' && h.side===a.side && h.curHp>0) valid=true;
 
-  if(valid && h._mzPort){ log('⛵ [' + h.name + '] 正在回港休整,不能被選為目標'); return; }   // ★ v5.392.0 回港中的英雄不是目標
+  if(valid && h._mzPort){ log(h._mzPort.xm ? '🏠 [' + h.name + '] 躲在煙囪裡,不能被選為目標' : '⛵ [' + h.name + '] 正在回港休整,不能被選為目標'); return; }   // ★ v5.392.0 回港中的英雄不是目標
   if(!valid){ log('❌ 無效目標，請重新選擇'); return; }
 
   execPending(h);
@@ -60059,7 +60067,8 @@ function startTurn(){
   //   ② 房主每手推送(host 在每位行動者回合開始時推送權威戰局 wire,內含自我守門)
   try{ if(typeof window._pvpSyncGate === 'function' && window._pvpSyncGate()) return; }catch(_ePvpGate){}
   try{ if(typeof G !== 'undefined' && G && (G.round || 1) === 1 && typeof window._cn2RoundBond === 'function') window._cn2RoundBond(); }catch(_eCn2Rb1){}
-  try{ if(typeof G !== 'undefined' && G && (G.round || 1) === 1 && typeof window._twiBattleStart === 'function') window._twiBattleStart(); }catch(_eTwiBs){}   // ★ v5.549.0 部族羈絆宣告＋第 1 回合 HP 快照   // ★ v5.295.0 第 1 回合:羈絆橫幅+師徒能量(PvP 閘門之後;之後由 nextRound 每回合呼叫,內部每回合只算一次)
+  try{ if(typeof G !== 'undefined' && G && (G.round || 1) === 1 && typeof window._twiBattleStart === 'function') window._twiBattleStart(); }catch(_eTwiBs){} try{ if(typeof G !== 'undefined' && G && (G.round || 1) === 1 && window._xmRoundStart) window._xmRoundStart(); }catch(_eXmBs){}   // ★ 12-24 聖誕快遞員 第 1 回合送禮(每場一次)
+    // ★ v5.549.0 部族羈絆宣告＋第 1 回合 HP 快照   // ★ v5.295.0 第 1 回合:羈絆橫幅+師徒能量(PvP 閘門之後;之後由 nextRound 每回合呼叫,內部每回合只算一次)
   // ★ v5.282.0 — 英魂陣型:戰鬥開始(round 1)依出戰成員判定一次(之後成員倒下陣型不變),G._fmDone 防重複
   //   位置在 PvP 閘門之後、房主推送之前 ⇒ 第一次推送就帶著陣型與加成後的 HP
   try{
@@ -61016,6 +61025,7 @@ function startTurn(){
   }
   G.passiveInterruptUsed=false;
   G.activeChar=next;
+  try{ if(window._xmTurnStart) window._xmTurnStart(next); }catch(_eXmTs){}   // ★ 12-24 聖誕快遞員:輪到自己 ⇒ 從煙囪跳出來送驚喜
   // ★ 老師裁定(命座第六批 B1)— 朱玥「秋之戰場」:放卡方的每位友方輪到行動開始時,陣營能量 +2(上限 10)。
   //   同一位英雄同一回合只給一次(插隊被動/重排導致 startTurn 重入同一人時不重複給)。
   try{
@@ -63137,6 +63147,7 @@ G.p1.concat(G.p2).forEach(h=>{
       renderCard(h);
     }
   });
+  try{ if(window._xmRoundStart) window._xmRoundStart(); }catch(_eXmRs){}   // ★ 12-24 聖誕快遞員 每回合送禮(在狀態倒數之後 ⇒ 2 回合就是完整 2 回合)
   // ★ v3.36.0 — 翠鳥：每回合 50% 機率搶先行動（速度暫時拉滿→renderTurnOrderBar 排到最前；下回合開頭還原）。必須在 renderTurnOrderBar 前套用。
   try{
     // 先還原上一回合翠鳥的暫時速度（每回合乾淨重判）
@@ -64796,7 +64807,7 @@ function _realAiAct(a){
       if(G.energy[a.side]>=neededCost) return true;
     }
     // 再賣售價最高的非裝備卡
-    const sellCands = inv.filter(it=>it&&it.type!=='equip'&&it.type!=='field').sort((x,y)=>(y.sell||0)-(x.sell||0));
+    const sellCands = inv.filter(it=>it&&it.type!=='equip'&&it.type!=='field'&&!it.xm).sort((x,y)=>(y.sell||0)-(x.sell||0));
     for(const si of sellCands){
       G.energy[a.side]=Math.min(10,G.energy[a.side]+si.sell);
       log('['+a.name+'] AI賣出 ['+si.n+'] +'+si.sell+'能量');
@@ -64860,6 +64871,7 @@ function _realAiAct(a){
     }
   }
 
+  try{ if(window._xmAiCard && window._xmAiCard(a, inv, s1cost, s2cost, _canUseItems && _abAllowItem)) return; }catch(_eXmAi){ console.warn('[聖誕物品卡 電腦]', _eXmAi); }   // ★ 12-24 聖誕物品卡:用卡＝這次的行動
   const healNeeded = needsHeal();
   _v3_12_17_trace('進入優先1治療', 'healNeeded=' + (healNeeded ? healNeeded.name + '(HP%' + ((healNeeded.curHp/(healNeeded.hp||1)*100).toFixed(0)) + ')' : 'null') + ', isHealer=' + isHealer);
   if(healNeeded){
@@ -65055,7 +65067,7 @@ function _realAiAct(a){
   // ★ v3.16.58 — 自動戰鬥「優先販賣物品卡」關閉時:不賣卡蓄能,直接落到休息(休息穩拿能量+回血,不卡死)
   if(a.side === 'p1' && !_aiUsesNormalAtk && _canUseItems && _abAllowSell){
     // 只賣「真的能換到能量(sell>0)」的非裝備/非治療/非復活卡;無可賣則落到休息(休息穩拿 +1 能量+回血,不浪費回合)
-    var _sellPool = inv.filter(function(it){ return it && it.type!=='equip' && it.type!=='heal' && it.type!=='revive' && (it.sell||0) > 0; })
+    var _sellPool = inv.filter(function(it){ return it && !it.xm && it.type!=='equip' && it.type!=='heal' && it.type!=='revive' && (it.sell||0) > 0; })
                        .sort(function(x,y){ return (y.sell||0)-(x.sell||0); });
     if(_sellPool.length){
       var _sItem = _sellPool[0];
@@ -65445,6 +65457,7 @@ function _realAiAct(a){
       // 趙雲 長坂龍吟:重置「單騎救主」觸發次數
       if(fx.rescueReset && typeof W._cn2RescueReset === 'function') W._cn2RescueReset(a);
     }catch(_eCn2New){ console.warn('[v5.295.0 新SSR fx]', _eCn2New); }
+    try{ if(fx.xm && typeof W._xmRunFx === 'function') W._xmRunFx(a, fx, side, opts); }catch(_eXm){ console.warn('[聖誕快遞員 技能]', _eXm); }   // ★ 12-24 聖誕快遞員(檔尾區塊)
     try{ if(fx.leona && typeof W._leonaRunFx === 'function') W._leonaRunFx(a, fx, side, opts); }catch(_eLeona){ console.warn('[蕾歐娜 技能]', _eLeona); }   // ★ 12-22 蕾歐娜花知識幣的技能/爆發
     try{ if(typeof W._twiRunFx === 'function') W._twiRunFx(a, fx, side, opts); }catch(_eTwi){ console.warn('[v5.541.0 TWI]', _eTwi); }   // ★ v5.541.0 台灣部族勇士獨特機制
     try{ setTimeout(function(){ try{ endBatchTotals(); }catch(_){} }, 50); }catch(_){}
@@ -74584,6 +74597,7 @@ window._logExpanded = false;
   W._lxItShort = function(it){
     try{
       if(it.type === 'energy') return '只能賣';
+      if(it.xs) return it.xs;
       if(it.dmg) return '傷害 ' + it.dmg;
       if(it.type === 'revive') return it.full ? '復活＋滿HP' : '復活＋50%HP';
       if(it.hp) return it.hp >= 9999 ? 'HP全滿' : 'HP＋' + it.hp;
@@ -74594,7 +74608,8 @@ window._logExpanded = false;
   };
   W._lxItCell = function(it){
     var ic = _IT_IC[it.type] || '📦', tg = '';
-    try{ if(it.type === 'equip'){ tg = '攜帶寵物'; if(it.icon) ic = it.icon; } else if(it.type === 'field') tg = (it.effect === 'clear') ? '戰場' : '戰場' + (it.rounds ? it.rounds + '回合' : ''); else if(it.type === 'energy') tg = '能量'; else tg = _IT_TG[it.target] || ''; }catch(_){}
+    if(it.xm){ ic = (window._XMC && window._XMC.art && window._XMC.art(it.art)) ? '<img src="' + esc(it.art) + '" alt="" draggable="false" style="width:1.5em;height:1.5em;object-fit:contain;vertical-align:middle">' : (it.e || '🎄'); }   // ★ 12-24 聖誕物品卡
+    try{ if(it.xm) tg = it.tg; else if(it.type === 'equip'){ tg = '攜帶寵物'; if(it.icon) ic = it.icon; } else if(it.type === 'field') tg = (it.effect === 'clear') ? '戰場' : '戰場' + (it.rounds ? it.rounds + '回合' : ''); else if(it.type === 'energy') tg = '能量'; else tg = _IT_TG[it.target] || ''; }catch(_){}
     return '<span class="lx-it-top"><span class="lx-it-ic">' + ic + '</span>' + esc(tg) + '</span><b>' + esc(it.n) + '</b><i>' + esc(W._lxItShort(it)) + '</i>'
       + '<span class="lx-it-sell' + (_sellOff() ? ' off' : '') + '" role="button">賣<em>+' + esc(it.sell) + '</em><span>🔷</span></span>';
   };
@@ -81100,6 +81115,7 @@ function _lxpsUnlockSourceLabel(source){
   var s = String(source || '').toLowerCase();
   if(s === 'player_confirmed') return { icon:'✅', text:'你已確認擁有' };
   if(s === 'admin_delete')     return { icon:'🗑', text:'已被回收' };
+  if(s === 'ticket_xmas_courier') return { icon:'🎄', text:'聖誕快遞員召喚卷' };   // ★ 12-24
   if(s === 'initial')          return { icon:'🎒', text:'初始角色' };
   if(s === 'event_quest' || s.indexOf('quiz') >= 0 || s.indexOf('quest') >= 0) return { icon:'📝', text:'答題獎勵英雄' };
   if(s === 'maokong_50pct' || s === 'darkorb_5pct' || s === 'japan_boss_5pct' || s === 'yamata_miko_5pct'
@@ -81133,7 +81149,7 @@ function _lxpsUnlockSourceLabel(source){
   var SELF = { player_confirmed:1, audit_verified:1 };
   var TICKET = {
     ticket_ur_pick:'UR 自選召喚卷', ticket_ssr_pick:'SSR 自選召喚卷', ticket_sr_pick:'SR 自選召喚卷',
-    ticket_ur:'UR 召喚卷', ticket_ssr:'SSR 召喚卷', ticket_sr:'SR 召喚卷'
+    ticket_ur:'UR 召喚卷', ticket_ssr:'SSR 召喚卷', ticket_sr:'SR 召喚卷', ticket_xmas_courier:'聖誕快遞員召喚卷'
   };
   var SWAP = { ticket_ur_swap:'UR 替換卷', ticket_ssr_swap:'SSR 替換卷', ticket_sr_swap:'SR 替換卷' };
   var STAGE = {
@@ -96813,6 +96829,7 @@ window._FM_DEFS = {
   }
   function portReturn(h){
     var p = h._mzPort; if(!p) return;
+    if(p.xm){ if(window._xmChimOut) window._xmChimOut(h); else delete h._mzPort; return; }   // ★ 12-24 聖誕快遞員 爬煙囪(借用同一個欄位)
     delete h._mzPort;
     var pct = p.t2 ? 1.0 : backPct();
     h.curHp = Math.max(1, Math.min(h.hp, Math.floor((h.hp || 1) * pct)));
@@ -97018,7 +97035,7 @@ window._FM_DEFS = {
         if(autoPick(a)){ var _pm = pickMate(a); if(_pm){ go(_pm); } else { cancel('⚠ 沒有可以指揮的隊友'); try{ if(!a.acted){ a.acted = true; later(startTurn, 300); } }catch(_){} } return true; }   // ★ v5.392.0 自動/代執行:不走 setPending(最低血自動選會選到媽祖自己或回港中的人而卡住)
         setPending('ally', function(t){
           if(!t || t === a || t.curHp <= 0){ cancel('⚠ 請選擇媽祖以外的隊友!'); return; }
-          if(t._mzPort){ cancel('⚠ [' + t.name + '] 正在回港休整,下回合才會返場!'); return; }
+          if(t._mzPort){ cancel(t._mzPort.xm ? '⚠ [' + t.name + '] 躲在煙囪裡,現在叫不到他!' : '⚠ [' + t.name + '] 正在回港休整,下回合才會返場!'); return; }
           go(t);
         });
         return true;
@@ -97061,7 +97078,7 @@ window._FM_DEFS = {
           L('🌊 [' + h.name + '] 聖母護世!天上聖母現身海上!');
           // ① 回港中的友方立即返場回滿 HP
           ((G[side]) || []).forEach(function(x){
-            if(x && x._mzPort){ x._mzPort.t2 = true; portReturn(x); x.curHp = x.hp; RC(x); }
+            if(x && x._mzPort && !x._mzPort.xm){ x._mzPort.t2 = true; portReturn(x); x.curHp = x.hp; RC(x); }
           });
           // ② 倒下的友方 50% HP 復活
           var rev = [];
@@ -97289,7 +97306,7 @@ window._FM_DEFS = {
     // ── doHeal 開頭:回港中不吃治療;順風令命星 s2 額外行動治療 +30% ──
     healMul: function(target, amt, o){
       try{
-        if(target && target._mzPort && !(o && o._urmzBless)) return 0;
+        if(target && target._mzPort && !target._mzPort.xm && !(o && o._urmzBless)) return 0;
         var A = o && o.actor;
         if(A && A._mzCut && A._mzCut.cur && A._mzCut.boost > 1 && o && o.isHeal) return Math.floor(amt * A._mzCut.boost);
       }catch(_){}
@@ -97351,7 +97368,7 @@ window._FM_DEFS = {
       var html = '';
       try{
         if(!h || !hasG() || !G._urmz) return '';
-        if(h._mzPort){
+        if(h._mzPort && !h._mzPort.xm){
           html += '<div class="card-hp-wrap2" style="margin-bottom:2px;height:14px;border:1.5px solid #9fe0ff;background:rgba(20,60,90,0.6);position:relative;border-radius:7px;overflow:hidden;"><div style="position:absolute;left:6px;top:-1px;font-size:10px;color:#dff6ff;text-shadow:0 0 3px #000;font-weight:bold;letter-spacing:1px;">⛵ 回港休整中・下回合返場</div></div>';
         }
         if(h.name === '媽祖' && h.curHp > 0){
@@ -100627,3 +100644,349 @@ window._FM_DEFS = {
   L.fxRun = fxRun;
 })();
 // ★★★ 12-22 SSR 大小姐·蕾歐娜 戰鬥區塊 END ★★★
+
+// ★★★ 12-24 聖誕節限定 SSR「聖誕快遞員」戰鬥區塊 START ★★★
+//   資料在 hero_db.js window._XMC(沒開放 ⇒ _XMC 不存在 ⇒ 這整段不執行)。這裡只做戰鬥行為：
+//   ①技能/爆發 _xmRunFx ②每回合送禮 _xmRoundStart ③輪到自己時跳出煙囪 _xmTurnStart ④聖誕物品卡 _xmUseCard/_xmApplyCard/_xmAiCard
+//   ⑤頭像旁「下一個禮物」小標 ⑥電腦出招估值 ⑦薑餅人／臭襪子的能力增減記帳(記在英雄身上 _xmUp/_xmDn，消失時一定還原)。
+//   「躲在煙囪裡」重用媽祖回港的欄位 h._mzPort(xm:1)：選目標、電腦、龍王戰、doDmg、addStatus 都已經認得，不用另外擋。
+(function(){
+  var W = window;
+  if(!W._XMC) return;
+  var X = W._XMC, N = X.name, C = X.C;
+  function hasG(){ return typeof G !== 'undefined' && !!G; }
+  function bid(){ try{ return _cstBidD(); }catch(_){ return 0; } }
+  function cst(h, k){ try{ return !!(W._cstHas && W._cstHas(h, k)); }catch(_){ return false; } }
+  function say(t){ try{ log(t); }catch(_){} }
+  function ban(h, t, c, ms){ try{ bannerFX(h, t, c || '#ffe9a0', ms || 1000); }catch(_){} }
+  function rc(h){ try{ renderCard(h); }catch(_){} }
+  function snd(id, v){ try{ playSfx(id, v || 0.7); }catch(_){} }
+  function alive(side){ return ((hasG() && G[side]) || []).filter(function(h){ return h && h.curHp > 0; }); }
+  function seen(side){ return alive(side).filter(function(h){ return !h._mzPort; }); }       // 沒有躲起來的
+  function opp(side){ return side === 'p1' ? 'p2' : 'p1'; }
+  function spv(a){ try{ return W._lxpsSpv(a); }catch(_){ var s = (a && a.sp) || 0; return Math.floor(s * (1 + s * 0.01)); } }
+  function tlv(a){ try{ if(a && a.side === 'p1' && typeof _getTraitLv === 'function') return Math.max(0, _getTraitLv(a.name) | 0); }catch(_){} return 0; }
+  function skM(a, slot){ var l = 0; try{ l = (a._skLv && typeof a._skLv[slot] === 'number') ? a._skLv[slot] : 0; }catch(_){} return 1 + l * 0.05; }
+  function noLv(fn){ try{ if(typeof _cstUrNoLv === 'function') return _cstUrNoLv(fn); }catch(_){} return fn(); }   // 等級倍率自己乘，避免被引擎再乘一次
+  function sealed(h){ try{ return (h.status || []).some(function(s){ return s && (s.type === '_traitSeal' || s.type === 'imprison' || s.type === 'confused'); }); }catch(_){ return false; } }
+  function S(h){ var b = bid(); if(!h._xm || h._xm.b !== b) h._xm = { b:b, g:0, bd:0, pa:-1, pf:-1, card:0, cards:0, lockR:0, r:0 }; return h._xm; }
+  function fxOk(){ try{ return typeof _lxFxOk === 'function' && _lxFxOk() && !W._lxpsAnimOff && !document.hidden; }catch(_){ return false; } }
+  function fxCard(p, h, o){ try{ if(h && fxOk()) LXPS_FX.cardFx(p, h, o || { k:1.2, ms:900 }); }catch(_){} }
+  function fxSide(p, side, ms){ try{ if(fxOk()) LXPS_FX.sideFx(p, side, ms || 1300); }catch(_){} }
+  function pct(h){ return h.curHp / (h.hp || 1); }
+  function low(side){ return seen(side).sort(function(x, y){ return pct(x) - pct(y); })[0] || null; }
+
+  /* ───── 專屬圖：檔案在才用，不在就用文字小標／現有特效 ───── */
+  var ART = {};
+  X.art = function(p){ return ART[p] === 1; };
+  try{
+    X.GOOD.concat(X.BAD, X.CARDS).map(function(o){ return o.art; }).concat(['fx/xmas/chimney.webp']).forEach(function(p){
+      var im = new Image(); im.onload = function(){ ART[p] = 1; }; im.src = p;
+    });
+  }catch(_){}
+  function gimg(o, px){ return ART[o.art] ? '<img src="' + o.art + '" alt="" draggable="false" style="width:' + px + 'px;height:' + px + 'px;object-fit:contain;vertical-align:middle;">' : o.e; }
+  function giftPop(h, o){                                  // 禮物落到卡片上的小動畫(有圖才播)
+    try{
+      if(!ART[o.art] || !fxOk()) return;
+      var el = document.getElementById('card-' + h.side + '-' + h.pos); if(!el) return;
+      var r = el.getBoundingClientRect(), w = Math.max(48, Math.min(110, r.width * 0.5)), im = document.createElement('img');
+      im.src = o.art; im.alt = '';
+      im.style.cssText = 'position:fixed;z-index:9000;pointer-events:none;width:' + w + 'px;left:' + (r.left + r.width / 2 - w / 2) + 'px;top:' + (r.top + r.height * 0.35 - w / 2) + 'px;';
+      document.body.appendChild(im);
+      if(im.animate) im.animate([{ transform:'translateY(-70px) scale(.6)', opacity:0 }, { transform:'translateY(0) scale(1.08)', opacity:1, offset:0.35 }, { transform:'translateY(0) scale(1)', opacity:1, offset:0.75 }, { transform:'translateY(-10px) scale(1.1)', opacity:0 }], { duration:1100, easing:'ease-out' });
+      setTimeout(function(){ try{ im.remove(); }catch(_){} }, 1090);
+    }catch(_){}
+  }
+
+  /* ───── 能力增減(薑餅人 +、臭襪子 −)：加減的點數記在英雄身上，效果不在了就還原 ───── */
+  var UP = '_xmGinger', DN = '_xmSock';
+  function statOff(h, t){
+    var f = t === UP ? '_xmUp' : '_xmDn', v = h && h[f]; if(!v) return false;
+    var s = t === UP ? -1 : 1;
+    h.atk = Math.max(1, (h.atk || 0) + s * v.a); h.sp = Math.max(0, (h.sp || 0) + s * v.s);
+    delete h[f]; return true;
+  }
+  function statFix(h){
+    if(!h) return;
+    if(h._xmUp && !(h.buffs || []).some(function(b){ return b && b.type === UP; })){ statOff(h, UP); say('🍪 [' + h.name + '] 薑餅人的力氣用完了，攻擊與特技恢復。'); rc(h); }
+    if(h._xmDn && !(h.status || []).some(function(b){ return b && b.type === DN; })){ statOff(h, DN); say('🧦 [' + h.name + '] 臭襪子的味道散了，攻擊與特技恢復。'); rc(h); }
+  }
+  function statOn(h, t, p, dur){
+    statFix(h);
+    var had = t === UP ? h._xmUp : h._xmDn;
+    if(t === UP) addBuff(h, UP, dur); else addStatus(h, DN, dur);
+    var ok = (t === UP ? h.buffs : h.status || []).some(function(b){ return b && b.type === t; });
+    if(!ok && t === DN){ ['p1','p2'].forEach(function(sd){ alive(sd).forEach(function(y){   // 被「反彈」到別人身上 ⇒ 臭襪子的效果也跟著過去
+      if(y !== h && !y._xmDn && (y.status || []).some(function(b){ return b && b.type === DN; })){ var w = { p:p, a:Math.min(Math.max(1, Math.floor((y.atk || 0) * p / 100)), Math.max(0, y.atk - 1)), s:Math.min(Math.max(1, Math.floor((y.sp || 0) * p / 100)), Math.max(0, y.sp)) }; y.atk -= w.a; y.sp -= w.s; y._xmDn = w; rc(y); }
+    }); }); }
+    if(!ok) return false;                                   // 被抵抗／免疫 ⇒ 不改數值
+    if(had && had.p >= p) return true;                      // 已經有同樣(或更強)的 ⇒ 只延長，不重複加
+    if(had) statOff(h, t);
+    var v = { p:p, a:Math.max(1, Math.floor((h.atk || 0) * p / 100)), s:Math.max(1, Math.floor((h.sp || 0) * p / 100)) };
+    if(t === DN){ v.a = Math.min(v.a, Math.max(0, h.atk - 1)); v.s = Math.min(v.s, Math.max(0, h.sp)); }
+    var s = t === UP ? 1 : -1; h.atk += s * v.a; h.sp += s * v.s;
+    h[t === UP ? '_xmUp' : '_xmDn'] = v; rc(h); return true;
+  }
+  W._xmStatOff = statOff;
+  try{ if(typeof BAD_STATUS !== 'undefined' && BAD_STATUS.indexOf(DN) < 0) BAD_STATUS.push(DN); }catch(_){}
+  try{ [UP, DN].forEach(function(t){ if(_LXPS_STATFX_TYPES.indexOf(t) < 0) _LXPS_STATFX_TYPES.push(t); }); }catch(_){}
+  try{ BUFF_DESCS[UP] = '薑餅人：攻擊與特技提升20%'; STATUS_DESCS[DN] = '臭襪子：攻擊與特技降低20%'; }catch(_){}
+  try{ _cardStateNames[UP] = '薑餅'; _cardStateNames[DN] = '襪子'; }catch(_){}
+  try{ var _bn = buffName; buffName = function(t){ return t === UP ? '🍪 薑餅人' : _bn.apply(this, arguments); }; }catch(_){}
+  try{ var _sn = statusName; statusName = function(t){ return t === DN ? '🧦 臭襪子' : _sn.apply(this, arguments); }; }catch(_){}
+  try{ var _bc = buffClass; buffClass = function(t){ return t === UP ? 'dmgup' : _bc.apply(this, arguments); }; }catch(_){}
+  try{ var _ts = tickStatus; tickStatus = function(h){ var r = _ts.apply(this, arguments); try{ statFix(h); }catch(_){} return r; }; }catch(_){}
+
+  /* ───── 基本動作 ───── */
+  function heal(a, t, n){ if(!t || !(t.curHp > 0) || n <= 0) return; noLv(function(){ try{ doHeal(t, Math.max(1, Math.floor(n)), { actor:a, isHeal:true, noDice:true, noWarhorn:true }); }catch(e){ console.warn('[聖誕 治療]', e); } }); rc(t); }
+  function hit(a, t, n, o){
+    if(!t || !(t.curHp > 0)) return;
+    var op = { actor:a, isSkill:true, elem:'light', element:'light', skillLabel:'驚嚇盒' }; for(var k in (o || {})) op[k] = o[k];
+    noLv(function(){ try{ doDmg(t, Math.max(1, Math.floor(n)), op); }catch(e){ console.warn('[聖誕 傷害]', e); } }); rc(t);
+  }
+  function shield(t, n, dur){                               // 併入唯一一個 bigshield：取較大值，不疊加
+    if(!t || !(t.curHp > 0)) return;
+    n = Math.max(1, Math.floor(n)); if(!Array.isArray(t.buffs)) t.buffs = [];
+    var b = t.buffs.find(function(x){ return x && x.type === 'bigshield'; });
+    if(b){ b._hp = Math.max(b._hp || 0, n); b.dur = Math.max(b.dur || 0, dur); } else t.buffs.push({ type:'bigshield', dur:dur, _hp:n });
+    try{ showShieldVFX(t, 'gain'); }catch(_){}
+    rc(t);
+  }
+  function energy(side, n){ G.energy[side] = Math.min(10, (G.energy[side] || 0) + n); }
+  function cleanse(h, n){ try{ return _ur4CleanseN(h, n) || 0; }catch(_){ return 0; } }
+
+  /* 送出一個禮物；k＝倍率(天賦等級)；o＝爆發時的下修數值 */
+  function good(a, t, g, k){
+    var n = spv(a);
+    giftPop(t, g); fxCard(g.k === 'scarf' ? 'tpl/T26' : g.k === 'cocoa' ? 'tpl/T31' : 'tpl/T28', t, { k:1.1, ms:900 });
+    ban(t, g.e + ' ' + g.n + '！', '#ffe9a0', 1000);
+    if(g.k === 'cocoa'){ var p = C.COCOA + (cst(a, 't1') ? 20 : 0); say('☕ [' + a.name + '] 送給 [' + t.name + '] 一杯熱可可：回復特技 ' + Math.round(p * k) + '%'); heal(a, t, n * p / 100 * k); }
+    else if(g.k === 'scarf'){ var q = C.SCARF + (cst(a, 't1') ? 20 : 0); say('🧣 [' + a.name + '] 替 [' + t.name + '] 圍上暖暖圍巾：護盾 ' + Math.floor(n * q / 100 * k) + '，2 回合'); shield(t, n * q / 100 * k, C.SCARF_T); }
+    else if(g.k === 'ginger'){ if(statOn(t, UP, Math.round(C.GINGER * k), C.GINGER_T)) say('🍪 [' + t.name + '] 吃了薑餅人：攻擊與特技 +' + Math.round(C.GINGER * k) + '%，2 回合'); }
+    else { energy(a.side, C.BELL); say('🔔 [' + a.name + '] 把星星鈴鐺掛在 [' + t.name + '] 身上：我方能量 +' + C.BELL); }
+    rc(t);
+  }
+  function bad(a, t, g, k){
+    giftPop(t, g); fxCard(g.k === 'box' ? 'hit/H_light' : 'tpl/T23', t, { k:1.1, ms:900, light:g.k === 'box' });
+    ban(t, g.e + ' ' + g.n + '！', '#c9b6ff', 1000);
+    var ex = cst(a, 't2') ? 1 : 0;
+    if(g.k === 'coal'){ addStatus(t, 'hellfire', C.COAL_T + ex); say('🪨 [' + a.name + '] 送給 [' + t.name + '] 一塊煤炭' + (hasStatus(t, 'hellfire') ? '：燃燒 ' + (C.COAL_T + ex) + ' 回合' : '，但是沒有效果')); }
+    else if(g.k === 'sock'){ var p = Math.round(C.SOCK * k), ok = statOn(t, DN, p, C.SOCK_T); say('🧦 [' + a.name + '] 送給 [' + t.name + '] 一雙臭襪子' + (ok ? '：攻擊與特技 -' + p + '%，2 回合' : '，但是沒有效果')); }
+    else if(g.k === 'ribbon'){ addStatus(t, 'spddown', C.RIBBON_T + ex); say('🎀 [' + t.name + '] 被纏人彩帶纏住' + (hasStatus(t, 'spddown') ? '：緩速 ' + (C.RIBBON_T + ex) + ' 回合' : '，但是沒有效果')); }
+    else { var d = C.BOX + (cst(a, 't2') ? 30 : 0); say('📦 [' + t.name + '] 打開驚嚇盒！特技 ' + Math.round(d * k) + '% 光屬性傷害'); hit(a, t, spv(a) * d / 100 * k, { mustHit:true, noCounter:true }); }
+    rc(t);
+  }
+  function nextOf(list, last){                              // 依站位輪流：找站位在上一個之後的人，沒有就從頭
+    list = list.slice().sort(function(x, y){ return (x.pos || 0) - (y.pos || 0); });
+    return list.find(function(h){ return (h.pos || 0) > last; }) || list[0] || null;
+  }
+  /* ───── 每回合開始送禮(第 1 回合由 startTurn、之後由 nextRound 在狀態倒數「之後」呼叫) ───── */
+  W._xmRoundStart = function(){
+    try{
+      if(!hasG() || G._resultShown) return;
+      var r = G.round || 1;
+      ['p1','p2'].forEach(function(side){
+        alive(side).forEach(function(a){
+          if(a.name !== N) return;
+          var s = S(a); if(s.r === r) return; s.r = r;      // 同一回合只送一次
+          if(sealed(a)) return;
+          var k = 1 + C.TR_LV * tlv(a) / 100, t = nextOf(seen(side), s.pa), f = nextOf(seen(opp(side)), s.pf);
+          say('🎁 [' + a.name + '] 禮物配送！');
+          if(t){ s.pa = t.pos || 0; var g = X.GOOD[s.g % 4]; s.g++; good(a, t, g, k); }
+          if(f){ s.pf = f.pos || 0; var b = X.BAD[s.bd % 4]; s.bd++; bad(a, f, b, k); }
+          snd('sfx-fantasy', 0.45); rc(a);
+        });
+      });
+    }catch(e){ console.warn('[聖誕快遞員 送禮]', e); }
+  };
+
+  /* ───── 煙囪 ───── */
+  function chimOut(h, why){
+    var p = h._mzPort; if(!p || !p.xm) return;
+    delete h._mzPort;
+    if(!(h.curHp > 0)){ rc(h); return; }
+    say('🏠 [' + h.name + '] ' + (why || '從煙囪裡跳了出來！'));
+    ban(h, '🎁 聖誕驚喜！', '#ffe9a0', 1100); fxCard('tpl/T33', h, { k:1.2, ms:1000 });
+    var t = low(h.side);
+    if(t){
+      var c = cleanse(t, 1);
+      say('🎁 [' + h.name + '] 把「聖誕驚喜」送給 [' + t.name + ']：回復 ' + p.amt + ' HP' + (c ? '、解除 1 個不利狀態' : ''));
+      fxCard('tpl/T31', t, { k:1.3, ms:1100 }); snd('sfx-heal', 0.7); heal(h, t, p.amt);
+    }
+    rc(h);
+  }
+  W._xmChimOut = chimOut;
+  /* 每次有人要行動前：自己輪到了 ⇒ 跳出來；那一邊只剩躲著的人 ⇒ 立刻出來(不能全隊躲起來讓戰鬥卡住) */
+  W._xmTurnStart = function(next){
+    try{
+      if(!hasG()) return;
+      if(next && next._mzPort && next._mzPort.xm) chimOut(next);
+      ['p1','p2'].forEach(function(side){
+        var L = alive(side); if(!L.length || seen(side).length) return;
+        L.forEach(function(h){ if(h._mzPort && h._mzPort.xm) chimOut(h, '夥伴都倒下了，趕快從煙囪裡出來！'); });
+      });
+    }catch(e){ console.warn('[聖誕快遞員 煙囪]', e); }
+  };
+  W._xmBlocked = function(a, n){ try{ return !!(a && a.name === N && n === X.hero.s2.n && hasG() && (G.round || 1) <= S(a).lockR); }catch(_){ return false; } };
+  try{ var _st = document.createElement('style'); _st.textContent = 'html #action-panel .abtn[data-lx-why="cd"]:not([data-lx-why=""])::after{content:"🏠 下回合才能再爬"}'; document.head.appendChild(_st); }catch(_){}
+
+  /* ───── 聖誕物品卡 ───── */
+  function mkCard(a){
+    var s = S(a), d = X.CARDS[s.card % 4]; s.card++; s.cards++;
+    return { type:'invent', inv:'xmas', xm:d.id, n:d.n, d:d.d, fd:d.d, xs:d.xs, tg:d.tg, e:d.e, art:d.art, sell:1, uid:'xm_' + Math.random().toString(36).slice(2), xmSpv:Math.floor(spv(a) * skM(a, 's1')) };
+  }
+  function starTarget(side){
+    var bads = function(h){ return (h.status || []).filter(function(x){ return x && BAD_STATUS.indexOf(x.type) >= 0; }).length; };
+    return seen(side).sort(function(x, y){ return (bads(y) - bads(x)) || (pct(x) - pct(y)); })[0] || null;
+  }
+  W._xmApplyCard = function(card, a, target){
+    var side = a.side, o = opp(side);
+    say('🎄 [' + a.name + '] 使用聖誕物品卡【' + card.n + '】！');
+    ban(a, card.n + '！', '#ffe9a0', 1000);
+    if(card.xm === 'stock'){
+      var inv = _invSideInv(side), got = [], over = 0;
+      for(var i = 0; i < 2; i++){
+        var it = drawItem(), tr = 0; while(it && it.type === 'equip' && tr++ < 20) it = drawItem();
+        var slot = Array.isArray(inv) ? inv.findIndex(function(x){ return !x || x.uid === card.uid; }) : -1;   // 這張襪子自己的格子也能放
+        if(it && it.type !== 'equip' && slot >= 0){ inv[slot] = it; got.push(it.n); } else over++;
+      }
+      if(got.length) say('🧦 聖誕襪裡面是：' + got.join('、'));
+      if(over){ energy(side, over); say('🧦 物品欄放不下，' + over + ' 張改成能量 +' + over); }
+      snd('sfx-powerup', 0.6);
+    } else if(card.xm === 'globe'){
+      fxSide('tpl/T14', o, 1300); snd('sfx-fantasy', 0.8);
+      seen(o).forEach(function(t){ hit(a, t, (card.xmSpv || 20) * C.GLOBE / 100, { isAoe:true, skillLabel:'雪花水晶球' }); if(t.curHp > 0){ addStatus(t, 'spddown', C.GLOBE_T); rc(t); } });
+    } else if(card.xm === 'star'){
+      var t = (target && target.curHp > 0 && !target._mzPort) ? target : (starTarget(side) || a);
+      cleanse(t, 99); energy(side, C.STAR_EN);
+      fxCard('tpl/T27', t, { k:1.2, ms:1000 }); snd('sfx-heal', 0.6);
+      say('🌟 [' + t.name + '] 許了一個願：不利狀態全部解除，我方能量 +' + C.STAR_EN); rc(t);
+    } else if(card.xm === 'feast'){
+      fxSide('tpl/T25', side, 1400); snd('sfx-heal', 0.8);
+      seen(side).forEach(function(t){ heal(a, t, t.hp * C.FEAST / 100); });
+    }
+    try{ if(side === 'p1') renderItems(); }catch(_){}
+    try{ updateUI(); }catch(_){}
+  };
+  function drop(card, side){ try{ _inventRemoveCardFromInv(card, side); if(side === 'p1') renderItems(); }catch(_){} }
+  W._xmUseCard = function(card, a){                         // 玩家點「使用」(使用＝這位英雄這次的行動)
+    if(!card || !a) return;
+    var fin = function(t){ W._xmApplyCard(card, a, t); drop(card, a.side); a.acted = true; endAction(a, 0); };
+    try{ document.getElementById('item-ops').style.display = 'none'; }catch(_){}
+    if(card.xm === 'star' && seen(a.side).length > 1){ setPending('ally', fin); return; }
+    fin(null);
+  };
+  W._xmAiCard = function(a, inv, s1cost, s2cost, canUseItem){   // 電腦／自動戰鬥：有用的時候才用，用掉就是這次行動
+    try{
+      if(!canUseItem) return false;
+      var L = (inv || []).filter(function(c){ return c && c.xm; }); if(!L.length) return false;
+      var T = seen(a.side), F = seen(opp(a.side)), en = G.energy[a.side] || 0, poor = en < Math.min(s1cost, s2cost), pick = null;
+      L.forEach(function(c){
+        if(pick) return;
+        if(c.xm === 'feast' && (T.filter(function(h){ return pct(h) < 0.75; }).length >= 2 || T.some(function(h){ return pct(h) < 0.4; }))) pick = c;
+        else if(c.xm === 'star'){ var t = starTarget(a.side); if((t && (t.status || []).some(function(x){ return x && BAD_STATUS.indexOf(x.type) >= 0; })) || en <= 3) pick = c; }
+        else if(c.xm === 'globe' && F.length && (poor || F.length >= 3)) pick = c;
+        else if(c.xm === 'stock' && poor) pick = c;
+      });
+      if(!pick || _aiItemBlindMiss(a, pick)) return !!pick;
+      a._lastActionName = pick.n;
+      W._xmApplyCard(pick, a, null); drop(pick, a.side);
+      a.acted = true; updateUI(); _pSetTimeout(startTurn, 500);
+      return true;
+    }catch(e){ console.warn('[聖誕快遞員 電腦用卡]', e); return false; }
+  };
+
+  /* ───── 技能／爆發 ───── */
+  W._xmRunFx = function(a, fx, side, opts){
+    if(!hasG() || !a || !fx || !fx.xm) return;
+    opts = opts || {};
+    var now = Date.now(), s = S(a), o = opp(side), n = spv(a), k, p;
+    if(a._xmLast && a._xmLast.k === fx.xm && now - a._xmLast.t < 250) return;   // 同一次施放去重
+    a._xmLast = { k:fx.xm, t:now };
+    if(fx.xm === 's1'){
+      p = C.S1_HEAL + (cst(a, 's1') ? 15 : 0); k = skM(a, 's1');
+      fxSide('tpl/T25', side, 1300); snd('sfx-heal', 0.7);
+      seen(side).forEach(function(t){ heal(a, t, n * p / 100 * k); });
+      if(s.cards >= C.CARD_MAX){ say('🎄 [' + a.name + '] 聖誕工坊的材料用完了(每場最多 ' + C.CARD_MAX + ' 張)，這次只有補血。'); return; }
+      var card = mkCard(a), inv = _invSideInv(side), slot = Array.isArray(inv) ? inv.findIndex(function(x){ return !x; }) : -1;
+      if(slot >= 0){
+        inv[slot] = card; say('🎄 [' + a.name + '] 做好了一張聖誕物品卡【' + card.n + '】(本場 ' + s.cards + '/' + C.CARD_MAX + ')'); ban(a, card.n, '#ffe9a0', 1000);
+        try{ if(side === 'p1') renderItems(); }catch(_){}
+      } else { say('🎄 物品欄滿了，【' + card.n + '】立刻自動使用！'); W._xmApplyCard(card, a, null); }
+    }
+    else if(fx.xm === 's2'){
+      s.lockR = (G.round || 1) + 1;
+      if(seen(side).filter(function(h){ return h !== a; }).length === 0){
+        addBuff(a, 'evasion', 1); say('🏠 [' + a.name + '] 沒有人掩護，只能貼著煙囪躲一下：獲得「迴避」1 回合'); fxCard('tpl/T28', a, { k:1.1, ms:900 }); rc(a); return;
+      }
+      p = C.S2_HEAL + (cst(a, 's2') ? 50 : 0);
+      a._mzPort = { r:1e9, xm:1, b:bid(), amt:Math.max(1, Math.floor(n * p / 100 * skM(a, 's2'))) };
+      say('🏠 [' + a.name + '] 一溜煙鑽進煙囪！誰都打不到他，下一次輪到他時會跳出來送驚喜');
+      ban(a, '🏠 躲進煙囪！', '#ffe9a0', 1100); fxCard('tpl/T33', a, { k:1.15, ms:900 }); snd('sfx-powerup', 0.6); rc(a);
+    }
+    else if(fx.xm === 'bu'){
+      k = opts.mult > 0 ? opts.mult : 1;
+      var ph = C.BU_HEAL + (cst(a, 'b1') ? 15 : 0), ps = C.BU_SHIELD + (cst(a, 'b1') ? 15 : 0), pd = C.BU_BOX + (cst(a, 'b2') ? 20 : 0);
+      say('🎅 [' + a.name + '] 駕著雪橇飛上夜空，禮物像雪花一樣落下來！');
+      fxSide('tpl/T25', side, 1400); fxSide('tpl/T14', o, 1400); snd('sfx-heal', 0.7);
+      seen(side).forEach(function(t, i){ giftPop(t, X.GOOD[i % 4]); heal(a, t, n * ph / 100 * k); shield(t, n * ps / 100 * k, C.BU_SHIELD_T); statOn(t, UP, C.BU_GINGER, C.BU_GINGER_T); rc(t); });
+      energy(side, C.BU_EN);
+      say('🎁 我方全體：回復特技 ' + Math.round(ph * k) + '%、護盾特技 ' + Math.round(ps * k) + '%、攻擊與特技 +' + C.BU_GINGER + '%(2 回合)，能量 +' + C.BU_EN);
+      seen(o).forEach(function(t, i){
+        giftPop(t, X.BAD[i % 4]);
+        hit(a, t, n * pd / 100 * k, { isSkill:false, isBurst:true, isAoe:true, skillLabel:X.hero.bu.n });
+        if(t.curHp > 0){ addStatus(t, 'hellfire', C.BU_BAD_T); addStatus(t, 'spddown', C.BU_BAD_T); statOn(t, DN, C.BU_SOCK, C.BU_BAD_T); rc(t); }
+      });
+      say('📦 敵方全體：特技 ' + Math.round(pd * k) + '% 光屬性傷害，燃燒、緩速、攻擊與特技 -' + C.BU_SOCK + '%(1 回合)');
+    }
+  };
+
+  /* ───── 頭像旁小標：下一個好禮／壞禮、躲在煙囪 ───── */
+  try{
+    var Q = W._CN2X = W._CN2X || {}, _mo = Q.markOrbit;
+    var chip = function(t, c){ return '<span style="display:inline-block;margin:1px 2px;padding:1px 7px;border-radius:10px;background:rgba(10,14,30,0.8);border:1.5px solid ' + c + ';color:' + c + ';font-size:18px;font-weight:900;line-height:1.35;white-space:nowrap;">' + t + '</span>'; };
+    Q.markOrbit = function(h){
+      var base = ''; try{ base = (typeof _mo === 'function' ? _mo.apply(this, arguments) : '') || ''; }catch(_){}
+      try{
+        if(!h || h.name !== N || !(h.curHp > 0)) return base;
+        var s = S(h), out;
+        if(h._mzPort && h._mzPort.xm) out = (ART['fx/xmas/chimney.webp'] ? '<img src="fx/xmas/chimney.webp" alt="" draggable="false" style="display:block;margin:0 auto;height:110px;max-width:100%;object-fit:contain;">' : '') + chip('🏠 躲在煙囪裡', '#ffe9a0');
+        else { var g = X.GOOD[s.g % 4], b = X.BAD[s.bd % 4]; out = chip('好禮 ' + gimg(g, 22) + g.n, '#a8f0b8') + chip('壞禮 ' + gimg(b, 22) + b.n, '#d9b8ff'); }
+        return base + '<div class="xm-chip" style="position:absolute;left:2px;right:2px;bottom:2px;text-align:center;pointer-events:none;z-index:3;">' + out + '</div>';
+      }catch(_){ return base; }
+    };
+  }catch(_){}
+
+  /* ───── 電腦出招估值 ───── */
+  var _est0 = W._cn2EstSkill;
+  if(typeof _est0 === 'function') W._cn2EstSkill = function(a, n){
+    try{
+      var sk = X.bySkill[n];
+      if(sk && a){
+        var T = seen(a.side), hurt = T.filter(function(h){ return pct(h) < 0.75; }).length;
+        if(sk.fx.xm === 's1') return (S(a).cards < C.CARD_MAX ? 90 : 5) + hurt * 60;
+        if(sk.fx.xm === 's2'){ if(W._xmBlocked(a, n)) return -1; return (T.length > 1 && (pct(a) < 0.5 || T.some(function(h){ return pct(h) < 0.45; }))) ? 320 : 30; }
+      }
+    }catch(_){}
+    return _est0.apply(this, arguments);
+  };
+
+  /* ───── 命星表(圖鑑/命星畫面用)、爆發影片與字幕(開放後才登記，避免一直去要不存在的檔案) ───── */
+  function cstReg(){
+    try{
+      if(!W.CONSTELLATION_DB) return false;
+      if(W.CONSTELLATION_DB[N]) return true;
+      var s = {}, H = X.hero;
+      ['t1','t2','s1','s2','b1','b2'].forEach(function(k){ var st = H.cst.s[k], q = { n:st.n, fd:st.fd, sd:st.sd, ty:st.ty }; if(st.k) q.k = st.k; s[k] = q; });
+      W.CONSTELLATION_DB[N] = { r:'SSR', role:'補師', c:H.cst.c, l:H.cst.l, s:s };
+      return true;
+    }catch(_){ return false; }
+  }
+  function lateReg(){
+    cstReg();
+    try{ if(X.released && W._BURST_VOICE_DB && !W._BURST_VOICE_DB[N]) W._BURST_VOICE_DB[N] = { burst:{ file:'voice/burst/xmasboy.mp3', ja:'', zh:'叮叮噹！全世界的聖誕夜，禮物準時送達！' } }; }catch(_){}
+  }
+  lateReg(); setTimeout(lateReg, 0); setTimeout(lateReg, 1500); document.addEventListener('DOMContentLoaded', lateReg);
+  X.S = S; X.statOn = statOn; X.mkCard = mkCard;
+})();
+// ★★★ 12-24 聖誕快遞員 戰鬥區塊 END ★★★
