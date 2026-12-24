@@ -5771,6 +5771,10 @@ canvas.isl-w19{position:absolute;pointer-events:none;}
 .isl-tabs button{flex:1;min-width:88px;background:rgba(255,255,255,.08);color:#fff;border:2px solid rgba(255,255,255,.3);border-radius:12px;padding:7px 6px;font-size:15px;font-weight:700;}
 .isl-tabs button small{display:block;font-size:12px;opacity:.75;font-weight:400;}
 .isl-tabs button.on{background:#8a6d1e;border-color:#ffd166;}
+.isl-fest-h{margin:8px 0 6px;font-size:22px;font-weight:900;color:#ffd166;} .isl-fest-h small{font-size:18px;font-weight:700;margin-left:8px;opacity:.9;}
+#island-root.ipad #isl-deco-make .isl-card{padding-bottom:88px !important;}   /* 平板「製作」鈕會蓋到貝幣那一行 ⇒ 卡片底部多留空間 */
+#island-root.ipad .isl-fest-h{font-size:30px;} #island-root.ipad .isl-fest-h small{font-size:24px;}
+.isl-store-row.fest .ic{width:auto;flex:0 0 auto;} .isl-store-row.fest .nm .st{font-size:18px;} #island-root.ipad .isl-store-row.fest .nm .st{font-size:24px;}
 .isl-codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;}
 .isl-codex-card{position:relative;background:linear-gradient(160deg,rgba(30,50,44,.85),rgba(8,16,12,.9));border:2px solid rgba(150,200,160,.4);border-radius:14px;padding:8px 4px 6px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 12px rgba(0,0,0,.35);}
 .isl-codex-card.lock{ opacity:.55; background:rgba(20,26,22,.7); border-color:rgba(255,255,255,.18); box-shadow:none; }
@@ -23525,6 +23529,7 @@ function islNoImgHtml(e, px, key){
          '<span class="tag">🖼</span></span>';
 }
 window.islImgFail = function(img){
+  try{ var _fk = img.getAttribute('data-k') || '', _sk = _fk.replace(/_front$/, ''), _su; if(_sk !== _fk && /^deco_xmas_/.test(_fk) && (_su = islImgUrl(_sk))){ img.setAttribute('data-k', _sk); img.src = _su; return; } }catch(_ff){}   /* ★ 聖誕裝飾正面圖還沒上傳 ⇒ 先用側面圖 */
   try{ img.outerHTML = islNoImgHtml(img.getAttribute('data-e'), parseInt(img.getAttribute('data-px'), 10) || 32, img.getAttribute('data-k')); }catch(e){ try{ img.style.display = 'none'; }catch(_){} }
 };
 /* ★ v1.174.0(老師:「檢查各種沒有放大的列表圖片是否太小」)——
@@ -40126,17 +40131,26 @@ window.islDecoOpen = function(){
   /* ★ v1.130.0 三欄大卡片(比照建造視窗);圖改用 islIcoHtml 讀 deco_* 實圖,缺圖才退 emoji */
   h += '<div class="isl-bagbox"><h3>🪴 裝飾 <span style="font-size:17px;opacity:.85">😊 舒適 ' + islComfort() + '/' + islComfortRule().max + '</span><span class="grow"></span><button data-act="close">✕</button></h3>';
   /* ★ v1.333.0 裝飾變多(50 種新款),分「🌳 戶外」「🪑 家具」兩頁;在小木屋裡打開時只列家具,做好直接放進目前這個房間 */
+  islFestAsk(function(){ if($('isl-deco-make')) islDecoOpen(); });
+  var _fIds = islFestIds(), _fTab = String(_IS.decoTab || '').replace(/^fest_/, ''), _fi, dList = [];
+  if(/^fest_/.test(_IS.decoTab || '') && _fIds.indexOf(_fTab) < 0) _IS.decoTab = 'out';   /* 活動結束 ⇒ 分頁收掉 */
   var inCab = !!_IS.cabin, tab = inCab ? 'in' : (_IS.decoTab || 'out'), cabRm = inCab ? islCabinRoomDef(_IS.cabin.room) : null;
   if(inCab) h += '<p style="font-size:17px;opacity:.85;margin:0 0 6px">🏡 做好的' + (cabRm.yard ? '戶外裝飾' : '家具') + '會直接放進「' + cabRm.e + ' ' + islEsc(cabRm.n) + '」(' + islCabinRoom(_IS.cabin.room).length + '/' + db.CABIN.cap + ')。</p>';
   else {
     h += '<p style="font-size:17px;opacity:.85;margin:0 0 6px">做好的裝飾會出現在營地,用手指拖著它就能換位置。</p>';
-    h += '<div class="isl-tabs"><button class="' + (tab === 'out' ? 'on' : '') + '" data-act="dtab" data-k="out">🌳 戶外</button><button class="' + (tab === 'in' ? 'on' : '') + '" data-act="dtab" data-k="in">🪑 家具</button></div>';
+    h += '<div class="isl-tabs"><button class="' + (tab === 'out' ? 'on' : '') + '" data-act="dtab" data-k="out">🌳 戶外</button><button class="' + (tab === 'in' ? 'on' : '') + '" data-act="dtab" data-k="in">🪑 家具</button>';
+    for(_fi = 0; _fi < _fIds.length; _fi++) h += '<button class="' + (tab === 'fest_' + _fIds[_fi] ? 'on' : '') + '" data-act="dtab" data-k="fest_' + _fIds[_fi] + '">' + db.FEST_DECO[_fIds[_fi]].e + ' ' + islEsc(db.FEST_DECO[_fIds[_fi]].n) + '</button>';
+    h += '</div>';
+    if(/^fest_/.test(tab)) h += '<p class="isl-fest-h" style="margin:0 0 6px">' + '<small style="margin-left:0">' + (islFestIn(_fTab) ? '' : '(老師預覽) ') + islEsc(db.FEST_DECO[_fTab].hi) + '</small></p>';
   }
-  h += '<div class="isl-cards">';
-  for(i = 0; i < db.DECOS.length; i++){
-    d = db.DECOS[i]; if(d.shop) continue;   /* ★ v1.98.0 商店限定裝飾只能向阿獺買 */
+  for(i = 0; i < db.DECOS.length; i++) if(db.DECOS[i].fest && _fIds.indexOf(db.DECOS[i].fest) >= 0) dList.push(db.DECOS[i]);   /* 節慶裝飾排前面(小木屋裡沒有分頁) */
+  for(i = 0; i < db.DECOS.length; i++) if(!db.DECOS[i].fest) dList.push(db.DECOS[i]);
+  h += '<div class="isl-cards" id="isl-deco-make">';
+  for(i = 0; i < dList.length; i++){
+    d = dList[i]; if(d.shop) continue;   /* ★ v1.98.0 商店限定裝飾只能向阿獺買 */
     if(d.needIsle && !islNeedIsleOk(d.needIsle)) continue;   /* ★ v1.408.0 外島裝飾:登上那座外島後才出現 */
     if(inCab){ if(!islCabinFits(_IS.cabin.room, d)) continue; }   /* ★ v1.344.0 後院只列戶外裝飾(老師裁定) */   /* ★ v1.333.0 屋裡:凡是沒標 out(只能戶外)的都能放 */
+    else if(d.fest || /^fest_/.test(tab)){ if(tab !== 'fest_' + d.fest) continue; }
     else { var isO = !!(d.out || (db.DECO_TAB_OUT && db.DECO_TAB_OUT[d.id])); if(tab === 'in' ? isO : !isO) continue; }   /* 舊裝飾沒有 out 旗標:柵欄/路燈/花圃/風鈴/雕像歸「戶外」頁(仍可搬進屋),其餘歸「家具」頁 */
     var dAp = db.decoAp(d.id);   /* ★ v1.333.0 老師「製作裝飾要花費 AP」 */
     can = islCanAfford(islDecoCost(d)) && !(d.uniq && islDecoOwnedCount(d.id) > 0) && ISL.ap >= dAp;   /* ★ v1.333.0 小木屋全島只能 1 棟 */
@@ -40156,7 +40170,7 @@ window.islDecoOpen = function(){
     var a = t.getAttribute('data-act'), k, def, j;
     if(a === 'close'){ islModalClose(); return; }
     if(a === 'dtab'){ _IS.decoTab = t.getAttribute('data-k'); islDecoOpen(); return; }   /* ★ v1.333.0 */
-    if(a === 'buy'){ k = t.getAttribute('data-k'); def = islDecoDef(k); if(!islCanAfford(islDecoCost(def))){ toast('材料或貝幣不夠'); return; }
+    if(a === 'buy'){ k = t.getAttribute('data-k'); def = islDecoDef(k); if(def.fest && !islFestOn(def.fest)){ toast('活動已經結束了,明年再來做喔'); islDecoOpen(); return; } if(!islCanAfford(islDecoCost(def))){ toast('材料或貝幣不夠'); return; }
       if(def.uniq && islDecoOwnedCount(k) > 0){ toast('全島只能有一棟' + def.n); return; }
       if(ISL.ap < islDB().decoAp(k)){ toast('AP 不夠(要 ⚡' + islDB().decoAp(k) + '),先休息'); return; }   /* ★ v1.333.0 製作裝飾花 AP */
       if(_IS.cabin && islCabinRoom(_IS.cabin.room).length >= islDB().CABIN.cap){ toast('這個房間已經放滿 ' + islDB().CABIN.cap + ' 件了,換一個房間吧'); return; }
@@ -43170,7 +43184,7 @@ function islShopToday(){
     for(i = 0; i < db.PET_GEAR.length; i++){ if(islPetGearReqOk(db.PET_GEAR[i])) gc.push(db.PET_GEAR[i].id); }
     if(gc.length){ gear = gc[Math.floor(rnd() * gc.length)]; if(items.length) items.pop(); }
   }
-  for(i = 0; i < db.DECOS.length; i++){ dd = db.DECOS[i]; if(dd.route || fixed[dd.id]) continue; if(dd.uniq && islDecoOwnedCount(dd.id) > 0) continue; dc.push(dd.id); }
+  for(i = 0; i < db.DECOS.length; i++){ dd = db.DECOS[i]; if(dd.route || dd.fest || fixed[dd.id]) continue; if(dd.uniq && islDecoOwnedCount(dd.id) > 0) continue; dc.push(dd.id); }
   dr = islRng(islHash((ISL.uid || 'guest') + '|' + islShopSlot() + '|shopdeco12'));   /* ★ v1.418.0 今日裝飾改看現實 12 小時時段(不再看島上天數) */
   if(dc.length) deco = dc[Math.floor(dr() * dc.length)];
   return { items: items, gear: gear, deco: deco };
@@ -43204,20 +43218,20 @@ function islShopGiftDeco(def){
   if(islDecoDef(def.give.deco).uniq){ toast('這件是全島唯一的,不能送人'); return; }
   if(!fr.length){ islModal('<h3>🎁 送給好友</h3><p>你還沒有荒島好友。到營地「🧑‍🤝‍🧑 好友」用好友碼加好友,就能送禮了!</p>', [{ t: '回商店', cb: function(){ islShopOpen('buy'); } }]); return; }
   pp = islShopPrice(def);
-  h += '<h3>🎁 把 ' + def.e + ' ' + islEsc(def.n) + ' 送給誰?</h3><p style="font-size:15px;opacity:.85">付 🐚' + (pp.shell || 0) + ',算這個時段的 1 件。對方打開信箱就會收到,放進他的營地造景。</p>';
+  h += '<h3>🎁 把 ' + def.e + ' ' + islEsc(def.n) + ' 送給誰?</h3><p style="font-size:15px;opacity:.85">付 🐚' + (pp.shell || 0) + (def.fest ? ',算今天的 1 件。' : ',算這個時段的 1 件。') + '對方打開信箱就會收到,放進他的營地造景。</p>';
   for(i = 0; i < fr.length; i++){ f = fr[i]; h += '<div style="margin:6px 0"><button class="isl-btn gold" data-fi="' + i + '" style="min-width:60%">' + islEsc(((ISL.friendCache || {})[f.uid] || {}).name || f.name || '好友') + '</button></div>'; }
   islModal(h, [{ t: '取消', cls: 'ghost', cb: function(){ islShopOpen('buy'); } }]);
   var bs = $('isl-modal').querySelectorAll('button[data-fi]'), j;
   for(j = 0; j < bs.length; j++){ bs[j].onclick = function(ev){
     ev.stopPropagation();
-    var fx = fr[parseInt(this.getAttribute('data-fi'), 10)], items = {}, slot, paid;
+    var fx = fr[parseInt(this.getAttribute('data-fi'), 10)], items = {}, unmark, paid;
     if(!fx) return;
-    if(islShopDecoLeft() <= 0){ toast('🦦 這個時段的今日裝飾已經買過了,' + islShopSlotLeftText() + '後換新貨'); islShopOpen('buy'); return; }
+    if(def.fest && !islFestOn(def.fest)){ toast('活動已經結束了,明年再來喔'); islShopOpen('buy'); return; }
+    if(islDecoBuyLeft(def) <= 0){ toast(islDecoSoldOutText(def)); islShopOpen('buy'); return; }
     pp = islShopPrice(def);
     if(!islShopCanPay(pp)){ toast('貝幣不夠'); islShopOpen('buy'); return; }
     if(!ISL || ISL.uid !== islUid()){ toast('帳號已經換人了,請重新開商店'); islModalClose(); return; }   /* 共用平板:期間換帳號就不送 */
-    slot = islShopSlot(); paid = pp.shell || 0;
-    if(ISL.shop.ddSlot !== slot){ ISL.shop.ddSlot = slot; ISL.shop.ddN = 0; } ISL.shop.ddN = (ISL.shop.ddN || 0) + 1;
+    paid = pp.shell || 0; unmark = islDecoBuyMark(def);
     ISL.shell -= paid;
     items['dc~' + def.give.deco + '~1'] = 1;
     var _gT0 = islNow(), _gRef = ISL;
@@ -43227,7 +43241,7 @@ function islShopGiftDeco(def){
     islCommitWait(_gT0, function(_gOk){
     if(!_gOk){
       mgLoading(false);
-      if(ISL === _gRef && !_IS.autoSwitching && ISL.uid === islUid()){ ISL.shell += paid; if(ISL.shop.ddSlot === slot && ISL.shop.ddN > 0) ISL.shop.ddN -= 1; islHud(); islSave('shop'); }
+      if(ISL === _gRef && !_IS.autoSwitching && ISL.uid === islUid()){ ISL.shell += paid; unmark(); islHud(); islSave('shop'); }
       toast('☁ 存檔沒有確認寫進雲端(網路不穩,或這個帳號在別的分頁/裝置也開著),禮物沒有送出、貝幣已退回');
       try{ islShopOpen('buy'); }catch(_gso){}
       return;
@@ -43236,7 +43250,7 @@ function islShopGiftDeco(def){
       .then(function(){ mgLoading(false); playSfx('sfx-powerup', 0.4); toast('🎁 ' + def.n + ' 送出去了!'); islLog('🎁 買了 ' + def.e + def.n + ' 送給 ' + (fx.name || '好友'), null); islShopOpen('buy'); })
       ['catch'](function(e){
         mgLoading(false);
-        if(ISL && ISL.uid === islUid()){ ISL.shell += paid; if(ISL.shop.ddSlot === slot && ISL.shop.ddN > 0) ISL.shop.ddN -= 1; islHud(); islSave('shop', false, true); }
+        if(ISL && ISL.uid === islUid()){ ISL.shell += paid; unmark(); islHud(); islSave('shop', false, true); }
         toast('送出失敗,貝幣已退回(網路或權限問題)'); try{ console.warn('[shop gift]', e && e.message); }catch(_){} islShopOpen('buy');
       });
     });
@@ -43251,6 +43265,72 @@ function islShopDecoLeft(){ var db = islDB(), lim = (db.SHOP.daily && db.SHOP.da
 function islShopWakeLeft(){ var db = islDB(), W = db.SHOP.bossWake || { limit: 1 }, n = (ISL.shop && ISL.shop.bwDay === islRealDay()) ? (ISL.shop.bwN || 0) : 0;   /* ★ 荒島十分鐘第一批⑤ 頭目喚醒鈴改真實日 */ return (W.limit || 1) - n; }
 /* 打倒過任一頭目才上架(沒打過任何頭目時,沉睡中的頭目根本不存在,賣了只會讓學生白花 100 貝幣) */
 function islShopWakeShown(){ var k, bs = ISL.bosses; if(!bs || typeof bs !== 'object') return false; for(k in bs){ if(bs.hasOwnProperty(k) && bs[k] && bs[k].kills > 0) return true; } return false; }
+/* ══ ★ 2026-12-24 節慶系列(聖誕節)══
+   活動期間判斷:讀主遊戲 GM「節慶活動」同一份雲端設定 gameConfig/festival(on:auto|on|off、start、end),
+   本機快取也共用同一把鑰匙 lxps_fest_cfg(同網域);讀不到就用程式預設 12/25~1/10。日期一律台灣日曆日(0:00 換日,有校正過就用伺服器時間)。
+   GM 不分日期都看得到(標「老師預覽」)。 */
+var MG_FEST_KEY = 'lxps_fest_cfg', _mgFest = null, _mgFestAt = 0;
+function islFestCloud(){
+  if(_mgFest) return _mgFest;
+  try{ var o = JSON.parse(Storage.prototype.getItem.call(localStorage, MG_FEST_KEY) || 'null'); if(o && typeof o === 'object') _mgFest = o; }catch(e){}
+  return _mgFest || {};
+}
+function islFestFetch(force, cb){
+  try{
+    if(!MG.user || !MG.fb || !MG.fb.db) return;   /* 訪客讀不到,用快取或預設日期 */
+    if(!force && Date.now() - _mgFestAt < 300000) return;
+    _mgFestAt = Date.now();
+    MG.fb.db.collection('gameConfig').doc('festival').get().then(function(snap){
+      _mgFest = (snap && snap.exists && snap.data()) || {};
+      try{ Storage.prototype.setItem.call(localStorage, MG_FEST_KEY, JSON.stringify(_mgFest)); }catch(_ls){}
+      if(cb) cb();
+    })['catch'](function(){ _mgFestAt = 0; });
+  }catch(e){}
+}
+/* 開商店／製作台時才問(5 分鐘內不重問,省讀取);問回來若活動開關變了或日期校正了,用 again 重畫 */
+function islFestAsk(again){
+  var b4 = islFestIds().join() + islFestDay(), chk = function(){ if(islFestIds().join() + islFestDay() !== b4) again(); };
+  islFestFetch(false, chk);
+  try{ if(_islRealOff === null) islRealSync(false).then(chk, function(){}); }catch(_rs){}
+}
+function islFestDay(){ return Math.floor((Date.now() + (_islRealOff || 0) + 8 * 3600000) / 86400000); }   /* 台灣日曆日序號 */
+function islFestIn(id){   /* 活動真的開放中(不含老師預覽) */
+  var F = (islDB().FEST_DECO || {})[id], c, ok = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, s, e, t, md;
+  if(!F) return false;
+  c = islFestCloud()[id] || {};
+  if(c.on === 'off') return false;
+  if(c.on === 'on') return true;
+  s = ok.test(c.start) ? c.start : F.start; e = ok.test(c.end) ? c.end : F.end;
+  t = new Date(islFestDay() * 86400000); md = t.toISOString().slice(5, 10);
+  return e < s ? (md >= s || md <= e) : (md >= s && md <= e);
+}
+function islFestOn(id){ return islFestIn(id) || (!!(islDB().FEST_DECO || {})[id] && islIsGm()); }
+function islFestIds(){ var o = [], k, F = islDB().FEST_DECO || {}; for(k in F){ if(F.hasOwnProperty(k) && islFestOn(k)) o.push(k); } return o; }
+/* 今天上架哪幾件:每人自己的順序,同一輪 9 件都輪過才重來;只看台灣日期與帳號,不動原本商品的抽選 */
+function islFestToday(id){
+  var db = islDB(), F = db.FEST_DECO[id], n = F.shopN || 3, a = [], i, j, k, per, day = islFestDay(), rnd;
+  for(i = 0; i < db.DECOS.length; i++) if(db.DECOS[i].fest === id) a.push(db.DECOS[i].id);
+  per = Math.max(1, Math.floor(a.length / n));
+  rnd = islRng(islHash((ISL.uid || 'guest') + '|' + id + '|' + Math.floor(day / per) + '|festshop'));
+  for(i = a.length - 1; i > 0; i--){ j = Math.floor(rnd() * (i + 1)); k = a[i]; a[i] = a[j]; a[j] = k; }
+  return a.slice((day % per) * n, (day % per) * n + n);
+}
+function islShopFestEntries(){
+  var db = islDB(), out = [], ids = islFestIds(), i, j, L, d;
+  for(i = 0; i < ids.length; i++){ L = islFestToday(ids[i]); for(j = 0; j < L.length; j++){ d = islDecoDef(L[j]); out.push({ id: 'fd_' + d.id, n: d.n, e: d.e, fest: ids[i], price: { shell: db.decoPrice(d.id) }, give: { kind: 'deco', deco: d.id }, d: '😊+' + (d.comfort || 0) + (d.out ? '・只能擺戶外' : '') + ':' + (d.d || '') }); } }
+  return out;
+}
+/* 節慶裝飾每件每天限購;存 ISL.shop.fdDay(台灣日序號)/fdB{裝飾id:件數}。其他「今日裝飾」照舊走 ddSlot/ddN */
+function islFestLeft(def){ var F = islDB().FEST_DECO[def.fest] || {}, b = (ISL.shop.fdDay === islFestDay() && ISL.shop.fdB) || {}; return (F.buyLimit || 1) - (b[def.give.deco] || 0); }
+function islDecoBuyLeft(def){ return def.fest ? islFestLeft(def) : islShopDecoLeft(); }
+/* 記一筆購買,回傳「退回這一筆」的函式(送禮失敗用) */
+function islDecoBuyMark(def){
+  var sh = ISL.shop, id = def.give.deco, k;
+  if(def.fest){ k = islFestDay(); if(sh.fdDay !== k || !sh.fdB){ sh.fdDay = k; sh.fdB = {}; } sh.fdB[id] = (sh.fdB[id] || 0) + 1; return function(){ if(sh.fdDay === k && sh.fdB && sh.fdB[id] > 0) sh.fdB[id] -= 1; }; }
+  k = islShopSlot(); if(sh.ddSlot !== k){ sh.ddSlot = k; sh.ddN = 0; } sh.ddN = (sh.ddN || 0) + 1;
+  return function(){ if(sh.ddSlot === k && sh.ddN > 0) sh.ddN -= 1; };
+}
+function islDecoSoldOutText(def){ return def.fest ? '🦦 這件節慶裝飾今天已經買過了,明天再來吧' : '🦦 這個時段的今日裝飾已經買過了,' + islShopSlotLeftText() + '後換新貨'; }
 /* 今日限定商品(夥伴裝備/今日裝飾)做成跟 SHOP.buy 同格式的虛擬商品,買賣流程共用 */
 function islShopDailyEntries(){
   var db = islDB(), T = islShopToday(), out = [], g, d;
@@ -43430,18 +43510,24 @@ window.islShopOpen = function(tab){
   if(tab === 'quest' && !ISL.flags.questTold){ ISL.flags.questTold = true; islSave('quest'); islModalClose(); islDialog(db.QUEST.intro, { who: 'npc', img: S.npc.img, e: S.npc.e }, function(){ islShopOpen('quest'); }); return; }   /* ★ v1.107.0 第一次看委託板:阿獺介紹 */
   if(tab === 'quest'){ h += islQuestPaint(); }
   else if(tab === 'buy'){
-    var buyList = islShopDailyEntries().concat(S.buy), today = islShopToday();   /* ★ v1.333.0 今日限定排最上面 */
+    h += '<i id="isl-shop-buy" style="display:none"></i>';
+    islFestAsk(function(){ if(_IS.shopTab === 'buy' && $('isl-shop-buy')) islShopOpen('buy'); });
+    var _festL = islShopFestEntries(), buyList = _festL.concat(islShopDailyEntries()).concat(S.buy), today = islShopToday(), festHd = '';   /* ★ v1.333.0 今日限定排最上面 */
     h += '<p style="font-size:15px;opacity:.8;margin:0 0 4px">🗓 阿獺每天換一批材料和料理,偶爾會進夥伴裝備。🪴 今日裝飾每天 00:00、12:00 換新(每人看到的不一樣,還有 ' + islShopSlotLeftText() + ' 換貨),可以按 🎁 送給好友。</p>';   /* ★ v1.418.0 */
     for(i = 0; i < buyList.length; i++){
       it = buyList[i];
+      if(festHd !== (it.fest || '')){   /* 節慶系列自成一區,排最上面 */
+        festHd = it.fest || '';
+        h += festHd ? '<h4 class="isl-fest-h">' + db.FEST_DECO[festHd].e + ' ' + islEsc(db.FEST_DECO[festHd].n) + (islFestIn(festHd) ? '' : ' <small>(老師預覽)</small>') + '<small>' + islEsc(db.FEST_DECO[festHd].shop) + '</small></h4>' : '<h4 class="isl-fest-h nm">🛒 平常的商品</h4>';
+      }
       if(it.give.item && today.items.indexOf(it.id) < 0) continue;   /* ★ v1.333.0 今天沒上架的材料/料理 */
       if(it.needZone && !ISL.zones[it.needZone].unlocked) continue;
       if(it.give.kind === 'bagup' && ISL.shop.bagUp >= S.bagUp.max) continue;
       if(it.give.kind === 'legendTree' && !islLegendTreeShopOk()) continue;   /* ★ v1.331.0 🌱 台灣檫樹苗:打倒山谷頭目後才上架,只賣一次 */
-      if(it.give.kind === 'deco' && !it.daily){ var owned = false; for(k = 0; k < ISL.camp.deco.length; k++){ if(ISL.camp.deco[k].id === it.give.deco) owned = true; } if(owned) continue; }
+      if(it.give.kind === 'deco' && !it.daily && !it.fest){ var owned = false; for(k = 0; k < ISL.camp.deco.length; k++){ if(ISL.camp.deco[k].id === it.give.deco) owned = true; } if(owned) continue; }
       var stepper = (it.give.kind !== 'bagup' && it.give.kind !== 'deco' && it.give.kind !== 'legendTree' && it.give.kind !== 'petgear' && it.give.kind !== 'bosswake' && it.give.kind !== 'tmap' && it.give.kind !== 'mfruit' && it.give.kind !== 'lure' && it.give.kind !== 'ptea'), qn = stepper ? islBuyQty(it.id) : 1;   /* ★ v1.186.0 老師⑨:「物品包擴格」有階梯漲價上限、「裝飾品」買一次就從清單移除,這兩種天生只能買 1,不套步進器 */
       p = islShopPrice(it); var pTot = stepper ? islShopPriceQ(it, qn) : p; can = islShopCanPay(pTot);
-      var ddOut = (it.daily && it.give.kind === 'deco' && islShopDecoLeft() <= 0);   /* ★ v1.342.0 今日裝飾已買滿 */
+      var ddOut = ((it.daily || it.fest) && it.give.kind === 'deco' && islDecoBuyLeft(it) <= 0);   /* ★ v1.342.0 今日裝飾已買滿 */
       if(it.give.kind === 'bosswake' && islShopWakeLeft() <= 0) ddOut = true;
       if(it.give.kind === 'tmap'){ try{ if(islTrState().mapDay === ISL.day) ddOut = true; }catch(_tm){} }   /* ★ v1.399.0 藏寶圖一天 1 張 */   /* ★ v1.375.0 頭目喚醒鈴今天已買滿(沿用 ddOut 的「已售完」呈現) */
       if(it.give.kind === 'mfruit' && ISL.shop.mfDay === islRealDay()) ddOut = true;   /* ★ 荒島十分鐘第一批⑤ */   /* ★ v1.469.0 神秘果實今天買過了 */
@@ -43452,12 +43538,12 @@ window.islShopOpen = function(tab){
          戰鬥效果沿用既有戰鬥「🎒 道具」欄同一張 D.BT_ITEMS 表 + islBtItemFxText() 自動產生文字,
          沒登記在該表(如蘆葦、科技點材料)就不顯示這一行,顯示跟戰鬥中實際效果永遠同一份資料來源。 */
       var holdTxt = it.give.item ? ('🎒 持有 ' + islHave(it.give.item)) : '', btSpec = it.give.item ? islBtItemSpec(it.give.item) : null, fxTxt = btSpec ? islBtItemFxText(btSpec) : '';
-      h += '<div class="isl-store-row"><span class="ic">' + it.e + '</span><span class="nm">' + islEsc(it.n) + (it.daily ? ' <span class="isl-sale">🗓 今日限定' + (it.give.kind === 'deco' ? (ddOut ? '・今天已售完' : '・限購 1 件') : (it.give.kind === 'bosswake' ? (ddOut ? '・今天已售完' : '・限購 ' + ((db.SHOP.bossWake && db.SHOP.bossWake.limit) || 1) + ' 個') : (it.give.kind === 'tmap' ? (ddOut ? '・今天已買過' : '・限購 1 張') : (it.give.kind === 'mfruit' ? (ddOut ? '・今天已買過' : '・✨ 稀有・限購 1 顆') : (it.give.kind === 'lure' ? (ddOut ? '・今天已買過' : '・8 種合計限購 1 個') : (it.give.kind === 'ptea' ? (ddOut ? '・今天已買過' : '・限購 1 杯') : '')))))) + '</span>' : '') + (sp === it.id ? ' <span class="isl-sale">今日特價 −30%</span>' : '') + (it.give.kind === 'bagup' ? ' <span style="opacity:.8;font-size:13px">(' + ISL.shop.bagUp + '/' + S.bagUp.max + ')</span>' : '') + '<br><span class="st">' + islEsc(it.d) + '<br><span style="color:' + (can ? '#7bed9f' : '#ff7b7b') + '">' + islShopPriceText(p) + (stepper ? '　/份' : '') + '</span>'
+      h += '<div class="isl-store-row' + (it.fest ? ' fest' : '') + '"><span class="ic">' + (it.fest ? islIcoHtml(islDecoDef(it.give.deco).img, it.e, 56) : it.e) + '</span><span class="nm">' + islEsc(it.n) + (it.fest ? ' <span class="isl-sale">' + (ddOut ? '今天已買過' : '限購 1 件') + '</span>' : '') + (it.daily ? ' <span class="isl-sale">🗓 今日限定' + (it.give.kind === 'deco' ? (ddOut ? '・今天已售完' : '・限購 1 件') : (it.give.kind === 'bosswake' ? (ddOut ? '・今天已售完' : '・限購 ' + ((db.SHOP.bossWake && db.SHOP.bossWake.limit) || 1) + ' 個') : (it.give.kind === 'tmap' ? (ddOut ? '・今天已買過' : '・限購 1 張') : (it.give.kind === 'mfruit' ? (ddOut ? '・今天已買過' : '・✨ 稀有・限購 1 顆') : (it.give.kind === 'lure' ? (ddOut ? '・今天已買過' : '・8 種合計限購 1 個') : (it.give.kind === 'ptea' ? (ddOut ? '・今天已買過' : '・限購 1 杯') : '')))))) + '</span>' : '') + (sp === it.id ? ' <span class="isl-sale">今日特價 −30%</span>' : '') + (it.give.kind === 'bagup' ? ' <span style="opacity:.8;font-size:13px">(' + ISL.shop.bagUp + '/' + S.bagUp.max + ')</span>' : '') + '<br><span class="st">' + islEsc(it.d) + '<br><span style="color:' + (can ? '#7bed9f' : '#ff7b7b') + '">' + islShopPriceText(p) + (stepper ? '　/份' : '') + '</span>'
         + (holdTxt ? '<br><span style="opacity:.8">' + holdTxt + '</span>' : '')
         + (fxTxt ? '<br><span style="color:#000">⚔ 戰鬥效果:' + islEsc(fxTxt) + '</span>' : '')   /* ★ v1.337.0 老師「雜貨鋪買東西的材料戰鬥效果字體顏色改成黑色」— 原 #ffd166 淡黃字壓在米白商店卡底色上看不清 */
         + '</span></span>'
         + (stepper ? '<span class="qty"><button data-act="bq" data-k="' + it.id + '" data-d="-1">－</button><b id="isl-bq-' + it.id + '">' + qn + '</b><button data-act="bq" data-k="' + it.id + '" data-d="1">＋</button></span>' : '')
-        + ((it.daily && it.give.kind === 'deco' && MG.user && !islDecoDef(it.give.deco).uniq) ? '<button class="isl-btn buyx" data-act="dgift" data-k="' + it.id + '"' + (can ? '' : ' disabled') + ' style="margin-right:6px">🎁 送</button>' : '')   /* ★ v1.418.0 今日裝飾可以送給好友 */
+        + (((it.daily || it.fest) && it.give.kind === 'deco' && MG.user && !islDecoDef(it.give.deco).uniq) ? '<button class="isl-btn buyx" data-act="dgift" data-k="' + it.id + '"' + (can ? '' : ' disabled') + ' style="margin-right:6px">🎁 送</button>' : '')   /* ★ v1.418.0 今日裝飾可以送給好友 */
         + '<button class="isl-btn buyx ' + (can ? 'gold' : '') + '" id="isl-bbtn-' + it.id + '" data-act="buy" data-k="' + it.id + '" data-q="' + qn + '"' + (can ? '' : ' disabled') + '>' + (ddOut ? '已售完' : '買') + (stepper ? ' <span id="isl-bv-' + it.id + '">' + islShopPriceText(pTot) + '</span>' : '') + '</button></div>';
     }
   } else {
@@ -43531,7 +43617,7 @@ window.islShopOpen = function(tab){
     if(a === 'close'){ islModalClose(); return; }
     if(a === 'tab'){ islShopOpen(kk); return; }
     if(a === 'quest'){ islQuestDeliver(kk); return; }
-    if(a === 'dgift'){ var _gl = islShopDailyEntries(), _gd = null, _gi; for(_gi = 0; _gi < _gl.length; _gi++){ if(_gl[_gi].id === kk) _gd = _gl[_gi]; } if(_gd) islShopGiftDeco(_gd); return; }   /* ★ v1.418.0 🎁 今日裝飾送好友 */
+    if(a === 'dgift'){ var _gl = islShopFestEntries().concat(islShopDailyEntries()), _gd = null, _gi; for(_gi = 0; _gi < _gl.length; _gi++){ if(_gl[_gi].id === kk) _gd = _gl[_gi]; } if(_gd) islShopGiftDeco(_gd); return; }   /* ★ v1.418.0 🎁 今日裝飾送好友 */
     /* ★ v1.333.0 賣裝飾/夥伴裝備:先確認(一次只賣一件,避免手滑) */
     if(a === 'selldeco'){
       var sdIx = parseInt(t.getAttribute('data-i'), 10), sdArr = kk === 'camp' ? ISL.camp.deco : islCabinRoom(kk), sdO = sdArr[sdIx], sdDef, sdVal;
@@ -43620,16 +43706,16 @@ window.islShopOpen = function(tab){
     }
     if(a === 'sell'){ nn = t.getAttribute('data-n') === 'all' ? islHave(kk) : 1; r = islSellTake(kk, nn); if(r.n <= 0){ toast('沒有可以賣的'); return; } ISL.shell += r.val; ISL.shop.sold += r.n; playSfx('sfx-coin', 0.4); try{ if(Math.random() < 0.4) islMono('trade'); }catch(_tr){} toast('💰 賣出 ' + islItemDef(kk).e + islItemDef(kk).n + ' ×' + r.n + ' → 🐚+' + r.val); islHud(); islShopOpen('sell'); islSave('shop'); return; }
     if(a === 'buy'){
-      var _bl = islShopDailyEntries().concat(S.buy);   /* ★ v1.333.0 今日限定(夥伴裝備/今日裝飾)是虛擬商品,一起找 */
+      var _bl = islShopFestEntries().concat(islShopDailyEntries()).concat(S.buy);   /* ★ v1.333.0 今日限定(夥伴裝備/今日裝飾)是虛擬商品,一起找 */
       for(j = 0; j < _bl.length; j++){ if(_bl[j].id === kk) def = _bl[j]; }
-      if(!def) return;
+      if(!def){ if(/^fd_/.test(kk)){ toast('節慶商品換新了,重新看看吧'); islShopOpen('buy'); } return; }
       var qN = (def.give.kind === 'bagup' || def.give.kind === 'deco' || def.give.kind === 'legendTree' || def.give.kind === 'petgear' || def.give.kind === 'bosswake' || def.give.kind === 'tmap' || def.give.kind === 'mfruit' || def.give.kind === 'lure' || def.give.kind === 'ptea') ? 1 : Math.max(1, parseInt(t.getAttribute('data-q'), 10) || 1);   /* ★ v1.186.0 老師⑨:物品包擴格/裝飾品這兩種天生只能買 1,強制忽略 data-q,不受畫面殘留舊數字影響 */
       pp = islShopPriceQ(def, qN);
       if(!islShopCanPay(pp)){ toast('貝幣或材料不夠'); return; }
       if(def.give.kind === 'bagup' && ISL.shop.bagUp >= S.bagUp.max){ toast('已經縫到極限了'); return; }
       if(def.give.kind === 'deco' && islDecoDef(def.give.deco).uniq && islDecoOwnedCount(def.give.deco) > 0){ toast('全島只能有一棟' + islDecoDef(def.give.deco).n); return; }   /* ★ v1.333.0 */
-      if(def.daily && def.give.kind === 'deco' && islShopDecoLeft() <= 0){ toast('🦦 這個時段的今日裝飾已經買過了,' + islShopSlotLeftText() + '後換新貨'); islShopOpen('buy'); return; }   /* ★ v1.342.0 每日家具限購 1 件(畫面舊按鈕殘留也擋得住);★ v1.418.0 改按 12 小時時段 */
-      if(def.daily && def.give.kind === 'deco'){ var _dSlot = islShopSlot(); if(ISL.shop.ddSlot !== _dSlot){ ISL.shop.ddSlot = _dSlot; ISL.shop.ddN = 0; } ISL.shop.ddN = (ISL.shop.ddN || 0) + 1; }   /* ★ v1.418.0 */
+      if((def.daily || def.fest) && def.give.kind === 'deco' && islDecoBuyLeft(def) <= 0){ toast(islDecoSoldOutText(def)); islShopOpen('buy'); return; }   /* ★ v1.342.0 每日家具限購 1 件(畫面舊按鈕殘留也擋得住);★ v1.418.0 改按 12 小時時段 */
+      if((def.daily || def.fest) && def.give.kind === 'deco') islDecoBuyMark(def);   /* ★ v1.418.0 */
       if(def.give.kind === 'tmap'){   /* ★ v1.399.0 🗺 藏寶圖:一天 1 張,買了當場生效(大地圖標出今天有寶藏的區);畫面舊按鈕殘留也擋得住 */
         var _trB = islTrState();
         if(!_trB || _trB.mapDay === ISL.day){ toast('🦦 今天的藏寶圖已經給你了,明天再來吧'); islShopOpen('buy'); return; }
