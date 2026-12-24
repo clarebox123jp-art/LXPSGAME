@@ -97873,6 +97873,9 @@ window._lxpsChibiHtml = function(name, em, front){
   /* ★ v5.627.0(老師 12-09 戰鬥卡頓)— 視窗寬高只在改變大小/轉向時重讀:每 0.2 秒讀 innerWidth 會逼瀏覽器整頁重排 */
   var fsVW = W.innerWidth | 0, fsVH = W.innerHeight | 0;
   try{ var _fsVwUpd = function(){ fsVW = W.innerWidth | 0; fsVH = W.innerHeight | 0; }; W.addEventListener('resize', _fsVwUpd); W.addEventListener('orientationchange', function(){ setTimeout(_fsVwUpd, 300); }); }catch(_){}
+  /* ★ v5.879.0 對白框本來就寫在標籤上的字級要留著:以前縮字後直接刪掉 ⇒ 平板轉向/網址列伸縮重量時退成 16px×0.9,整段劇情變成 14px 小字 */
+  function fsKeep(el){ if(!el._scFs0) el._scFs0 = [el.style.getPropertyValue('font-size'), el.style.getPropertyPriority('font-size'), el.style.getPropertyValue('height'), el.style.getPropertyPriority('height')]; }
+  function fsRestore(el){ var o = el._scFs0; if(!o) return; if(o[0]) el.style.setProperty('font-size', o[0], o[1]); else el.style.removeProperty('font-size'); if(o[2]) el.style.setProperty('height', o[2], o[3]); else el.style.removeProperty('height'); }
   function fsMeasure(){
     var k = fsVW + 'x' + fsVH + '|' + (document.body ? document.body.className : '');
     if(k !== fsKey){ fsKey = k; fsVal = {}; }
@@ -97880,7 +97883,7 @@ window._lxpsChibiHtml = function(name, em, front){
     for(var id in FS_IDS){ if(fsVal[id] == null){ var el = document.getElementById(id); if(el) need.push([id, el]); } }
     if(need.length){
       fsSt.disabled = true;   /* 暫停本規則,量原本字級(同步完成,畫面不會閃) */
-      need.forEach(function(x){ var v = parseFloat(getComputedStyle(x[1]).fontSize); if(v > 0) fsVal[x[0]] = v * FS_K; });
+      need.forEach(function(x){ fsRestore(x[1]); x[1]._scFitKey = x[1]._scFitQ = null; var v = parseFloat(getComputedStyle(x[1]).fontSize); if(v > 0) fsVal[x[0]] = v * FS_K; });
       fsSt.disabled = false;
       fsCss();
     }
@@ -97919,8 +97922,9 @@ window._lxpsChibiHtml = function(name, em, front){
     var f = base, lim = base * 0.7;
     for(;;){ pr.style.fontSize = f + 'px'; if(pr.offsetHeight <= f * 1.55 * 3 + 2 || f <= lim) break; f = Math.max(lim, f * 0.95); }
     pr.parentNode.removeChild(pr);
+    fsKeep(el);
     if(f < base - 0.05){ el.style.setProperty('font-size', f.toFixed(1) + 'px', 'important'); el.style.setProperty('height', (base * 1.55 * 3).toFixed(1) + 'px', 'important'); }
-    else { el.style.removeProperty('font-size'); el.style.removeProperty('height'); }
+    else fsRestore(el);
     if(el.scrollHeight > el.clientHeight + 2) el.scrollTop = el.scrollHeight;
     el._scFitQ = qk;   /* ★ v5.627.0 量好了,記下(寬度 0 = 沒顯示時不記,下次顯示會再量) */
   }

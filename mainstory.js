@@ -5170,24 +5170,24 @@
     host.appendChild(card);
     var cellHtml = function(n, slotTag){
       var src = n ? _msHeroImgSrc(n) : "";
-      return "<div data-slot=\"" + slotTag + "\" style=\"width:clamp(70px,9vw,110px);display:inline-block;margin:4px;vertical-align:top;cursor:pointer;\">"
+      return "<div data-slot=\"" + slotTag + "\" style=\"width:clamp(76px,9.8vw,114px);display:inline-block;margin:4px;vertical-align:top;cursor:pointer;\">"
         + "<div style=\"width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:rgba(255,255,255,0.08);border:2.5px " + (n ? "solid rgba(160,200,255,0.6)" : "dashed rgba(255,255,255,0.3)") + ";display:flex;align-items:center;justify-content:center;font-size:30px;\">"
         + (n ? (src ? "<img src=\"" + src + "\" style=\"width:100%;height:100%;object-fit:cover;\">" : "🦸") : "＋") + "</div>"
-        + "<div style=\"font-size:clamp(13px,1.4vw,17px);font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">" + (n ? String(_msDispHeroName(n)).replace(/[<>&"]/g, "") : "") + "</div></div>";
+        + "<div style=\"font-size:clamp(16px,1.75vw,20px);font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">" + (n ? String(_msDispHeroName(n)).replace(/[<>&"]/g, "") : "") + "</div></div>";
     };
     var render = function(){
       var h = "<div style=\"font-size:clamp(24px,3vw,34px);font-weight:900;color:#ffe08a;letter-spacing:2px;\">🛡 " + (team.pickTitle || _msT("最終決戰・自由派隊伍", "最後一戰・自己選隊伍")) + "</div>"
-        + "<div style=\"font-size:clamp(14px,1.6vw,19px);color:#cfe4ff;margin:4px 0 8px;\">" + _msT("點下面的英雄加入隊伍；點隊伍裡的英雄可以拿掉。前鋒全倒時，後衛會自動接力上場。", "點英雄加進隊伍，再點一次可以拿掉！前鋒倒了，後衛會接力！") + "</div>"
+        + "<div style=\"font-size:clamp(17px,1.9vw,22px);color:#cfe4ff;margin:4px 0 8px;\">" + _msT("點下面的英雄加入隊伍；點隊伍裡的英雄可以拿掉。前鋒全倒時，後衛會自動接力上場。", "點英雄加進隊伍，再點一次可以拿掉！前鋒倒了，後衛會接力！") + "</div>"
         + "<div style=\"display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px;\">";
       presets.forEach(function(pt, i){
         if(!pt || !pt.heroes || !pt.heroes.length) return;
-        h += "<button data-pt=\"" + i + "\" class=\"ms-tp-btn back\" style=\"font-size:clamp(13px,1.4vw,16px);padding:6px 12px;\">📋 " + _msT("冒險陣容", "冒險陣容") + " " + (i + 1) + " → " + _msT("前鋒", "前鋒") + "</button>";
+        h += "<button data-pt=\"" + i + "\" class=\"ms-tp-btn back\" style=\"font-size:clamp(16px,1.7vw,20px);padding:6px 12px;\">📋 " + _msT("冒險陣容", "冒險陣容") + " " + (i + 1) + " → " + _msT("前鋒", "前鋒") + "</button>";
       });
-      if(rsv && rsv.heroes && rsv.heroes.length) h += "<button data-rsv=\"1\" class=\"ms-tp-btn back\" style=\"font-size:clamp(13px,1.4vw,16px);padding:6px 12px;\">🛡 " + _msT("我的後備隊伍 → 後衛", "我的後備隊伍 → 後衛") + "</button>";
+      if(rsv && rsv.heroes && rsv.heroes.length) h += "<button data-rsv=\"1\" class=\"ms-tp-btn back\" style=\"font-size:clamp(16px,1.7vw,20px);padding:6px 12px;\">🛡 " + _msT("我的後備隊伍 → 後衛", "我的後備隊伍 → 後衛") + "</button>";
       h += "</div><div style=\"display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;\">"
-        + "<div><div style=\"font-weight:900;color:#ffd98a;font-size:clamp(16px,1.8vw,21px);\">⚔️ " + _msT("前鋒", "前鋒") + " " + front.length + "/4</div>";
+        + "<div><div style=\"font-weight:900;color:#ffd98a;font-size:clamp(18px,2.1vw,25px);\">⚔️ " + _msT("前鋒", "前鋒") + " " + front.length + "/4</div>";
       for(var i = 0; i < 4; i++) h += cellHtml(front[i], "f" + i);
-      h += "</div><div><div style=\"font-weight:900;color:#9fd6ff;font-size:clamp(16px,1.8vw,21px);\">🛡 " + _msT("後衛", "後衛") + " " + rear.length + "/4</div>";
+      h += "</div><div><div style=\"font-weight:900;color:#9fd6ff;font-size:clamp(18px,2.1vw,25px);\">🛡 " + _msT("後衛", "後衛") + " " + rear.length + "/4</div>";
       for(var j = 0; j < 4; j++) h += cellHtml(rear[j], "r" + j);
       h += "</div></div><div id=\"ms-fp-pool\" style=\"flex:1 1 auto;min-height:90px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px;padding:6px;border-radius:14px;background:rgba(0,0,0,0.25);\">";
       own.forEach(function(n){ if(front.indexOf(n) >= 0 || rear.indexOf(n) >= 0) return; h += cellHtml(n, "p:" + n); });

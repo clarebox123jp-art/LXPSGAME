@@ -5772,8 +5772,8 @@ canvas.isl-w19{position:absolute;pointer-events:none;}
 .isl-tabs button small{display:block;font-size:12px;opacity:.75;font-weight:400;}
 .isl-tabs button.on{background:#8a6d1e;border-color:#ffd166;}
 .isl-fest-h{margin:8px 0 6px;font-size:22px;font-weight:900;color:#ffd166;} .isl-fest-h small{font-size:18px;font-weight:700;margin-left:8px;opacity:.9;}
-#island-root.ipad #isl-deco-make .isl-card{padding-bottom:88px !important;}   /* 平板「製作」鈕會蓋到貝幣那一行 ⇒ 卡片底部多留空間 */
-#island-root.ipad .isl-fest-h{font-size:30px;} #island-root.ipad .isl-fest-h small{font-size:24px;}
+#isl-deco-make .isl-card{padding-bottom:58px !important;} #island-root.ipad #isl-deco-make .isl-card{padding-bottom:88px !important;} #isl-modal .isl-fest-h{padding-right:64px;} #isl-modal .isl-tabs button.fest{white-space:nowrap;flex:1.35;} #island-root.ipad #isl-modal .isl-tabs button.fest{font-size:28px;} #island-root.ipad .isl-store-row.fest{font-size:32px;padding:6px 14px !important;} #island-root.ipad .isl-store-row.fest .nm,#island-root.ipad .isl-store-row.fest .nm *{line-height:1.32 !important;}   /* 平板「製作」鈕會蓋到貝幣那一行 ⇒ 卡片底部多留空間 */
+#island-root.ipad .isl-fest-h{font-size:30px;} #island-root.ipad .isl-fest-h small{font-size:21px;} .isl-fest-h{line-height:1.35;}
 .isl-store-row.fest .ic{width:auto;flex:0 0 auto;} .isl-store-row.fest .nm .st{font-size:18px;} #island-root.ipad .isl-store-row.fest .nm .st{font-size:24px;}
 .isl-codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;}
 .isl-codex-card{position:relative;background:linear-gradient(160deg,rgba(30,50,44,.85),rgba(8,16,12,.9));border:2px solid rgba(150,200,160,.4);border-radius:14px;padding:8px 4px 6px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 12px rgba(0,0,0,.35);}
@@ -40139,7 +40139,7 @@ window.islDecoOpen = function(){
   else {
     h += '<p style="font-size:17px;opacity:.85;margin:0 0 6px">做好的裝飾會出現在營地,用手指拖著它就能換位置。</p>';
     h += '<div class="isl-tabs"><button class="' + (tab === 'out' ? 'on' : '') + '" data-act="dtab" data-k="out">🌳 戶外</button><button class="' + (tab === 'in' ? 'on' : '') + '" data-act="dtab" data-k="in">🪑 家具</button>';
-    for(_fi = 0; _fi < _fIds.length; _fi++) h += '<button class="' + (tab === 'fest_' + _fIds[_fi] ? 'on' : '') + '" data-act="dtab" data-k="fest_' + _fIds[_fi] + '">' + db.FEST_DECO[_fIds[_fi]].e + ' ' + islEsc(db.FEST_DECO[_fIds[_fi]].n) + '</button>';
+    for(_fi = 0; _fi < _fIds.length; _fi++) h += '<button class="fest ' + (tab === 'fest_' + _fIds[_fi] ? 'on' : '') + '" data-act="dtab" data-k="fest_' + _fIds[_fi] + '">' + db.FEST_DECO[_fIds[_fi]].e + ' ' + islEsc(db.FEST_DECO[_fIds[_fi]].n) + '</button>';
     h += '</div>';
     if(/^fest_/.test(tab)) h += '<p class="isl-fest-h" style="margin:0 0 6px">' + '<small style="margin-left:0">' + (islFestIn(_fTab) ? '' : '(老師預覽) ') + islEsc(db.FEST_DECO[_fTab].hi) + '</small></p>';
   }
