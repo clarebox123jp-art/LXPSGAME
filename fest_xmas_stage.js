@@ -98,6 +98,7 @@
   ];
   var ITEM_NAME = { coins:'知識幣', summon_crystal:'召喚水晶', skill_upgrade_book:'技能升級書', hero_exp_book_premium:'豪華典藏經驗書', treasure_exp_scroll:'至寶經驗卷軸', burst_upgrade_fruit:'超越極限果實', summon_ticket_xmas_courier:'SSR 聖誕快遞員召喚卷' };
   var ITEM_IMG = { coins:'minigame/img/coinrush_coin_gold.webp' };
+  var RE_RW = [['coins', 2000]], HARD_RW = [['coins', 10000]];       // 重玩每天前 3 次(五關合計)／挑戰難度每關每季一次
   var ALL_ITEM = [['summon_ticket_xmas_courier', 1]];
   var LETTER = ['願望，不一定是最貴的那一個，', '而是有人願意花時間做的那一個。', '壞掉的東西，也一直在等，', '等有人把它好好抱起來。', '沿著極光往北走，來遺忘之島找我。——爺爺'];
 
@@ -296,16 +297,12 @@
   /* ═════════ 七、開放判定與進度 ═════════ */
   function season(){ var f = F(); try{ return f ? f.season(FEST) : ''; }catch(_){ return ''; } }
   function stageCfg(){ var f = F(), c = null; try{ c = f && f.cfg(FEST); }catch(_){} return (c && c.stage) || { on:false, st:{} }; }
-  function liveOn(){ var f = F(); try{ return !!(f && f.active(FEST) && stageCfg().on === true); }catch(_){ return false; } }
+  /* 對學生開放嗎:日期、總開關、起算日、英雄是否齊了、逐關開關全部由節慶引擎 stageOpen 判斷;至少開一關才出現入口 */
+  function dateOpen(n){ var f = F(); try{ return !!(f && f.stageOpen(FEST, n)); }catch(_){ return false; } }
+  function liveOn(){ return [1,2,3,4,5].some(dateOpen); }
   function sw(n){ return (stageCfg().st || {})[n] || 'auto'; }
-  /* 開關＋日期(不含上一關) */
-  function dateOpen(n){
-    var f = F(); if(!liveOn()) return false;
-    try{ if(typeof f.stageOpen === 'function') return !!f.stageOpen(FEST, n); }catch(_){}
-    var v = sw(n); return v === 'on' || (v !== 'off' && (stageCfg().openAll === true || f.dayNo(FEST) >= n));
-  }
   function openLabel(n){                                       // 「12/27 開放」
-    try{ var f = F(), t = Math.floor((nowMs() + 8 * 3600000) / DAY) - f.dayNo(FEST) + n, d = new Date(t * DAY); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' 開放'; }catch(_){ return '還沒開放'; }
+    try{ var f = F(), t = Math.floor((nowMs() + 8 * 3600000) / DAY) - f.stageDay(FEST) + n, d = new Date(t * DAY); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' 開放'; }catch(_){ return '還沒開放'; }
   }
   function gk(){ return 'lxps_festst_guest_' + season(); }
   function prog(){                                             // 目前這個人的進度(記憶體)
@@ -326,7 +323,8 @@
       if(q.b && q.b[n] && better(q.b[n], p.b[n])) p.b[n] = q.b[n];
     });
     if(q.p) p.p = 1; if(q.e) p.e = 1;
-    S.cloud[u + '|' + sea] = { got:r.got || {}, all:!!r.all };
+    if(q.h) p.h = Object.assign({}, q.h, p.h || {});
+    S.cloud[u + '|' + sea] = { got:r.got || {}, hard:r.hard || {}, all:!!r.all };
     return true;
   }
   async function saveProg(){
@@ -372,6 +370,12 @@
     if((r.ok || r.already) && c) c.got[n] = 1;
     return r;
   }
+  /* 挑戰難度:每關每季一次,額外知識幣 10000(老師 12-24) */
+  async function claimHard(n){
+    var r = await claim('festStHard', season() + '_s' + n, HARD_RW), c = cloud();
+    if((r.ok || r.already) && c) c.hard[n] = 1;
+    return r;
+  }
   async function claimAll(){
     var c = cloud(); if(!c || c.all) return { already:true };
     for(var n = 1; n <= 5; n++) if(!c.got[n]) return { err:'五關的首通獎勵都領到後，就會送出召喚卷' };
@@ -383,7 +387,7 @@
     if(S.trial) return { err:'GM 試玩不發獎' }; if(!uid()) return { err:'登入後才能領獎勵' };
     var d = new Date(nowMs() + 8 * 3600000).toISOString().slice(0, 10).replace(/-/g, ''), k = uid() + d, m = S.re = S.re || {};
     for(var i = (m[k] || 0) + 1; i <= 3; i++){
-      var r = await claim('festStRe', season() + '_' + d + '_' + i, [['coins', 300]]);
+      var r = await claim('festStRe', season() + '_' + d + '_' + i, RE_RW);
       if(r.ok || r.already) m[k] = i;
       if(!r.already) { r.left = 3 - i; return r; }
     }
@@ -394,6 +398,7 @@
     if(_busy || S.trial || !uid() || !cloud()) return; _busy = true;
     try{ var got = [], c = cloud();
       for(var n = 1; n <= 5; n++) if(cleared(n) && !c.got[n]){ var r = await claimFirst(n); if(r.ok) got = got.concat(STAGES[n - 1].rw); else if(r.err) break; }
+      for(var m = 1; m <= 5; m++) if((prog().h || {})[m] && !c.hard[m]){ var r2 = await claimHard(m); if(r2.ok) got = got.concat(HARD_RW); else if(r2.err) break; }
       if(prog().e){ var a = await claimAll(); if(a.ok) got = got.concat(ALL_ITEM); }
       if(got.length && S.ov) dialog('補領獎勵', itemsHtml(got), ['收下']);
     }finally{ _busy = false; }
@@ -568,7 +573,7 @@
     if(why){ sfx('sfx-cancel', .4); dialog('第 ' + n + ' 關 ' + s.t, '<p>' + why + '</p>', ['知道了']); return; }
     sfx('sfx-sel', .5);
     var h = '<p><b>' + s.mode + '</b>：' + s.tip + '</p>' + (b ? '<p>最佳紀錄　<span style="color:#d08a00">' + '★'.repeat(b[0]) + '</span>　剩下 ' + b[1] + ' 片雪花　' + clock(b[2]) + '</p>' : '')
-      + (S.trial ? '<p>GM 試玩：不寫進度、不發獎，題目也不計入獎章。</p>' : first || (c && !c.got[n]) ? '<p>第一次通關可以得到</p>' + itemsHtml(s.rw) + (uid() ? '' : '<p>登入後才能領獎勵喔！</p>') : '<p>每天前 3 次重玩通關，各得知識幣 300。</p>');
+      + (S.trial ? '<p>GM 試玩：不寫進度、不發獎，題目也不計入獎章。</p>' : first || (c && !c.got[n]) ? '<p>第一次通關可以得到</p>' + itemsHtml(s.rw) + (uid() ? '' : '<p>登入後才能領獎勵喔！</p>') : '<p>每天前 3 次重玩通關，各得知識幣 2000（五關合計）。挑戰難度第一次獲勝，' + (c && c.hard[n] ? '這一關已經領過囉。' : '再多得知識幣 10000！') + '</p>');
     var bt = pend ? ['直接挑戰精靈', '重新開始', '返回'] : first ? ['出發！', '返回'] : ['看劇情玩', '略過劇情', '返回'];
     var k = await dialog('第 ' + n + ' 關　' + s.c + '・' + s.t, h, bt);
     if(k < 0 || k === bt.length - 1) return;
@@ -1037,14 +1042,15 @@
     bgm(mapBgm()); page('st' + n, '');
     var p = prog(), rec = [R.star, R.fl, R.sec], isBest = better(rec, p.b[n]), first = !p.c[n], c = cloud(), needFirst = !S.trial && (first || (c && !c.got[n]));
     p.c[n] = p.c[n] || Date.now(); if(isBest) p.b[n] = rec;
-    if(first || isBest) await saveProg();
+    var hw = R.hard && !S.trial && !(p.h && p.h[n]); if(hw){ p.h = p.h || {}; p.h[n] = Date.now(); }
+    if(first || isBest || hw) await saveProg();
     var h = '<p style="color:#e09a00;font-size:44px;line-height:1">' + '★'.repeat(R.star) + '</p><p>剩下 ' + R.fl + ' 片雪花　用時 ' + clock(R.sec) + (isBest && !first ? '　<b style="color:#c42a3e">新紀錄！</b>' : '') + (R.hard ? '　挑戰成功！' : '') + '</p>' + (first || S.trial ? '<p>找到信的碎片：「' + LETTER[n - 1] + '」</p>' : '');
     if(S.trial){ await dialog('第 ' + n + ' 關通關！', h + '<p>GM 試玩：不發獎。學生第一次通關會得到</p>' + itemsHtml(s.rw), ['回地圖']); }
     else {
       var d = el('<div class="dl"><div class="db card"><h2>雪橇送禮中……</h2><p>正在向雲端確認獎勵</p></div></div>'); S.ov.appendChild(d); _busy = true;
-      var r; try{ r = needFirst ? await claimFirst(n) : await claimReplay(); }catch(x){ console.warn('[聖誕關卡] 領獎', x); r = { err:reason('net') }; } _busy = false; d.remove(); if(!S.ov) return;
+      var r, rh = null; try{ r = needFirst ? await claimFirst(n) : await claimReplay(); if(R.hard && !(c && c.hard[n])) rh = await claimHard(n); }catch(x){ console.warn('[聖誕關卡] 領獎', x); r = r || { err:reason('net') }; } _busy = false; d.remove(); if(!S.ov) return;
       if(r.ok) sfx('sfx-medal-unlock', .6);
-      await dialog('第 ' + n + ' 關通關！', h + (r.ok ? '<p>' + (needFirst ? '第一次通關獎勵' : '重玩獎勵（今天還有 ' + r.left + ' 次）') + '</p>' + itemsHtml(needFirst ? s.rw : [['coins', 300]]) : '<p>' + (r.already ? (needFirst ? '這一關的獎勵已經領過了。' : '今天的重玩獎勵都領完了，明天再來！') : r.err) + '</p>'), ['回地圖']);
+      await dialog('第 ' + n + ' 關通關！', h + (r.ok ? '<p>' + (needFirst ? '第一次通關獎勵' : '重玩獎勵（今天還有 ' + r.left + ' 次）') + '</p>' + itemsHtml(needFirst ? s.rw : RE_RW) : '<p>' + (r.already ? (needFirst ? '這一關的獎勵已經領過了。' : '今天的重玩獎勵都領完了，明天再來！') : r.err) + '</p>') + (!rh ? '' : rh.ok ? '<p>挑戰難度第一次獲勝，額外獎勵</p>' + itemsHtml(HARD_RW) : rh.err ? '<p>挑戰額外獎勵：' + rh.err + '</p>' : ''), ['回地圖']);
     }
     if(!S.ov) return;
     if(n === 5 && (S.trial || !p.e)) await ending(false);
@@ -1073,5 +1079,5 @@
 
   W._fxsOpen = open;
   W._fxs = { S:S, GIFTS:GIFTS, ATTR:ATTR, CRAFT:CRAFT, REPAIR:REPAIR, STAGES:STAGES, ELF:ELF, STORY:STORY, ST_LINES:ST_LINES, KIDS:KIDS, has:has, makeCase:makeCase, depth:depth, makeLiar:makeLiar, makePack:makePack, packBad:packBad, packFit:packFit, starOf:starOf,
-    canPlay:canPlay, prog:prog, map:map, run:run, claimFirst:claimFirst, claimAll:claimAll, claimReplay:claimReplay, catchUp:catchUp, close:closeOv, battleEnd:battleEnd, prefight:prefight, syncBtn:syncBtn, HPM:HPM };
+    canPlay:canPlay, prog:prog, map:map, run:run, claimFirst:claimFirst, claimAll:claimAll, claimReplay:claimReplay, claimHard:claimHard, catchUp:catchUp, close:closeOv, battleEnd:battleEnd, prefight:prefight, syncBtn:syncBtn, HPM:HPM };
 })();

@@ -9775,6 +9775,7 @@
     comp1224free:        { kind:'once',  label:'12/24 伺服器錯誤補償免費召喚(v5.878.0;名單 gameConfig/comp1224)' },
     festSt:              { kind:'once',  label:'節慶專屬關卡首通獎勵(festSt_<季號>_s<關>)' },
     festStAll:           { kind:'once',  label:'節慶專屬關卡全部首通(festStAll_<季號>)' },
+    festStHard:          { kind:'once',  label:'節慶專屬關卡挑戰難度首勝(festStHard_<季號>_s<關>)' },
     festStRe:            { kind:'event', keep:30,   label:'節慶專屬關卡重玩每日前 3 次(<季號>_<YYYYMMDD>_<次>)' },
     // ── 每天一次 ──
     repHeroExp:          { kind:'daily', label:'每日簽到(代表英雄經驗)' },
@@ -16093,9 +16094,9 @@
     try{
       const s = await getDocFromServer(doc(_fbDb, 'players', uid));
       if(window._gUserId !== uid) return { error:true };
-      const d = s.exists() ? (s.data() || {}) : {}, oc = d._onceClaims || {}, got = {};
-      for(let i = 1; i <= 9; i++) if(oc['festSt_' + sea + '_s' + i]) got[i] = 1;
-      return { pr: (d.festStage && d.festStage[sea]) || {}, got: got, all: !!oc['festStAll_' + sea] };
+      const d = s.exists() ? (s.data() || {}) : {}, oc = d._onceClaims || {}, got = {}, hard = {};
+      for(let i = 1; i <= 9; i++){ if(oc['festSt_' + sea + '_s' + i]) got[i] = 1; if(oc['festStHard_' + sea + '_s' + i]) hard[i] = 1; }
+      return { pr: (d.festStage && d.festStage[sea]) || {}, got: got, hard: hard,all: !!oc['festStAll_' + sea] };
     }catch(e){ console.warn('[節慶關卡] 進度讀取失敗', e && e.code); return { error:true }; }
   };
   window._fbFestStageWrite = async function(uid, sea, pr){
