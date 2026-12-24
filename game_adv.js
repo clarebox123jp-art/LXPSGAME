@@ -6169,7 +6169,7 @@ function _advExchRefreshCfg(cb){
   }catch(_){ fin(); }
 }
 // ── 登入提醒 / 挑戰面板 ──
-const _ADV_EXCH_BLOCKERS = ['style-onboarding-modal','_camp-overlay','adv-wb-crash-notice','adv-crash-recovery-box','_global-reward-notice','redeem-overlay','_ph-lock-modal','adv-continue-overlay','login-gate-modal','_member-profile-modal','_member-hub-modal','_rescue-guide-modal','_audit-ov'];
+const _ADV_EXCH_BLOCKERS = ['lxps-fest-ov','style-onboarding-modal','_camp-overlay','adv-wb-crash-notice','adv-crash-recovery-box','_global-reward-notice','redeem-overlay','_ph-lock-modal','adv-continue-overlay','login-gate-modal','_member-profile-modal','_member-hub-modal','_rescue-guide-modal','_audit-ov'];
 function _advExchBlocked(){
   try{
     // ★ v5.305.0 — 舊版用 offsetParent 判斷「看得見」,但這些視窗幾乎都是 position:fixed ⇒ offsetParent 永遠是 null
@@ -7997,6 +7997,7 @@ window._CN_WALK_HEROES = ['籃球隊員','田徑隊員','直笛團員','電腦�
 window._CN_WALK_VER = window._CN_WALK_VER || '5';   // v5.734.0 水狐、麻吉喵重畫 2→3   // v5.610.0 跑跳圖尺寸校正＋11 位新英雄,同名換圖要換快取鍵
 /* ★ v5.857.0 老師 12-21 英雄大小表(LXPS-size-207-HD 英雄 126 筆，和幻境迷宮/茶館/荒島同一份倍率)：小人圖以腳底為準縮放，只改畫面大小、不動戰鬥與判定 */
 /* ★ 12-21 老師「Codex 以劍士100調好的尺寸，上傳後相差很多」：改成 BODY_H(各英雄身高基準)×SIZE_T(老師百分比)，跟幻境試玩版 hScale 完全同一算法；媽祖/奧汀舊圖比新圖大小差 5% 另補正 */ window._HERO_SIZE = {"劍士":0.99,"籃球隊員":0.783,"直笛團員":0.818,"田徑隊員":0.884,"電腦繪圖師":0.836,"弦樂團員":0.846,"程式設計師":0.846,"雙星姊妹":0.874,"小劇團員":0.845,"學霸(轉學生)":0.855,"動物學家":0.864,"魔劍姬‧伊莉雅":0.92,"巫女":0.912,"大天狗":1.012,"火法師":0.931,"祭司":0.9,"守衛":1.076,"刺客":1.008,"究極神兵":1.298,"藝天使．克雷爾":0.85,"主神奧汀":1.111,"媽祖":1.011,"鄭成功":1.176,"月讀大神":1.06,"天照大神":1.113,"陰陽師":0.931,"暗魔將·血":1.049,"玉藻前":0.933,"地獄將軍":1.16,"紅色玩家":1.017,"吸血鬼":0.942,"雷法師":1.02,"占星師":0.899,"酒吞童子":1.1,"暗法師":1.01,"窮奇":1.13,"武士":1.07,"神射手":0.939,"木靈使":0.961,"蒸氣龐克未來機械人":1.243,"史萊姆人":0.94,"科展小組":0.978,"血紅戰甲":1.342,"釘子手":1.01,"喚龍使‧蜜鶴林":0.85,"熔岩巨人":1.476,"炎火超少女":0.845,"幽魂暗狐":0.806,"麻吉喵‧Nico":0.679,"貓人族長":0.853,"拘留者":1.038,"御雲使‧沐雲雪":0.898,"科學發明家":0.909,"電腦老師":0.97,"鐵匠":1.037,"煉丹小藥童":0.88,"魔術師":0.969,"聖冥法師":0.933,"大刀勇士":1.074,"聖騎士":1.058,"冰法師":0.911,"光法師":0.929,"神偷":0.899,"吟遊詩人":1.061,"舞者":0.89,"警長":0.954,"煉金術師":0.938,"武鬥家":0.995,"軍師":0.972,"大力士":1.04,"凡人":0.97,"機械師":0.889,"學者":0.909,"時空法師":0.898,"小力":0.639,"幼兒園小孩":0.792,"科技生化人":1.2,"鋁合金暴龍":1.364,"超鬼神王":1.135,"死靈法師":0.961,"布奶鳥獸":0.48,"炸彈客":0.98,"地府酋長":1.011,"救醫馬":0.929,"水狐":0.89,"米鈴":0.768,"維京海盜船長":1.085,"天神宙斯":1.081,"武器精靈":0.856,"神槍手":0.995,"火柴人":0.816,"青炎龍王":1.19,"鳳凰":0.848,"菇女":1.001,"小丑":1.02,"美人魚‧角角":0.933,"火爆女":1.061,"幽幽":0.668,"網路駭客":0.889,"我的豚豚":0.76,"機關王雙人組":0.927,"雅典娜":1.006,"阿蘇火山龍王":1.21,"死神":0.896,"魔界花使‧朱玥":0.86,"小鬼貓與兔":0.854,"哪吒":0.922,"孫悟空":1.03,"關羽":1.13,"姜子牙":1.067,"諸葛亮":0.974,"牡羊星神":1.08,"金牛星神":1.079,"雙子星神":1.02,"巨蟹星神":1.02,"獅子星神":1.081,"處女星神":1.02,"天秤星神":1.09,"天蠍星神":1.133,"射手星神":0.954,"摩羯星神":1.13,"水瓶星神":1.123,"雙魚星神":1.01,"楊戩":1.07,"劉備":1.027,"張飛":1.187,"趙雲":1.102,"唐三藏":1.049,"豬八戒":0.946,"沙悟淨":1.008,"射日勇士・瓦旦":0.933,"玉山取火獵人・比勇":0.942,"海岸守護勇士・馬耀":1.07,"五年祭刺球手・拉瓦斯":0.995,"鬼湖百合公主・巴冷":0.879,"拼板舟飛魚勇士・希瑪拉歐":0.912,"魔法少女":0.865,"偶像歌手":0.9,"點心師傅":0.918,"漫畫家":0.9,"美容師":0.92,"主廚":1.01,"太空人":0.9,"法老王":1.13,"埃及豔后":0.9,"牛魔王":1.2,"呂布":1.243,"蚩尤":1.19,"主角":0.93};
+if(window._XMC) window._HERO_SIZE[window._XMC.name] = 1.12;   // ★ 12-24 聖誕快遞員(整組雪橇麋鹿)，同幻境 BODY_H×SIZE_T
 window._heroSizeK = function(n){ var k = +(window._HERO_SIZE || {})[n]; return k > 0 ? k : 1; };
 // 懸空移動的英雄(老師 2026-12-08「有些不是用走路而是用漂浮(懸空)的，移動方式要調整」):身體離地、停著也上下緩緩浮動、
 //   地上影子隨高度一大一小、移動時滑行並微微前傾(不踩步)。值=離地高度(小人格子高的比例)
@@ -8019,6 +8020,7 @@ window._CN_WALK_IDLE = {"_主角":"110","光法師":"110","冰法師":"112","凡
 window._CN_WALK_IDLE['麻吉喵‧Nico'] = '222';
 /* ★ 2026-12-14 老師「先把小人圖全部做齊全」:五位 UR 補上走/跑/跳圖(walk/<名>_w/_r/_j = 迷宮版 muzha/img/h_<key>_walk/run/jump 同一張,格式相同);天照、月讀原本就在 _CN_WALK_FLY。停止格用預設 110 */
 ['主神奧汀','天照大神','月讀大神','媽祖','鄭成功'].forEach(function(n){ if(window._CN_WALK_HEROES.indexOf(n) < 0) window._CN_WALK_HEROES.push(n); });
+if(window._XMC && typeof Image !== 'undefined'){ (function(N){ var im = new Image(); im.onload = function(){ if(window._CN_WALK_HEROES.indexOf(N) < 0) window._CN_WALK_HEROES.push(N); }; im.src = 'walk/' + encodeURIComponent(N) + '_w.webp'; })(window._XMC.name); }   // ★ 12-24 聖誕快遞員:walk/ 圖到了才用(沒到就沿用卡片頭像)
 if(window._LEONA && window._CN_WALK_HEROES.indexOf(window._LEONA.name) < 0) window._CN_WALK_HEROES.push(window._LEONA.name);   // ★ 12-22 蕾歐娜 walk/<名>_w/_r/_j(192 格原圖縮成 96 格，列序 正/背/右 與既有相同)，一般走路
 for(const H of window._STU7?.heroes || []){
   // 圖組還沒到齊時，行動列沿用卡片頭像，地圖沿用主角。
@@ -14456,8 +14458,8 @@ function _advBossHpMult(){
       return '<div style="padding:8px 10px;background:linear-gradient(135deg,rgba(170,90,255,0.18),rgba(60,20,110,0.22));border:1.5px solid rgba(190,130,255,0.6);border-radius:10px;line-height:1.55;text-align:center;">'
         + '<div style="font-size:18px;font-weight:900;color:#e2c4ff;letter-spacing:1px;">🎟️ ' + ((g.ch6 && g.lv50 >= NEED_N) ? ('本週剩 ' + g.left + ' 次') : ('每週可挑戰 ' + WEEK + ' 次')) + ' <span style="font-size:14px;font-weight:700;color:#bfa6dd;">(每週一 +' + WEEK + '，最多 ' + CAP + '；打輸不扣)</span></div>'
         + '<div style="font-size:15px;color:#f0e6ff;">打贏必得：📚 豪華經驗書×' + REW.book + '　🔮 召喚水晶×' + REW.crystal + '</div>'
-        + '<div style="font-size:15px;color:#f0e6ff;">🕳️ 絕望之核×' + REW.core + '(可賣 10000 知識幣)</div>'
-        + '<div style="font-size:15px;color:#ffd9a0;font-weight:800;">🔮 SSR 靈魂碎片×' + REW.ssr + '　💠 UR 靈魂碎片×' + REW.ur + ((typeof W._urShardUnsealed === 'function' && !W._urShardUnsealed()) ? '<span style="font-size:13px;font-weight:700;color:#bfa6dd;">(暫時封印中，可先收集)</span>' : '') + '</div>'
+        + '<div style="font-size:15px;color:#f0e6ff;"><img src="./items/item_despair_core.webp" alt="" style="width:18px;height:18px;object-fit:contain;vertical-align:-4px;"> 絕望之核×' + REW.core + '(可賣 10000 知識幣)</div>'
+        + '<div style="font-size:15px;color:#ffd9a0;font-weight:800;">🔮 SSR 靈魂碎片×' + REW.ssr + '　<img src="./items/item_soul_shard_ur.webp" alt="" style="width:18px;height:18px;object-fit:contain;vertical-align:-4px;"> UR 靈魂碎片×' + REW.ur + ((typeof W._urShardUnsealed === 'function' && !W._urShardUnsealed()) ? '<span style="font-size:13px;font-weight:700;color:#bfa6dd;">(暫時封印中，可先收集)</span>' : '') + '</div>'
         + '</div>';
     },
     begin: function(){
@@ -16193,7 +16195,8 @@ window._advShowJapanDifficulty = function(callback){
 var _BOSS_INTRO_MAP = {
   '九尾空貓怪':      { mp4:'./%E4%B9%9D%E5%B0%BE%E7%A9%BA%E8%B2%93%E5%8B%95%E6%85%8B.mp4', bgm:'bgm-boss-01' },
   '杏花妖':          { mp4:'./%E6%9D%8F%E8%8A%B1%E5%A6%96%E5%8B%95%E6%85%8B.mp4',         bgm:'bgm-boss-apricot' },
-  '黑暗球‧希望型態': { mp4:'./%E9%BB%91%E6%9A%97%E7%90%83%E5%8B%95%E6%85%8B.mp4',         bgm:'bgm-boss-darkorb' }
+  '黑暗球‧希望型態': { mp4:'./%E9%BB%91%E6%9A%97%E7%90%83%E5%8B%95%E6%85%8B.mp4',         bgm:'bgm-boss-darkorb' },
+  '普爾非力雅':      { mp4:'./' + encodeURIComponent('普爾非力雅動態.mp4'), bgm:'bgm-boss-puer' }   /* ★ v5.882.0 */
 };
 function _bossIntroDetect(){
   try{
@@ -16204,6 +16207,7 @@ function _bossIntroDetect(){
     if(_names.indexOf('九尾空貓怪') >= 0) return '九尾空貓怪';
     if(_names.indexOf('杏花妖') >= 0) return '杏花妖';
     if(_names.indexOf('黑暗球‧希望型態') >= 0) return '黑暗球‧希望型態';
+    if(_names.indexOf('普爾非力雅') >= 0) return '普爾非力雅';
     // ★ v5.570.0 — 日本四妖/埃及雙王/台灣全部 BOSS:程式繪製登場動畫(_bi2Detect 只認 BOSS 戰,小怪戰回 null)
     if(typeof window._bi2Detect === 'function'){ var _k2 = window._bi2Detect(_names); if(_k2) return _k2; }
   }catch(_){}
@@ -19361,6 +19365,7 @@ window._lxpsQUnseen = _lxpsQUnseen;
 window._lxpsQUnseenFirst = _lxpsQUnseenFirst;
 
 function advPickQuestion() {
+  if(window._fxsPickQ){ const _fxQ = window._fxsPickQ(); if(_fxQ) return _fxQ; }   // ★ 聖誕活動關卡(fest_xmas_stage.js):戰鬥中改出活動題庫
   // ★ v1.0.20260424.0680 — 照顧/狗狗題庫:不彈「重選題目」視窗,自動重洗繼續
   // ★ v3.11.2(2026-05-27) — 修補「會一直出同樣的題目」(BUG #3,玩家 5/27 9:49 回報)
   //   災情:玩家在 maokong 關卡選「五下自然第三單元」,連續幾回合都看到同樣的題目。
@@ -20009,7 +20014,7 @@ function advSubmitAnswer(letter, isCorrectOverride) {
   const isCorrect = (isCorrectOverride !== undefined) ? isCorrectOverride : (letter === q.answer);
   // ★ v5.362.0 各科答對率/答對率排行(答錯也記;龍王戰「全隊同時作答」由房主代結算的那一下不算,避免算成房主個人的作答)
   try{ if(typeof window._lxqOnAnswer === 'function') window._lxqOnAnswer(!!isCorrect, q, 'boss'); }catch(_eLxqB){}   // ★ v5.720.0 答對幣/連對寶箱(內部只認故事冒險)
-  try{ if(window._quizAcc && q && !window._wbTeamQuizSubmitting && !window._wbRelayingRemoteAnswer) window._quizAcc.record(q, isCorrect, 'battle'); }catch(_eQa){}
+  try{ if(window._quizAcc && q && !q._noRec && !window._wbTeamQuizSubmitting && !window._wbRelayingRemoteAnswer) window._quizAcc.record(q, isCorrect, 'battle'); }catch(_eQa){}   /* _noRec = GM 試玩聖誕關卡,不計入 */
 
   // ★ 幸運流星沙判斷：若答錯且還有第二機會，先不公布正確答案
   const _hasExtraChance = !isCorrect && q && q._extraChance;
@@ -33866,7 +33871,7 @@ async function gameCloudSave() {
         const _RD = [15000, 30000, 60000, 120000, 240000, 300000];
         if(_rn < _RD.length){
           const _rUid = window._gUserId;
-          if(_rn === 0){ try{ if(typeof window._lxpsToast === 'function') window._lxpsToast('⚠ 網路忙碌,雲端存檔暫時沒成功。進度先存在這台平板,會自動補傳,請不要登出。', 'warn'); }catch(_){} }
+          if(_rn === 0){ try{ if(typeof window._lxpsToast === 'function') window._lxpsToast('⚠ 網路忙碌,雲端存檔暫時沒成功。進度先存在這台平板,會自動補傳,請不要登出。' + (function(){ try{ var _t = (typeof window._lxpsLastWriteErrTag === 'function') ? window._lxpsLastWriteErrTag() : ''; return _t ? '(代碼 ' + _t + ')' : ''; }catch(_){ return ''; } })(), 'warn'); }catch(_){} }   /* ★ v5.876.0 帶上雲端失敗原因代碼 */
           window._lxpsSaveRetryT = setTimeout(function(){
             window._lxpsSaveRetryT = null;
             window._lxpsSaveRetryN = _rn + 1;
@@ -36498,6 +36503,8 @@ const BACKPACK_ITEM_DEF = {
   // ★ v1.1.0 — 至寶重置藥水(可重置至寶投資點數並退回所有已使用的卷軸)
   'treasure_reset_potion': { name:'至寶重置藥水', icon:'💧', desc:'蘊含太古泉水的神秘靈藥,使用後可選擇 1 件至寶,將其等級重置為 Lv.1,並退回升級時實際花費的至寶經驗卷軸與知識幣。', type:'use', useLabel:'使用(選擇至寶)', sellPrice:2500 },
   // ★ v3.11.23 — 知識王「持之以恆」獎勵:英雄召喚卷(在召喚星空使用,必得隨機未收錄對應稀有度英雄)
+  // ★ 12-24 聖誕活動專屬卷(取得只有兩個來源,每季各一次:五關全部首通、活動登入第 10 天;發放在 lxps_festival.js/關卡端,使用流程 _useXmasCourierTicket)
+  'summon_ticket_xmas_courier': { name:'SSR 聖誕快遞員召喚卷', icon:'🎅', desc:'聖誕活動限定!使用後必定獲得 SSR 英雄「聖誕快遞員」;已經有他的話,改成他的 1 顆命星。活動結束後也不會過期,可以慢慢用。', type:'use', useLabel:'召喚聖誕快遞員' },
   'summon_ticket_ssr': { name:'SSR 英雄召喚卷', icon:'🌈', desc:'稀世獎勵!可從知識王「持之以恆」累積 10 天(每天 ≥90 分)、鬥技場兌換、友情之心、特別挑戰等管道獲得——不論從哪裡拿到都是同一張卷,效果完全相同。前往召喚星空使用,必定獲得一名隨機「尚未收錄」的 SSR 英雄!(若 SSR 已全收錄,改成隨機換一位已收錄 SSR 的 1 顆命星)', type:'use', useLabel:'前往召喚星空使用' },
   'summon_ticket_sr':  { name:'SR 英雄召喚卷',  icon:'⭐', desc:'努力獎勵!可從知識王「持之以恆」累積 5 天(每天 ≥80 分)、鬥技場兌換等管道獲得——不論從哪裡拿到都是同一張卷,效果完全相同。前往召喚星空使用,必定獲得一名隨機「尚未收錄」的 SR 英雄!(若 SR 已全收錄,改成隨機換一位已收錄 SR 的 1 顆命星)', type:'use', useLabel:'前往召喚星空使用' },
   // ★ v3.13.74 — 自選召喚卷(老師指定):與「隨機券」並存,使用時可從尚未收錄的對應稀有度英雄中「自己挑一名」
@@ -37129,8 +37136,9 @@ window._TICKET_INST_IDS = (function(){
       _m[g] = 1;                              // gm_ 券
       _m[window._GM_TICKET_BASE[g]] = 1;      // 對應 base 券
     });
+    _m['summon_ticket_xmas_courier'] = 1;   // ★ 12-24 聖誕快遞員召喚卷(每張有券號:何時、哪裡拿到、何時用掉)
   }catch(_){}
-  return _m;   // 共 14 個 id（7 base + 7 gm_）
+  return _m;   // 共 14 個 id（7 base + 7 gm_）＋聖誕快遞員卷
 })();
 window._ticketData = { v:1, inst:{}, used:[], un:{}, bf:false };
 window._ticketHydrated = false;
@@ -37144,7 +37152,7 @@ window._ticketShortCode = function(itemId){
     var s = String(itemId || '');
     var g = (s.indexOf('gm_') === 0) ? 'G' : 'N';
     var b = s.replace('gm_', '').replace('summon_ticket_', '');
-    var _map = { 'ssr':'SSR', 'sr':'SR', 'ssr_pick':'SSP', 'sr_pick':'SRP', 'ur_pick':'URP', 'treasure':'TRE', 'treasure_pick':'TRP' };
+    var _map = { 'ssr':'SSR', 'sr':'SR', 'ssr_pick':'SSP', 'sr_pick':'SRP', 'ur_pick':'URP', 'treasure':'TRE', 'treasure_pick':'TRP', 'xmas_courier':'XMC' };
     return g + (_map[b] || 'XXX');
   }catch(_){ return 'NXXX'; }
 };
@@ -45550,6 +45558,7 @@ try{ if(window._TWI && window._TWI.heroNames) window._TWI.heroNames.forEach(func
 try{ if(window._STU5 && window._STU5.heroNames) window._STU5.heroNames.concat(window._STU7?.heroNames || []).forEach(function(n){ if(SUMMON_RARE_HEROES.indexOf(n) < 0) SUMMON_RARE_HEROES.push(n); }); }catch(_){}   // ★ 學生設計 SSR 五位(5年4班 蒸氣龐克未來機械人/史萊姆人/科展小組/血紅戰甲/釘子手):SSR 召喚池(同幽魂暗狐/麻吉喵口徑)
 try{ if(window._LEONA && SUMMON_RARE_HEROES.indexOf(window._LEONA.name) < 0) SUMMON_RARE_HEROES.push(window._LEONA.name); }catch(_){}   // ★ 12-22 SSR 大小姐·蕾歐娜(取 SSR 稀有度；自動補進 ADMIN_ALL_HEROES/_PLAYER_HERO_NAMES)
 try{ (window._N4?.names || []).forEach(function(n){ if(SUMMON_RARE_HEROES.indexOf(n) < 0) SUMMON_RARE_HEROES.push(n); }); }catch(_){}   // ★ 12-24 學生原創 SSR 四位(未開放的不在 _N4.names 裡 ⇒ 不會進召喚池)
+try{ if(window._XMC && SUMMON_RARE_HEROES.indexOf(window._XMC.name) < 0) SUMMON_RARE_HEROES.push(window._XMC.name); }catch(_){}   // ★ 12-24 聖誕快遞員(只為了取 SSR 稀有度;召喚池/隨機卷/自選卷/替換券全部排除)
 try{ window.SUMMON_RARE_HEROES = SUMMON_RARE_HEROES; }catch(_){}  // ★ v3.13.39 — 暴露給 <script type="module"> 的汙染掃描 _fbAdminScanInflatedRosters 使用
 
 // ★ v3.15.43 — 防新英雄漏列(血淚:蜜鶴林 v3.15.41 加進 SUMMON_RARE_HEROES 卻漏列 ADMIN_ALL_HEROES/_PLAYER_HERO_NAMES
@@ -46236,7 +46245,7 @@ function closeSummonOverlay(){
 //   (純本地紀錄,不進雲端存檔 → 換裝置/清快取後可能不見,但同一台裝置會保留;
 //    英雄/至寶本體的雲端持久化由 v3.15.21 _lxpsCloudInstantUnlock 負責,與本紀錄無關。)
 // ════════════════════════════════════════════════════════════════
-function _recordSummonHistory(results, isFree){
+function _recordSummonHistory(results, isFree, compTag){
   try{
     if(!Array.isArray(results) || !results.length) return;
     const _uid = (typeof window !== 'undefined' && window._gUserId) ? window._gUserId : 'guest';
@@ -46253,7 +46262,9 @@ function _recordSummonHistory(results, isFree){
       else if(r && r.isRare) _rar = '稀有';
       return { n: String(_nm || '?'), ic: String((r && r.icon) || '🎁'), q: (r && r.qty > 1) ? r.qty : 1, r: _rar, hero: !!(r && r.kind === 'rare_hero'), k: String((r && r.kind) || '') };   /* ★ v5.367.0 多存 k(kind)給召喚紀錄搜尋分類用;舊紀錄沒有 k 由 _shCat 依名稱/圖示判斷 */
     });
-    _hist.unshift({ t: Date.now(), free: !!isFree, n: results.length, items: _items });
+    const _ent = { t: Date.now(), free: !!isFree, n: results.length, items: _items };
+    if(compTag) _ent.comp = String(compTag);   /* ★ v5.878.0 補償召喚特別註明(comp:'1224' = 12/24 伺服器錯誤補償) */
+    _hist.unshift(_ent);
     if(_hist.length > 60) _hist = _hist.slice(0, 60);
     try{ localStorage.setItem(_key, JSON.stringify(_hist)); }catch(_){}
     // ★ v3.15.80 — 即時整包寫雲端(星空抽 + 合成召喚卷 + 至寶券皆經此;fire-and-forget,失敗不影響本地)
@@ -46377,7 +46388,7 @@ function _showSummonHistory(){
       const _dstr = (_d.getMonth()+1) + '/' + _d.getDate() + ' ' + String(_d.getHours()).padStart(2,'0') + ':' + String(_d.getMinutes()).padStart(2,'0');
       const _cnt = (b && b.n) || ((b && b.items) ? b.items.length : 0);
       const _title = (_cnt === 11) ? '10 + 1 連抽' : (_cnt > 1 ? (_cnt + ' 連抽') : '單抽');
-      out += '<div class="shp-batch"><div class="shp-when">🕐 ' + _dstr + ' ・ ' + _title + ((b && b.free) ? '<span class="shp-free">免費</span>' : '') + '</div>'
+      out += '<div class="shp-batch"><div class="shp-when">🕐 ' + _dstr + ' ・ ' + _title + ((b && b.comp) ? '<span class="shp-free">🎁 補償召喚</span>' : ((b && b.free) ? '<span class="shp-free">免費</span>' : '')) + '</div>'
         + '<div>' + items.map(chipHtml).join('') + '</div></div>';
     });
     if(countEl) countEl.textContent = filtering ? ('找到 ' + ni + ' 項(' + nb + ' 次召喚)') : '';
@@ -47414,7 +47425,7 @@ function _summonTicketPickUniverse(rarity){
     }
     if(rarity === 'SSR'){
       const _pool = (typeof SUMMON_RARE_HEROES !== 'undefined' && Array.isArray(SUMMON_RARE_HEROES)) ? SUMMON_RARE_HEROES : [];
-      return _pool.filter(n => _lxpsHeroDataReady(n));
+      return _pool.filter(n => _lxpsHeroDataReady(n) && !(window._isXmasHero && window._isXmasHero(n)));   /* ★ 12-24 聖誕快遞員只能用專屬卷 */
     }
     if(rarity === 'SR'){
       const _all = (typeof ADMIN_ALL_HEROES !== 'undefined' && Array.isArray(ADMIN_ALL_HEROES)) ? ADMIN_ALL_HEROES : [];
@@ -47427,6 +47438,7 @@ window._summonTicketPickUniverse = _summonTicketPickUniverse;
 function _summonTicketUnrecorded(rarity, forPick){
   try{
     const _tpLocked = function(n){
+      if(window._isXmasHero && window._isXmasHero(n)) return true;   // ★ 12-24 聖誕快遞員:自選卷/替換券也不能選(只能用聖誕活動專屬卷)
       if(forPick) return false;   // 自選卷:不排除(老師裁定)
       // ★★ v5.101.0(老師 2026-08-21 裁定二)— 隨機卷補「BOSS 同名英雄」**永久**排除 ★★
       //   老師原話:「隨機召喚卷、召喚星空都無法獲得 BOSS 王」。
@@ -47694,6 +47706,13 @@ function _openSummonTicketModal(){
         return _stkCell({ itemId: g.id, icon: g.icon, label: g.label.replace('GM獎勵·', '') + '卷', accent: g.accent, qty: '×' + _have, info: _gmInfo, tip: _gmTip, btn: _gmBtnHtml, off: false, kind: 'gm' });
       }).filter(Boolean);
     }catch(_egm){ _gmCells = []; }
+    /* ★ 12-24 聖誕快遞員召喚卷(有卷才顯示) */
+    try{
+      var _xmN = (typeof backpackGet === 'function') ? (backpackGet('summon_ticket_xmas_courier') || 0) : 0;
+      if(_xmN > 0) _gmCells.unshift(_stkCell({ itemId:'summon_ticket_xmas_courier', icon:'🎅', label:'聖誕快遞員卷', accent:'#ff9a8a', qty:'×' + _xmN,
+        info: '必得「聖誕快遞員」', tip:'SSR 聖誕快遞員召喚卷:持有 ' + _xmN + ' 張;已經有他的話改成 1 顆命星,不會過期',
+        btn: _stkBtn('playSfx(\'sfx-sel\',0.7);_useXmasCourierTicket()', '🎅 使用'), off:false, kind:'gm2' }));
+    }catch(_exm){}
 
     /* ── 排列:有持有的在前、0 張的變灰排後面,靈魂碎片合成固定最後 ── */
     const _base = [
@@ -48266,7 +48285,7 @@ function _openSummonTicketPickModal(tier){
       const _imgHtml = _img
         ? '<img src="' + _img + '" alt="" loading="lazy" style="object-position:' + _op + ';" onload="window._lxpsFaceFitImg&&window._lxpsFaceFitImg(this)">'
         : '<div class="stp-ph">❓</div>';
-      return '<button class="stp-card" onclick="playSfx(\'sfx-sel\',0.6);_confirmSummonTicketPick(\'' + tier + '\',\'' + String(name).replace(/'/g,"\\'") + '\')" '
+      return '<button class="stp-card" data-ps-own="0" data-ps-n="' + String(name).replace(/"/g,'&quot;') + '" onclick="playSfx(\'sfx-sel\',0.6);_confirmSummonTicketPick(\'' + tier + '\',\'' + String(name).replace(/'/g,"\\'") + '\')" '
         + 'style="--stp-ac:' + _accent + ';">'
         + _imgHtml
         + '<div class="stp-nm">' + name + '</div>'
@@ -48281,12 +48300,12 @@ function _openSummonTicketPickModal(tier){
     try{
       const _dg = (typeof window._cstTicketStarDiag === 'function') ? window._cstTicketStarDiag(tier) : [];
       if(_dg.length){
-        _diagHtml = '<div class="stp-sec" style="flex-basis:100%;width:100%;margin:10px 0 2px;font-size:16px;color:#ffcf9a;text-align:center;line-height:1.5;">'
+        _diagHtml = '<div class="stp-sec" data-ps-sec="own" style="flex-basis:100%;width:100%;margin:10px 0 2px;font-size:16px;color:#ffcf9a;text-align:center;line-height:1.5;">'
           + '你已經有的 ' + tier + ' 這次不能換命星:' + _dg.map(function(x){ return x.n + '(' + x.why + ')'; }).join('、') + '</div>';
       }
     }catch(_){}
     const _unSecHd = (_pool.length && (_starSec || _diagHtml))
-      ? '<div class="stp-sec" style="flex-basis:100%;width:100%;margin:12px 0 4px;padding-top:12px;border-top:1px dashed rgba(255,200,255,0.4);font-size:21px;font-weight:900;color:#cfe8ff;text-align:center;">🆕 還沒有的 ' + tier + ' → 直接收進隊伍</div>'
+      ? '<div class="stp-sec" data-ps-sec="new" style="flex-basis:100%;width:100%;margin:12px 0 4px;padding-top:12px;border-top:1px dashed rgba(255,200,255,0.4);font-size:21px;font-weight:900;color:#cfe8ff;text-align:center;">🆕 還沒有的 ' + tier + ' → 直接收進隊伍</div>'
       : '';
     const _grid = (_starSec ? _starSec.replace('margin:12px 0 4px;padding-top:12px;border-top:1px dashed rgba(255,200,255,0.4);', 'margin:0 0 4px;') : '')
       + _diagHtml + _unSecHd + _pool.map(_heroCard).join('');
@@ -48305,6 +48324,7 @@ function _openSummonTicketPickModal(tier){
           + '點選你想要的英雄(共 <b style="color:' + _accent + ';">' + _pool.length + '</b> 名未收錄'
           + (_cstURList.length ? '、<b style="color:#ffd97a;">' + _cstURList.length + '</b> 名已收錄可換命星' : '')
           + ')・持有 <b style="color:#fff;">' + _have + '</b> 張</div>'
+        + ((typeof window._lxpsPickSortBar === 'function') ? window._lxpsPickSortBar() : '')
         + '<div class="stp-grid" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;overflow-y:auto;padding:4px;flex:1;min-height:0;">'
           + _grid
         + '</div>'
@@ -48316,6 +48336,7 @@ function _openSummonTicketPickModal(tier){
         + '</div>'
       + '</div>';
     document.body.appendChild(_modal);
+    try{ if(typeof window._lxpsPickSortApply === 'function') window._lxpsPickSortApply(_modal); }catch(_){}
     try{ if(typeof window._lxpsFaceFitIn === 'function') window._lxpsFaceFitIn(_modal); }catch(_){}   /* ★ v5.385.0 臉部對齊(含懶載入捲到才載的圖) */
     _modal.onclick = function(ev){ if(ev.target === _modal){ _modal.remove(); try{ _openSummonTicketModal(); }catch(_){} } };
   }catch(e){ console.warn('[自選召喚卷面板]', e); }
@@ -48326,7 +48347,7 @@ function _openSummonTicketPickModal(tier){
 //   共用視窗:未收錄英雄(mode 'new')與已收錄換命星(mode 'star')兩區都走這裡;按「確定召喚」= 原本二次確認按「確定」,
 //   之後流程(先發英雄→驗證到手→扣券、原子上雲、防連點、防換帳號)完全沿用,一行都沒改。
 //   尺寸:比照 v5.399.0 鐵則 —— 接近全螢幕卡片,字級全部吃 --fz(window._lxpsForgeUnit),視窗縮放時重算;data-lxps-no-pczoom。
-window._lxpsPickIntroShow = function(tier, name, mode, onGo){
+window._lxpsPickIntroShow = function(tier, name, mode, onGo, tkName){   /* ★ 12-24 tkName(選用):卷的名稱,沒給=自選卷 */
   try{
     var _cute = true; try{ _cute = (typeof _artStyle === 'undefined') || _artStyle === 'cute'; }catch(_){}
     var _T = function(c, p){ return _cute ? c : p; };
@@ -48422,10 +48443,10 @@ window._lxpsPickIntroShow = function(tier, name, mode, onGo){
           ? _T('還沒有這位英雄,但已經先存了 ' + held + ' 顆命星', '尚未收錄;已預存命星 ' + held + ' 顆')
           : _T('還沒有這位英雄,召喚後是 0 命,命星之後再慢慢收集', '尚未收錄;獲得時為 0 命'));
     var eff = owned
-      ? _T('按「確定召喚」會用掉 1 張 ' + tier + ' 自選卷,「' + name + '」命星 ' + held + ' → ' + Math.min(maxS, held + 1) + ' 顆',
-           '確定召喚:消耗 1 張 ' + tier + ' 自選召喚卷,「' + name + '」命星 ' + held + ' → ' + Math.min(maxS, held + 1))
-      : _T('按「確定召喚」會用掉 1 張 ' + tier + ' 自選卷,「' + name + '」馬上加入你的隊伍',
-           '確定召喚:消耗 1 張 ' + tier + ' 自選召喚卷,立即獲得「' + name + '」');
+      ? _T('按「確定召喚」會用掉 1 張 ' + (tkName || (tier + ' 自選卷')) + ',「' + name + '」命星 ' + held + ' → ' + Math.min(maxS, held + 1) + ' 顆',
+           '確定召喚:消耗 1 張 ' + (tkName || (tier + ' 自選召喚卷')) + ',「' + name + '」命星 ' + held + ' → ' + Math.min(maxS, held + 1))
+      : _T('按「確定召喚」會用掉 1 張 ' + (tkName || (tier + ' 自選卷')) + ',「' + name + '」馬上加入你的隊伍',
+           '確定召喚:消耗 1 張 ' + (tkName || (tier + ' 自選召喚卷')) + ',立即獲得「' + name + '」');
     var html = '<div class="pi-card" role="dialog" aria-modal="true">'
       + '<div class="pi-hd">' + _T('📖 英雄介紹', '📖 英雄介紹') + '</div>'
       + '<div class="pi-body">'
@@ -48507,17 +48528,43 @@ async function _confirmSummonTicketPick(tier, heroName, skipAsk){
   }catch(e){ console.warn('[自選券確認]', e); try{ window._summonTicketUsing = false; }catch(_){} try{ _lxpsSummonTicketFailCard(tier, heroName, (e && e.message) ? e.message : e); }catch(_){} }
 }
 
-// ★ v3.13.74 — 自選券:消耗 1 張 + 解鎖指定英雄(防重入,沿用結果展示動畫)
-async function _useSummonTicketPick(tier, heroName){
+/* ★ 12-24 SSR 聖誕快遞員召喚卷:必得聖誕快遞員;已擁有 ⇒ 換他的 1 顆命星;滿 6 命 ⇒ 卷保留(和自選卷同一規則)。
+   發英雄/扣卷/上雲/閃退補救全部沿用自選卷同一條路(_useSummonTicketPick、_cstUseTicketForStar),只換卷的鍵與紀錄來源 ticket_xmas_courier。
+   英雄還沒開放 ⇒ 只說明、不扣卷。 */
+window._LXPS_XMAS_TICKET = { id:'summon_ticket_xmas_courier', src:'ticket_xmas_courier', name:'聖誕快遞員召喚卷' };
+function _useXmasCourierTicket(){
   try{
-    const _ticketId = (tier === 'UR') ? 'summon_ticket_ur_pick' : (tier === 'SSR') ? 'summon_ticket_ssr_pick' : 'summon_ticket_sr_pick';
-    if(((typeof backpackGet === 'function' ? backpackGet(_ticketId) : 0) + (window._gmPickAvail ? window._gmPickAvail(tier) : 0)) <= 0){   /* ★ v5.455.0 含等著用的 GM 券 */
+    var X = window._LXPS_XMAS_TICKET, C = window._XMC, N = C && C.name;
+    if(((typeof backpackGet === 'function') ? backpackGet(X.id) : 0) <= 0){ _showInGameToast('沒有聖誕快遞員召喚卷了', '#ff8844', 2400); return 'none'; }
+    if(!C || !_lxpsHeroDataReady(N)){ _showInGameToast('🎅 聖誕快遞員正在準備雪橇，開放後就能使用\n(召喚卷會一直留在背包,不會過期)', '#ffd97a', 4200); return 'closed'; }
+    if(!window._lxpsTicketDataReady()){ _showInGameToast('資料還在載入,等一下再用(卷沒有扣)', '#ffaa44', 3000); return 'wait'; }
+    var own = false; try{ own = advGetUnlockedHeroes().indexOf(N) >= 0; }catch(_){}
+    var go;
+    if(own){
+      if(typeof window._cstUseTicketForStar !== 'function' || (window._cstHeld(N) | 0) >= (window._CST_MAX || 6)){ _showInGameToast('「' + N + '」已經滿 6 命了,召喚卷先幫你留著', '#ffaa44', 3600); return 'full'; }
+      go = function(){ window._cstUseTicketForStar('SSR', N, { skipAsk:true, xm:X }); };
+    } else go = function(){
+      var r = _useSummonTicketPick('SSR', N, X);
+      if(r && r['catch']) r['catch'](function(e){ window._summonTicketUsing = false; try{ _lxpsSummonTicketFailCard('SSR', N, (e && e.message) || e); }catch(_){} });
+    };
+    if(!window._lxpsPickIntroShow('SSR', N, own ? 'star' : 'new', go, X.name)) window._lxpsConfirm('要用 1 張' + X.name + (own ? ',換「' + N + '」的 1 顆命星嗎?' : ',召喚「' + N + '」嗎?')).then(function(ok){ if(ok) go(); });
+    return own ? 'star' : 'new';
+  }catch(e){ console.warn('[聖誕快遞員召喚卷]', e); return 'err'; }
+}
+window._useXmasCourierTicket = _useXmasCourierTicket;
+
+// ★ v3.13.74 — 自選券:消耗 1 張 + 解鎖指定英雄(防重入,沿用結果展示動畫)
+async function _useSummonTicketPick(tier, heroName, xm){   /* ★ 12-24 xm(選用)=指定英雄的專屬卷 {id,src,name} */
+  try{
+    const _ticketId = xm ? xm.id : (tier === 'UR') ? 'summon_ticket_ur_pick' : (tier === 'SSR') ? 'summon_ticket_ssr_pick' : 'summon_ticket_sr_pick';
+    if(((typeof backpackGet === 'function' ? backpackGet(_ticketId) : 0) + ((!xm && window._gmPickAvail) ? window._gmPickAvail(tier) : 0)) <= 0){   /* ★ v5.455.0 含等著用的 GM 券 */
       _showInGameToast('沒有這張自選召喚卷了', '#ff8844', 2000); return;
     }
     // 再次驗證:該英雄確實尚未收錄、且屬於此稀有度池(防作弊/重複)
     const _pool = _summonTicketUnrecorded(tier, true);   /* ★ v5.67.0 forPick=true:自選卷不排除測試期角色(老師裁定) */
-    if(!_pool.includes(heroName)){
+    if(xm ? (!_lxpsHeroDataReady(heroName) || advGetUnlockedHeroes().includes(heroName)) : !_pool.includes(heroName)){
       _showInGameToast('這名英雄已收錄或不可選,請重新挑選', '#ffaa44', 2500);
+      if(xm) return;
       try{ _openSummonTicketPickModal(tier); }catch(_){}
       return;
     }
@@ -48549,7 +48596,7 @@ async function _useSummonTicketPick(tier, heroName){
            最糟的一種半套(而且本機扣券還沒上雲,重整後券又回來,看起來像沒事,其實中間那次白頻沒人知道)。
          【新順序的最壞情況】發英雄失敗 ⇒ **券完全沒動**,跳一張看得懂的說明卡請學生再試一次,
            絕不會出現「券花了沒東西」。發成功才扣券,兩者仍在同一次原子 patch 一起上雲(下方不變)。 */
-      var _pickSrc = (tier === 'SSR') ? 'ticket_ssr_pick' : (tier === 'UR') ? 'ticket_ur_pick' : 'ticket_sr_pick';
+      var _pickSrc = xm ? xm.src : (tier === 'SSR') ? 'ticket_ssr_pick' : (tier === 'UR') ? 'ticket_ur_pick' : 'ticket_sr_pick';
       /* ★ v5.227.0 同隨機券：開一筆可續傳的召喚交易帳，頁面播動畫時被重載也能在下次開機對帳補齊（見 _lxpsSummonTxnRecover） */
       var _txP = null; try{ _txP = _lxpsSummonTxnBegin(tier, heroName, _ticketId); }catch(_eTxP0){}
       try{ window._lxpsTicketPreTag(_ticketId); }catch(_){}   /* ★ 12-15 解鎖紀錄記「這次用的券號」 */
@@ -48625,6 +48672,7 @@ async function _useSummonTicketPick(tier, heroName){
       try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).then(function(ok){ try{ var _o = _lxpsSummonTxnRead(); if(ok !== false && _o && _o.hero === heroName && _o.stage === 'charged' && (!_txP || _o.ts === _txP.ts)) _lxpsSummonTxnClear(); }catch(_){} }).catch(function(){}); }catch(_){}   /* ★ 12-15(乙)扣完券之後拍的整份存檔成功 ⇒ 才收交易帳 */
       try{ if(typeof _setNavDot === 'function') _setNavDot('英雄', true); }catch(_){}
       const _m = document.getElementById('_summon-ticket-pick-modal'); if(_m) _m.remove();
+      if(xm){ const _m2 = document.getElementById('_summon-ticket-modal'); if(_m2) _m2.remove(); }
       _showSummonTicketResult(tier, heroName);
     } finally {
       window._lxpsSaveDeferTk = 0;   /* ★ 12-15(甲)保險:任何中途例外也一定收掉 */
@@ -48749,7 +48797,7 @@ window._lxpsSummonTxnRecover = function(){
         /* 本機扣過券(或已驗證到手),但雲端只落地了扣券那一半 ⇒ 英雄要補發,否則學生是「券白扣」 */
         var _dOnRc = false;
         try{ _dOnRc = window._lxpsHeroDeferBegin(o.hero); }catch(_){ _dOnRc = false; }
-        try{ if(typeof advSaveUnlockedHero === 'function') advSaveUnlockedHero(o.hero, (o.tier === 'SSR') ? 'ticket_ssr' : (o.tier === 'SR' ? 'ticket_sr' : 'ticket_ur_pick')); }catch(_){}
+        try{ if(typeof advSaveUnlockedHero === 'function') advSaveUnlockedHero(o.hero, (o.ticketId === 'summon_ticket_xmas_courier') ? 'ticket_xmas_courier' : (o.tier === 'SSR') ? 'ticket_ssr' : (o.tier === 'SR' ? 'ticket_sr' : 'ticket_ur_pick')); }catch(_){}
         finally{ var _dRc = window._lxpsHeroDeferEnd(); if(_dOnRc) _defRc = _dRc || { name: o.hero, entry: null }; }
         try{ owned = advGetUnlockedHeroes().indexOf(o.hero) >= 0; }catch(_){}
         if(owned) fixed.push('補發了 ' + o.hero);
@@ -49765,6 +49813,107 @@ function _showTreasureTicketResult(tid, isScroll){
   }catch(e){ console.warn('[至寶券結果]', e); }
 }
 
+// ════════════════════════════════════════════════════════════════
+// ★ v5.878.0(老師 12-24)12/24 伺服器錯誤補償免費召喚 1 次
+//   12/24 凌晨～下午雲端拒絕全校存檔,當天用掉的每日免費召喚白白沒了。老師:「下次免費召喚時顯示小視窗(字要夠大)
+//   『12/24伺服器發生錯誤之補償免費召喚1次，是否要使用？』確認使用後正常進行 1 次免費召喚,之後不再出現;
+//   不可重複發送、不可共用裝置汙染、不可存檔又失敗;召喚紀錄註明補償召喚。」
+//   ・資格與用過沒:只問雲端(_fbComp1224Check:名單 gameConfig/comp1224 ＋ 本人 _onceClaims.comp1224free),不看本機紀錄。
+//   ・不重複:按「使用」⇒ 共用領獎關卡 _fbClaimOnce('comp1224free') 雲端交易登記成功才召喚;第二台/第二次一定是「領過」。
+//   ・不汙染:狀態與通行證都綁登入 uid;換帳號就作廢;訪客不問。
+//   ・不白用:登記前先存一次檔並等雲端確認成功(版本章、權限、網路都正常)才登記;沒成功 ⇒ 不登記、補償留著。
+//   ・登記成功到真的召喚之間若被打斷(整頁重新載入)⇒ 通行證放 sessionStorage(同分頁、綁 uid),重新載入後按召喚 1 次即接續。
+// ════════════════════════════════════════════════════════════════
+window._lxpsComp1224 = { uid:'', st:'', busy:false, skipOnce:false };
+window._lxpsComp1224TakePass = function(){
+  try{
+    var uid = window._gUserId; if(!uid) return false;
+    var mem = window._lxpsComp1224Pass || '', ss = '';
+    try{ ss = sessionStorage.getItem('lxps_comp1224_pass') || ''; }catch(_){}
+    if(mem !== uid && ss !== uid) return false;
+    window._lxpsComp1224Pass = '';
+    try{ sessionStorage.removeItem('lxps_comp1224_pass'); }catch(_){}
+    return true;
+  }catch(_){ return false; }
+};
+window._lxpsComp1224Gate = function(resume){
+  try{
+    var uid = window._gUserId; if(!uid) return false;
+    if(typeof window._fbComp1224Check !== 'function' || typeof window._fbClaimOnce !== 'function') return false;
+    var S = window._lxpsComp1224;
+    if(S.uid !== uid){ S.uid = uid; S.st = ''; S.busy = false; S.skipOnce = false; }
+    if(S.skipOnce){ S.skipOnce = false; return false; }
+    if(S.st === 'none' || S.st === 'done') return false;
+    if(S.busy) return true;
+    if(S.st === 'offer'){ window._lxpsComp1224Ask(resume); return true; }
+    S.busy = true;
+    Promise.resolve(window._fbComp1224Check()).catch(function(){ return { error:true }; }).then(function(r){
+      S.busy = false;
+      if(window._gUserId !== uid) return;
+      if(!r || r.error){ S.skipOnce = true; resume(); return; }          // 查不到 ⇒ 這次照常免費召喚,下次再查
+      if(!r.elig){ S.st = 'none'; resume(); return; }
+      if(r.claimed){ S.st = 'done'; resume(); return; }
+      S.st = 'offer'; window._lxpsComp1224Ask(resume);
+    });
+    return true;
+  }catch(e){ try{ console.warn('[12/24 補償召喚] 關卡', e); }catch(_){} return false; }
+};
+window._lxpsComp1224Ask = function(resume){
+  try{
+    var uid = window._gUserId, S = window._lxpsComp1224;
+    var old = document.getElementById('lxps-comp1224-ask'); if(old) old.remove();
+    var w = document.createElement('div');
+    w.id = 'lxps-comp1224-ask';
+    w.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(6,8,24,0.78);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+    w.innerHTML = '<div style="width:min(92vw,640px);background:linear-gradient(160deg,#2a2350,#171a3c);border:3px solid #ffd75e;border-radius:22px;padding:clamp(18px,3.2vw,34px);text-align:center;box-shadow:0 0 40px rgba(255,215,94,0.45);font-family:inherit;">'
+      + '<div style="font-size:clamp(40px,7vw,64px);line-height:1;margin-bottom:10px;">🎁</div>'
+      + '<div style="font-size:clamp(26px,4.2vw,38px);font-weight:900;color:#fff;line-height:1.5;letter-spacing:1px;">12/24伺服器發生錯誤之<br>補償免費召喚1次，<br>是否要使用？</div>'
+      + '<div style="font-size:clamp(18px,2.6vw,24px);color:#d8dcff;margin:14px 0 22px;line-height:1.5;">使用後今天的每日免費召喚還在。</div>'
+      + '<div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">'
+      + '<button id="lxps-comp1224-yes" style="min-width:190px;min-height:64px;padding:12px 26px;font-size:clamp(24px,3.4vw,30px);font-weight:900;border:none;border-radius:16px;background:linear-gradient(135deg,#ffe066,#ffb020);color:#3a2400;cursor:pointer;font-family:inherit;">使用</button>'
+      + '<button id="lxps-comp1224-no" style="min-width:190px;min-height:64px;padding:12px 26px;font-size:clamp(22px,3vw,28px);font-weight:900;border:2px solid #8f96d8;border-radius:16px;background:rgba(255,255,255,0.08);color:#e8eaff;cursor:pointer;font-family:inherit;">這次先不用</button>'
+      + '</div><div id="lxps-comp1224-msg" style="min-height:1.5em;margin-top:14px;font-size:clamp(18px,2.6vw,24px);color:#ffcf8a;line-height:1.5;"></div></div>';
+    document.body.appendChild(w);
+    var yes = w.querySelector('#lxps-comp1224-yes'), no = w.querySelector('#lxps-comp1224-no'), msg = w.querySelector('#lxps-comp1224-msg');
+    var lock = function(on){ yes.disabled = no.disabled = !!on; yes.style.opacity = no.style.opacity = on ? '0.5' : ''; };
+    var say = function(t){ try{ msg.textContent = t || ''; }catch(_){} };
+    no.onclick = function(){
+      if(S.busy) return;
+      try{ if(typeof playSfx === 'function') playSfx('sfx-cancel', 0.5); }catch(_){}
+      w.remove(); S.skipOnce = true; resume();     // 這次照常用每日免費召喚;補償留著,下次免費召喚再問
+    };
+    yes.onclick = function(){
+      if(S.busy) return;
+      if(window._gUserId !== uid){ w.remove(); return; }
+      S.busy = true; lock(true); say('☁ 確認中…');
+      try{ if(typeof playSfx === 'function') playSfx('sfx-confirm', 0.6); }catch(_){}
+      var fail = function(t){ S.busy = false; lock(false); say(t); };
+      // ① 先存一次檔並等雲端確認:這一頁現在存得上去,才可以登記(12/24 的教訓:存不上去就不要動用獎勵)
+      Promise.resolve().then(function(){ return gameCloudSave(); }).then(function(ok){
+        if(window._gUserId !== uid){ S.busy = false; w.remove(); return; }
+        if(ok !== true){ fail('☁ 雲端存檔現在沒有成功，補償召喚先幫你保留（沒有扣任何東西），請等一下再按一次。'); return; }
+        // ② 雲端登記「用掉了」:成功才召喚;領過 ⇒ 不再出現
+        return Promise.resolve(window._fbClaimOnce('comp1224free')).then(function(r){
+          if(window._gUserId !== uid){ S.busy = false; w.remove(); return; }
+          if(r && r.ok === true){
+            S.busy = false; S.st = 'done';
+            window._lxpsComp1224Pass = uid;
+            try{ sessionStorage.setItem('lxps_comp1224_pass', uid); }catch(_){}
+            w.remove(); resume();
+            return;
+          }
+          if(r && r.already){
+            S.busy = false; S.st = 'done'; w.remove();
+            try{ _showInGameToast && _showInGameToast('🎁 這個補償召喚已經使用過了(可能是在別台裝置)', '#ffaa44', 3600); }catch(_){}
+            return;
+          }
+          fail('📶 還沒確認成功，沒有扣任何東西，請再按一次。');
+        });
+      }).catch(function(e){ try{ console.warn('[12/24 補償召喚]', e); }catch(_){} fail('📶 還沒確認成功，沒有扣任何東西，請再按一次。'); });
+    };
+  }catch(e){ try{ console.warn('[12/24 補償召喚] 視窗', e); }catch(_){} try{ window._lxpsComp1224.skipOnce = true; resume(); }catch(_){} }
+};
+
 // 主流程:執行 N 次召喚
 function doSummon(times){
   if(!times || times < 1) times = 1;
@@ -49778,9 +49927,14 @@ function doSummon(times){
   let _wishCtx = null;
   try{ if(typeof window._wishPrepare === 'function') _wishCtx = window._wishPrepare(function(){ doSummon(times); }); }catch(_eWishP){ _wishCtx = null; }   /* ★ v5.310.0 確認完自動接著召喚 */
   if(_wishCtx && _wishCtx.block) return;
-  const _isFreeSingleSummon = (times === 1)
+  /* ★ v5.878.0(老師 12-24)12/24 伺服器錯誤補償免費召喚:雲端登記成功後留下的一次性通行證(只認同一個登入帳號)⇒ 這一抽免費、不算今天的每日免費 */
+  const _isCompSummon = (times === 1) && (typeof window._lxpsComp1224TakePass === 'function') && window._lxpsComp1224TakePass();
+  const _isFreeSingleSummon = !_isCompSummon && (times === 1)
     && (typeof _isDailyFreeSummonAvailable === 'function')
     && _isDailyFreeSummonAvailable();
+  /* 要用每日免費召喚時,先看這個帳號有沒有還沒用的補償召喚 ⇒ 有就先問(回 true = 這次先停,問完/查完會自己接著跑) */
+  if(_isFreeSingleSummon && window._gUserId && typeof window._lxpsComp1224Gate === 'function'
+     && window._lxpsComp1224Gate(function(){ doSummon(times); })) return;
   /* ★ v5.530.0(老師「換裝置或帳號汙染重複領取,嚴格杜絕」)— 每日免費召喚先向雲端「登記今天用掉了」,登記成功才召喚。
      舊版只看存檔裡的日期 ⇒ 在 A 台用掉、存檔還沒傳上去(離線/網路慢)就換 B 台,或兩台同時開著,都能各領一次。
      players/{uid}._dailyClaims.freeSummon 一般存檔不會寫 ⇒ 不會被舊裝置蓋回去。已在別台用過 ⇒ 這台也標成已用。 */
@@ -49811,7 +49965,7 @@ function doSummon(times){
     }
     window._freeSummonCloudOk = '';   // 一次性:用掉這次登記
   }
-  const _crystalsToSpend = _isFreeSingleSummon ? 0 : ((typeof window._mdlTenCost === 'function') ? window._mdlTenCost(times) : times);   // ★ v5.697.0 冒險手帳:十連只付 9 顆(單抽/免費抽不變)
+  const _crystalsToSpend = (_isFreeSingleSummon || _isCompSummon) ? 0 : ((typeof window._mdlTenCost === 'function') ? window._mdlTenCost(times) : times);   // ★ v5.697.0 冒險手帳:十連只付 9 顆(單抽/免費抽不變)
   // 檢查水晶(免費召喚不需檢查)
   let have = 0;
   try{
@@ -49846,6 +50000,9 @@ function doSummon(times){
   if(_isFreeSingleSummon){
     try{ if(typeof _markDailyFreeSummonUsed === 'function') _markDailyFreeSummonUsed(); }catch(_){}
     try{ _showInGameToast && _showInGameToast('🎁 今日首次免費召喚!', '#ffe066', 2000); }catch(_){}
+  }
+  if(_isCompSummon){
+    try{ _showInGameToast && _showInGameToast('🎁 12/24 補償免費召喚!(今天的每日免費召喚還在)', '#ffe066', 3200); }catch(_){}
   }
 
   // 鎖按鈕
@@ -49891,7 +50048,13 @@ function doSummon(times){
   results.forEach(r => _applySummonReward(r));
   _commitSummonRewards();
   // ★ v3.15.22 — 記錄本批召喚結果(召喚星空右上「📜 召喚紀錄」可查),_crystalsToSpend===0 代表今日免費抽
-  try{ _recordSummonHistory(results, _crystalsToSpend === 0); }catch(_eRecH){ console.warn('[召喚紀錄]', _eRecH); }
+  try{ _recordSummonHistory(results, _crystalsToSpend === 0, _isCompSummon ? '1224' : ''); }catch(_eRecH){ console.warn('[召喚紀錄]', _eRecH); }
+  /* ★ v5.878.0 補償召喚:獎勵馬上存雲端並看結果;沒存上 ⇒ 明講(獎勵還在這台,之後會自動再存) */
+  if(_isCompSummon){
+    try{ Promise.resolve(gameCloudSave()).then(function(ok){
+      if(ok !== true){ try{ _showInGameToast && _showInGameToast('☁ 補償召喚的獎勵還沒存上雲端,請先不要關閉遊戲,等一下會自動再存', '#ff8844', 6000); }catch(_){} }
+    }, function(){}); }catch(_){}
+  }
   // ★★ v4.83.0 主角卡片背景「召喚 1%」管道(老師裁定5 的靜態替代方案):
   //   每抽一次(單抽 1 次 / 十連以 times 計)獨立擲 1%，中了就從未擁有的
   //   召喚星空背景(可愛版/精美版)隨機給一張。完全不佔用原本的召喚結果槽位、
@@ -49971,12 +50134,15 @@ function doSummon(times){
 //   圖檔 items/item_<id>.webp(128px);gm_ 開頭的 GM 卷沿用同名一般卷;肖像商品直接顯示肖像縮圖;讀不到退回原 emoji。
 (function(){
   var V = '2';   /* ★ 12-12 新增幻境能力重置藥水插圖 */
-  var IDS = 'mz_reset_potion,hero_exp_book,skill_upgrade_book,gear_grind_agent,gear_reroll_agent,stat_reset_book,skill_reset_book,hero_level_reset_potion,antique_teacup,apricot_rouge,dark_matter,dark_crystal_core,hero_exp_book_deluxe,hero_exp_book_premium,summon_ticket_ur_swap,summon_ticket_ssr_swap,summon_ticket_sr_swap,pet_food_basic,pet_summon_ticket,pet_training_book,pet_retrain_book,pet_food_adv,pet_food_top,burst_upgrade_fruit,burst_reset_potion,treasure_exp_scroll,capsule_hp,capsule_atk,capsule_sp,capsule_spd,capsule_reset_potion,treasure_reset_potion,summon_ticket_ssr,summon_ticket_sr,summon_ticket_ssr_pick,summon_ticket_ur_pick,summon_ticket_sr_pick,summon_ticket_treasure,summon_ticket_treasure_pick,soul_shard_ssr,soul_shard_sr,tw_braised_jar,tw_pineapple_glaze,tw_fermented_block,tw_ancient_branch,tw_deep_tentacle,tw_indigo_crystal,tw_pearl_giant,tw_mirror_shard,tw_skybreaker_core,tw_yushan_core,summon_crystal,wb_entry_ticket,half_tea,picked_flower,damaged_bamboo,unknown_egg,stolen_cucumber,bitten_onigiri,ice_shard,yokai_marble,tengu_fan,oni_sake_cup,kyuubi_fur,dragon_scale,crow_feather,mystic_leaf,oni_arm_bone,star_bear_fang,sessho_stone,fox_tube,eg_mummy_cloth,eg_cobra_fang,eg_canopic_shard,eg_totem_fragment,eg_scorpion_sting,eg_cactus_needle,cn_fox_tail,cn_soldier_talisman,cn_stone_shard,cn_patrol_gong,cn_spider_silk,cn_bone_piece,cn_yellow_scarf,cn_rattan_piece,cn_crossbow_bolt,eg_pharaoh_mask,eg_cleopatra_pearl,cst_pick_r'.split(',');
+  var IDS = 'soul_shard_ur,despair_core,mz_reset_potion,hero_exp_book,skill_upgrade_book,gear_grind_agent,gear_reroll_agent,stat_reset_book,skill_reset_book,hero_level_reset_potion,antique_teacup,apricot_rouge,dark_matter,dark_crystal_core,hero_exp_book_deluxe,hero_exp_book_premium,summon_ticket_ur_swap,summon_ticket_ssr_swap,summon_ticket_sr_swap,pet_food_basic,pet_summon_ticket,pet_training_book,pet_retrain_book,pet_food_adv,pet_food_top,burst_upgrade_fruit,burst_reset_potion,treasure_exp_scroll,capsule_hp,capsule_atk,capsule_sp,capsule_spd,capsule_reset_potion,treasure_reset_potion,summon_ticket_ssr,summon_ticket_sr,summon_ticket_ssr_pick,summon_ticket_ur_pick,summon_ticket_sr_pick,summon_ticket_treasure,summon_ticket_treasure_pick,soul_shard_ssr,soul_shard_sr,tw_braised_jar,tw_pineapple_glaze,tw_fermented_block,tw_ancient_branch,tw_deep_tentacle,tw_indigo_crystal,tw_pearl_giant,tw_mirror_shard,tw_skybreaker_core,tw_yushan_core,summon_crystal,wb_entry_ticket,half_tea,picked_flower,damaged_bamboo,unknown_egg,stolen_cucumber,bitten_onigiri,ice_shard,yokai_marble,tengu_fan,oni_sake_cup,kyuubi_fur,dragon_scale,crow_feather,mystic_leaf,oni_arm_bone,star_bear_fang,sessho_stone,fox_tube,eg_mummy_cloth,eg_cobra_fang,eg_canopic_shard,eg_totem_fragment,eg_scorpion_sting,eg_cactus_needle,cn_fox_tail,cn_soldier_talisman,cn_stone_shard,cn_patrol_gong,cn_spider_silk,cn_bone_piece,cn_yellow_scarf,cn_rattan_piece,cn_crossbow_bolt,eg_pharaoh_mask,eg_cleopatra_pearl,cst_pick_r'.split(',');
   var SET = {}; IDS.forEach(function(k){ SET[k] = 1; });
   window._LXPS_ITEM_IMG_SET = SET;
   function _key(id){ id = String(id || ''); if(SET[id]) return id; var m = id.replace(/^gm_/, ''); return SET[m] ? m : ''; }
   function _esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var XM_IMG = './fest/xmas/ticket_courier.webp', xmOk = false;   /* ★ 12-24 聖誕快遞員卷:圖檔在才用,沒有就先用 SSR 召喚卷的圖 */
+  try{ var _xi = new Image(); _xi.onload = function(){ xmOk = true; }; _xi.src = XM_IMG; }catch(_){}
   window._bpItemImgUrl = function(id){
+    if(id === 'summon_ticket_xmas_courier') return xmOk ? XM_IMG : './items/item_summon_ticket_ssr.webp?v=' + V;
     try{
       var d = (typeof BACKPACK_ITEM_DEF !== 'undefined') ? BACKPACK_ITEM_DEF[id] : null;
       if(d && d.type === 'portrait' && d.heroName && d.portraitId && typeof HERO_PORTRAIT_LIBRARY !== 'undefined'){
@@ -54149,12 +54315,14 @@ window._BAG_TICKET_OVERVIEW_DEFS = [
   { id:'summon_ticket_sr_pick',       icon:'✨', label:'SR 自選卷',    accent:'#7fe0ff' },
   { id:'summon_ticket_treasure',      icon:'💎', label:'隨機至寶卷',   accent:'#7fc8ff' },
   { id:'summon_ticket_treasure_pick', icon:'💠', label:'自選至寶卷',   accent:'#66e6ff' },
+  { id:'summon_ticket_xmas_courier',  icon:'🎅', label:'聖誕快遞員卷', accent:'#ff9a8a', onlyHave:true },   // ★ 12-24 有卷才顯示
 ];
 function _bagTicketOverviewHtml(){   /* ★ v5.367.0(2026-11-09 老師「上面的卷名稱字體要放大」)— 卷名 15→28、數量 26→40、圖示 30→44、標題 24→34、按鈕 16→26;老師卷子區同步。卡片最小寬 120→180。 */
   try{
     var _cards = window._BAG_TICKET_OVERVIEW_DEFS.map(function(t){
       var _n = (typeof backpackGet === 'function') ? (backpackGet(t.id)||0) : 0;
       var _has = _n > 0;
+      if(t.onlyHave && !_has) return '';
       var _bd  = _has ? t.accent : 'rgba(120,140,180,0.35)';
       var _cntColor = _has ? '#fff' : '#7f8aa0';
       return '<div style="flex:1 1 200px;min-width:180px;background:rgba(0,4,22,0.55);border:2px solid ' + _bd + (_has?'':'55') + ';'
@@ -54513,6 +54681,15 @@ function useBackpackItem(id){
     setTimeout(() => {
       try{ if(typeof openSummonOverlay === 'function') openSummonOverlay(); }catch(_){}
       setTimeout(() => { try{ if(typeof _openSummonTicketModal === 'function') _openSummonTicketModal(); }catch(_){} }, 350);
+    }, 200);
+
+  } else if(id==='summon_ticket_xmas_courier'){
+    // ★ 12-24 聖誕快遞員召喚卷:還沒開放 ⇒ 直接說明(不離開背包);開放了 ⇒ 到召喚星空用同一套召喚演出
+    if(!window._XMC){ _useXmasCourierTicket(); return; }
+    closeBackpackOverlay();
+    setTimeout(() => {
+      try{ if(typeof openSummonOverlay === 'function') openSummonOverlay(); }catch(_){}
+      setTimeout(() => { try{ _useXmasCourierTicket(); }catch(_){} }, 350);
     }, 200);
 
   } else if(id==='summon_ticket_ssr' || id==='summon_ticket_sr'
@@ -62946,6 +63123,7 @@ function _buildHeroGrid() {
             const _eg = (typeof EGYPT_EXCLUSIVE_HEROES !== 'undefined' && EGYPT_EXCLUSIVE_HEROES.has && EGYPT_EXCLUSIVE_HEROES.has(name));
             // ★ v5.42.0 — 中國關限定英雄(哪吒/孫悟空/關羽/姜子牙)→ 🏯 中國關卡機率獲得(鐵律1.206·網格/詳情兩處同步)
             const _cn = (typeof CHINA_EXCLUSIVE_HEROES !== 'undefined' && CHINA_EXCLUSIVE_HEROES.has && CHINA_EXCLUSIVE_HEROES.has(name));
+            if(window._XMC && window._XMC.name === name){ return `<div style="margin-top:6px;display:inline-block;font-size:20px;color:#ffd9d0;background:rgba(190,40,50,0.28);border:1.5px solid rgba(255,140,130,0.7);border-radius:8px;padding:2px 10px;letter-spacing:1px;font-weight:700;">🎄 聖誕活動限定召喚卷獲得</div>`; }   // ★ 12-24
             if(window._TWI && window._TWI.isHero && window._TWI.isHero(name)){ return `<div style="margin-top:6px;display:inline-block;font-size:20px;color:#ffd27a;background:rgba(200,140,60,0.18);border:1.5px solid rgba(230,170,90,0.65);border-radius:8px;padding:2px 10px;letter-spacing:1px;font-weight:700;">🏹 台灣部族傳說試煉獲得</div>`; }   // ★ v5.541.0
             if(_cn){ return `<div style="margin-top:6px;display:inline-block;font-size:20px;color:#ff9b7a;background:rgba(230,110,70,0.16);border:1.5px solid rgba(240,130,90,0.6);border-radius:8px;padding:2px 10px;letter-spacing:1px;font-weight:700;">🏯 中國古代關卡機率獲得</div>`; }
             if(_eg){ return `<div style="margin-top:6px;display:inline-block;font-size:20px;color:#f3c97a;background:rgba(230,170,80,0.16);border:1.5px solid rgba(240,185,95,0.6);border-radius:8px;padding:2px 10px;letter-spacing:1px;font-weight:700;">🏜 埃及關卡機率獲得</div>`; }
@@ -63952,6 +64130,7 @@ function _renderHeroDetail(name, box) {
             const _eg = (typeof EGYPT_EXCLUSIVE_HEROES !== 'undefined' && EGYPT_EXCLUSIVE_HEROES.has && EGYPT_EXCLUSIVE_HEROES.has(name));
             // ★ v5.42.0 — 中國關限定英雄 → 🏯 中國關卡機率獲得(鐵律1.206·與網格同步)
             const _cn = (typeof CHINA_EXCLUSIVE_HEROES !== 'undefined' && CHINA_EXCLUSIVE_HEROES.has && CHINA_EXCLUSIVE_HEROES.has(name));
+            if(window._XMC && window._XMC.name === name){ return `<div style="margin:6px 0 4px;display:inline-block;font-size:24px;color:#ffd9d0;background:rgba(190,40,50,0.28);border:1.5px solid rgba(255,140,130,0.7);border-radius:9px;padding:4px 14px;letter-spacing:1px;font-weight:800;">🎄 聖誕活動限定召喚卷獲得</div>`; }   // ★ 12-24
             if(window._TWI && window._TWI.isHero && window._TWI.isHero(name)){ return `<div style="margin:6px 0 4px;display:inline-block;font-size:24px;color:#ffd27a;background:rgba(200,140,60,0.18);border:1.5px solid rgba(230,170,90,0.65);border-radius:9px;padding:4px 14px;letter-spacing:1px;font-weight:800;">🏹 台灣部族傳說試煉獲得</div>`; }   // ★ v5.541.0
             if(_cn){ return `<div style="margin:6px 0 4px;display:inline-block;font-size:24px;color:#ff9b7a;background:rgba(230,110,70,0.16);border:1.5px solid rgba(240,130,90,0.6);border-radius:9px;padding:4px 14px;letter-spacing:1px;font-weight:800;">🏯 中國古代關卡機率獲得</div>`; }
             if(_eg){ return `<div style="margin:6px 0 4px;display:inline-block;font-size:24px;color:#f3c97a;background:rgba(230,170,80,0.16);border:1.5px solid rgba(240,185,95,0.6);border-radius:9px;padding:4px 14px;letter-spacing:1px;font-weight:800;">🏜 埃及關卡機率獲得</div>`; }
@@ -84122,7 +84301,7 @@ window._petT1MarkDone = function(){
 // 已知會擋教學的彈窗(存在且可見 → 等待)
 window._petT1Blocked = function(){
   try{
-    var ids = ['style-onboarding-modal','_camp-overlay','adv-wb-crash-notice','adv-crash-recovery-box','_global-reward-notice','redeem-overlay','_ph-lock-modal','adv-continue-overlay',
+    var ids = ['lxps-fest-ov','style-onboarding-modal','_camp-overlay','adv-wb-crash-notice','adv-crash-recovery-box','_global-reward-notice','redeem-overlay','_ph-lock-modal','adv-continue-overlay',
       // ★ v4.11.0 — 補入登入/首登前置彈窗:玩家還沒真正就位就先彈教學會被這些蓋掉→錯過點擊教學+首次召喚
       'login-gate-modal','_member-profile-modal','_member-hub-modal','_rescue-guide-modal','_audit-ov'];
     for(var i=0;i<ids.length;i++){
@@ -87205,6 +87384,7 @@ function _ucBuildAdvMap(){
   const m = {}, tot = {};
   try{ (typeof ADV_QUIZ_DB !== 'undefined' ? ADV_QUIZ_DB : []).forEach(function(q){ if(q && q.id != null){ const t = String(q.subject || '其他'); m[String(q.id)] = { g: 'adv', t: t }; tot['adv|' + t] = (tot['adv|' + t] || 0) + 1; } }); }catch(_){}
   try{ (typeof TAIWAN_QUIZ_DB !== 'undefined' ? TAIWAN_QUIZ_DB : []).forEach(function(q){ if(q && q.id != null){ m[String(q.id)] = { g: 'tw', t: '台灣關' }; tot['tw|台灣關'] = (tot['tw|台灣關'] || 0) + 1; } }); }catch(_){}
+  try{ (window.FEST_XMAS_QUIZ || []).forEach(function(q){ m[String(q.id)] = { g: 'fest', t: '聖誕活動' }; tot['fest|聖誕活動'] = (tot['fest|聖誕活動'] || 0) + 1; }); }catch(_){}
   _ucAdvMap = { m: m, tot: tot };
   return _ucAdvMap;
 }
@@ -87259,13 +87439,14 @@ window._quizUcBreakdownHtml = async function(keyStr, cute){
   const GROUPS = [
     { g: 'adv',  icon: '🗺️', name: cute ? '冒險題庫(故事冒險、知識王、龍王戰)' : '冒險題庫(故事冒險／知識王／龍王戰)' },
     { g: 'tw',   icon: '🏝️', name: cute ? '台灣關 BOSS 題' : '台灣關 BOSS 專屬題' },
+    { g: 'fest', icon: '🎄', name: '節慶活動題' },
     { g: 'exam', icon: '📝', name: cute ? '考試複習(三個版本加起來)' : '考試複習(南一・翰林・康軒合計)' },
     { g: 'mg',   icon: '🎮', name: '小遊戲' },
     { g: 'isl',  icon: '🌴', name: '荒島求生' },
     { g: 'etc',  icon: '❓', name: cute ? '其他' : '其他' }
   ];
   const totOf = function(g, t){
-    if(g === 'adv' || g === 'tw') return A.tot[g + '|' + t] || 0;
+    if(g === 'adv' || g === 'tw' || g === 'fest') return A.tot[g + '|' + t] || 0;
     if(g === 'exam') return exTot[t] || 0;
     if(g === 'mg') return _UC_MG_TOTAL;
     if(g === 'isl') return _UC_ISL_TOTAL;
@@ -95027,19 +95208,82 @@ function makeRadar(dims, size) {
     if(!list || !list.length) return '';
     try{ if(typeof W._stpCssEnsure === 'function') W._stpCssEnsure(); }catch(_){}
     /* ★ v5.385.0 放大＋臉部對齊(同 _openSummonTicketPickModal 的 .stp-card) */
-    var h = '<div class="stp-sec" style="flex-basis:100%;width:100%;margin:12px 0 4px;padding-top:12px;border-top:1px dashed rgba(255,200,255,0.4);'
+    var h = '<div class="stp-sec" data-ps-sec="own" style="flex-basis:100%;width:100%;margin:12px 0 4px;padding-top:12px;border-top:1px dashed rgba(255,200,255,0.4);'
       + 'font-size:21px;font-weight:900;color:#ffd6f0;text-align:center;">' + _T('✨ 已經有的 ' + tier + ' → 換成 1 顆命星', '✨ 已擁有的 ' + tier + '(轉為 1 顆命星)') + '</div>';
     list.forEach(function(n){
       var img = (typeof HERO_IMGS !== 'undefined' && HERO_IMGS[n]) ? HERO_IMGS[n] : '';
       var op = 'center 15%';
       try{ if(typeof getHeroObjPos === 'function') op = getHeroObjPos(n) || op; }catch(_){}
-      h += '<button type="button" class="stp-card stp-star" data-cst-urtk="' + _esc(n) + '" data-cst-tktier="' + tier + '" style="--stp-ac:#ffb3e6;">'
+      h += '<button type="button" class="stp-card stp-star" data-ps-own="1" data-ps-n="' + _esc(n) + '" data-cst-urtk="' + _esc(n) + '" data-cst-tktier="' + tier + '" style="--stp-ac:#ffb3e6;">'
         + (img ? '<img src="' + _esc(img) + '" alt="" loading="lazy" style="object-position:' + op + ';" onload="window._lxpsFaceFitImg&&window._lxpsFaceFitImg(this)">' : '<div class="stp-ph">⭐</div>')
         + '<div class="stp-nm">' + _esc(n) + '</div>'
+        + '<div class="stp-lv">Lv.' + ((typeof getHeroLevel === 'function') ? getHeroLevel(n) : 1) + '</div>'
         + '<div class="stp-st">⭐ ' + W._cstHeld(n) + '/6 → +1</div></button>';
     });
     return h;
   };
+  /* ★ v5.880.0(老師 2026-12-24「選擇祈願或自選卷時,命星高的優先排在上方;新增篩選排列,可依命星數、等級(升/降)」)
+   *   祈願之星(#wish-ov)與自選召喚卷(#_summon-ticket-pick-modal)共用。預設 命星 高→低;再按同一顆鈕就換方向。
+   *   命星一樣多時再比等級;還沒有的英雄沒有命星和等級,固定排在已擁有的後面(想只看他們按「還沒有」)。
+   *   卡片要帶 data-ps-n(英雄名)、data-ps-own(1/0);只搬動卡片順序,不重畫、不重抓圖,點卡片的行為不變。 */
+  var _ps = W._lxpsPickSort = { key:'star', dir:-1, show:'all' };
+  W._lxpsPickSortBar = function(){
+    try{
+      if(!document.getElementById('lxps-psb-css')){
+        var st = document.createElement('style'); st.id = 'lxps-psb-css';
+        st.textContent = '.lxps-psb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:8px 0;flex:none;}'
+          + '.lxps-psb span{font-size:18px;font-weight:900;color:#d9ceff;}'
+          + '.lxps-psb button{min-height:44px;padding:4px 14px;border-radius:12px;border:2px solid rgba(180,150,255,.6);background:rgba(40,28,84,.9);color:#fff;font-family:inherit;font-size:18px;font-weight:900;cursor:pointer;touch-action:manipulation;white-space:nowrap;}'
+          + '.lxps-psb button.on{background:linear-gradient(180deg,#ffd766,#e39a1c);border-color:#fff0b8;color:#3a2200;}'
+          + '.lxps-psb i{width:2px;height:30px;background:rgba(200,180,255,.35);}'
+          + '.stp-lv,.wlv{font-size:15px;font-weight:900;color:#a9dcff;line-height:1.25;}.lxps-ps-no{display:none!important;}'
+          + '@media (orientation:landscape) and (max-height:520px){.lxps-psb{gap:5px;margin:3px 0;}.lxps-psb span{display:none;}.lxps-psb button{font-size:15px;padding:2px 10px;}.stp-lv,.wlv{font-size:13px;}}';
+        (document.head || document.documentElement).appendChild(st);
+      }
+    }catch(_){}
+    return '<div class="lxps-psb"><span>排列</span><button type="button" data-ps="star"></button><button type="button" data-ps="lv"></button><i></i>'
+      + '<button type="button" data-psf="all">全部</button><button type="button" data-psf="own">已擁有</button><button type="button" data-psf="new">還沒有</button></div>';
+  };
+  W._lxpsPickSortApply = function(root){
+    try{
+      if(!root) return;
+      var bar = root.querySelector('.lxps-psb'), cards = [].slice.call(root.querySelectorAll('[data-ps-n]'));
+      if(bar){
+        var ar = _ps.dir < 0 ? ' 高→低 ▼' : ' 低→高 ▲';
+        [].forEach.call(bar.querySelectorAll('[data-ps]'), function(b){
+          var k = b.getAttribute('data-ps'), on = k === _ps.key;
+          b.textContent = (k === 'star' ? '⭐ 命星' : '等級') + (on ? ar : ''); b.classList.toggle('on', on);
+          b.onclick = function(ev){ ev.stopPropagation(); if(_ps.key === k) _ps.dir = -_ps.dir; else { _ps.key = k; _ps.dir = -1; } if(_ps.show === 'new') _ps.show = 'all'; try{ playSfx('sfx-sel', 0.4); }catch(_){} W._lxpsPickSortApply(root); _psTop(root); };
+        });
+        [].forEach.call(bar.querySelectorAll('[data-psf]'), function(b){
+          var f = b.getAttribute('data-psf'); b.classList.toggle('on', f === _ps.show);
+          b.onclick = function(ev){ ev.stopPropagation(); _ps.show = f; try{ playSfx('sfx-sel', 0.4); }catch(_){} W._lxpsPickSortApply(root); _psTop(root); };
+        });
+      }
+      var rows = cards.map(function(c, i){
+        var n = c.getAttribute('data-ps-n'), own = c.getAttribute('data-ps-own') === '1', st = 0, lv = 0;
+        if(own){ try{ st = W._cstHeld(n) | 0; }catch(_){} try{ lv = (typeof getHeroLevel === 'function') ? (getHeroLevel(n) | 0) : 0; }catch(_){} }
+        return { c:c, i:i, own:own, st:st, lv:lv, o:+(c.getAttribute('data-ps-i') || i) };
+      });
+      rows.forEach(function(x){ if(!x.c.hasAttribute('data-ps-i')) x.c.setAttribute('data-ps-i', x.i); });
+      var a = _ps.key === 'lv' ? 'lv' : 'st', b2 = a === 'lv' ? 'st' : 'lv';
+      rows.sort(function(x, y){ return (y.own - x.own) || (x[a] - y[a]) * _ps.dir || (y[b2] - x[b2]) || (x.o - y.o); });
+      /* 已擁有、還沒有各自插回原本那一區的位置(自選卷兩區中間有標題) */
+      var _two = !!root.querySelector('[data-ps-sec="own"]');   /* 沒有分區標題(祈願)⇒ 整份一起排,已擁有在前 */
+      (_two ? [true, false] : [null]).forEach(function(own){
+        var g = rows.filter(function(x){ return own === null || x.own === own; }); if(!g.length) return;
+        var par = g[0].c.parentNode, first = g.reduce(function(m, x){ return x.i < m.i ? x : m; }), mark = document.createComment('ps');
+        par.insertBefore(mark, first.c); g.forEach(function(x){ par.insertBefore(x.c, mark); }); par.removeChild(mark);
+      });
+      var nOwn = 0, nNew = 0;
+      rows.forEach(function(x){ var hide = (_ps.show === 'own' && !x.own) || (_ps.show === 'new' && x.own); x.c.classList.toggle('lxps-ps-no', hide); if(x.own) nOwn++; else nNew++; });
+      [].forEach.call(root.querySelectorAll('[data-ps-sec]'), function(e){ var k = e.getAttribute('data-ps-sec'); e.classList.toggle('lxps-ps-no', (_ps.show === 'own' && k === 'new') || (_ps.show === 'new' && k === 'own')); });
+      var emp = root.querySelector('.lxps-ps-empty'), no = (_ps.show === 'own' && !nOwn) || (_ps.show === 'new' && !nNew);
+      if(no && !emp && cards.length){ emp = document.createElement('div'); emp.className = 'lxps-ps-empty'; emp.style.cssText = 'flex-basis:100%;grid-column:1/-1;width:100%;text-align:center;font-size:20px;font-weight:900;color:#ffd98a;padding:18px 0;'; cards[0].parentNode.appendChild(emp); }
+      if(emp){ emp.style.display = no ? '' : 'none'; emp.textContent = _ps.show === 'own' ? '這裡沒有已擁有、可以換命星的英雄' : '這個稀有度的英雄你都已經有了！'; }
+    }catch(e){ console.warn('[清單排列]', e); }
+  };
+  function _psTop(root){ try{ [].forEach.call(root.querySelectorAll('.stp-grid,.wgrid,.wcard'), function(e){ e.scrollTop = 0; }); }catch(_){} }
   /* ★ v5.385.0 自選召喚卷/命星視窗共用的放大卡片樣式(PC 由 #lxps-pc-zoom-js 依螢幕再放大;手機橫放縮小一級) */
   W._stpCssEnsure = function(){
     if(document.getElementById('stp-css')) return;
@@ -95066,21 +95310,22 @@ function makeRadar(dims, size) {
   W._cstUseTicketForStar = async function(tier, name, opts){
     if(tier !== 'SR' && tier !== 'SSR' && tier !== 'UR') tier = 'UR';
     var isRnd = !!(opts && opts.random) && tier !== 'UR';
+    var xm = (opts && opts.xm) || null;   /* ★ 12-24 指定英雄的專屬卷(聖誕快遞員召喚卷)⇒ 只能換那一位的命星 */
     /* ★ v5.345.0 opts.wish={h,uid}:隨機卷祈願中、指定英雄已擁有 ⇒ 扣隨機卷、固定換指定英雄 1 顆命星、用掉本週願望 */
     var wish = (isRnd && opts && opts.wish && opts.wish.h) ? opts.wish : null;
     if(wish) name = wish.h;
-    var tid = 'summon_ticket_' + tier.toLowerCase() + (isRnd ? '' : '_pick');
-    var srcTag = 'ticket_' + tier.toLowerCase() + (isRnd ? '' : '_pick');
-    var tkNm = tier + (isRnd ? ' 召喚卷' : ' 自選卷');
-    var tkLog = tier + (isRnd ? '召喚卷' : '自選卷');
-    var _cands = function(){ return (isRnd && !wish) ? W._cstRandomTicketStarCandidates(tier) : W._cstTicketStarCandidates(tier); };
+    var tid = xm ? xm.id : 'summon_ticket_' + tier.toLowerCase() + (isRnd ? '' : '_pick');
+    var srcTag = xm ? xm.src : 'ticket_' + tier.toLowerCase() + (isRnd ? '' : '_pick');
+    var tkNm = xm ? xm.name : tier + (isRnd ? ' 召喚卷' : ' 自選卷');
+    var tkLog = xm ? xm.name : tier + (isRnd ? '召喚卷' : '自選卷');
+    var _cands = function(){ if(xm) return (_owned(W._cstKey(name)) && W._cstHeld(name) < W._CST_MAX && !!_db()[W._cstKey(name)]) ? [name] : []; return (isRnd && !wish) ? W._cstRandomTicketStarCandidates(tier) : W._cstTicketStarCandidates(tier); };
     var _okName = function(){ var cl = _cands(); return (isRnd && !wish) ? cl.length > 0 : cl.indexOf(name) >= 0; };
     /* 願望還是這一位、還沒被用掉(確認框開著時別台裝置/召喚星空可能剛用掉) */
     var _wishStill = function(){ try{ return !wish || (typeof W._wishTicketTarget === 'function' && W._wishTicketTarget(tier) === wish.h); }catch(_){ return false; } };
     try{
       if(!_ready()){ _toast(_T('資料還在載入,等一下再試', '資料尚未載入完成,請稍候再試'), '#ffaa44'); return; }
       if(!_okName()){ _toast(isRnd ? _T('沒有可以換命星的 ' + tier + ' 了', '已無可轉為命星的 ' + tier + ' 英雄') : _T('這位 ' + tier + ' 不能選', '此 ' + tier + ' 不符合條件(未擁有或已滿 6 命)'), '#ffaa44'); return; }
-      if(((typeof backpackGet === 'function') ? backpackGet(tid) : 0) + ((!isRnd && typeof W._gmPickAvail === 'function') ? W._gmPickAvail(tier) : 0) <= 0){ _toast(_T('沒有 ' + tkNm + '了', '沒有 ' + tkNm), '#ffaa44'); return; }   /* ★ v5.455.0 含等著用的 GM 自選券 */
+      if(((typeof backpackGet === 'function') ? backpackGet(tid) : 0) + ((!isRnd && !xm && typeof W._gmPickAvail === 'function') ? W._gmPickAvail(tier) : 0) <= 0){ _toast(_T('沒有 ' + tkNm + '了', '沒有 ' + tkNm), '#ffaa44'); return; }   /* ★ v5.455.0 含等著用的 GM 自選券 */
       var msg = wish
         ? _T('🌠 祈願中!這是你本週第一次召喚 ' + tier + '。\n「' + name + '」你已經有了,這張 ' + tier + ' 召喚卷會換成「' + name + '」的 1 顆命星,並用掉本週的 ' + tier + ' 願望。\n(現在 ' + W._cstHeld(name) + '/6;不想這樣的話,先到召喚星空「祈願」取消指定)',
              '🌠 祈願生效:本週首次 ' + tier + ' 召喚。\n「' + name + '」已收錄,本張 ' + tier + ' 召喚卷將轉為「' + name + '」命星 ×1,並消耗本週 ' + tier + ' 願望。\n(目前命星 ' + W._cstHeld(name) + '/6;如不需要,請先至召喚星空「祈願」取消指定)')
@@ -95101,7 +95346,7 @@ function makeRadar(dims, size) {
           /* ★ v5.279.0 防幽靈卷:券實例還沒從雲端載入時不准用(否則扣的是背包數字、實例沒消耗,下次登入券會復活) */
           try{ if(typeof W._isTicketInstId === 'function' && W._isTicketInstId(tid) && !W._ticketHydrated){ _toast(_T('召喚卷資料還在載入,等一下再試', '召喚卷資料尚未載入完成,請稍候再試'), '#ffaa44'); return; } }catch(_){}
           /* ★ v5.455.0 GM 自選券:按下確定這一刻才換成一般自選卷(下面 backpackRemove 緊接著扣掉) */
-          if(!isRnd && ((typeof backpackGet === 'function') ? backpackGet(tid) : 0) <= 0){ try{ if(typeof W._gmPickMaterialize === 'function') W._gmPickMaterialize(tier); }catch(_){} }
+          if(!isRnd && !xm && ((typeof backpackGet === 'function') ? backpackGet(tid) : 0) <= 0){ try{ if(typeof W._gmPickMaterialize === 'function') W._gmPickMaterialize(tier); }catch(_){} }
           if(((typeof backpackGet === 'function') ? backpackGet(tid) : 0) <= 0){ _toast(_T('沒有 ' + tkNm + '了', '沒有 ' + tkNm), '#ffaa44'); return; }
           if(wish && !_wishStill()){ _toast(_T('🌠 本週願望已經用掉了,請重新打開召喚卷', '🌠 本週願望已使用,請重新開啟召喚卷'), '#ffaa44'); return; }
           if(isRnd && !wish){   /* ★ v5.339.0 隨機模式:按下確認這一刻才抽,抽的是當下仍可換的名單 */
@@ -95147,13 +95392,13 @@ function makeRadar(dims, size) {
           try{ if(W._fbFns && typeof W._fbFns.arrayUnion === 'function') _tsUnion = W._fbFns.arrayUnion(_tsRec); }catch(_){ _tsUnion = null; }
           try{
             if(typeof _recordSummonHistory === 'function'){
-              _recordSummonHistory([{ kind: 'cst_star', name: '命星・' + name + '(' + tier + (isRnd ? ' 召喚卷' : ' 自選卷') + '換)', icon: '⭐', qty: 1, _rarityTier: tier }], false);
+              _recordSummonHistory([{ kind: 'cst_star', name: '命星・' + name + '(' + (xm ? xm.name : tier + (isRnd ? ' 召喚卷' : ' 自選卷')) + '換)', icon: '⭐', qty: 1, _rarityTier: tier }], false);
             }
           }catch(_eSH){ console.warn('[命座] 換命星寫召喚紀錄失敗', _eSH); }
           try{
             if(typeof W._lxpsAssetLedgerWrite === 'function' && W._gUserId){
               W._lxpsAssetLedgerWrite(W._gUserId, [{ k: 's', id: String(name), d: 1, why: srcTag + '→命星' }, { k: 'b', id: tid, d: -1, why: '換命星:' + name }],
-                { kind: 'play', note: tier + (isRnd ? ' 召喚卷' : ' 自選卷') + '換命星:' + name + (tier === 'UR' ? '(算 1 隻 UR)' : '') });
+                { kind: 'play', note: (xm ? xm.name : tier + (isRnd ? ' 召喚卷' : ' 自選卷')) + '換命星:' + name + (tier === 'UR' ? '(算 1 隻 UR)' : '') });
             }
           }catch(_eAL){ console.warn('[命座] 換命星寫永久資產帳本失敗', _eAL); }
           /* ★ v5.279.0 扣券＋命星「同一次」即時原子寫入雲端(背包、券實例、命星三者一起落地,含重試)。
@@ -95179,7 +95424,7 @@ function makeRadar(dims, size) {
           try{ if(typeof W._logActivity === 'function') W._logActivity('ticket_use', { ticket: tid, cst: name }); }catch(_){}
           _save();   /* 三槽完整存檔(命星欄位由 _buildSafeData 帶) */
           try{ var m = document.getElementById('_summon-ticket-pick-modal'); if(m) m.remove(); }catch(_){}
-          if(isRnd){ try{ var m2 = document.getElementById('_summon-ticket-modal'); if(m2) m2.remove(); }catch(_){} }   /* ★ v5.339.0 隨機卷從主面板來 */
+          if(isRnd || xm){ try{ var m2 = document.getElementById('_summon-ticket-modal'); if(m2) m2.remove(); }catch(_){} }   /* ★ v5.339.0 隨機卷從主面板來 */
           try{ playSfx('sfx-medal-unlock', 0.8); }catch(_){}
           /* ★ v5.385.0 改成大視窗(英雄圖＋命星進度);視窗開不出來才退回原本的小提示 */
           if(!W._cstStarGainShow(name, tier, { wish: !!wish })){
@@ -96458,17 +96703,17 @@ function makeRadar(dims, size) {
       '#wish-ov .wstate b{color:#ffe08a;}',
       '#wish-ov .wclr{min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid rgba(200,200,255,0.5);background:rgba(30,30,70,0.85);color:#fff;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;}',
       '#wish-ov .wgrid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px;}',
-      '#wish-ov .whero{position:relative;width:108px;background:rgba(40,0,40,0.7);border:2px solid #ffb3e666;border-radius:11px;cursor:pointer;padding:0 0 6px;font-family:inherit;overflow:hidden;color:#fff;}',
-      '#wish-ov .whero img{width:100%;height:96px;object-fit:cover;border-radius:9px 9px 0 0;background:#0a0a18;display:block;}',
-      '#wish-ov .whero .wn{font-size:13px;font-weight:800;margin-top:5px;padding:0 4px;line-height:1.25;}',
-      '#wish-ov .whero .ws{font-size:11px;font-weight:800;color:#9fe8ff;}',
+      '#wish-ov .whero{position:relative;width:126px;background:rgba(40,0,40,0.7);border:2px solid #ffb3e666;border-radius:11px;cursor:pointer;padding:0 0 6px;font-family:inherit;overflow:hidden;color:#fff;}',
+      '#wish-ov .whero img{width:100%;height:112px;object-fit:cover;border-radius:9px 9px 0 0;background:#0a0a18;display:block;}',
+      '#wish-ov .whero .wn{font-size:17px;font-weight:800;margin-top:5px;padding:0 4px;line-height:1.25;}',
+      '#wish-ov .whero .ws{font-size:14px;font-weight:800;color:#9fe8ff;}',
       '#wish-ov .whero.sel{border-color:#ffe066;box-shadow:0 0 16px rgba(255,220,90,0.95);background:rgba(90,60,0,0.75);}',
       '#wish-ov .whero.sel::after{content:"🌠 指定中";position:absolute;top:4px;left:4px;font-size:11px;font-weight:900;background:#ffd23a;color:#3a1600;border-radius:8px;padding:2px 6px;}',
       '#wish-ov .whero:disabled{opacity:0.45;cursor:default;}',
       '#wish-ov .wnote{font-size:15px;color:#c8cff0;text-align:center;padding:14px;}',
       '@media (max-width:700px),(max-height:520px){',
       '  #wish-ov{padding:4px;} #wish-ov .wcard{max-height:98vh;padding:10px 10px 12px;} #wish-ov .wtitle{font-size:21px;} #wish-ov .wlore{font-size:13px;}',
-      '  #wish-ov .wx{width:44px;height:44px;top:6px;right:8px;font-size:20px;} #wish-ov .whero{width:92px;} #wish-ov .whero img{height:80px;}',
+      '  #wish-ov .wx{width:44px;height:44px;top:6px;right:8px;font-size:20px;} #wish-ov .whero{width:108px;} #wish-ov .whero img{height:88px;} #wish-ov .whero .wn{font-size:15px;} #wish-ov .whero .ws{font-size:13px;}',
       '}'
     ].join('\n');
     document.head.appendChild(st);
@@ -96534,23 +96779,25 @@ function makeRadar(dims, size) {
     if(x.used && x.uh && list.indexOf(x.uh) < 0) list.unshift(x.uh);
     if(!list.length) h += '<div class="wnote">目前沒有可以指定的 ' + t + ' 英雄。</div>';
     else {
-      h += '<div class="wgrid">';
+      h += (typeof W._lxpsPickSortBar === 'function' ? W._lxpsPickSortBar() : '') + '<div class="wgrid">';
       list.forEach(function(n){
         var img = (typeof HERO_IMGS !== 'undefined' && HERO_IMGS[n]) ? HERO_IMGS[n] : '';
         var own = _owned(n);
         var sel = x.used ? (n === x.uh) : (n === x.h);
-        h += '<button type="button" class="whero' + (sel ? ' sel' : '') + '" data-w="pick" data-v="' + _esc(n) + '"' + ((x.used || !_srvOk()) ? ' disabled' : '') + '>'
+        h += '<button type="button" class="whero' + (sel ? ' sel' : '') + '" data-ps-own="' + (own ? 1 : 0) + '" data-ps-n="' + _esc(n) + '" data-w="pick" data-v="' + _esc(n) + '"' + ((x.used || !_srvOk()) ? ' disabled' : '') + '>'
           /* ★ v5.377.0(老師 2026-11-11「召喚星空指定 up 的縮圖沒有調整到,很多角色臉部都被裁切到」):
              原本沒有 object-position(預設置中 50%)⇒ 直式立繪切到臉。改成先用英雄的縮圖位置(getHeroObjPos),
              圖載入後再由 _lxpsFaceFitImg 依臉部對照表的頭頂位置對齊(表裡沒有的圖維持 getHeroObjPos)。 */
           + (img ? '<img src="' + _esc(img) + '" alt="" loading="lazy" style="object-position:' + _esc((typeof getHeroObjPos === 'function') ? getHeroObjPos(n) : 'center 15%') + '" onload="window._lxpsFaceFitImg&&window._lxpsFaceFitImg(this)">' : '<div style="height:96px;display:flex;align-items:center;justify-content:center;font-size:34px;">🌟</div>')
           + '<div class="wn">' + _esc(n) + '</div>'
+          + (own ? '<div class="wlv">Lv.' + ((typeof getHeroLevel === 'function') ? getHeroLevel(n) : 1) + '</div>' : '')
           + '<div class="ws">' + (own ? '⭐ 命星 ' + _held(n) + '/6 → +1' : '🆕 尚未擁有') + '</div></button>';
       });
       h += '</div>';
     }
     h += '</div>';
     ov.innerHTML = h;
+    try{ W._lxpsPickSortApply && W._lxpsPickSortApply(ov); }catch(_ePs){}
     try{ window._lxpsFaceFitIn && window._lxpsFaceFitIn(ov); }catch(_eWff){}   /* ★ v5.377.0 縮圖依頭頂對齊(視窗大小/轉向改變也會重算) */
   }
   W._wishOpen = function(){
@@ -97525,7 +97772,7 @@ window._lxpsDropChipsHtml = function(drops){
 //   選難度只放大 BOSS HP(ADV_CONFIDENCE_HP_MULT 1.00/1.25/1.50)⇒ 分數 + log2(倍率),★ = floor(分數),上限 ★10。
 ;(function(){
   var W = window;
-  W._LXPS_STAR_SCORE = {"maokong": {"cat9tail": 1.96, "apricot": 2.18, "darkorb": 3.82}, "japan": {"tengu": 3.88, "shutendoji": 3.88, "tamamo": 3.88, "yamata": 4.55}, "egypt": {"pharaoh": 7.96}, "china": {"fengshen": 8.99, "xiyou": 8.86, "sanguo": 9.36, "caocao": 9.73, "chiyou": 10.35, "chentang": 9.06, "jielong": 9.17, "baihu": 9.06, "shituo": 9.28, "chibi": 9.09, "nanzhong": 9.03}, "taiwan": {"changhua_braised": 4.44, "taichung_pineapple": 4.74, "shenkeng_tofu": 5.03, "alishan_tree": 5.29, "lanyu_octopus": 5.53, "sanxia_indigo": 5.74, "ximen_pearl": 5.96, "sun_moon_mirror_boss": 6.18, "taipei_101_warlord": 6.37, "yushan_giant": 6.62, "keelung_ghostport": 3.74, "tamsui_sunset": 4.04, "jiufen_goldmine": 4.77, "tainan_anping": 5.15, "kaohsiung_steel": 5.67, "kenting_lighthouse": 6.0, "taroko_marble": 6.38, "yilan_turtle": 6.45, "penghu_basalt": 6.91, "kinmen_windlion": 7.21, "twi_atayal_suns": 9.75, "twi_bunun_flood": 9.73, "twi_amis_giant": 9.69, "twi_paiwan_ball": 9.77, "twi_rukai_mist": 9.71, "twi_tao_wave": 9.74}};
+  W._LXPS_STAR_SCORE = {"maokong": {"cat9tail": 1.96, "apricot": 2.18, "darkorb": 3.82, "puer": 10}, "japan": {"tengu": 3.88, "shutendoji": 3.88, "tamamo": 3.88, "yamata": 4.55}, "egypt": {"pharaoh": 7.96}, "china": {"fengshen": 8.99, "xiyou": 8.86, "sanguo": 9.36, "caocao": 9.73, "chiyou": 10.35, "chentang": 9.06, "jielong": 9.17, "baihu": 9.06, "shituo": 9.28, "chibi": 9.09, "nanzhong": 9.03}, "taiwan": {"changhua_braised": 4.44, "taichung_pineapple": 4.74, "shenkeng_tofu": 5.03, "alishan_tree": 5.29, "lanyu_octopus": 5.53, "sanxia_indigo": 5.74, "ximen_pearl": 5.96, "sun_moon_mirror_boss": 6.18, "taipei_101_warlord": 6.37, "yushan_giant": 6.62, "keelung_ghostport": 3.74, "tamsui_sunset": 4.04, "jiufen_goldmine": 4.77, "tainan_anping": 5.15, "kaohsiung_steel": 5.67, "kenting_lighthouse": 6.0, "taroko_marble": 6.38, "yilan_turtle": 6.45, "penghu_basalt": 6.91, "kinmen_windlion": 7.21, "twi_atayal_suns": 9.75, "twi_bunun_flood": 9.73, "twi_amis_giant": 9.69, "twi_paiwan_ball": 9.77, "twi_rukai_mist": 9.71, "twi_tao_wave": 9.74}};
   W._LXPS_STAR_SCORE.worldboss = { _all: 10.35 };
   var ORDER = { '沒自信':0, '普通':1, '我很會':2 };
   var LABEL = { '沒自信':'😰 沒自信', '普通':'😎 普通', '我很會':'🔥 我很會' };
@@ -97615,6 +97862,7 @@ window._LXPS_HWALK = ["主廚","主神奧汀","五年祭刺球手・拉瓦斯","
 // 七位英雄的圖鑑站姿和劇情全身圖。臉中心、頭高均以去背圖高度為單位。
 window._forestCastArt = {"墨娜":[560,840,0,0.113,0.168,0,1],"太陽系・殞":[560,840,0,0.131,0.21,0,1],"墮落戰神・虛空型態":[560,840,0,0.17,0.128,0,1],"足球隊員":[560,840,0,0.131,0.21,0,1],"殺人娃娃":[560,840,0,0.305,0.296,0,1],"暗影將軍":[560,840,0,0.308,0.322,0,1],"菇火明月":[560,840,0,0.112,0.184,0,1]};
 window._forestCastArt['大小姐·蕾歐娜'] = [600,840,0,0.115,0.14,0,1];   // ★ 12-22 蕾歐娜 cast/ 去背全身(臉中心/頭高為圖高比例)
+if(window._XMC) window._forestCastArt[window._XMC.name] = [600,840,0,0.158,0.135,0,1];   // ★ 12-24 聖誕快遞員 cast/ 去背全身(男孩臉中心 y≈133、頭頂帽到下巴約 113，量自 840 高)
 for (const name of Object.keys(window._forestCastArt)) {
   if (!window._LXPS_HWALK.includes(name)) window._LXPS_HWALK.push(name);
   if (!window._LXPS_CHIBI.includes(name)) window._LXPS_CHIBI.push(name);
@@ -97652,7 +97900,7 @@ window._lxpsChibiHtml = function(name, em, front){
   if(W._scCastInstalled) return; W._scCastInstalled = true;
   /* 去背圖清單 { 原立繪檔名(無副檔名) : [寬, 高, 半身圖?1:0, 臉中心高度比, 臉高比] } —— 由工具產生
    *   (isnet-anime 去背、裁到人物外框、高 ≤560;臉用動漫臉偵測量出,量不到的沒有後兩格) */
-  var CAST = {"101大樓BOSS":[470,560,0,0,0,0.013,1.0],"5年2班許同學設計 死靈法師":[487,560,0,0,0,0.0,1.0],"BOSS杏花妖":[297,465,0,0.14,0.14,0.0,1.0],"主廚":[306,560,0,0.0838,0.19720000000000001,0.0,1.0],"主神奧汀":[324,560,1,0.644,0.15225,0.0,1.0],"九尾空貓怪(精美版)":[525,554,0,0.3,0.3,0.0,1.0],"二口女":[206,348,0,0.1814,0.4756,0.0,1.0],"二宮尊德像":[185,372,1,0,0,0.0,1.0],"五年祭刺球手・拉瓦斯":[329,560,0,0,0,0.088,0.985],"仙人掌怪":[302,269,0,0,0,0.0,1.0],"偵探":[296,560,0,0,0,0.118,0.892],"偶像歌手":[286,560,0,0.0956,0.22039999999999998,0.0,0.972],"偷摘花的頑皮精靈":[157,291,0,0,0,0.0,1.0],"偷竹筍的哥布林":[165,245,0,0,0,0.0,1.0],"偷鳥蛋的鳥人哈維":[185,300,1,0.2046,0.45965,0.0,1.0],"兀突骨":[408,560,0,0,0,0.0,0.806],"光法師LV20":[384,560,0,0.06,0.12,0.062,0.75],"八歧大蛇(精美版)":[482,560,0,0,0,0.0,1.0],"典韋":[462,560,0,0.0508,0.08845,0.0,1.0],"冰法師LV20":[307,560,0,0.055,0.11,0.007,0.928],"凡人LV20":[247,560,0,0.06,0.12,0.13,1.0],"刺客LV20":[420,560,0,0.065,0.13,0.0,0.919],"劉備":[437,560,0,0.11660000000000001,0.1624,0.0,1.0],"劍士LV20":[335,560,0,0.1,0.14,0.173,1.0],"動物學家LV10":[270,560,0,0.06,0.12,0.0,1.0],"占星師LV20":[397,560,0,0.05,0.1,0.285,0.768],"卡諾卜壇怪":[234,219,0,0,0,0.017,0.97],"厄運藤球BOSS":[290,291,0,0,0,0.0,1.0],"吟遊詩人LV20":[339,476,0,0.185,0.13,0.009,0.9],"吸血鬼LV20":[362,560,1,0.065,0.13,0.102,1.0],"呂布":[424,560,0,0.2054,0.1,0.002,0.889],"周瑜":[522,560,0,0.1688,0.1161,0.019,0.998],"哪吒":[424,560,0,0.09659999999999999,0.15514999999999998,0.075,0.934],"唐三藏":[431,560,0,0,0,0.007,0.933],"喚龍使_蜜鶴林":[340,560,0,0.25839999999999996,0.17109999999999997,0.0,1.0],"地府酋長":[327,560,1,0,0,0.034,1.0],"埃及豔后":[393,560,0,0.1034,0.2001,0.115,1.0],"基隆BOSS":[530,560,0,0,0,0.0,1.0],"堵河巨蟒BOSS":[498,560,0,0,0,0.012,0.986],"墾丁BOSS":[547,560,0,0.189,0.319,0.0,1.0],"大刀勇士":[373,560,0,0,0,0.0,1.0],"大力士LV20":[408,551,0,0.08,0.16,0.0,0.944],"大天狗LV20":[416,560,0,0.16,0.17,0.0,1.0],"大鵬金翅鵰":[416,560,0,0.2518,0.1179,0.002,0.998],"天兵殘影":[247,560,0,0,0,0.0,0.98],"天照大神":[397,560,0,0.0896,0.1624,0.126,0.829],"天秤星神_場景":[379,560,0,0,0,0.029,0.979],"天蠍星神_場景":[373,560,0,0.3142,0.23055,0.0,1.0],"太空人":[343,560,0,0.11480000000000001,0.13194999999999998,0.02,1.0],"太魯閣BOSS":[374,379,0,0,0,0.241,1.0],"女僕貓 米鈴":[349,560,0,0.6282,0.0783,0.0,1.0],"妲己":[411,560,1,0.1076,0.14789999999999998,0.056,0.983],"姜子牙":[377,560,0,0,0,0.0,1.0],"媽祖":[406,560,0,0.1688,0.16820000000000002,0.0,1.0],"孟獲":[403,560,0,0,0,0.0,1.0],"孫悟空":[406,560,0,0.1898,0.16095,0.0,1.0],"學者LV20":[220,560,0,0.06,0.12,0.1,1.0],"守衛LV20":[315,560,0,0.05,0.1,0.048,0.879],"宙斯":[441,560,1,0.24000000000000002,0.22475,0.0,1.0],"宜蘭BOSS":[571,502,0,0,0,0.033,1.0],"寶箱怪":[303,337,0,0,0,0.0,0.993],"射手星神_場景":[431,560,0,0,0,0.0,1.0],"射日勇士・瓦旦":[397,560,0,0,0,0.0,0.942],"小丑":[312,560,0,0.2276,0.18415,0.0,1.0],"小劇團員LV10":[385,560,0,0.12,0.2,0.0,1.0],"小力LV10":[274,560,0,0.21,0.18,0.0,1.0],"小惡魔":[243,249,0,0,0,0.0,1.0],"小鬼貓兔":[468,471,0,0,0,0.0,1.0],"巡山小妖":[311,560,0,0,0,0.0,1.0],"巡海夜叉":[419,560,0,0,0,0.0,0.959],"巨蟹星神_場景":[369,560,1,0.11120000000000001,0.1508,0.0,0.978],"巫女LV20":[380,560,0,0.065,0.13,0.0,0.921],"布丁奶茶獸":[505,342,0,0,0,0.141,0.891],"幼兒園小孩LV10":[485,560,0,0.165,0.33,0.0,1.0],"幽幽":[322,479,0,0,0,0.022,0.913],"座敷童子":[124,332,0,0.2066,0.44515,0.0,1.0],"弦樂團員LV10":[271,560,0,0.075,0.15,0.0,1.0],"張飛":[380,560,0,0.3674,0.13485,0.0,0.992],"御雲使_沐雲雪":[369,499,0,0.2652,0.47705000000000003,0.0,1.0],"怒海狂浪BOSS":[573,560,0,0,0,0.0,0.993],"愛喝茶的史萊姆":[173,195,0,0,0,0.0,0.96],"我的豚豚":[322,549,0,0,0,0.0,1.0],"拘留者":[401,560,0,0.1586,0.33640000000000003,0.0,1.0],"拼板舟飛魚勇士・希瑪拉歐":[384,560,0,0.13979999999999998,0.2697,0.0,0.94],"摩羯星神_場景":[359,560,0,0,0,0.1,0.9],"操偶師":[524,558,0,0.3362,0.23055,0.0,1.0],"救醫馬":[400,548,0,0,0,0.095,0.99],"敖丙":[462,560,0,0,0,0.0,0.918],"日月潭BOSS":[475,560,0,0.2342,0.44079999999999997,0.0,1.0],"星熊童子":[281,354,0,0.1268,0.10294999999999999,0.0,1.0],"時空法師LV20":[425,560,0,0.07,0.12,0.016,0.845],"暗法師LV20":[405,560,0,0.09,0.09,0.022,0.83],"曹操":[402,560,0,0,0,0.127,0.846],"月讀大神":[308,560,0,0,0,0.0,1.0],"木乃伊貓":[225,271,0,0,0,0.044,1.0],"木葉天狗":[298,389,0,0,0,0.114,1.0],"木靈使LV20":[459,489,0,0.415,0.27,0.0,1.0],"木鹿大王":[399,560,0,0.11480000000000001,0.13194999999999998,0.0,0.837],"東海龍王":[400,560,0,0,0,0.0,1.0],"楊戩":[339,560,0,0,0,0.0,1.0],"機械師LV20":[320,560,1,0.145,0.15,0.0,1.0],"機關王選手":[497,316,0,0.245,0.4495,0.0,1.0],"武器精靈":[369,560,0,0.1406,0.26389999999999997,0.003,1.0],"武士LV20":[302,560,0,0.06,0.12,0.0,0.868],"武鬥家LV20":[232,560,0,0.06,0.12,0.116,0.966],"死神":[417,560,0,0,0,0.149,0.928],"殺生石":[229,275,0,0,0,0.004,1.0],"水狐":[362,560,0,0,0,0.003,1.0],"水瓶星神_場景":[367,560,0,0.06420000000000001,0.1508,0.011,0.872],"沙悟淨":[528,560,0,0,0,0.0,1.0],"沙漠毒蠍":[230,272,1,0,0,0.03,0.97],"河童":[176,339,0,0,0,0.0,0.977],"法老王BOSS":[417,560,0,0.08159999999999999,0.1624,0.005,0.947],"流沙眼鏡蛇":[215,282,1,0,0,0.042,0.995],"海岸守護勇士・馬耀":[414,560,0,0.1784,0.17834999999999998,0.0,1.0],"淡水BOSS":[516,560,0,0.4578,0.13194999999999998,0.0,1.0],"滷肉飯BOSS":[309,267,0,0,0,0.003,0.715],"漫畫家":[422,560,0,0.097,0.2175,0.0,1.0],"澎湖BOSS":[472,560,0,0,0,0.0,1.0],"火柴人":[341,547,0,0,0,0.021,1.0],"火法師LV20":[401,560,0,0.08,0.12,0.082,0.888],"火爆女孩":[305,560,0,0.15239999999999998,0.2436,0.0,0.987],"炎火超少女":[186,560,0,0.1724,0.2871,0.0,1.0],"炸彈客":[247,560,0,0,0,0.0,1.0],"烏鴉天狗":[280,367,0,0,0,0.211,1.0],"煉丹小藥童":[289,560,0,0,0,0.0,1.0],"煉金術師3":[438,560,0,0.215,0.17,0.0,1.0],"牛魔王":[432,560,0,0,0,0.012,1.0],"牡羊星神_場景":[377,560,0,0,0,0.0,1.0],"狐妖小卒":[347,560,0,0.11879999999999999,0.16095,0.0,0.98],"獅子星神_場景":[367,560,0,0,0,0.109,1.0],"獨眼小僧":[157,348,0,0,0,0.0,0.943],"玉山BOSS":[568,560,0,0,0,0.016,0.996],"玉山取火獵人・比勇":[430,560,0,0,0,0.0,1.0],"玉藻前LV20":[447,560,1,0.095,0.15,0.0,0.989],"珍奶BOSS":[417,560,0,0,0,0.014,0.998],"琵琶精":[370,560,0,0.12499999999999999,0.13774999999999998,0.0,0.814],"甘寧":[445,560,0,0.1368,0.20444999999999997,0.0,1.0],"生化人":[396,560,1,0,0,0.0,1.0],"田徑隊員":[208,312,0,0.28,0.3625,0.0,1.0],"白象精":[465,560,0,0,0,0.0,1.0],"白骨夫人":[417,560,0,0,0,0.0,1.0],"白骨小兵":[309,560,0,0,0,0.275,1.0],"直笛團員":[165,335,0,0.1482,0.3248,0.0,1.0],"石磯童子":[370,560,0,0,0,0.076,0.927],"祝融夫人":[408,560,0,0.1858,0.13194999999999998,0.0,1.0],"神偷LV20":[240,560,0,0.07,0.14,0.0,1.0],"神射手LV20":[390,560,0,0.06,0.12,0.074,1.0],"神槍手":[343,560,0,0,0,0.0,1.0],"神秘圖騰":[171,270,0,0,0,0.023,1.0],"祭司LV20":[410,560,0,0.075,0.11,0.302,0.9],"科學發明家":[233,560,0,0,0,0.0,0.961],"程式設計師LV10":[303,560,1,0.085,0.17,0.0,1.0],"究極神兵":[399,560,0,0,0,0.0,0.882],"窮奇":[450,560,0,0,0,0.156,0.982],"管狐":[259,341,0,0,0,0.004,1.0],"籃球隊員LV10":[380,560,0,0.16,0.12,0.282,0.7],"紅孩兒":[485,560,0,0,0,0.0,0.951],"紅色玩家":[205,509,0,0,0,0.0,1.0],"綠竹筍小妖":[175,357,0,0.4334,0.5408499999999999,0.0,1.0],"維京海盜船長":[390,560,0,0.1625,0.1304,0.026,0.997],"維蘇威火山龍王":[524,481,0,0,0,0.0,1.0],"網路駭客":[380,560,0,0,0,0.216,0.908],"美人魚_角角":[373,560,0,0.1386,0.25665,0.0,1.0],"美容師":[290,560,0,0.0992,0.1943,0.0,1.0],"聖冥法師":[373,560,0,0.09240000000000001,0.17834999999999998,0.0,1.0],"聖甲蟲":[259,223,0,0,0,0.089,0.931],"聖騎士LV20":[380,560,0,0.05,0.1,0.079,0.997],"聞太師":[468,560,0,0.2296,0.11165,0.0,1.0],"臭豆腐BOSS":[408,523,0,0.17,0.26,0.0,1.0],"舞者LV20":[368,560,0,0.16,0.12,0.014,0.992],"茨木童子":[267,376,0,0.3308,0.4437,0.0,1.0],"茶葉精靈":[171,305,1,0,0,0.0,1.0],"菇女":[326,560,0,0.2758,0.3132,0.0,1.0],"華雄":[363,560,0,0,0,0.0,0.964],"藍染BOSS":[433,560,0,0.23659999999999998,0.3654,0.0,1.0],"藝天使":[411,560,0,0.151,0.15225,0.0,1.0],"藤甲兵":[347,560,0,0.1058,0.17545,0.13,1.0],"蘭嶼BOSS":[488,560,0,0,0,0.0,1.0],"處女星神_場景":[307,560,0,0.12219999999999999,0.15805,0.0,0.987],"蚩尤":[396,560,0,0,0,0.0,1.0],"蜘蛛精":[421,560,0,0.12299999999999998,0.15225,0.0,1.0],"蠍子精":[422,560,0,0.2042,0.1508,0.0,1.0],"許褚":[416,560,0,0,0,0.0,1.0],"諸葛亮":[320,560,0,0,0,0.075,0.925],"警長LV20":[239,560,0,0.105,0.09,0.0,1.0],"豬八戒":[394,560,0,0,0,0.0,1.0],"貂蟬":[402,560,0,0.1321,0.1393,0.002,0.975],"貓人族長":[320,560,0,0,0,0.0,1.0],"貔貅":[449,560,0,0,0,0.0,1.0],"超鬼神王":[392,560,0,0.7288,0.13194999999999998,0.0,1.0],"趙公明":[433,560,0,0,0,0.0,1.0],"趙雲":[420,560,0,0,0,0.0,1.0],"軍師LV20":[377,560,0,0.2562,0.1125,0.003,0.947],"轉學生學霸":[399,560,0,0.2298,0.24795,0.0,1.0],"連弩兵":[395,560,0,0.157,0.1885,0.005,1.0],"鄭成功":[363,560,0,0.2589,0.0964,0.003,0.997],"酒吞童子":[227,351,0,0,0,0.0,1.0],"金光聖母":[443,560,1,0.0494,0.1421,0.0,0.808],"金牛星神_場景":[389,560,0,0,0,0.046,0.943],"金角大王":[306,560,0,0,0,0.0,1.0],"金門BOSS":[604,555,0,0,0,0.0,0.924],"銀角大王":[399,560,0,0.1154,0.1421,0.06,0.972],"鋁合金暴龍":[360,560,0,0,0,0.006,1.0],"鐵匠":[372,560,1,0.2072,0.1653,0.0,0.976],"關羽":[355,560,0,0.1896,0.1189,0.0,1.0],"阿蘇火山龍王":[490,560,0,0.2125,0.1643,0.002,0.998],"阿里嘎蓋BOSS":[422,560,0,0.17,0.21025,0.0,1.0],"陰陽師LV20":[410,560,0,0.1,0.14,0.0,1.0],"雅典娜":[373,560,1,0.2398,0.13194999999999998,0.107,0.863],"雉雞精":[349,560,0,0.19419999999999998,0.11455,0.032,1.0],"雙子星神_場景":[322,560,0,0.10840000000000001,0.17834999999999998,0.0,1.0],"雙日烈焰BOSS":[519,276,0,0.23759999999999998,0.33640000000000003,0.0,1.0],"雙星姊妹":[579,560,0,0.2554,0.2,0.003,0.997],"雙魚星神_場景":[367,560,0,0.09179999999999999,0.13194999999999998,0.019,0.935],"雪女":[224,384,0,0.261,0.45675,0.0,1.0],"雷法師LV20":[449,560,0,0.075,0.11,0.305,0.682],"電腦繪圖師LV10":[406,560,0,0.11,0.22,0.0,1.0],"電腦老師":[269,343,1,0.175,0.3,0.0,1.0],"青炎龍王":[376,560,0,0,0,0.005,1.0],"青獅精":[375,560,0,0,0,0.0,0.848],"風術士":[379,560,0,0.08940000000000001,0.2001,0.0,1.0],"高雄BOSS":[601,560,0,0,0,0.0,1.0],"鬼湖百合公主・巴冷":[429,560,0,0.09219999999999999,0.18705,0.0,0.909],"魔劍姬_伊莉雅":[392,560,0,0.1768,0.0839,0.018,0.969],"魔法少女":[401,560,0,0.217,0.21025,0.0,1.0],"魔界花使_朱玥":[215,560,0,0.0902,0.18705,0.0,1.0],"魔禮青":[361,560,0,0,0,0.0,1.0],"魔術師":[375,560,0,0.17300000000000001,0.1885,0.0,1.0],"鳳凰":[550,560,0,0,0,0.0,1.0],"鳳梨酥BOSS":[323,560,0,0,0,0.0,1.0],"麻吉喵Nico":[432,528,1,0,0,0.053,0.942],"黃巾賊":[321,560,0,0.1636,0.0899,0.087,1.0],"黃蓋":[400,560,0,0.1964,0.1071,0.002,0.908],"黃袍怪":[652,560,0,0.2846,0.2349,0.0,1.0],"黑暗球_希望型態":[223,221,0,0,0,0.0,1.0],"點心師傅":[257,560,0,0.11480000000000001,0.17545,0.0,1.0]};
+  var CAST = {"101大樓BOSS":[470,560,0,0,0,0.013,1.0],"5年2班許同學設計 死靈法師":[487,560,0,0,0,0.0,1.0],"BOSS杏花妖":[297,465,0,0.14,0.14,0.0,1.0],"主廚":[306,560,0,0.0838,0.19720000000000001,0.0,1.0],"主神奧汀":[324,560,1,0.644,0.15225,0.0,1.0],"九尾空貓怪(精美版)":[525,554,0,0.3,0.3,0.0,1.0],"二口女":[206,348,0,0.1814,0.4756,0.0,1.0],"二宮尊德像":[185,372,1,0,0,0.0,1.0],"五年祭刺球手・拉瓦斯":[329,560,0,0,0,0.088,0.985],"仙人掌怪":[302,269,0,0,0,0.0,1.0],"偵探":[296,560,0,0,0,0.118,0.892],"偶像歌手":[286,560,0,0.0956,0.22039999999999998,0.0,0.972],"偷摘花的頑皮精靈":[157,291,0,0,0,0.0,1.0],"偷竹筍的哥布林":[165,245,0,0,0,0.0,1.0],"偷鳥蛋的鳥人哈維":[185,300,1,0.2046,0.45965,0.0,1.0],"兀突骨":[408,560,0,0,0,0.0,0.806],"光法師LV20":[384,560,0,0.06,0.12,0.062,0.75],"八歧大蛇(精美版)":[482,560,0,0,0,0.0,1.0],"典韋":[462,560,0,0.0508,0.08845,0.0,1.0],"冰法師LV20":[307,560,0,0.055,0.11,0.007,0.928],"凡人LV20":[247,560,0,0.06,0.12,0.13,1.0],"刺客LV20":[420,560,0,0.065,0.13,0.0,0.919],"劉備":[437,560,0,0.11660000000000001,0.1624,0.0,1.0],"劍士LV20":[335,560,0,0.1,0.14,0.173,1.0],"動物學家LV10":[270,560,0,0.06,0.12,0.0,1.0],"占星師LV20":[397,560,0,0.05,0.1,0.285,0.768],"卡諾卜壇怪":[234,219,0,0,0,0.017,0.97],"厄運藤球BOSS":[290,291,0,0,0,0.0,1.0],"吟遊詩人LV20":[339,476,0,0.185,0.13,0.009,0.9],"吸血鬼LV20":[362,560,1,0.065,0.13,0.102,1.0],"呂布":[424,560,0,0.2054,0.1,0.002,0.889],"周瑜":[522,560,0,0.1688,0.1161,0.019,0.998],"哪吒":[424,560,0,0.09659999999999999,0.15514999999999998,0.075,0.934],"唐三藏":[431,560,0,0,0,0.007,0.933],"喚龍使_蜜鶴林":[340,560,0,0.25839999999999996,0.17109999999999997,0.0,1.0],"地府酋長":[327,560,1,0,0,0.034,1.0],"埃及豔后":[393,560,0,0.1034,0.2001,0.115,1.0],"基隆BOSS":[530,560,0,0,0,0.0,1.0],"堵河巨蟒BOSS":[498,560,0,0,0,0.012,0.986],"墾丁BOSS":[547,560,0,0.189,0.319,0.0,1.0],"大刀勇士":[373,560,0,0,0,0.0,1.0],"大力士LV20":[408,551,0,0.08,0.16,0.0,0.944],"大天狗LV20":[416,560,0,0.16,0.17,0.0,1.0],"大鵬金翅鵰":[416,560,0,0.2518,0.1179,0.002,0.998],"天兵殘影":[247,560,0,0,0,0.0,0.98],"天照大神":[397,560,0,0.0896,0.1624,0.126,0.829],"天秤星神_場景":[379,560,0,0,0,0.029,0.979],"天蠍星神_場景":[373,560,0,0.3142,0.23055,0.0,1.0],"太空人":[343,560,0,0.11480000000000001,0.13194999999999998,0.02,1.0],"太魯閣BOSS":[374,379,0,0,0,0.241,1.0],"女僕貓 米鈴":[349,560,0,0.6282,0.0783,0.0,1.0],"妲己":[411,560,1,0.1076,0.14789999999999998,0.056,0.983],"姜子牙":[377,560,0,0,0,0.0,1.0],"媽祖":[406,560,0,0.1688,0.16820000000000002,0.0,1.0],"孟獲":[403,560,0,0,0,0.0,1.0],"孫悟空":[406,560,0,0.1898,0.16095,0.0,1.0],"學者LV20":[220,560,0,0.06,0.12,0.1,1.0],"守衛LV20":[315,560,0,0.05,0.1,0.048,0.879],"宙斯":[441,560,1,0.24000000000000002,0.22475,0.0,1.0],"宜蘭BOSS":[571,502,0,0,0,0.033,1.0],"寶箱怪":[303,337,0,0,0,0.0,0.993],"射手星神_場景":[431,560,0,0,0,0.0,1.0],"射日勇士・瓦旦":[397,560,0,0,0,0.0,0.942],"小丑":[312,560,0,0.2276,0.18415,0.0,1.0],"小劇團員LV10":[385,560,0,0.12,0.2,0.0,1.0],"小力LV10":[274,560,0,0.21,0.18,0.0,1.0],"小惡魔":[243,249,0,0,0,0.0,1.0],"小鬼貓兔":[468,471,0,0,0,0.0,1.0],"巡山小妖":[311,560,0,0,0,0.0,1.0],"巡海夜叉":[419,560,0,0,0,0.0,0.959],"巨蟹星神_場景":[369,560,1,0.11120000000000001,0.1508,0.0,0.978],"巫女LV20":[380,560,0,0.065,0.13,0.0,0.921],"布丁奶茶獸":[505,342,0,0,0,0.141,0.891],"幼兒園小孩LV10":[485,560,0,0.165,0.33,0.0,1.0],"幽幽":[322,479,0,0,0,0.022,0.913],"座敷童子":[124,332,0,0.2066,0.44515,0.0,1.0],"弦樂團員LV10":[271,560,0,0.075,0.15,0.0,1.0],"張飛":[380,560,0,0.3674,0.13485,0.0,0.992],"御雲使_沐雲雪":[369,499,0,0.2652,0.47705000000000003,0.0,1.0],"怒海狂浪BOSS":[573,560,0,0,0,0.0,0.993],"愛喝茶的史萊姆":[173,195,0,0,0,0.0,0.96],"我的豚豚":[322,549,0,0,0,0.0,1.0],"拘留者":[401,560,0,0.1586,0.33640000000000003,0.0,1.0],"拼板舟飛魚勇士・希瑪拉歐":[384,560,0,0.13979999999999998,0.2697,0.0,0.94],"摩羯星神_場景":[359,560,0,0,0,0.1,0.9],"操偶師":[524,558,0,0.3362,0.23055,0.0,1.0],"救醫馬":[400,548,0,0,0,0.095,0.99],"敖丙":[462,560,0,0,0,0.0,0.918],"日月潭BOSS":[475,560,0,0.2342,0.44079999999999997,0.0,1.0],"星熊童子":[281,354,0,0.1268,0.10294999999999999,0.0,1.0],"時空法師LV20":[425,560,0,0.07,0.12,0.016,0.845],"暗法師LV20":[405,560,0,0.09,0.09,0.022,0.83],"曹操":[402,560,0,0,0,0.127,0.846],"月讀大神":[308,560,0,0,0,0.0,1.0],"木乃伊貓":[225,271,0,0,0,0.044,1.0],"木葉天狗":[298,389,0,0,0,0.114,1.0],"木靈使LV20":[459,489,0,0.415,0.27,0.0,1.0],"木鹿大王":[399,560,0,0.11480000000000001,0.13194999999999998,0.0,0.837],"東海龍王":[400,560,0,0,0,0.0,1.0],"楊戩":[339,560,0,0,0,0.0,1.0],"機械師LV20":[320,560,1,0.145,0.15,0.0,1.0],"機關王選手":[497,316,0,0.245,0.4495,0.0,1.0],"武器精靈":[369,560,0,0.1406,0.26389999999999997,0.003,1.0],"武士LV20":[302,560,0,0.06,0.12,0.0,0.868],"武鬥家LV20":[232,560,0,0.06,0.12,0.116,0.966],"死神":[417,560,0,0,0,0.149,0.928],"殺生石":[229,275,0,0,0,0.004,1.0],"水狐":[362,560,0,0,0,0.003,1.0],"水瓶星神_場景":[367,560,0,0.06420000000000001,0.1508,0.011,0.872],"沙悟淨":[528,560,0,0,0,0.0,1.0],"沙漠毒蠍":[230,272,1,0,0,0.03,0.97],"河童":[176,339,0,0,0,0.0,0.977],"法老王BOSS":[417,560,0,0.08159999999999999,0.1624,0.005,0.947],"流沙眼鏡蛇":[215,282,1,0,0,0.042,0.995],"海岸守護勇士・馬耀":[414,560,0,0.1784,0.17834999999999998,0.0,1.0],"淡水BOSS":[516,560,0,0.4578,0.13194999999999998,0.0,1.0],"滷肉飯BOSS":[309,267,0,0,0,0.003,0.715],"漫畫家":[422,560,0,0.097,0.2175,0.0,1.0],"澎湖BOSS":[472,560,0,0,0,0.0,1.0],"火柴人":[341,547,0,0,0,0.021,1.0],"火法師LV20":[401,560,0,0.08,0.12,0.082,0.888],"火爆女孩":[305,560,0,0.15239999999999998,0.2436,0.0,0.987],"炎火超少女":[186,560,0,0.1724,0.2871,0.0,1.0],"炸彈客":[247,560,0,0,0,0.0,1.0],"烏鴉天狗":[280,367,0,0,0,0.211,1.0],"煉丹小藥童":[289,560,0,0,0,0.0,1.0],"煉金術師3":[438,560,0,0.215,0.17,0.0,1.0],"牛魔王":[432,560,0,0,0,0.012,1.0],"牡羊星神_場景":[377,560,0,0,0,0.0,1.0],"狐妖小卒":[347,560,0,0.11879999999999999,0.16095,0.0,0.98],"獅子星神_場景":[367,560,0,0,0,0.109,1.0],"獨眼小僧":[157,348,0,0,0,0.0,0.943],"玉山BOSS":[568,560,0,0,0,0.016,0.996],"玉山取火獵人・比勇":[430,560,0,0,0,0.0,1.0],"玉藻前LV20":[447,560,1,0.095,0.15,0.0,0.989],"珍奶BOSS":[417,560,0,0,0,0.014,0.998],"琵琶精":[370,560,0,0.12499999999999999,0.13774999999999998,0.0,0.814],"甘寧":[445,560,0,0.1368,0.20444999999999997,0.0,1.0],"生化人":[396,560,1,0,0,0.0,1.0],"田徑隊員":[208,312,0,0.28,0.3625,0.0,1.0],"白象精":[465,560,0,0,0,0.0,1.0],"白骨夫人":[417,560,0,0,0,0.0,1.0],"白骨小兵":[309,560,0,0,0,0.275,1.0],"直笛團員":[165,335,0,0.1482,0.3248,0.0,1.0],"石磯童子":[370,560,0,0,0,0.076,0.927],"祝融夫人":[408,560,0,0.1858,0.13194999999999998,0.0,1.0],"神偷LV20":[240,560,0,0.07,0.14,0.0,1.0],"神射手LV20":[390,560,0,0.06,0.12,0.074,1.0],"神槍手":[343,560,0,0,0,0.0,1.0],"神秘圖騰":[171,270,0,0,0,0.023,1.0],"祭司LV20":[410,560,0,0.075,0.11,0.302,0.9],"科學發明家":[233,560,0,0,0,0.0,0.961],"程式設計師LV10":[303,560,1,0.085,0.17,0.0,1.0],"究極神兵":[399,560,0,0,0,0.0,0.882],"窮奇":[450,560,0,0,0,0.156,0.982],"管狐":[259,341,0,0,0,0.004,1.0],"籃球隊員LV10":[380,560,0,0.16,0.12,0.282,0.7],"紅孩兒":[485,560,0,0,0,0.0,0.951],"紅色玩家":[205,509,0,0,0,0.0,1.0],"綠竹筍小妖":[175,357,0,0.4334,0.5408499999999999,0.0,1.0],"維京海盜船長":[390,560,0,0.1625,0.1304,0.026,0.997],"維蘇威火山龍王":[524,481,0,0,0,0.0,1.0],"網路駭客":[380,560,0,0,0,0.216,0.908],"美人魚_角角":[373,560,0,0.1386,0.25665,0.0,1.0],"美容師":[290,560,0,0.0992,0.1943,0.0,1.0],"聖冥法師":[373,560,0,0.09240000000000001,0.17834999999999998,0.0,1.0],"聖甲蟲":[259,223,0,0,0,0.089,0.931],"聖騎士LV20":[380,560,0,0.05,0.1,0.079,0.997],"聞太師":[468,560,0,0.2296,0.11165,0.0,1.0],"臭豆腐BOSS":[408,523,0,0.17,0.26,0.0,1.0],"舞者LV20":[368,560,0,0.16,0.12,0.014,0.992],"茨木童子":[267,376,0,0.3308,0.4437,0.0,1.0],"茶葉精靈":[171,305,1,0,0,0.0,1.0],"菇女":[326,560,0,0.2758,0.3132,0.0,1.0],"華雄":[363,560,0,0,0,0.0,0.964],"藍染BOSS":[433,560,0,0.23659999999999998,0.3654,0.0,1.0],"藝天使":[411,560,0,0.151,0.15225,0.0,1.0],"藤甲兵":[347,560,0,0.1058,0.17545,0.13,1.0],"蘭嶼BOSS":[488,560,0,0,0,0.0,1.0],"處女星神_場景":[307,560,0,0.12219999999999999,0.15805,0.0,0.987],"蚩尤":[396,560,0,0,0,0.0,1.0],"蜘蛛精":[421,560,0,0.12299999999999998,0.15225,0.0,1.0],"蠍子精":[422,560,0,0.2042,0.1508,0.0,1.0],"許褚":[416,560,0,0,0,0.0,1.0],"諸葛亮":[320,560,0,0,0,0.075,0.925],"警長LV20":[239,560,0,0.105,0.09,0.0,1.0],"豬八戒":[394,560,0,0,0,0.0,1.0],"貂蟬":[402,560,0,0.1321,0.1393,0.002,0.975],"貓人族長":[320,560,0,0,0,0.0,1.0],"貔貅":[449,560,0,0,0,0.0,1.0],"超鬼神王":[392,560,0,0.7288,0.13194999999999998,0.0,1.0],"趙公明":[433,560,0,0,0,0.0,1.0],"趙雲":[420,560,0,0,0,0.0,1.0],"軍師LV20":[377,560,0,0.2562,0.1125,0.003,0.947],"轉學生學霸":[399,560,0,0.2298,0.24795,0.0,1.0],"連弩兵":[395,560,0,0.157,0.1885,0.005,1.0],"鄭成功":[363,560,0,0.2589,0.0964,0.003,0.997],"酒吞童子":[227,351,0,0,0,0.0,1.0],"金光聖母":[443,560,1,0.0494,0.1421,0.0,0.808],"金牛星神_場景":[389,560,0,0,0,0.046,0.943],"金角大王":[306,560,0,0,0,0.0,1.0],"金門BOSS":[604,555,0,0,0,0.0,0.924],"銀角大王":[399,560,0,0.1154,0.1421,0.06,0.972],"鋁合金暴龍":[360,560,0,0,0,0.006,1.0],"鐵匠":[372,560,1,0.2072,0.1653,0.0,0.976],"關羽":[355,560,0,0.1896,0.1189,0.0,1.0],"阿蘇火山龍王":[490,560,0,0.2125,0.1643,0.002,0.998],"阿里嘎蓋BOSS":[422,560,0,0.17,0.21025,0.0,1.0],"陰陽師LV20":[410,560,0,0.1,0.14,0.0,1.0],"雅典娜":[373,560,1,0.2398,0.13194999999999998,0.107,0.863],"雉雞精":[349,560,0,0.19419999999999998,0.11455,0.032,1.0],"雙子星神_場景":[322,560,0,0.10840000000000001,0.17834999999999998,0.0,1.0],"雙日烈焰BOSS":[519,276,0,0.23759999999999998,0.33640000000000003,0.0,1.0],"雙星姊妹":[579,560,0,0.2554,0.2,0.003,0.997],"雙魚星神_場景":[367,560,0,0.09179999999999999,0.13194999999999998,0.019,0.935],"雪女":[224,384,0,0.261,0.45675,0.0,1.0],"雷法師LV20":[449,560,0,0.075,0.11,0.305,0.682],"電腦繪圖師LV10":[406,560,0,0.11,0.22,0.0,1.0],"電腦老師":[269,343,1,0.175,0.3,0.0,1.0],"青炎龍王":[376,560,0,0,0,0.005,1.0],"青獅精":[375,560,0,0,0,0.0,0.848],"風術士":[379,560,0,0.08940000000000001,0.2001,0.0,1.0],"高雄BOSS":[601,560,0,0,0,0.0,1.0],"鬼湖百合公主・巴冷":[429,560,0,0.09219999999999999,0.18705,0.0,0.909],"魔劍姬_伊莉雅":[392,560,0,0.1768,0.0839,0.018,0.969],"魔法少女":[401,560,0,0.217,0.21025,0.0,1.0],"魔界花使_朱玥":[215,560,0,0.0902,0.18705,0.0,1.0],"魔禮青":[361,560,0,0,0,0.0,1.0],"魔術師":[375,560,0,0.17300000000000001,0.1885,0.0,1.0],"鳳凰":[550,560,0,0,0,0.0,1.0],"鳳梨酥BOSS":[323,560,0,0,0,0.0,1.0],"麻吉喵Nico":[432,528,1,0,0,0.053,0.942],"黃巾賊":[321,560,0,0.1636,0.0899,0.087,1.0],"黃蓋":[400,560,0,0.1964,0.1071,0.002,0.908],"黃袍怪":[652,560,0,0.2846,0.2349,0.0,1.0],"黑暗球_希望型態":[223,221,0,0,0,0.0,1.0],"普爾非力雅":[424,560,0,0.094,0.16,0.0,1.0],"點心師傅":[257,560,0,0.11480000000000001,0.17545,0.0,1.0]};
   /* ★ v5.739.0 學生設計 SSR 五位:cast/<名>.webp 半身去背(440×560);臉位置由 EXPR 臉框推算(頭頂偏上 15%、整顆頭≈臉框高 1.35 倍) */
   CAST['蒸氣龐克未來機械人'] = [440,560,1,0.457,0.26,0,1]; CAST['史萊姆人'] = [440,560,1,0.552,0.26,0,1]; CAST['科展小組'] = [440,560,1,0.359,0.178,0,1];
   CAST['血紅戰甲'] = [371,560,0,0.3125,0.1429,0.003,0.997];   /* v5.759.0 改全身新立繪 ｜ v5.763.0 機器人改用表情圖案泡泡(CAST_NOFACE),6 格表情圖拿掉 */ CAST['釘子手'] = [440,560,1,0.348,0.405,0,1];
@@ -97777,6 +98025,8 @@ window._lxpsChibiHtml = function(name, em, front){
       if(wi) return { src: wi.src, cut: true, pet: true, w: wi.w, h: wi.h, f: 1, emo: '🐾', fh: 0.3, fb: 0.5, x0: 0, x1: 1 };
     }
     /* ★ v5.788.0 老師 12-13:NPC 墨靈(坐在大毛筆上的小書僮)整個人飄在對話框上方,不切腰 */
+    var _fa = W._scNpcArt && (W._scNpcArt[key] || W._scNpcArt[stripEmo(label)]);   /* 節慶關卡的 NPC 去背圖:{src,w,h,z=幾個頭高} */
+    if(_fa) return { src: _fa.src, cut: true, npc: _fa.z, w: _fa.w, h: _fa.h, f: 1, emo: emoOf(label) || '🎄', fh: 0.3, fb: 0.5, x0: 0, x1: 1 };
     var npk = key ? '' : stripEmo(label), np = NPC_CUT[npk];
     if(np) return { src: './cast/' + encodeURIComponent(npk) + '.webp?v=' + ver(), cut: true, npc: np[2], w: np[0], h: np[1], f: 1, emo: emoOf(label) || '🖌️', fh: 0.3, fb: 0.5, x0: 0, x1: 1 };
     var im = heroImgs(), d = heroDb(), url = (im && key) ? im[key] : '';
@@ -98076,7 +98326,10 @@ window._lxpsChibiHtml = function(name, em, front){
     pics.forEach(function(p){ if(!p.boss) maxW = Math.max(maxW, p.wu); });
     if(!maxW) pics.forEach(function(p){ maxW = Math.max(maxW, p.wu); });
     var topM = Math.max(8, vh * 0.04);
-    try{ Array.prototype.forEach.call(document.querySelectorAll('button'), function(b){ if(!b.offsetParent) return; var r = b.getBoundingClientRect(); if(r.width && r.top < vh * 0.15 && r.bottom < boxTop - 40) topM = Math.max(topM, r.bottom + 4); }); }catch(_){}   /* 頭不要蓋到上方按鈕(快轉、影音設定…) */
+    try{ Array.prototype.forEach.call(document.querySelectorAll('button'), function(b){ if(!b.offsetParent) return; var r = b.getBoundingClientRect(); if(!(r.width && r.top < vh * 0.15 && r.bottom < boxTop - 40) || r.bottom + 4 <= topM) return;
+      /* ★ v5.880.0(老師 2026-12-24 聖誕第 2 關立繪太小):被劇情蓋住、看不到的按鈕(後面的地圖關卡鈕)不算,否則頭頂上限被壓低、整排人縮成很小 */
+      var hit = document.elementFromPoint(Math.max(0, Math.min(vw - 1, r.left + r.width / 2)), Math.max(0, r.top + r.height / 2)); if(!hit || !(hit === b || b.contains(hit))) return;
+      topM = Math.max(topM, r.bottom + 4); }); }catch(_){}   /* 頭不要蓋到上方按鈕(快轉、影音設定…) */
     /* ★ v5.579.0 老師:對話框行數變了、換了一批人,立繪不可跟著變大變小 → 頭的大小用固定基準(不看這場有誰、不看上方按鈕),
      *   只有個別太高的人自己縮到不出畫面、不蓋按鈕 */
     var T = Math.min((boxTop - Math.max(8, vh * 0.08)) / SC_REF_WU, vh * 0.2);
@@ -98176,6 +98429,9 @@ window._lxpsChibiHtml = function(name, em, front){
   /* ★ v5.627.0(老師 12-09 戰鬥卡頓)— 視窗寬高只在改變大小/轉向時重讀:每 0.2 秒讀 innerWidth 會逼瀏覽器整頁重排 */
   var fsVW = W.innerWidth | 0, fsVH = W.innerHeight | 0;
   try{ var _fsVwUpd = function(){ fsVW = W.innerWidth | 0; fsVH = W.innerHeight | 0; }; W.addEventListener('resize', _fsVwUpd); W.addEventListener('orientationchange', function(){ setTimeout(_fsVwUpd, 300); }); }catch(_){}
+  /* ★ v5.879.0 對白框本來就寫在標籤上的字級要留著:以前縮字後直接刪掉 ⇒ 平板轉向/網址列伸縮重量時退成 16px×0.9,整段劇情變成 14px 小字 */
+  function fsKeep(el){ if(!el._scFs0) el._scFs0 = [el.style.getPropertyValue('font-size'), el.style.getPropertyPriority('font-size'), el.style.getPropertyValue('height'), el.style.getPropertyPriority('height')]; }
+  function fsRestore(el){ var o = el._scFs0; if(!o) return; if(o[0]) el.style.setProperty('font-size', o[0], o[1]); else el.style.removeProperty('font-size'); if(o[2]) el.style.setProperty('height', o[2], o[3]); else el.style.removeProperty('height'); }
   function fsMeasure(){
     var k = fsVW + 'x' + fsVH + '|' + (document.body ? document.body.className : '');
     if(k !== fsKey){ fsKey = k; fsVal = {}; }
@@ -98183,7 +98439,7 @@ window._lxpsChibiHtml = function(name, em, front){
     for(var id in FS_IDS){ if(fsVal[id] == null){ var el = document.getElementById(id); if(el) need.push([id, el]); } }
     if(need.length){
       fsSt.disabled = true;   /* 暫停本規則,量原本字級(同步完成,畫面不會閃) */
-      need.forEach(function(x){ var v = parseFloat(getComputedStyle(x[1]).fontSize); if(v > 0) fsVal[x[0]] = v * FS_K; });
+      need.forEach(function(x){ fsRestore(x[1]); x[1]._scFitKey = x[1]._scFitQ = null; var v = parseFloat(getComputedStyle(x[1]).fontSize); if(v > 0) fsVal[x[0]] = v * FS_K; });
       fsSt.disabled = false;
       fsCss();
     }
@@ -98222,8 +98478,9 @@ window._lxpsChibiHtml = function(name, em, front){
     var f = base, lim = base * 0.7;
     for(;;){ pr.style.fontSize = f + 'px'; if(pr.offsetHeight <= f * 1.55 * 3 + 2 || f <= lim) break; f = Math.max(lim, f * 0.95); }
     pr.parentNode.removeChild(pr);
+    fsKeep(el);
     if(f < base - 0.05){ el.style.setProperty('font-size', f.toFixed(1) + 'px', 'important'); el.style.setProperty('height', (base * 1.55 * 3).toFixed(1) + 'px', 'important'); }
-    else { el.style.removeProperty('font-size'); el.style.removeProperty('height'); }
+    else fsRestore(el);
     if(el.scrollHeight > el.clientHeight + 2) el.scrollTop = el.scrollHeight;
     el._scFitQ = qk;   /* ★ v5.627.0 量好了,記下(寬度 0 = 沒顯示時不記,下次顯示會再量) */
   }

@@ -457,6 +457,148 @@ async function _adminTeacherWordSave(clear){
 }
 function _adminTeacherWordCount(){ var ti = document.getElementById('_admin-teacherword-text'), c = document.getElementById('_admin-teacherword-cnt'); if(ti && c) c.textContent = _adminTeacherWordClean(ti.value).length + ' / 40'; }
 try{ window._adminTeacherWordQuery = _adminTeacherWordQuery; window._adminTeacherWordSave = _adminTeacherWordSave; window._adminTeacherWordCount = _adminTeacherWordCount; }catch(_){}
+// ══ ★ 🎄 節慶活動(老師 2026-12-24;引擎在 lxps_festival.js)══
+//   gameConfig/festival = { xmas:{ on, login, start, end, mode, cover, bgm, stage:{on,openAll,st}, rewards:[{items:[{id,n}]}] }, updatedAt }
+//   只有 GM 能寫(gameConfig 既有規則);儲存後一定從伺服器讀回來比對,一致才說「已儲存」。學生端有監聽,幾秒內生效(不用重新整理)。
+var _admFest = { id:'xmas', c:null, saved:'' };
+function _admFestSwHtml(k, v, opts){
+  return '<span style="display:inline-flex;gap:6px;flex-wrap:wrap;">' + opts.map(function(o){
+    var on = String(v) === String(o[0]);
+    return '<button type="button" onclick="_adminFestSet(\'' + k + '\',\'' + o[0] + '\')" style="min-height:44px;padding:6px 16px;font-size:18px;font-weight:900;border-radius:10px;cursor:pointer;font-family:inherit;border:2px solid '
+      + (on ? '#ffe08a;background:#a8323f;color:#fff;' : 'rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#d8d8d8;') + '">' + (on ? '● ' : '') + o[1] + '</button>';
+  }).join('') + '</span>';
+}
+function _admFestPick(d){   /* 表單 ⇒ 設定物件(先收畫面上的文字欄位) */
+  var c = _admFest.c, g = function(i){ var e = document.getElementById(i); return e ? e.value : ''; };
+  var s = g('_adm-fest-start'), e = g('_adm-fest-end'); if(s) c.start = s; if(e) c.end = e;
+  var od = document.getElementById('_adm-fest-od'); if(od) c.stage.openDate = od.value;
+  for(var i = 0; i < window._lxpsFest.cells; i++){
+    if(!document.getElementById('_adm-fest-i' + i + '_0')) break;
+    var its = [];
+    for(var j = 0; j < 2; j++){ var id = g('_adm-fest-i' + i + '_' + j), n = Math.floor(+g('_adm-fest-n' + i + '_' + j) || 0); if(id && n > 0) its.push({ id:id, n:n }); }
+    c.rewards[i] = { items:its };
+  }
+  return c;
+}
+function _admFestClean(c){   /* 存進雲端的樣子(只留會用到的欄位;圖片一律不存) */
+  var k = window._lxpsFest.clean(_admFest.id, c);
+  return { on:k.on, login:k.login, start:k.start, end:k.end, mode:k.mode, cover:k.cover, bgm:k.bgm, stage:k.stage, rewards:k.rewards };
+}
+function _admFestStr(o){ return JSON.stringify(o, function(k, v){ return (v && typeof v === 'object' && !Array.isArray(v)) ? Object.keys(v).sort().reduce(function(a, x){ a[x] = v[x]; return a; }, {}) : v; }); }
+function _adminFestSet(k, v){
+  _admFestPick(); var c = _admFest.c, b = v === 'true' ? true : (v === 'false' ? false : v), m = /^st(\d+)$/.exec(k);
+  if(m) c.stage.st[+m[1]] = b; else if(k === 'stageOn'){
+    if(b === true && !window._lxpsFest.heroReady(_admFest.id)){ _adminFestMsg('聖誕快遞員還沒開放（圖還沒齊），現在不能對學生打開關卡。GM 可以照常試玩。', false); return; }
+    c.stage.on = b;
+  } else if(k === 'openAll') c.stage.openAll = b; else c[k] = b;
+  _adminFestRender();
+}
+function _adminFestMsg(t, ok){ var e = document.getElementById('_adm-fest-msg'); if(e){ e.textContent = t || ''; e.style.color = ok === true ? '#a8ffc0' : (ok === false ? '#ff9a9a' : '#ffe08a'); } }
+function _adminFestRender(){
+  var box = document.getElementById('_adm-fest-body'), F = window._lxpsFest; if(!box) return;
+  if(!F){ box.innerHTML = '<div style="font-size:18px;color:#ff9a9a;">節慶活動程式沒有載入，請重新整理頁面。</div>'; return; }
+  var c = _admFest.c; if(!c) return;
+  var inp = 'font-size:18px;padding:8px 10px;min-height:44px;background:#1c1420;color:#fff;border:2px solid rgba(255,214,130,.5);border-radius:8px;font-family:inherit;box-sizing:border-box;';
+  var row = function(t, h, note){ return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0;"><b style="font-size:18px;min-width:150px;color:#ffe9b8;">' + t + '</b>' + h + (note ? '<span style="font-size:16px;color:#cfc3b4;">' + note + '</span>' : '') + '</div>'; };
+  var tri = [['auto','自動'],['on','強制開'],['off','關閉']], yn = [['true','開'],['false','關']];
+  var info = F.list().filter(function(x){ return x.id === _admFest.id; })[0] || {}, dirty = _admFestStr(_admFestClean(c)) !== _admFest.saved;
+  var live = F.active(_admFest.id), h = '';
+  h += '<div style="font-size:18px;line-height:1.6;padding:10px 14px;border-radius:10px;background:rgba(0,0,0,.35);color:#fff;">目前（以雲端已儲存的為準）：<b style="color:' + (live ? '#a8ffc0' : '#ffcc88') + ';">' + (live ? '活動進行中，第 ' + F.dayNo(_admFest.id) + ' 天' : '沒有在進行') + '</b>　季號 ' + _admEsc(F.season(_admFest.id)) + (dirty ? '　<b style="color:#ffb04a;">有修改還沒儲存</b>' : '') + '</div>';
+  h += row('活動狀態', _admFestSwHtml('on', c.on, tri), '自動＝每年照下面日期開關；日期可以跨年');
+  h += row('起訖日期', '<input id="_adm-fest-start" value="' + _admEsc(c.start) + '" maxlength="5" placeholder="12-25" style="' + inp + 'width:110px;"> <span style="font-size:18px;">到</span> <input id="_adm-fest-end" value="' + _admEsc(c.end) + '" maxlength="5" placeholder="01-10" style="' + inp + 'width:110px;">', '月-日，每天 0:00 換日');
+  h += row('首頁封面', _admFestSwHtml('cover', c.cover, yn)) + row('首頁音樂', _admFestSwHtml('bgm', c.bgm, yn));
+  h += '<hr style="border:none;border-top:2px dashed rgba(255,214,130,.35);margin:16px 0;"><div style="font-size:20px;font-weight:900;color:#ffd97a;">每日登入禮</div>';
+  h += row('登入禮開關', _admFestSwHtml('login', c.login, yn), '關掉只停登入禮，封面、音樂、關卡不受影響');
+  h += row('計算方式', _admFestSwHtml('mode', c.mode, [['total','累積登入'],['streak','連續登入']]), '累積＝漏一天不重算；連續＝漏一天從第 1 天重新算，領過的格子不會再發');
+  h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;">';
+  for(var i = 0; i < F.cells; i++){
+    var its = c.rewards[i].items, line = '';
+    for(var j = 0; j < 2; j++){
+      var x = its[j] || {};
+      line += '<div style="display:flex;gap:6px;margin-top:6px;"><select id="_adm-fest-i' + i + '_' + j + '" style="' + inp + 'flex:1;min-width:0;"><option value="">' + (j ? '（不加第二項）' : '（用預設）') + '</option>'
+        + F.items.map(function(t){ return '<option value="' + t.id + '"' + (t.id === x.id ? ' selected' : '') + '>' + _admEsc(t.name) + '（最多 ' + t.max + '）</option>'; }).join('')
+        + '</select><input id="_adm-fest-n' + i + '_' + j + '" type="number" min="1" value="' + (x.n || '') + '" style="' + inp + 'width:92px;"></div>';
+    }
+    h += '<div style="background:rgba(0,0,0,.28);border-radius:10px;padding:10px;"><b style="font-size:18px;color:#ffe08a;">第 ' + (i + 1) + ' 天</b>' + line + '</div>';
+  }
+  h += '</div>';
+  var bt = 'min-height:52px;padding:8px 22px;font-size:22px;font-weight:900;border-radius:12px;cursor:pointer;font-family:inherit;';
+  if(info.stageCount){
+    h += '<hr style="border:none;border-top:2px dashed rgba(255,214,130,.35);margin:16px 0;"><div style="font-size:20px;font-weight:900;color:#ffd97a;">活動專屬關卡</div>';
+    h += row('關卡總開關', _admFestSwHtml('stageOn', c.stage.on, yn), '關著時學生看不到關卡；GM 仍可以試玩');
+    var last = F.stageLastDay(_admFest.id, _admFestClean(c)), lastT = (+last.slice(5, 7)) + '/' + (+last.slice(8)), late = (c.stage.openDate || F.today()) > last;
+    if(!F.heroReady(_admFest.id)) h += '<div style="font-size:18px;line-height:1.6;color:#ffb04a;font-weight:800;">現在不能對學生打開：聖誕快遞員英雄還沒開放（圖齊了才開）。GM 試玩不受影響。</div>';
+    h += '<div style="font-size:18px;line-height:1.6;font-weight:800;color:' + (late ? '#ff9a9a' : '#ffe08a') + ';">一天開一關，最晚 ' + lastT + ' 要打開，' + info.stageCount + ' 關才來得及全部開完。' + (late ? '目前的日期太晚，後面的關卡會來不及開。' : '') + '</div>';
+    h += row('第 1 關起算日', '<input id="_adm-fest-od" type="date" value="' + _admEsc(c.stage.openDate) + '" onchange="_admFestPick();_adminFestRender()" style="' + inp + '">', c.stage.openDate ? '關掉再開不會重設，要改請直接改日期' : '第一次打開並儲存時，自動填入當天');
+    h += row('全部提前開放', _admFestSwHtml('openAll', c.stage.openAll, yn), '開＝「自動」的關卡不看日期全部開放');
+    for(var k = 1; k <= info.stageCount; k++) h += row('第 ' + k + ' 關', _admFestSwHtml('st' + k, c.stage.st[k], tri), '自動＝打開後第 ' + k + ' 天開放');
+  }
+  h += '<div style="position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;background:linear-gradient(0deg,#22121a 70%,rgba(34,18,26,0));">'
+    + '<button type="button" onclick="_adminFestSave()" style="' + bt + 'border:none;background:linear-gradient(135deg,#ffd97a,#f0a02c);color:#3a1a00;">儲存設定</button>'
+    + '<button type="button" onclick="_adminFestLoad()" style="' + bt + 'border:2px solid #aaa;background:rgba(255,255,255,.1);color:#fff;">重新讀取</button>'
+    + '<button type="button" onclick="_adminFestDefault()" style="' + bt + 'border:2px solid #aaa;background:rgba(255,255,255,.1);color:#fff;">填回預設值</button>'
+    + '<button type="button" onclick="_adminFestPreview()" style="' + bt + 'border:2px solid #7fe0b0;background:#0f5a3c;color:#fff;">預覽簽到視窗</button>'
+    + '<select id="_adm-fest-pv" style="' + inp + 'font-size:20px;">' + Array.from({ length:F.cells }, function(_, z){ return '<option value="' + (z + 1) + '"' + (z === 2 ? ' selected' : '') + '>第 ' + (z + 1) + ' 天</option>'; }).join('') + '</select>'
+    + '<span id="_adm-fest-msg" style="font-size:18px;font-weight:800;"></span></div>';
+  h += '<hr style="border:none;border-top:2px dashed rgba(255,214,130,.35);margin:16px 0;"><div style="font-size:20px;font-weight:900;color:#ffd97a;">查學生簽到紀錄</div>'
+    + '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;"><input id="_adm-fest-q" placeholder="姓名或班級座號" onkeydown="if(event.key===\'Enter\')_adminFestStu()" style="' + inp + 'flex:1;min-width:220px;"><button type="button" onclick="_adminFestStu()" style="' + bt + 'border:2px solid #8fc7ff;background:#1d4a78;color:#fff;">查詢</button></div><div id="_adm-fest-stu" style="font-size:18px;line-height:1.7;color:#fff;"></div>';
+  box.innerHTML = h;
+}
+async function _adminFestLoad(){
+  var box = document.getElementById('_adm-fest-body'); if(!box) return;
+  if(!window._lxpsFest || typeof window._fbFestGet !== 'function'){ box.innerHTML = '<div style="font-size:18px;color:#ff9a9a;">節慶活動程式沒有載入，請重新整理頁面。</div>'; return; }
+  box.innerHTML = '<div style="font-size:18px;">讀取雲端設定中…</div>';
+  var r = await window._fbFestGet();
+  if(!r || r.error){ box.innerHTML = '<div style="font-size:18px;color:#ff9a9a;">雲端設定讀取失敗，為了避免蓋掉原本的設定，先不顯示表單。</div><button type="button" onclick="_adminFestLoad()" style="margin-top:10px;min-height:52px;padding:8px 22px;font-size:22px;font-weight:900;border-radius:12px;cursor:pointer;">再讀一次</button>'; return; }
+  window._lxpsFest.setCloud(r.data);
+  _admFest.c = window._lxpsFest.clean(_admFest.id, r.data[_admFest.id]); _admFest.saved = _admFestStr(_admFestClean(_admFest.c));
+  /* 去年留下來的起算日 ⇒ 表單先回到「關、還沒選日期」,今年要重新打開 */
+  if(_admFest.c.stage.openDate && !window._lxpsFest._t.openDateOk(_admFest.c)){ _admFest.c.stage.openDate = ''; _admFest.c.stage.on = false; }
+  _adminFestRender();
+}
+function _adminFestDefault(){ _admFest.c = window._lxpsFest.defaults(_admFest.id); _adminFestRender(); _adminFestMsg('已填回預設值，按「儲存設定」才會生效。'); }
+function _adminFestPreview(){ _admFestPick(); window._lxpsFest.preview(_admFest.id, { cfg:_admFestClean(_admFest.c), day: +(document.getElementById('_adm-fest-pv') || {}).value || 3 }); }
+async function _adminFestSave(){
+  var F = window._lxpsFest, raw = _admFestPick(), bad = [];
+  ['start', 'end'].forEach(function(k){ if(!F._t.mdOk(raw[k])) bad.push(k === 'start' ? '開始日期' : '結束日期'); });
+  if(bad.length){ _adminFestMsg(bad.join('、') + '格式不對，請打成 12-25 這樣。', false); return; }
+  var max = {}; F.items.forEach(function(x){ max[x.id] = x; });
+  raw.rewards.forEach(function(r, i){ r.items.forEach(function(x){ if(x.n > max[x.id].max) bad.push('第 ' + (i + 1) + ' 天的' + max[x.id].name + '最多 ' + max[x.id].max); }); });
+  if(bad.length){ _adminFestMsg(bad.join('；') + '。', false); return; }
+  if(raw.stage.on && !F.heroReady(_admFest.id)){ _adminFestMsg('聖誕快遞員還沒開放，關卡總開關請先關著再儲存。', false); return; }
+  if(raw.stage.on && !raw.stage.openDate){ try{ await window._lxpsSyncServerTime(true); }catch(_){} raw.stage.openDate = F.today(); }
+  if(raw.stage.on && !F._t.openDateOk(raw)){ _adminFestMsg('第 1 關起算日不在這次活動的期間附近，請重新選日期。', false); return; }
+  var o = _admFestClean(raw), st = { auto:'自動', on:'強制開', off:'關閉' };
+  var ok = await window._lxpsConfirm('儲存節慶活動設定？全校會在幾秒內套用。\n\n活動：' + st[o.on] + '（' + o.start + '～' + o.end + '）\n登入禮：' + (o.login ? '開' : '關') + '，' + (o.mode === 'total' ? '累積登入' : '連續登入') + '\n關卡總開關：' + (o.stage.on ? '開（第 1 關 ' + o.stage.openDate + ' 起，一天一關）' : '關'));
+  if(!ok) return;
+  _adminFestMsg('儲存中…');
+  try{
+    var back = await window._fbAdminFestSave(_admFest.id, o);
+    if(_admFestStr(_admFestClean(back[_admFest.id])) !== _admFestStr(o)) throw new Error('讀回來的內容和剛剛存的不一樣，請重新讀取確認');
+    F.setCloud(back); _admFest.c = F.clean(_admFest.id, back[_admFest.id]); _admFest.saved = _admFestStr(_admFestClean(_admFest.c));
+    _adminFestRender(); _adminFestMsg('已儲存，並從雲端讀回確認一致。', true);
+  }catch(e){ console.warn('[節慶活動] 儲存失敗', e); _adminFestMsg('儲存沒有成功：' + (e && e.message || e), false); }
+}
+async function _adminFestStu(uid){
+  var F = window._lxpsFest, out = document.getElementById('_adm-fest-stu'), q = String((document.getElementById('_adm-fest-q') || {}).value || '').trim(); if(!out) return;
+  try{
+    if(!uid){
+      if(!q){ out.textContent = '請先輸入姓名或班級座號。'; return; }
+      out.textContent = '搜尋中…';
+      var r = await window._fbAdminFindPlayersByName(q), ps = (r && r.players) || [];
+      if(!ps.length){ out.textContent = '查無符合的學生。'; return; }
+      if(ps.length > 1){ out.innerHTML = '找到 ' + ps.length + ' 位，請點選：<br>' + ps.map(function(p){ return '<button type="button" data-u="' + _admEsc(p.uid) + '" onclick="_adminFestStu(this.dataset.u)" style="margin:4px;min-height:46px;padding:6px 16px;font-size:18px;font-weight:800;background:#1d4a78;border:2px solid #8fc7ff;color:#fff;border-radius:10px;cursor:pointer;font-family:inherit;">' + _admEsc(p.name || p.displayName || '（沒有名字）') + '</button>'; }).join(''); return; }
+      uid = ps[0].uid;
+    }
+    out.textContent = '讀取簽到紀錄中…';
+    var sea = F.season(_admFest.id), d = await window._fbAdminFestStudent(uid, sea); if(!d){ out.textContent = '這個帳號沒有雲端存檔。'; return; }
+    var c = F.cfg(_admFest.id), rg = F.range(_admFest.id), days = Object.keys(d.days).sort(), pg = F.progress(d.days, c.mode, rg.t), nm = {}; F.items.forEach(function(x){ nm[x.id] = x.name; });
+    var cells = Object.keys(d.got).map(Number).sort(function(a, b){ return a - b; });
+    out.innerHTML = '季號 ' + _admEsc(sea) + '　目前' + (c.mode === 'total' ? '累積' : '連續') + '第 <b style="color:#ffe08a;">' + pg.cur + '</b> 天，最高走到第 ' + pg.best + ' 格<br>簽到日（' + days.length + ' 天）：' + (days.map(function(x){ return (+x.slice(4, 6)) + '/' + (+x.slice(6)); }).join('、') || '沒有')
+      + '<br>已領的格子：' + (cells.map(function(n){ var at = +d.at[n]; return '第 ' + n + ' 天' + (c.rewards[n - 1] ? '（' + c.rewards[n - 1].items.map(function(x){ return _admEsc(nm[x.id] || x.id) + '×' + x.n; }).join('、') + '）' : '') + (at > 1e12 ? ' ' + new Date(at).toLocaleString('zh-TW') : ''); }).join('<br>') || '沒有');
+  }catch(e){ out.textContent = '查詢失敗：' + (e && e.message || e); }
+}
+try{ Object.assign(window, { _admFestPick:_admFestPick, _adminFestRender:_adminFestRender, _adminFestSet:_adminFestSet, _adminFestLoad:_adminFestLoad, _adminFestSave:_adminFestSave, _adminFestDefault:_adminFestDefault, _adminFestPreview:_adminFestPreview, _adminFestStu:_adminFestStu }); }catch(_){}
 async function _adminReviewBoostQuery(){
   var el = document.getElementById('_admin-reviewboost-status');
   if(el) el.innerHTML = '⏳ 查詢中…';
@@ -1574,9 +1716,10 @@ async function _showAdminStatsPanelImpl(){
         <div style="font-size:18px;font-weight:700;color:#9fdcff;margin-bottom:8px;">🏝 0b. 荒島求生 開放設定</div>
         <div style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:1.55;">
           控制「🏝 荒島求生」這個模式現在給誰玩。<b>一按兩邊同時生效</b>(主程式首頁入口 + 小遊戲端直連網址),不必改程式、不必重傳檔案。<br>
-          ・<b>開放狀態</b>:開放給所有玩家(含未登入訪客)／只有 GM 進得去(學生看到「🚧 敬請期待」)。<br>
+          ・<b>開放狀態</b>:免登入測試版(訪客也能玩)／登入帳號正式遊玩版(要登入)／只有 GM 進得去(其他人看到「目前未開放」)。<br>
           ・<b>進度儲存</b>:存到帳號雲端(正常)／只留在這台裝置不上雲(免登入測試期用)。<br>
-          ・玩家端約 <b>5 分鐘內</b>自動生效(開機時也會讀一次);<b>讀不到雲端設定時一律退回「只有 GM」</b>,寧可多擋不可漏放。
+          ・玩家端約 <b>5 分鐘內</b>自動生效(開機時也會讀一次)。<b>訪客</b>讀不到設定時一律擋下;<b>登入學生</b>讀不到時照上次的設定,沒有上次的設定就顯示「正在確認是否開放」。<br>
+          ・設成「登入帳號正式遊玩版」時,<b>訪客不會看到訪客遊玩的選項,直接開網址也進不去</b>。
         </div>
         <div id="_admin-island-status" style="font-size:14px;color:#cdeaff;margin-bottom:10px;padding:8px 12px;background:rgba(0,0,0,0.4);border-radius:6px;">
           載入中...
@@ -1631,6 +1774,34 @@ async function _showAdminStatsPanelImpl(){
           </div>
           <div id="_admin-isea-result" style="margin-top:8px;font-size:14px;"></div>
         </div>
+      </div>
+
+      <!-- ★★ 🎮 迷你遊戲大廳 開放設定 ★★ -->
+      <!--   雲端 gameConfig/miniAccess { open, updatedAt, updatedBy };存檔時同一筆交易抄一份到 globalStats/minigame.pubMgOpen(公開可讀,訪客看這份)。 -->
+      <!--   管住:主程式首頁「迷你遊戲模式」鈕(_lxpsGateOf mg)與小遊戲大廳直接開網址(minigame_index.html mgLobbyGate)。荒島/創藝/設計師不受影響。 -->
+      <div id="_admin-mini-section" style="background:rgba(20,34,70,0.6);border:2px solid rgba(130,170,255,0.6);border-radius:10px;padding:16px;margin-bottom:14px;">
+        <div style="font-size:18px;font-weight:700;color:#c3d6ff;margin-bottom:8px;">🎮 迷你遊戲 開放設定</div>
+        <div style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:1.55;">
+          控制首頁「🎮 迷你遊戲模式」(小遊戲大廳)要不要開放。關閉時,首頁按鈕和直接開網址都會顯示「目前未開放」。<br>
+          ・<b>荒島求生、創藝工坊、美術設計師照各自的開關</b>,不受這裡影響。GM 不受限制。<br>
+          ・正在玩的那一局不會被打斷,玩完回到大廳才會擋下。玩家端約 <b>5 分鐘內</b>生效。只想關某一款遊戲,請到小遊戲大廳按那一款左上角的「開放中」。
+        </div>
+        <div id="_admin-mini-status" style="font-size:14px;color:#dbe6ff;margin-bottom:10px;padding:8px 12px;background:rgba(0,0,0,0.4);border-radius:6px;line-height:1.6;">載入中...</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px;">
+          <label style="font-size:14px;color:#dbe6ff;display:flex;align-items:flex-start;gap:8px;background:rgba(0,0,0,0.25);padding:10px 12px;border-radius:8px;cursor:pointer;">
+            <input type="radio" name="_admin-mini-mode" id="_admin-mini-mode-open" style="width:18px;height:18px;cursor:pointer;margin-top:2px;">
+            <span>🔓 <b>開放給所有人</b><br><span style="font-size:12.5px;opacity:.85">訪客不用登入也能玩;登入的學生會存成績、進排行榜。</span></span>
+          </label>
+          <label style="font-size:14px;color:#dbe6ff;display:flex;align-items:flex-start;gap:8px;background:rgba(0,0,0,0.25);padding:10px 12px;border-radius:8px;cursor:pointer;">
+            <input type="radio" name="_admin-mini-mode" id="_admin-mini-mode-gmonly" style="width:18px;height:18px;cursor:pointer;margin-top:2px;">
+            <span>🔒 <b>只有 GM 能進(暫停開放)</b><br><span style="font-size:12.5px;opacity:.85">學生和訪客都進不去,只有老師自己的帳號能測試。</span></span>
+          </label>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="_admin-mini-load" style="flex:1;min-width:120px;min-height:44px;padding:11px 16px;font-size:14px;font-weight:800;background:rgba(120,160,255,0.18);border:2px solid #9db9ff;color:#dbe6ff;border-radius:8px;cursor:pointer;font-family:inherit;">🔄 載入目前設定</button>
+          <button id="_admin-mini-save" style="flex:1;min-width:120px;min-height:44px;padding:11px 16px;font-size:14px;font-weight:800;background:rgba(120,160,255,0.34);border:2px solid #c3d6ff;color:#fff;border-radius:8px;cursor:pointer;font-family:inherit;">💾 儲存設定</button>
+        </div>
+        <div id="_admin-mini-result" style="margin-top:10px;font-size:14px;"></div>
       </div>
 
       <!-- ★★ v5.352.0(2026-11-04・老師「GM 也設創藝工坊開關和相關設定」)— 🎨 創藝工坊 開放設定 ★★ -->
@@ -4913,6 +5084,11 @@ async function _showAdminStatsPanelImpl(){
       </div>
 
       <!-- ★ v3.29.0 — 🎓 課堂獎勵加成(GM 手動開關·隨機一般科目不重複·持續時數) -->
+      <div id="_admin-festival-section" style="background:rgba(70,16,28,0.5);border:2px solid rgba(255,214,130,0.7);border-radius:10px;padding:16px;margin-bottom:14px;">
+        <div style="font-size:22px;font-weight:900;color:#ffd97a;margin-bottom:8px;">🎄 節慶活動</div>
+        <div style="font-size:18px;color:#f0dcc0;line-height:1.6;margin-bottom:10px;">聖誕節每日登入禮、首頁封面與音樂、活動關卡開關。每年自動循環，GM 自己不會簽到領獎，用「預覽簽到視窗」看畫面。</div>
+        <div id="_adm-fest-body"></div>
+      </div>
       <div id="_admin-classboost-section" style="background:rgba(18,42,42,0.5);border:2px solid rgba(100,220,200,0.65);border-radius:10px;padding:16px;margin-bottom:14px;">
         <div style="font-size:18px;font-weight:800;color:#8fe;margin-bottom:8px;">🎓 課堂獎勵加成(隨機一般科目)</div>
         <div style="font-size:13px;color:#ccc;margin-bottom:12px;line-height:1.6;">
@@ -5476,6 +5652,7 @@ async function _showAdminStatsPanelImpl(){
       { sec: '_admin-vergate-section',          label: '🚪 強制更新被擋彙總',      hint:'各原因幾次、幾台、有沒有達到「大量無法登入」門檻;緊急時可全校暫時不擋' },
       { sec: '_admin-devlogin-section',         label: '🔁 共用裝置登入紀錄',      hint:'每次登入:這台裝置上一位是誰、有沒有資料被帶入或擋下;可依學生查、依裝置查' },
       { sec: '_admin-stuasset-section',        label: '👤 學生資產總覽',         hint: '輸入姓名或班級座號 → 英雄/命星/至寶/道具/知識幣一頁看完,英雄可直接刪除或救援(v5.281.0)' },
+      { sec: '_admin-festival-section',         label: '🎄 節慶活動',              hint: '每日登入禮、封面與音樂、活動關卡開關' },
       { sec: '_admin-maint-section',            label: '🔧 維修模式',              hint: '非管理員登入封鎖' },
       { sec: '_admin-restsched-section',        label: '🌙 伺服器休息/開機排程',   hint: '每日自動休息時段(到點全體存檔並進休息畫面)+開機倒數後自動重整;管理員不受限' },
       // ★ v4.21.0 — 寵物系統開關(由寵物小屋內移來:一鍵對全體開放/暫時關閉小屋・馴養・召喚寵物)
@@ -5486,6 +5663,7 @@ async function _showAdminStatsPanelImpl(){
       //   它們(不在此清單⇒不會被當成任何按鈕的目標⇒被通用隱藏迴圈關一輩子)。這正是老師之前「怎麼找都找不到
       //   荒島開關」的真正根因,不是快取問題。本輪補登記,並直接併入下方「維修模式」總開關卡(見 _ADMIN_MERGE_MAP)。
       { sec: '_admin-island-section',           label: '🏝 荒島求生 開放設定',      hint: '控制荒島求生模式現在開放給誰玩(免登入測試版/登入正式版/只有GM);一按同時管住主程式首頁入口與小遊戲端直連(gameConfig/islandAccess)' },
+      { sec: '_admin-mini-section',             label: '🎮 迷你遊戲 開放設定',      hint: '迷你遊戲大廳開放給所有人/只有GM;同時管住首頁按鈕與直接開網址,不影響荒島/創藝/設計師(gameConfig/miniAccess)' },
       { sec: '_admin-art-section',              label: '🎨 創藝工坊 開放設定',      hint: '只有GM/開放給登入學生/訪客也能玩、八座工坊全開、每日積分上限;一按同時管住首頁入口與小遊戲端(gameConfig/artAccess,v5.352.0)' },
       { sec: '_admin-dsgacc-section',           label: '✏️ 遊戲美術設計師 開放設定', hint: '只有GM/開放給登入學生;同頁顯示智慧審核金鑰與創藝工坊狀態(gameConfig/designerAccess,v5.435.0)' },
       // ★ v5.353.0 — 帳號永久紀錄查詢/補建、小遊戲排行榜姓名更新(依目前名冊)
@@ -5615,6 +5793,7 @@ async function _showAdminStatsPanelImpl(){
       { label:'🚨 資料警報',       secs:['_admin-polalert-section', '_admin-vergate-section', '_admin-devlogin-section'], alwaysOpen:true },   // ★ v5.726.0 最優先:永遠展開、排在最上面(不影響下面「單一學生查詢」預設展開)
       { label:'👤 單一學生查詢',   secs:['_admin-stuasset-section','_admin-activity-section','_admin-onechk-section','_admin-assetled-section','_admin-acctlog-section','_admin-skin-recovery-section'] },
       { label:'🎁 發放與補償',     secs:['_admin-classreward-section','_admin-globalreward-section','_admin-redeem-section','_admin-comp-section','_admin-cst-section','_admin-gear-section'] },
+      { label:'🎄 節慶活動',       secs:['_admin-festival-section'] },
       { label:'🎓 課堂教學',       secs:['_admin-classboost-section','_admin-dynquiz-section','_admin-livequiz-section','_admin-wq-section'] },
       // ★ v5.608.0(老師 12-08「GM 選單合併:簡單」)— 汙染英雄正式解鎖併入汙染清理、英雄誤刪救回併入幻影英雄、荒島存檔備份併入帳號重建(三組同性質,卡片內容一行未動)
       { label:'🔎 稽核與清查',     secs:['_admin-plclean-section','_admin-phantom-section','_admin-item-owner-section','_admin-uraaudit-section','_admin-azheng-section'] },
@@ -5685,7 +5864,7 @@ async function _showAdminStatsPanelImpl(){
       //     兩層合併互不衝突——DOM 搬移是把整個節點(含它自己已經合併好的子節點)一起搬走，巢狀合併照常運作，
       //     _ADMIN_MERGE_MAP.forEach 的處理順序也不影響結果(每個 host 用 data-merged 旗標防重複搬移)。
       { host:'_admin-maint-section',
-        merge:['_admin-restsched-section','_admin-island-section','_admin-art-section','_admin-dsgacc-section','_admin-stagegate-section',
+        merge:['_admin-restsched-section','_admin-mini-section','_admin-island-section','_admin-art-section','_admin-dsgacc-section','_admin-stagegate-section',
                '_admin-petsys-section','_admin-urseal-section','_admin-arena-switch-section'] }
     ];
     // 合併後改用的標題(host 的 label/hint 要涵蓋兩者,否則老師會以為功能不見了)
@@ -5703,7 +5882,7 @@ async function _showAdminStatsPanelImpl(){
       // ★ v5.143.0 退役 // '_admin-backfill-players-section':  { label:'📊 統計數字校正',     hint:'回填總玩家數／手動設定總玩家數／設定累計冒險次數(三合一)' },
       '_admin-arena-switch-section':      { label:'⚔ 鬥技場開關',       hint:'入口開關 + 每週排名發獎開關(二合一)' },
       // ★ v5.212.0 — 六張入口開關卡合併後,host(維修模式)的側欄標題與標頭改成涵蓋全部的新名字
-      '_admin-maint-section':             { label:'🚦 系統入口總開關',   hint:'維修模式／伺服器休息排程／荒島求生／創藝工坊／遊戲美術設計師 開放設定／關卡閘門／寵物系統開關／鬥技場入口開關(含排名發獎)——一頁看完所有「誰現在能不能玩」的開關' },
+      '_admin-maint-section':             { label:'🚦 系統入口總開關',   hint:'維修模式／伺服器休息排程／迷你遊戲／荒島求生／創藝工坊／遊戲美術設計師 開放設定／關卡閘門／寵物系統開關／鬥技場入口開關(含排名發獎)——一頁看完所有「誰現在能不能玩」的開關' },
       // ★ v5.143.0 補償券退役，入場券卡沿用 SIDEBAR_ITEMS 原標題 // '_admin-ticket-section':            { label:'🎫 世界 BOSS 券務',  hint:'入場券補發/查詢/清空 + 補償券掃描補發(二合一)' }
     };
     const _ADMIN_MERGED_SECS = new Set();
@@ -6118,6 +6297,7 @@ async function _showAdminStatsPanelImpl(){
         // ★ v5.117.0 — 保險:host 內的合併子區塊一律跟著顯示
         try{ target.querySelectorAll('._admin-merged-child').forEach(function(c){ c.style.display = 'block'; }); }catch(_){}
         // ★ v3.14.23 — 切到「當前龍王切換」卡時就先填好龍王下拉(老師直接點下拉不再空白)
+        if(secId === '_admin-festival-section'){ try{ _adminFestLoad(); }catch(_){} }
         if(secId === '_admin-wbboss-section'){ try{ _adminWbBossPopulateSelect(); }catch(_){} }
       } else {
         console.warn('[v3.10.11] 切換 section 失敗,找不到:', secId);
@@ -6177,6 +6357,7 @@ async function _showAdminStatsPanelImpl(){
           '_admin-stuasset-section':  '學生 查詢 英雄 至寶 道具 知識幣 刪除',
           '_admin-activity-section':  '學生 查詢 紀錄 戰鬥 幣帳',
           '_admin-pw-section':        '密碼 登入 信任裝置 解鎖',
+          '_admin-festival-section': '聖誕節 節日 活動 登入 簽到 獎勵 封面 音樂 關卡 開關',
           '_admin-wbboss-section':    '龍王 世界BOSS 祝福 血量',
           '_admin-uraaudit-section':  'UR 對帳 多抽 刪除',
           '_admin-onechk-section':    'UR 券 召喚卷 對帳 學生',
@@ -6500,6 +6681,7 @@ async function _showAdminStatsPanelImpl(){
           'gm_summon_ticket_ur_pick':    '👑 UR 自選卷 <span style="color:#9effb0;">🎁GM</span>',
           'summon_ticket_treasure_pick': '💠 自選至寶卷 <span style="color:#ffcc66;">🎫一般</span>',
           'gm_summon_ticket_treasure_pick':'💠 自選至寶卷 <span style="color:#9effb0;">🎁GM</span>',
+          'summon_ticket_xmas_courier':  '🎅 聖誕快遞員召喚卷 <span style="color:#ffcc66;">🎄聖誕活動</span>',
           'summon_ticket_ssr_pick':      '🌟 SSR 自選卷 <span style="color:#ffcc66;">🎫一般</span>',
           'gm_summon_ticket_ssr_pick':   '🌟 SSR 自選卷 <span style="color:#9effb0;">🎁GM</span>'
         };
@@ -6661,6 +6843,7 @@ async function _showAdminStatsPanelImpl(){
           if(x.inGrant) return '<span style="color:#9effb0;font-weight:700;">🎁 老師直接發放(發放紀錄)</span>';
           var s = String(x.rawSrc || '');
           if(x.cat === 'gm') return '<span style="color:#9effb0;">🎁 老師發放/補償(帳本:' + _esc(s) + ')</span>';
+          if(s === 'ticket_xmas_courier') return '<span style="color:#ffd98a;">🎄 聖誕快遞員召喚卷(聖誕活動獎勵)</span>';
           if(s === 'ticket_ssr_pick') return '<span style="color:#ffd98a;">🎫 SSR 自選卷兌換(券來源見上方)</span>';
           if(s === 'cst_pick_ssr' || s === 'cst_pick_sr') return '<span style="color:#ffd98a;">🌟 自選命星換英雄(v5.345.0 起;命星帳本有 pickhero 紀錄)</span>';
           if(s.indexOf('ticket') === 0) return '<span style="color:#ffd98a;">🎫 自選卷兌換(' + _esc(s) + ')</span>';
@@ -9199,8 +9382,8 @@ async function _showAdminStatsPanelImpl(){
   //          小遊戲 minigame_index.html 的 islAccFetch / islAdminOnly / islLocalOnly。
   //   ⚠ 三個檔案共用同一個 localStorage 快取 key `lxps_island_access_cache`(同 origin),
   //     本卡存檔後順手把快取寫新,讓 GM 自己這台不必等 5 分鐘輪詢就看到新狀態。
-  //   ⚠ 未登入訪客也要讀得到這份文件 ⇒ firestore.rules 需放行 islandAccess 未登入讀取
-  //     (比照 restSchedule)。沒部署也不會壞,只是訪客一律退回「只有 GM」的保守預設。
+  //   ⚠ 未登入訪客讀不到 gameConfig/islandAccess ⇒ 存檔走 index.html 的 _lxpsGateSave:同一筆交易把結果
+  //     抄到公開可讀的 globalStats/minigame(pubIslOpen/pubIslLocal),訪客看那份。不必改 firestore.rules。
   // ════════════════════════════════════════════════════════════════════════════
   (function _initIslandAccessSection(){
     const loadBtn  = document.getElementById('_admin-island-load');
@@ -9252,7 +9435,7 @@ async function _showAdminStatsPanelImpl(){
       if(!statusEl) return;
       if(!data){
         statusEl.style.color = '#88ccff';
-        statusEl.textContent = '☁ 雲端尚無設定 → 兩端一律退回程式內建預設值(目前＝只有 GM 進得去)。選好模式後按「💾 儲存設定」即生效。';
+        statusEl.textContent = '☁ 雲端尚無設定 → 登入學生可以玩、訪客不能進。選好模式後按「💾 儲存設定」即生效。';
         _paintMode('gmonly');
         return;
       }
@@ -9304,15 +9487,16 @@ async function _showAdminStatsPanelImpl(){
           updatedAt: Date.now(),
           updatedBy: updatedBy,
         };
-        await sdk.setDoc(sdk.doc(window._fbDb, 'gameConfig', 'islandAccess'), payload);
+        if(typeof window._lxpsGateSave !== 'function') throw new Error('首頁程式太舊,請重新整理後再存');
+        await window._lxpsGateSave({ isl: payload });   /* 正本＋訪客看的公開副本,同一筆交易 */
         // GM 自己這台立刻生效(不必等 5 分鐘輪詢):同步記憶體值 + 共用快取 + 重畫首頁那顆按鈕
         try{
-          window._LXPS_ISLACC = payload;
+          window._LXPS_ISLACC = payload; window._lxpsIslAccKnown = true;
           if(typeof window._lxpsIslAccCacheWrite === 'function') window._lxpsIslAccCacheWrite(payload);
           if(typeof window._lxpsSyncIslandBtnState === 'function') window._lxpsSyncIslandBtnState();
         }catch(_){}
         resEl.style.color = '#9fdcff';
-        resEl.textContent = (payload.open ? '🔓 已開放給所有玩家' : '🔒 已改為只有 GM 進得去')
+        resEl.textContent = (!payload.open ? '🔒 已改為只有 GM 進得去' : (payload.localOnly ? '🧪 已開放免登入測試版(訪客也能玩)' : '🔓 已開放登入帳號正式遊玩版(訪客不能進)'))
           + (payload.localOnly ? '｜📵 進度只留裝置' : '｜☁ 進度存雲端')
           + '。主程式與小遊戲兩端約 5 分鐘內全面生效(玩家重開也會立即讀到)。';
         setTimeout(_loadAcc, 300);
@@ -9328,6 +9512,46 @@ async function _showAdminStatsPanelImpl(){
     loadBtn.addEventListener('click', _loadAcc);
     saveBtn.addEventListener('click', _saveAcc);
     setTimeout(_loadAcc, 260);  // 開面板自動載一次
+  })();
+
+  // ═════════════════════════════════════════════════════════════════
+  // ★★ 🎮 迷你遊戲大廳 開放設定 init ★★  gameConfig/miniAccess { open, updatedAt, updatedBy } ＋ 公開副本 globalStats/minigame.pubMgOpen
+  // ═════════════════════════════════════════════════════════════════
+  (function _initMiniAccessSection(){
+    const el = function(id){ return document.getElementById('_admin-mini-' + id); };
+    const stEl = el('status'), resEl = el('result'), loadB = el('load'), saveB = el('save'), mOpen = el('mode-open'), mGm = el('mode-gmonly');
+    if(!stEl || !loadB || !saveB || !mOpen || !mGm) return;
+    async function _load(){
+      stEl.style.color = '#aaa'; stEl.textContent = '載入中...';
+      try{
+        const F = window._fbFns; if(!window._fbDb || !F) throw new Error('雲端未就緒');
+        const g = async function(c, id){ const s = await (F.getDocFromServer || F.getDoc)(F.doc(window._fbDb, c, id)); return (s && s.exists()) ? (s.data() || {}) : null; };
+        const r = await Promise.all([g('gameConfig', 'miniAccess'), g('globalStats', 'minigame')]);
+        const d = r[0], pub = (r[1] || {}).pubMgOpen, open = !(d && d.open === false);
+        mOpen.checked = open; mGm.checked = !open;
+        stEl.style.color = open ? '#d6ffe0' : '#ffcc88';
+        stEl.textContent = (d ? ('目前:' + (open ? '🔓 開放給所有人' : '🔒 只有 GM') + '。最後更新:' + (d.updatedAt ? new Date(d.updatedAt).toLocaleString() : '(無)') + ' by ' + (d.updatedBy || '(無)'))
+          : '☁ 還沒設定過 → 目前開放給所有人。') + ((pub !== false) !== open ? ' ⚠ 玩家端看到的還是舊設定,請再按一次「💾 儲存設定」。' : '');
+        return { open: open, pub: pub };
+      }catch(e){ stEl.style.color = '#ff6666'; stEl.textContent = '❌ 載入失敗:' + (e && e.message || e); return null; }
+    }
+    async function _save(){
+      const orig = saveB.textContent; saveB.disabled = true; saveB.textContent = '處理中...'; resEl.textContent = '';
+      try{
+        if(!mOpen.checked && !mGm.checked) throw new Error('請先選一種模式');
+        if(typeof window._lxpsGateSave !== 'function') throw new Error('首頁程式太舊,請重新整理後再存');
+        const me = (window._fbAuth && window._fbAuth.currentUser) || null, want = !!mOpen.checked;
+        await window._lxpsGateSave({ mg: { open: want, updatedAt: Date.now(), updatedBy: me ? (me.email || me.uid.slice(0, 10)) : 'unknown' } });
+        const r = await _load();   /* 讀回確認 */
+        if(!r || r.open !== want || r.pub !== want) throw new Error('存了但讀回來不一樣,請再按一次儲存');
+        resEl.style.color = '#d6ffe0';
+        resEl.textContent = '✅ 已儲存並讀回確認:' + (want ? '🔓 開放給所有人' : '🔒 只有 GM 能進') + '。玩家端約 5 分鐘內生效(重開網頁立刻生效)。';
+      }catch(e){ resEl.style.color = '#ff6666'; resEl.textContent = '❌ 設定失敗:' + (e && e.message || '未知錯誤'); }
+      finally{ saveB.disabled = false; saveB.textContent = orig; }
+    }
+    loadB.addEventListener('click', _load);
+    saveB.addEventListener('click', _save);
+    setTimeout(_load, 270);
   })();
 
   // ═════════════════════════════════════════════════════════════════
@@ -20662,7 +20886,7 @@ async function _showAdminStatsPanelImpl(){
       function _d(at){ if(!at) return '—'; try{ var d = new Date(+at); var p = function(n){ return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '/' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }catch(_){ return '—'; } }
       function _btn(txt, attrs, bg, bd, col){ return '<button type="button" ' + attrs + ' style="min-height:40px;padding:4px 12px;font-size:14px;font-weight:700;background:' + bg + ';border:1.5px solid ' + bd + ';color:' + col + ';border-radius:8px;cursor:pointer;font-family:inherit;">' + txt + '</button>'; }
       var SRC_TXT = { admin_grant:'老師發放/救援', admin_restore:'老師還原', audit_auto_restored:'系統還原', ticket_ur_swap:'UR 替換卷', ticket_ssr_swap:'SSR 替換券', ticket_sr_swap:'SR 替換券', summon:'召喚', gacha:'召喚', slot_recover:'跨平板補回', legacy_owned:'舊英雄(新版前就有)', seen:'看見持有', migration_seal:'舊資料封存', player_confirmed:'學生確認', audit_verified:'稽核確認', pollution_attrib:'老師裁定正式解鎖(舊版汙染)',
-        admin_delete:'老師刪除', audit_error_recovered:'審查回收/學生按不是我的', legacy_grandfather:'舊英雄補蓋歸屬', ticket_ur_pick:'UR 自選卷', ticket_ssr_pick:'SSR 自選卷', compensation:'老師補償' };   /* ★ v5.706.0 查詢核心用到的來源也翻成中文 */
+        admin_delete:'老師刪除', audit_error_recovered:'審查回收/學生按不是我的', legacy_grandfather:'舊英雄補蓋歸屬', ticket_ur_pick:'UR 自選卷', ticket_ssr_pick:'SSR 自選卷', ticket_xmas_courier:'聖誕快遞員召喚卷(活動)', compensation:'老師補償' };   /* ★ v5.706.0 查詢核心用到的來源也翻成中文 */
       function _srcTxt(s){ s = String(s || ''); return SRC_TXT[s] || s || '—'; }
       function _bpName(k){ try{ if(typeof BACKPACK_ITEM_DEF !== 'undefined' && BACKPACK_ITEM_DEF[k]) return (BACKPACK_ITEM_DEF[k].icon || '') + BACKPACK_ITEM_DEF[k].name; }catch(_){} return k; }
       function _resolve(s){

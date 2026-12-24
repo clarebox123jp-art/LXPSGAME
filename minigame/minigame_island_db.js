@@ -6744,7 +6744,7 @@ window.ISL_DB = (function(){
      ★ 開關 D.SNAKE_ON:圖還沒到齊前是 false ⇒ 整隻不存在(不進名冊、圖鑑、任務、掉落),圖到齊把它改成 true 就開放。
        要的圖列在 Codex 交接資料夾「分工/毒蛇王_荒島SSR寵物_美術請求_1224_給Codex.md」。
      ⚠ 本區註解嚴禁出現「星號+斜線」字樣(v1.227.0 教訓)。 */
-  D.SNAKE_ON = false;
+  D.SNAKE_ON = true;   /* ★ v1.699.0 圖到齊開放 */
   if(D.SNAKE_ON){ (function(){
     var K = 'snakeking', st = ['idle','atk','hit','stun','down','skill'], j;
     D.PET_CMDS.venomgas = { n:'毒氣', e:'☠', cd:4, fx:{ all:1, mul:0.4, poisonP:80, poisonDmgP:6, poisonDur:3 }, d:'噴出毒氣,敵方全體各受 40% 傷害,各有 80% 機率中毒 3 回合(每回合 −6% 最大體力;地圖頭目減半)' };
@@ -6768,6 +6768,7 @@ window.ISL_DB = (function(){
     if(D.PET_ORDER.indexOf(K) < 0) D.PET_ORDER.push(K);
     for(j = 0; j < st.length; j++) D.IMG['bt_pet_' + K + '_' + st[j]] = 'island_bt_pet_' + K + '_' + st[j] + '.png';
     D.IMG['bt_pet_' + K + '_walk'] = 'island_pet_' + K + '_walk.png'; D.IMG['bt_pet_' + K + '_sleep'] = 'island_pet_' + K + '_sleep.png';
+    ['shed','trail','scale','egg'].forEach(function(x){ D.IMG['snake_' + x] = 'island_res_snake_' + x + '.png'; });
     D.CODEX.push({ id:K, cat:'animal', n:'毒蛇王', e:'🐍', img:'bt_pet_' + K + '_idle', where:'洞窟深處(隱藏傳說)', d:'荒島傳說中毒性最強的大蛇,由同學原創設計。牠教我們:看到蛇不打、不抓,保持距離慢慢後退。' });
     if(D.PET_DIET) D.PET_DIET[K] = { d:'carn', f:'egg', real:'蛇會吃老鼠、青蛙和鳥蛋,而且是整隻吞下去' };
     /* 隱藏任務「蛇王的足跡」:
@@ -6777,10 +6778,10 @@ window.ISL_DB = (function(){
        ④送牠愛吃的蛋 → 10 題答對 9 題(D.PET_RECRUIT_LEGEND)→ 以「小蛇型態」加入
        進度存 ISL.legend.snake(雲端存檔)。 */
     D.LEGEND.snake = { pet:K, hidden:true, n:'蛇王的足跡', e:'🐍', firstZone:'forest', firstP:25, clueP:40, meetZone:'cave',
-      clues:[ { z:'grass', n:'被壓平的草痕', e:'🌾', t:'草叢裡有一條彎彎曲曲、被壓平的痕跡,像是有什麼沒有腳的動物剛剛滑過去。', sci:'蛇沒有腳,靠腹部的鱗片和肌肉向前滑行,所以會在草地或沙地留下彎彎的痕跡。' },
-              { z:'river', n:'石頭上的鱗片', e:'💠', t:'溪邊溫暖的大石頭上,黏著幾片亮亮的鱗片。牠剛剛在這裡曬過太陽。', sci:'蛇是變溫動物,體溫跟著環境變,早上常常趴在石頭上曬太陽取暖。' },
-              { z:'cave', n:'空空的蛋殼', e:'🥚', t:'洞窟的角落有幾個軟軟的、已經破掉的蛋殼。有小蛇從這裡孵出來了!', sci:'大部分的蛇是卵生,蛇蛋的殼軟軟的像皮革,小蛇用嘴上的「卵齒」把殼劃破鑽出來。' } ],
-      first:{ n:'巨大的蛇蛻', e:'🐍', t:'樹根旁掛著一件半透明、比你的手臂還長的皮——是蛇蛻下來的皮!這麼大的蛇,島上的人都叫牠「毒蛇王」。', sci:'蛇的皮不會跟著長大,身體長大時要把舊皮整件脫掉,這叫「蛻皮」。' },
+      clues:[ { z:'grass', img:'snake_trail', n:'被壓平的草痕', e:'🌾', t:'草叢裡有一條彎彎曲曲、被壓平的痕跡,像是有什麼沒有腳的動物剛剛滑過去。', sci:'蛇沒有腳,靠腹部的鱗片和肌肉向前滑行,所以會在草地或沙地留下彎彎的痕跡。' },
+              { z:'river', img:'snake_scale', n:'石頭上的鱗片', e:'💠', t:'溪邊溫暖的大石頭上,黏著幾片亮亮的鱗片。牠剛剛在這裡曬過太陽。', sci:'蛇是變溫動物,體溫跟著環境變,早上常常趴在石頭上曬太陽取暖。' },
+              { z:'cave', img:'snake_egg', n:'空空的蛋殼', e:'🥚', t:'洞窟的角落有幾個軟軟的、已經破掉的蛋殼。有小蛇從這裡孵出來了!', sci:'大部分的蛇是卵生,蛇蛋的殼軟軟的像皮革,小蛇用嘴上的「卵齒」把殼劃破鑽出來。' } ],
+      first:{ img:'snake_shed', n:'巨大的蛇蛻', e:'🐍', t:'樹根旁掛著一件半透明、比你的手臂還長的皮——是蛇蛻下來的皮!這麼大的蛇,島上的人都叫牠「毒蛇王」。', sci:'蛇的皮不會跟著長大,身體長大時要把舊皮整件脫掉,這叫「蛻皮」。' },
       d:'森林裡撿到的蛇蛻,是傳說中「毒蛇王」留下的。到草原、溪流、洞窟各找一個線索,三個都找到之後,到洞窟深處找牠。遇到時要選對做法!',
       sci:'在野外看到蛇:不要打、不要抓,保持距離慢慢後退。蛇不會主動追人。',
       choices:[ { k:'grab',  t:'✋ 伸手把牠抓起來', ok:false, r:'小蛇嚇得抬起頭「嘶——」了一聲,鑽進石縫不見了。幸好沒被咬到!在野外看到蛇,絕對不可以用手抓。今天牠不會再出來了。' },
@@ -6795,8 +6796,10 @@ window.ISL_DB = (function(){
     D.PET_EVO_PFX[K] = 'vk';
     if(D.BT_FX){
       D.BT_FX.petCmd = D.BT_FX.petCmd || {}; D.BT_FX.petAtk = D.BT_FX.petAtk || {};
-      D.BT_FX.petCmd.venomgas = { t:'紫光籠罩吸收.gif', s:'sfx-darkness', v:0.35 };   /* 暫時沿用藍環毒咬的既有特效;專屬毒氣特效到貨後換 */
-      D.BT_FX.petAtk[K] = { t:'斬擊.gif', tz:0.7 };
+      D.BT_FX.petCmd.venomgas = { t:'毒蛇王毒氣', s:'sfx-darkness', v:0.35 };   /* ★ v1.699.0 專屬特效 fx/isl/snakeking_*.webp(對照在 index 端 ISL_SHARED_FX) */
+      D.BT_FX.petCmd.x_vk_evA = { t:'毒蛇王凝視', s:'sfx-darkness', v:0.35 };
+      D.BT_FX.petCmd.x_vk_evB = { t:'毒蛇王毒液', s:'sfx-darkness', v:0.35 };
+      D.BT_FX.petAtk[K] = { t:'毒蛇王毒牙', tz:0.7 };
     }
   })(); }
 
@@ -6819,6 +6822,10 @@ window.ISL_DB = (function(){
     '🍼 幼年期吃的東西跟長大不一樣:小熊、小鹿、小石虎、穿山甲寶寶、小獼猴、小雲豹要喝奶(羊奶或淡水);蝌蚪和毛毛蟲吃葉子;小藍鵲、小五色鳥吃小昆蟲……',
     '🐾 海鷗小白、台灣黑熊、梅花鹿、領角鴞也會在自己的地圖(沙灘、森林、草原、溪流)偶爾出現,送牠喜歡的食物就能多一隻。',
     '🦦 把「已進化而且親密度 100%」的夥伴送給阿獺照顧,阿獺一定會回送 1 個牠的進化食物。'
+  ] });
+  D.LOG.unshift({ v: 'v1.699.0', d: '2026-12-24', items: [
+    '🐍【隱藏傳說夥伴】島上出現了奇怪的蛇蛻……在森林採集、砍樹時留意四周,說不定會發現新的調查任務「蛇王的足跡」!',
+    '✏️【設計者】同學設計的夥伴,圖鑑會寫出是哪一班的同學設計的。'
   ] });
   D.LOG.unshift({ v: 'v1.671.0', d: '2026-12-18', items: [
     '👫【好友參訪更即時】拜訪好友的島時,大家的小人會即時走動(看得到面向和走路動作),不會再一格一格跳;在營地裡也看得到彼此。',
@@ -6933,6 +6940,33 @@ window.ISL_DB = (function(){
     if(!it.img) it.img = 'res_' + ks[i];
     if(!D.IMG[it.img]) D.IMG[it.img] = 'island_res_' + ks[i] + '.png';
   }
+})();
+
+/* ★ 2026-12-24 老師「活動新增物件 聖誕帽(可以戴)、聖誕襪掛飾、槲寄生花圈、聖誕樹、雪人、雪橇、禮物堆、聖誕卡、聖誕節裝扮…荒島製作和阿獺商店每日商品額外新增聖誕節系列」
+   fest:'xmas' = 節慶限定:只有活動期間能製作／上架(index islFestOn),季外已擁有的照樣可以擺放、收回、賣出;
+   抽「今日裝飾」時一律跳過(不影響原本的抽選)。以後加別的節日:D.FEST_DECO 加一組、裝飾寫 fest:'<節日 id>' 即可。
+   圖:img/island_deco_<id>.webp(側面)＋island_deco_<id>_front.webp(正面),512×512 透明底;正面缺圖會自動改用側面。 */
+(function(){
+  var D = window.ISL_DB; if(!D || !D.DECOS || !D.IMG) return;
+  D.FEST_DECO = { xmas: { n:'聖誕節系列', e:'🎄', start:'12-25', end:'01-10', shopN:3, buyLimit:1,
+    hi:'把用過的布、樹葉和木頭變成禮物,是最有心意的聖誕節。', shop:'每天 0:00 換 3 件,每件每天限購 1 個。' } };
+  var L = [
+    { id:'xmas_stocking', n:'聖誕襪掛飾', e:'🧦', comfort:3, p:30, z:5, sz:1.4, cost:{fiber:6, wood:2},           d:'破洞的襪子縫一縫、補一補,掛起來就是裝禮物的好地方——舊東西也有新用途。' },
+    { id:'xmas_wreath',   n:'槲寄生花圈', e:'🌿', comfort:3, p:30, z:6, sz:1.3, cost:{leaf:5, berry:3, fiber:2},  d:'槲寄生長在別的樹上,從大樹那裡得到水分;冬天大樹落葉了,它還是綠色的。' },
+    { id:'xmas_tree',     n:'聖誕樹',     e:'🎄', comfort:6, p:70, z:5, sz:2.4, cost:{wood:8, leaf:8, shell:3},   d:'冷杉的葉子細細尖尖、還有一層蠟,水分不容易跑掉,所以冬天也不落葉。裝飾收好,明年還能再用。' },
+    { id:'xmas_snowman',  n:'雪人',       e:'⛄', comfort:4, p:45, z:5, sz:1.6, out:1, cost:{water:6, pebble:3, wood:2}, d:'雪裡藏著很多空氣,熱不容易傳進去,所以幫雪人圍圍巾,反而會融化得比較慢。' },
+    { id:'xmas_sleigh',   n:'雪橇',       e:'🛷', comfort:6, p:75, z:4, sz:2.2, out:1, cost:{wood:12, fiber:4, shell:2}, d:'長長的滑板把重量分散開,摩擦力又小,在雪地上輕輕一拉就會滑。' },
+    { id:'xmas_gifts',    n:'禮物堆',     e:'🎁', comfort:4, p:40, z:5, sz:1.5, cost:{fiber:4, leaf:4, wood:2},   d:'用布巾和樹葉包禮物,拆開後還能再用。收到禮物,記得好好說一聲謝謝。' },
+    { id:'xmas_card',     n:'聖誕卡',     e:'💌', comfort:3, p:28, z:6, sz:1.1, cost:{leaf:4, berry:2, wood:1},   d:'一張卡片要剪、要畫、要寫,花掉的時間就是心意。把感謝的話寫下來,可以留很久。' },
+    { id:'xmas_hat',      n:'聖誕帽架',   e:'🎅', comfort:3, p:32, z:5, sz:1.5, cost:{fiber:5, wood:3, feather:1}, d:'絨布的毛毛之間有很多空氣,戴在頭上才會暖。用完洗乾淨、曬乾再收,就能戴好多年。' },
+    { id:'xmas_outfit',   n:'聖誕裝扮衣架', e:'🧥', comfort:4, p:48, z:4, sz:1.7, cost:{fiber:8, wood:4, feather:2}, d:'衣服掛起來通風,才不會悶出霉味。穿不下了別丟掉,送給需要的人,衣服會有第二個主人。' }
+  ], i, k;
+  for(i = 0; i < L.length; i++){
+    k = 'deco_' + L[i].id; L[i].fest = 'xmas'; L[i].img = k; L[i].front = k + '_front';
+    D.IMG[k] = 'island_' + k + '.webp'; D.IMG[k + '_front'] = 'island_' + k + '_front.webp';
+    D.DECOS.push(L[i]);
+  }
+  if(D.NIGHT_GLOW && D.NIGHT_GLOW.deco) D.NIGHT_GLOW.deco.push('xmas_tree');
 })();
 
 ISL_DB.IMG.angle_boy_h0 = 'island_angle_boy_h0.webp';

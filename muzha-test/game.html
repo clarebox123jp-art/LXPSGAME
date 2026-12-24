@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="mz_wip.js?v=T1218et"></script><script src="courses.js?v=T1218eg"></script>
+<script src="mz_wip.js?v=T1218ez"></script><script src="courses.js?v=T1218ez"></script>
 <script>
 const drillKey=window!==parent&&location.hash.startsWith('#altar-')&&Object.hasOwn(window.MZPracticeCourses||{},location.hash.slice(7))?location.hash.slice(7):'';
 const drillCourse=drillKey&&MZPracticeCourses[drillKey]?.practice;
@@ -20,9 +20,9 @@ if(drillKey){
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218ew"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218dz"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ew';
+<script src="../muzha-test/tea.js?v=T1218ez"></script>
+<script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218ey"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ez';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -326,7 +326,7 @@ body.touch #sts button{width:34px;height:34px}@media (max-height:520px){#sts{top
 .hlpT{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:-2px 0 8px}.hlpT .mb{padding:5px 12px;font-size:14px}#modal button:focus-visible,#modal .mb:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
 #ctlW.tea{z-index:21;flex-direction:column-reverse;align-items:flex-start}body.mzCtlTea.mzCtlTea:not(#_) #teaSide{padding-bottom:52px}#ctlW{position:fixed;z-index:8;left:12px;bottom:200px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;pointer-events:none;zoom:var(--uk,1)}
 #ctlB{pointer-events:auto;padding:4px 10px;border-radius:14px;border:2px solid #ffcc44;background:rgba(20,30,50,.85);color:#fff;font:700 13px system-ui,"Noto Sans TC",sans-serif;cursor:pointer}
-#ctlP{pointer-events:none;background:rgba(12,20,36,.82);border:1px solid rgba(255,204,68,.55);border-radius:10px;padding:5px 8px;color:#fff;font-size:12px;line-height:1.25;max-height:min(62vh,430px);overflow:hidden;max-width:min(46vw,300px)}
+#ctlP{pointer-events:none;background:rgba(12,20,36,.82);border:1px solid rgba(255,204,68,.55);border-radius:10px;padding:5px 8px;color:#fff;font-size:12px;line-height:1.25;max-height:min(66vh,505px);overflow:hidden;max-width:min(46vw,300px)}
 #ctlP b{display:block;color:#ffe066;font-size:12px;margin-bottom:2px}
 #ctlP table{border-collapse:collapse}#ctlP td{padding:1px 4px;white-space:nowrap;vertical-align:middle}#ctlP td:first-child{color:#cfe0ff;padding-left:0}#ctlP td:last-child{font-weight:800;color:#fff}
 #ctlP .psG{font-size:1.05em}
@@ -1270,8 +1270,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218ew"></script>
-<script src="../muzha-test/pack-start.js?v=T1218ew"></script>
+<script src="../muzha-test/pack-list.js?v=T1218ez"></script>
+<script src="../muzha-test/pack-start.js?v=T1218ez"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -1330,10 +1330,10 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
 <script src="../muzha-test/dz3d.js?v=T1218ed"></script><script src="../muzha-test/grassStep.js?v=T1218dl"></script><!-- ★ T1218ch Codex 草葉互動 1.7 --><script src="../muzha-test/rl3d.js?v=T1218co"></script>
 <script src="../muzha-test/mz_gear_db.js?v=T1218ec"></script>
-<script src="../muzha-test/mz_wpn.js?v=T1218eg"></script>
+<script src="../muzha-test/mz_wpn.js?v=T1218ez"></script>
 <script src="../muzha-test/mz_bvdb.js?v=T1218eg"></script>
-<script src="../muzha-test/realms.js?v=T1218ed"></script>
-<script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ed"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218dv"></script><script src="../muzha-test/scene9/grove.js?v=T1218ei"></script><!-- ★ T1222 Codex grove 木柵九區風動分層 --><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
+<script src="../muzha-test/realms.js?v=T1218ey"></script>
+<script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ed"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218dv"></script><script src="../muzha-test/scene9/grove.js?v=T1218ey"></script><!-- ★ T1222 Codex grove 木柵九區風動分層 --><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
 <script src="../muzha-test/realm_audio.js?v=T1218ef"></script>
 <script src="../muzha-test/realm_weather.js?v=T1218co"></script>
 <script src="../muzha-test/realm_weather_fx.js?v=T1218ef"></script><script src="../muzha-test/fx1223_scene.js?v=T1218ef"></script>
@@ -1824,7 +1824,9 @@ const WIN_T=new Set(['h_hexdoll_win','h_locklord_win','h_mona_win','h_mooncap_wi
 function leoImU(k){const s=k.slice(8);if(window.MZ_WIP&&window.MZ_WIP.tmpArt('leona')){const m={walk:'w',run:'r',jump:'j',roll:'j',atk:'atk',chant:'chant',hit:'hit',win:'win',sit:'w'}[s];if(m)return '../walk/'+encodeURIComponent('大小姐·蕾歐娜_'+m)+'.webp'}return '../muzha-test/img/'+k+'.webp?v=1223nh'}
 /* ★ 12-24 四位新英雄：正式圖放 muzha-test/img/h_<代號>_*.webp；測試(未開放)時暫用現成英雄 px 的動作圖(玩家看不到) */
 const N4P={angking:{n:'天使王守護者',px:'angel'},dartman:{n:'飛鏢客',px:'assn'},luarmor:{n:'陸・戰甲型態',px:'samurai'},elfsup:{n:'輔助精靈',px:'priest'}},N4RE=/^h_(angking|dartman|luarmor|elfsup)_(.+)$/;
-function imU(k){if(k.slice(0,8)==='h_leona_')return leoImU(k);{const m=N4RE.exec(k);if(m)return (window.MZ_WIP&&window.MZ_WIP.tmpArt(m[1]))?imU('h_'+N4P[m[1]].px+'_'+m[2]):'../muzha-test/img/'+k+'.webp?v=1224n4'}if(/^h_[a-z0-9]+_win$/.test(k)&&!WIN_T.has(k))return '../muzha/img/'+k+'.webp';return (k==='wq_props'||forestSprite.test(k)||HI192.test(k)||/^pn_\d\d_walk$/.test(k)||k.startsWith('n_food_')?'../muzha-test/img/':'img/')+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:/^h_[a-z0-9]+_sit$/.test(k)?'?v=1220s':'')}   /* ★ 12-20 老師「坐姿已經有圖了要更新」：Codex sit1220 151 位 192 格坐姿圖(同檔名換圖，加 ?v 清舊快取) */
+/* ★ 12-24 聖誕快遞員：正式圖放 muzha-test/img/h_xmasboy_*.webp；測試(未開放)時暫用祭司的動作圖(玩家看不到，開關在 mz_wip.js) */
+function xmImU(k){return (window.MZ_WIP&&window.MZ_WIP.tmpArt('xmasboy'))?imU('h_priest_'+k.slice(10)):'../muzha-test/img/'+k+'.webp?v=1224xm'}
+function imU(k){if(k.slice(0,10)==='h_xmasboy_')return xmImU(k);if(k.slice(0,8)==='h_leona_')return leoImU(k);{const m=N4RE.exec(k);if(m)return (window.MZ_WIP&&window.MZ_WIP.tmpArt(m[1]))?imU('h_'+N4P[m[1]].px+'_'+m[2]):'../muzha-test/img/'+k+'.webp?v=1224n4'}if(/^h_[a-z0-9]+_win$/.test(k)&&!WIN_T.has(k))return '../muzha/img/'+k+'.webp';return (k==='wq_props'||forestSprite.test(k)||HI192.test(k)||/^pn_\d\d_walk$/.test(k)||k.startsWith('n_food_')?'../muzha-test/img/':'img/')+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:/^h_[a-z0-9]+_sit$/.test(k)?'?v=1220s':'')}   /* ★ 12-20 老師「坐姿已經有圖了要更新」：Codex sit1220 151 位 192 格坐姿圖(同檔名換圖，加 ?v 清舊快取) */
 const HLEFT=new Set(['angel','bball','catbunny','chiyou','dmage','hacker','itteach','kinder','lavas','match','mazu','miko','mortal','necro','odin','paladin','pastry','robo2','solfall','steam','strat','sword','tengu','timemage','vamp','violin','virgo','windmage','yangjian','zcg','zeus','zhaoyun','zhuge','zoo']);   /* ★ T1218al Codex 1219：有獨立左向圖(h_<k>_walk_left/run_left/jump_left，單列 384×96 已朝左)的英雄，朝左時直接用、不鏡射 */
 /* ★ T1218al Codex 1219 沙漠九區新場景圖 sc_desert0～8(+_fg)，1021×864 比照木柵；只在進沙漠時才載(muzha-test/img) */
 for(let i=0;i<9;i++)for(const s of ['','_fg'])IMVM['sc_desert'+i+s]='1220a';   /* ★ T1218at Codex desert_v2 新底圖；12-20 老師「壓小再推送」：重新壓縮(約 630→220KB)，換 ?v= 清舊快取 */
@@ -2671,7 +2673,7 @@ function withActor(i,fn){const tm=S0.team,tt=tm[i];if(i===S0.ai||!tt||!tt.ps)ret
 function hitAll(o,fn){if(!S0.bt){pHit(o)&&fn();return}
  S0.team.forEach((t,i)=>{if(!t.alive||t.port||!t.ps&&i!==S0.ai)return;withActor(i,()=>{pHit(o)&&fn()})})}
 /* 怪物挑目標：被嘲諷就打嘲諷的人；不然打最近的(近戰職業比較吸引仇恨)，每 1.5～2.5 秒重選 */
-function eTarget(e){const tm=S0.team,ok=i=>tm[i]&&tm[i].alive&&!tm[i].port&&(i===S0.ai||tm[i].ps);
+function eTarget(e){const tm=S0.team,ok=i=>tm[i]&&tm[i].alive&&!tm[i].port&&!(tm[i].xmChim>time)/* ★ 12-24 躲在煙囪裡：怪不會選他 */&&(i===S0.ai||tm[i].ps);
  if(e.taunt>time&&e.tauntI!==undefined&&ok(e.tauntI))return e.tauntI;
  if(e.tgI!==undefined&&time<(e.tgN||0)&&ok(e.tgI))return e.tgI;
  {const a=aiTarget(e,ok);if(a>=0){e.tgI=a;e.tgN=time+1.5+Math.random();return a}}let b=S0.ai,bs=1e9;tm.forEach((t,i)=>{if(!ok(i))return;const p=i===S0.ai?S0:t.ps;let s=dist(e.x,e.y,p.x,p.y);if(t.d.melee)s-=60;if((HROLE[t.k]||[]).includes('tank'))s-=140;if(s<bs){bs=s;b=i}});
@@ -4871,6 +4873,8 @@ function wfxMove(o,x,y){
  if(o.px===px&&o.py===py)return;
  o.px=px;o.py=py;o.im.style.transform='translate('+px+'px,'+py+'px) translate(-50%,-50%)'
 }
+const WFX_CAP={};   /* ★ 12-24 這支動畫最大顯示寬度(道具類的圖比英雄大太多時縮小) */
+const WFX_BOT={};   /* ★ 12-24 這支動畫的「地面線」在圖中心下方多少(占顯示寬度)：有登記的，播在隊友身上時地面線對齊腳底 */
 function wfxPos(o){
  if(o.scr){wfxMove(o,VW/2,VH/2);return}
  let lift=0;
@@ -4880,13 +4884,13 @@ function wfxPos(o){
   const p=ally?(t===hero()?S0:t.ps):t;
   if(!p){o.im.style.visibility='hidden';return}
   o.im.style.visibility='';o.x=p.x;o.y=p.y;
-  lift=(p.gh||0)*12+(ally?42+floatHeight(p.z||0,p.fly,S0.team.indexOf(t)):skyHeight(t)+(t.jz||0)+t.d.h*(t.el?1.2:1)*(t.scl||1)*.5);
+  lift=(p.gh||0)*12+(ally?(WFX_BOT[o.p]?WFX_BOT[o.p]*o.w:42)+floatHeight(p.z||0,p.fly,S0.team.indexOf(t)):skyHeight(t)+(t.jz||0)+t.d.h*(t.el?1.2:1)*(t.scl||1)*.5);
  }
  const [x,y]=screen3(o.x,o.y);
  wfxMove(o,x*SC,(y-lift)*SC);
 }
 function wfxAt(p,x,y,w,ms,scr,target){
- if(!sndFx())return;
+ if(!sndFx())return;if(WFX_CAP[p])w=Math.min(w,WFX_CAP[p]);
  const group=target?.group||{count:0};
  fxBlob(p).then(b=>{
   if(!b||!sndFx()||(target&&!castHere(target.c)))return;
@@ -4897,7 +4901,7 @@ function wfxAt(p,x,y,w,ms,scr,target){
   }
   group.count++;
   const im=new Image();im.style.left=im.style.top='0';if(target&&target.flt)im.style.filter=target.flt;im.src=group.url;im.style.width=(scr?w:w*SC)+'px';
-  const o={im,x,y,scr,target,group};WFX.push(o);wfxPos(o);$('wfx').appendChild(im);
+  const o={im,x,y,scr,target,group,p,w};WFX.push(o);wfxPos(o);$('wfx').appendChild(im);
   setTimeout(()=>{im.remove();if(!--group.count){URL.revokeObjectURL(group.url);group.url=null}
    const i=WFX.indexOf(o);if(i>=0)WFX.splice(i,1)},(ms||1200)+120)
  })
@@ -6361,9 +6365,53 @@ const SK_ELF={
   s1:{n:'製藥',c:4,d:'全隊立刻回復最大血量 25%，並各拿到 1 瓶「隨身藥瓶」（每人最多 2 瓶）：血量掉到 50% 以下時自動喝掉，回復最大血量 25%。'},
   s2:{n:'丟鉛球',c:4,d:'丟出丟鉛球：1 名敵人被黏住 1 回合（不能動）；BOSS 改為變慢 1 回合、下一招延後。'},
   bu:{n:'萬用藥',d:'範圍內全部敵人各中 1 種隨機不利狀態 2 回合（中毒／燃燒／麻痺／失明／易傷／緩速）；我方全體解除全部不利狀態，隨身藥瓶補滿 2 瓶。'}},SK_ELF,{role:['heal','sup'],pj:'leaf',pjT:'leaf',area:'f e460 m420'});}
+/* ===== ★ 12-24 聖誕節限定 SSR「聖誕快遞員」迷宮版(代號 xmasboy) =====
+   開關在 mz_wip.js(xmasboy:0＝未開放，完全不登記)；測試只在 127.0.0.1 用 window.__mzWipDev=1。
+   技能照主遊戲文本換成即時版(1 回合＝R 秒、躲避 1 回合＝INV_R 秒)；數字集中在 XM。天賦、專屬玩法「派送路線」、命星在後面 SG 那一段。
+   禮物圖和主遊戲共用 fx/xmas/gift_*.webp；專屬特效 muzha-test/img/fx_xmasboy_*.webp。 */
+const XM={N:'聖誕快遞員',COCOA:.8,SCARF:.8,GINGER:.2,BELL:1,COAL:2,SOCK:.2,RIB:2,BOX:.6,S1:.5,GLOBE:.8,STAR:2,FEAST:.25,S2:2,S2_CD:12,BH:.5,BS:.5,BB:.4,BR:400,
+ DROP:12,DROP_MIN:6,DROP_T:20,DROP_N:3,TR_T:4,TR_V:25,TR_GAP:26,
+ G:[['cocoa','熱可可','holy','#ffd9a0'],['scarf','暖暖圍巾','star','#ff9a8a'],['ginger','薑餅人','leaf','#ffcf8a'],['bell','星星鈴鐺','vnote','#ffe27a']],
+ B:[['coal','煤炭','fire','#ff8a4a'],['sock','臭襪子','wind','#b7d48a'],['ribbon','纏人彩帶','paint','#ff9ad0'],['box','驚嚇盒','star','#c9a6ff']]};
+const XM_ON=!!(window.MZ_WIP&&window.MZ_WIP.open('xmasboy')),XM_TMP=!!(window.MZ_WIP&&window.MZ_WIP.tmpArt('xmasboy'));
+const xmCst=(h,s)=>{try{return !!(window.__xmcst&&window.__xmcst(h,s))}catch(e){return false}};
+const xmAllies=()=>spellTeam().filter(t=>t.alive&&!t.inTea&&!t.port);
+/* 躲在煙囪裡：不畫本人，改畫煙囪(進場動畫的前 0.45 秒先留給動畫) */
+function xmChimD(h,x,y){if(!(h.xmChim>time)||XM_TMP||!window.MZ_SGF)return false;const im=window.MZ_SGF.img('../fx/xmas/chimney.webp');if(!im)return false;const e=INV_R-(h.xmChim-time),a=OP_FXOFF||window._mzFxOff?1:Math.max(0,Math.min(1,(e-.45)/.2));if(a>0)window.MZ_SGF.prop('../fx/xmas/chimney.webp',x,y+5,54,a);return true}
+const xmSay=(s,c,dy)=>addTxt(S0.x,S0.y-(dy||118),s,c||'#ffe9a8',1);
+/* 送一個好禮物／壞禮物(m＝爆發時下修的倍率) */
+function xmGood(h,t,i){const g=XM.G[i],b=xmCst(h,'t1')?.2:0;if(S0.mp===2)return g[1];
+ if(i===0)healE(t,h.d.sp*(XM.COCOA+b)*HEALM,1,h,true);else if(i===1)giveShield(t,h.d.sp*(XM.SCARF+b)*SHM);else if(i===2)addSt(t,'atkup',2,1,{v:XM.GINGER});else S0.en=Math.min(10,S0.en+XM.BELL);return g[1]}
+function xmBad(h,e,i){const g=XM.B[i],b=xmCst(h,'t2');if(S0.mp===2||e.hp<=0)return g[1];
+ if(i===0)addSt(e,'burn',XM.COAL+(b?1:0));else if(i===1)e.xmSock=time+2*R;else if(i===2)addSt(e,'slow',XM.RIB+(b?1:0));else dmgEnemy(e,h.d.sp*(XM.BOX+(b?.3:0))*SKM,{skill:1,el:'light',sgAoe:1});return g[1]}
+if(XM_ON){
+ HD.xmasboy={n:XM.N,el:'light',cls:'r',hp:Math.round(52*1.3),atk:8,sp:22,spd:18,melee:0,motion:'麋鹿雪橇',
+  tal:'禮物配送：戰鬥中每回合輪流送 1 名隊友好禮物、送 1 名敵人壞禮物。好禮物依序：熱可可（回血 特技 80%）→暖暖圍巾（護盾 特技 80%）→薑餅人（攻擊 +20% 2 回合）→星星鈴鐺（能量 +1）。壞禮物依序：煤炭（燃燒 2 回合）→臭襪子（敵人傷害 -20% 2 回合）→纏人彩帶（緩速 2 回合）→驚嚇盒（特技 60% 光屬性傷害）。',
+  s1:{n:'聖誕工坊',c:2,d:'全隊回血（特技 50%），並當場打開 1 樣聖誕物品，依序：聖誕襪（全隊能量 +2）→雪花水晶球（特技 80% 傷害附近全部敵人並緩速 1 回合）→許願星（解除 1 名隊友全部不利狀態、能量 +2）→聖誕大餐（全隊回復最大血量 25%）。'},
+  s2:{n:'爬煙囪',c:3,d:'躲進煙囪 '+INV_R+' 秒：敵人看不到他、也不會受傷，但不能攻擊；跳出來時送血量比例最低的隊友「聖誕驚喜」：回血 特技 200%，並解除 1 個不利狀態。沒有隊友在場時，改為獲得閃避。'+XM.S2_CD+' 秒內不能再爬。'},
+  bu:{n:'全世界的聖誕夜',d:'雪橇飛上夜空送出全部禮物：全隊回血（特技 50%）、護盾（特技 50%）、攻擊 +20% 2 回合、能量 +1；範圍內全部敵人受到特技 40% 光屬性傷害，並燃燒、緩速、傷害 -20% 各 1 回合。'}};
+ SK.xmasboy={
+  s1(h){if(h.xmChim>time){toast('先從煙囪出來');return false}const L=xmAllies();if(!L.length)return false;const k=XM.S1+(xmCst(h,'s1')?.15:0);L.forEach(t=>healE(t,h.d.sp*k*HEALM,1));areaFx(S0.x,S0.y,220,'#ffd9a0');
+   const i=(h.xmCard|0)%4;h.xmCard=i+1;
+   if(i===0){S0.en=Math.min(10,S0.en+XM.STAR);xmSay('🧦 聖誕襪：能量 +2','#ffd9a0')}
+   else if(i===1){const es=enemiesNear(S0.x,S0.y,420);areaFx(S0.x,S0.y,420,'#bfeaff');es.forEach(e=>{dmgEnemy(e,h.d.sp*XM.GLOBE*SKM,{skill:1,el:'light'});addSt(e,'slow',1)});xmSay('🔮 雪花水晶球！','#bfeaff')}
+   else if(i===2){const n=t=>DEBUFF.filter(x=>t.st[x]).length,t=L.slice().sort((a,b)=>n(b)-n(a)||a.hp/a.mh-b.hp/b.mh)[0];clearDebuff(t);S0.en=Math.min(10,S0.en+XM.STAR);xmSay('🌟 許願星：'+t.d.n+' 解除不利・能量 +2','#ffe27a')}
+   else{L.forEach(t=>healE(t,t.mh*XM.FEAST,1,h,true));xmSay('🍗 聖誕大餐：全隊回血 25%','#ffcf8a')}},
+  s2(h){if(h.xmChim>time||time<(h.xmLock||0)){toast('煙囪還很燙，等 '+Math.ceil(Math.max((h.xmLock||0),(h.xmChim||0))-time)+' 秒再爬');return false}
+   h.xmLock=time+XM.S2_CD;if(!xmAllies().some(t=>t!==h)){addSt(h,'evade',INV_R/R,1,{v:.6});xmSay('沒有人掩護：獲得閃避','#ffe9a8');return}
+   h.xmChim=time+INV_R;addSt(h,'invinc',INV_R/R,1);h.xmGift=1;xmSay('🏠 躲進煙囪！','#ffe9a8')},
+  bu(h){const L=xmAllies(),k=XM.BH+(xmCst(h,'b1')?.15:0),q=XM.BS+(xmCst(h,'b1')?.15:0),es=enemiesNear(S0.x,S0.y,XM.BR);areaFx(S0.x,S0.y,XM.BR,'#ffe9a8');
+   L.forEach(t=>{healE(t,h.d.sp*k*HEALM,1);giveShield(t,h.d.sp*q*SHM);addSt(t,'atkup',2,1,{v:XM.GINGER})});S0.en=Math.min(10,S0.en+1);
+   es.forEach(e=>{dmgEnemy(e,h.d.sp*(XM.BB+(xmCst(h,'b2')?.2:0))*SKM,{skill:1,el:'light'});if(e.hp>0){addSt(e,'burn',1);addSt(e,'slow',1);e.xmSock=Math.max(e.xmSock||0,time+R)}});
+   const c=currentCastFx;if(c)try{castPart(c,XM_TMP?'tpl/T16':'burst/xmas_bu',1400,XM_TMP?'e':'s',XM_TMP?240:340)}catch(e){}xmSay('🎅 全世界的聖誕夜！','#ffe9a8',130)}};
+ for(const set of [HATK,HCHANT,HHIT])set.add('xmasboy');if(!XM_TMP){HROLL.add('xmasboy');HLEFT.add('xmasboy')}
+ HROLE.xmasboy=['heal','sup'];CHANT_EL.xmasboy='light';HPJ.xmasboy='star';areaCodes.xmasboy='f f m400';
+ if(window.MZT_RAR)window.MZT_RAR[XM.N]='SSR';if(window.__mzLabPics)window.__mzLabPics[XM.N]=XM.N+'.webp';
+}
 const MZ_READY=Object.assign({},window.MZ_READY_LIST,MZTEST?window.MZ_READY_TEST_LIST:null)
 for(const [k,[name]] of Object.entries(forestSSR))MZ_READY[name]=k
 if(LEO_ON)MZ_READY[LEO.N]='leona'
+if(XM_ON){MZ_READY[XM.N]='xmasboy';MZ_EYE.xmasboy=['聖誕快遞員.webp',.556,.1273,.0362]}   /* 立繪雙眼位置(量藍色虹膜，1024×1536) */
 for(const k in N4P)if(n4On(k))MZ_READY[N4P[k].n]=k
    /* 名單搬到 mz_ready.js(迷宮與小遊戲共用同一份) */
 const HKEYS=Object.values(MZ_READY).filter(k=>HD[k]&&SK[k]);
@@ -8107,7 +8155,7 @@ addEventListener('keyup',e=>{keys[e.code]=0;const c=e.code;if(!S0)return;if(c===
    被換走、沒有動作用的預設鍵會停用；方向鍵、K/U/I/O、1～4 這些備用鍵沒被佔用時照常可用。搖桿送出的按鍵不翻譯。設定視窗開著時不翻譯(才能錄新鍵)。 */
 const KEYACT=[['up','往上走','KeyW'],['down','往下走','KeyS'],['left','往左走','KeyA'],['right','往右走','KeyD'],['jump','跳','Space'],['roll','翻滾','ShiftLeft'],['atk','普攻（按住蓄力）','KeyJ'],['guard','防禦（按住）','KeyL'],
  ['s1','技能一','KeyE'],['s2','技能二','KeyR'],['bu','極限爆發','KeyQ'],['gT','英雄寶石一','KeyT'],['gY','英雄寶石二','KeyY'],['act','互動','KeyF'],['sit','坐下','KeyG'],
- ['i1','道具 1','KeyZ'],['i2','道具 2','KeyX'],['i3','道具 3','KeyC'],['bag','物品包','KeyB'],['map','大地圖','KeyM'],['team','四人詳情／茶館換角','KeyP'],['emo','表情','KeyH'],['cmd','委託指令','KeyV'],['next','換下一位隊友','Tab'],['glog','獲得紀錄 收起／展開','KeyN']];   /* ★ T1218en 老師 12-23「左下角獲得紀錄可以收起(設一個快捷鍵，包含搖桿)」：鍵盤 N、搖桿 檢視＋Y，暫停選單也有一項(十字鍵選得到) */
+ ['i1','道具 1','KeyZ'],['i2','道具 2','KeyX'],['i3','道具 3','KeyC'],['bag','物品包','KeyB'],['map','大地圖','KeyM'],['team','四人詳情／茶館換角','KeyP'],['emo','表情','KeyH'],['cmd','委託指令','KeyV'],['next','換下一位隊友','Tab'],['glog','獲得紀錄 收起／展開','KeyN'],['ctl','這個操作視窗 開／關','Slash']];   /* ★ 老師 12-24「操作視窗要有快捷鍵可用搖桿開關」：搖桿 檢視＋LB、鍵盤 / */   /* ★ T1218en 老師 12-23「左下角獲得紀錄可以收起(設一個快捷鍵，包含搖桿)」：鍵盤 N、搖桿 檢視＋Y，暫停選單也有一項(十字鍵選得到) */
 const KM_BAD=new Set(['Escape','F5','F11','F12','MetaLeft','MetaRight','ContextMenu']);
 let KMT=null;
 function kmUser(){const m=(window.MZPrefs&&MZPrefs.get('keymap'))||{};return m&&typeof m==='object'?m:{}}
@@ -8174,11 +8222,11 @@ const GPD={on:0,prev:[],sent:{},mv:0,nav:0,navT:0,kind:'',cap:null};
    被當成組合鍵「先按住」那顆的按鈕：自己的單鍵動作改成放開時才作用(按住期間有用到組合鍵就不作用)，避免按組合鍵時誤放技能。
    選單鍵(9)、首頁鍵(16)保留給暫停，不能設定。 */
 const PAD_ACT=KEYACT.filter(a=>!['up','down','left','right'].includes(a[0]));
-const PAD_DEF={atk:'2',roll:'0',act:'1',jump:'3',s1:'4',s2:'5',bu:'7',guard:'6',i1:'12',i2:'14',i3:'15',sit:'13',next:'10',map:'11',bag:'8',emo:'8+12',team:'8+13',gT:'8+14',gY:'8+15',cmd:'8+2',glog:'8+3'};   /* ★ 12-20 搖桿修正：表情、四人詳情、英雄寶石、委託指令原本沒有搖桿鍵 ⇒ 預設「檢視(PS SHARE／Switch －)＋十字鍵／X」組合鍵(物品包改放開檢視時才開) */
+const PAD_DEF={atk:'2',roll:'0',act:'1',jump:'3',s1:'4',s2:'5',bu:'7',guard:'6',i1:'12',i2:'14',i3:'15',sit:'13',next:'10',map:'11',bag:'8',emo:'8+12',team:'8+13',gT:'8+14',gY:'8+15',cmd:'8+2',glog:'8+3',ctl:'8+4'};   /* ★ 12-20 搖桿修正：表情、四人詳情、英雄寶石、委託指令原本沒有搖桿鍵 ⇒ 預設「檢視(PS SHARE／Switch －)＋十字鍵／X」組合鍵(物品包改放開檢視時才開) */
 const PAD_NO=new Set([9,16]);
 const PAD_N={ps:['✕','○','□','△','L1','R1','L2','R2','SHARE','OPTIONS','L3','R3','↑','↓','←','→'],sw:['B','A','Y','X','L','R','ZL','ZR','－','＋','左類比按下','右類比按下','↑','↓','←','→'],xb:['A','B','X','Y','LB','RB','LT','RT','檢視','選單','LS','RS','↑','↓','←','→']};
 function padUser(){const m=(window.MZPrefs&&MZPrefs.get('padmap'))||{};return m&&typeof m==='object'?m:{}}
-function padCur(id){const u=padUser();return Object.prototype.hasOwnProperty.call(u,id)?u[id]:(PAD_DEF[id]||'')}
+function padCur(id){const u=padUser();if(id==='ctl'&&!('ctl' in u)&&Object.values(u).includes(PAD_DEF.ctl))return '';   /* 玩家早就把這組鍵設給別的動作⇒不搶 */return Object.prototype.hasOwnProperty.call(u,id)?u[id]:(PAD_DEF[id]||'')}
 function padName(i,k){const N=PAD_N[k||GPD.kind||'xb']||PAD_N.xb,n=N[+i]||('鈕'+i);return /^[↑↓←→]$/.test(n)?'十字'+n:n}
 function padLabel(c,k){if(!c)return '—';return String(c).split('+').map(i=>padName(i,k)).join(' + ')}
 let PADC=null;
@@ -8358,8 +8406,8 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
   /* ★ 12-19 老師「茶館中修改操作設定要確實有效」：茶館的手把按鈕改照設定「操控」裡的自訂(原本寫死 B1/B3/B2/B8)；★ 12-20 組合鍵(檢視＋十字)也照設定 */
   /* ★ 12-20 老師「切成搖桿時，天賦星盤、操作說明、表情符號都可以用 R1、R2、L1、L2 等快捷鍵，並同時有標籤」：L1＝操作說明、R1＝天賦星盤、L2＝表情(R2 也開表情)；被自訂成茶館動作的鍵不搶 */
   {const usedT=new Set(['act','jump','atk','sit','team','bag','emo','roll'].map(id=>padCur(id)).join('+').split('+')),ed=i=>B[i]&&!P[i]&&!usedT.has(String(i));
-   if(ed(4)){const b=$('ctlB');if(b&&gpVisEl(b))gpClick(b)}else if(ed(5)){const b=$('teaStars');if(b&&gpVisEl(b))gpClick(b)}else if(ed(6)||ed(7)){try{window.__mzEmo?.toggle?.()}catch(e){}}}
-  const sitD=/^1[2-5]$/.test(padCur('sit'));padRun(B,P,{act:'KeyF',jump:'Space',atk:'KeyG',sit:sitD?'':'KeyG',team:'KeyP',bag:'KeyP',emo:'KeyH',roll:(()=>{try{return kmCur('roll')||'ShiftLeft'}catch(e){return 'ShiftLeft'}})()});   /* ★ 12-20 老師「茶館中使用搖桿時按 X(PS ✕)沒有正確的執行翻滾」：原本茶館沒送翻滾鍵 */
+   if(ed(4)&&!padHeld('ctl',B)){const b=$('ctlB');if(b&&gpVisEl(b))gpClick(b)}else if(ed(5)){const b=$('teaStars');if(b&&gpVisEl(b))gpClick(b)}else if(ed(6)||ed(7)){try{window.__mzEmo?.toggle?.()}catch(e){}}}
+  const sitD=/^1[2-5]$/.test(padCur('sit'));padRun(B,P,{act:'KeyF',jump:'Space',atk:'KeyG',sit:sitD?'':'KeyG',team:'KeyP',bag:'KeyP',emo:'KeyH',ctl:'Slash',roll:(()=>{try{return kmCur('roll')||'ShiftLeft'}catch(e){return 'ShiftLeft'}})()});   /* ★ 12-20 老師「茶館中使用搖桿時按 X(PS ✕)沒有正確的執行翻滾」：原本茶館沒送翻滾鍵 */
   if(B[9]&&!P[9]){gpUp();try{sfx&&sfx('ui')}catch(e){}mzSetOpen({start:'pause'})}   /* ★ 12-20 老師「按暫停直接開設定選單」：茶館裡選單鍵直接開設定視窗，第一頁「🍵 茶館」放原本左側選單(跟朋友連線、天賦星盤、登入、改名、隊伍…)，LB/RB 換到設定各頁(含編組) */
   GPD.prev=B;return}
  for(const c of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'])if(GPD.sent[c])gpKey(c,false);
@@ -10221,8 +10269,10 @@ ${HELP_ROWS.map(r=>`<tr><td>${r[0]}</td><td><b>${tc?r[2]:helpKb(r)}</b>${r[3]?'�
 function helpTabs(i){return `<div class="hlpT">${['📖 冒險小教室','💻 電腦','📱 手機平板','🎮 搖桿'].map((t,j)=>`<button class="mb${i===j?' pri':''}" data-ht="${j}">${t}</button>`).join('')}</div>`}
 function helpTabsOn(back){document.querySelectorAll('#modal .hlpT button').forEach(b=>b.onclick=()=>{const j=+b.dataset.ht;if(j===0)guide(back,0);else if(j===1)help(back,'pc');else if(j===2)help(back,'tc');else padHelp(back)})}
 function psG(t){return String(t).replace(/[□✕○△]/g,c=>`<i class="psG" style="color:${{'□':'#d65aa8','✕':'#3f7fd6','○':'#e0413a','△':'#1f9e7a'}[c]}">${c}</i>`)}
-const PAD_ROWS=[['移動（推到底 1 秒＝跑）','左類比','左類比','左類比'],['普攻（按住 2 秒蓄力重擊）','□','Y','X'],['翻滾閃避','✕','B','A'],['互動（寶箱、石碑、採集、商店）','○','A','B'],['跳','△','X','Y'],['技能一','L1','L','LB'],['技能二','R1','R','RB'],['極限爆發','R2','ZR','RT'],['防禦（按住）','L2','ZL','LT'],['道具 1／2／3','十字鍵 ↑ ← →','十字鍵 ↑ ← →','十字鍵 ↑ ← →'],['坐下休息','十字鍵 ↓','十字鍵 ↓','十字鍵 ↓'],['選怪物目標（知識戰選答案）','右類比 往怪的方向推','右類比 往怪的方向推','右類比 往怪的方向推'],['換下一位隊友','按下左類比（L3）','按下左類比','按下左類比（LS）'],['大地圖','按下右類比（R3）','按下右類比','按下右類比（RS）'],['圖鑑整備（目前英雄）','長按右類比（R3）','長按右類比','長按右類比（RS）'],['物品包','SHARE／建立','－','檢視（兩個方框）'],['暫停選單','OPTIONS','＋','選單（三條線）']];
-const xbG=t=>String(t).replace(/^([ABXY])$/,(m,c)=>`<i class="psG" style="color:${{A:'#3aa53a',B:'#e0413a',X:'#3f7fd6',Y:'#d8a51c'}[c]}">${c}</i>`);
+const PAD_ROWS=[['移動（推到底 1 秒＝跑）','左類比','左類比','左類比'],['普攻（按住 2 秒蓄力重擊）','□','Y','X'],['翻滾閃避','✕','B','A'],['互動（寶箱、石碑、採集、商店）','○','A','B'],['跳','△','X','Y'],['技能一','L1','L','LB'],['技能二','R1','R','RB'],['極限爆發','R2','ZR','RT'],['防禦（按住）','L2','ZL','LT'],['道具 1／2／3','十字鍵 ↑ ← →','十字鍵 ↑ ← →','十字鍵 ↑ ← →'],['坐下休息','十字鍵 ↓','十字鍵 ↓','十字鍵 ↓'],['選怪物目標（知識戰選答案）','右類比 往怪的方向推','右類比 往怪的方向推','右類比 往怪的方向推'],['換下一位隊友','按下左類比（L3）','按下左類比','按下左類比（LS）'],['大地圖','按下右類比（R3）','按下右類比','按下右類比（RS）'],['圖鑑整備（目前英雄）','長按右類比（R3）','長按右類比','長按右類比（RS）'],['操作視窗 開／關','SHARE＋L1','－＋L','檢視＋LB'],['物品包','SHARE／建立','－','檢視（中間左邊、兩個方框）'],['暫停選單','OPTIONS','＋','選單（中間右邊、三條線）']];
+/* ★ 老師 12-24「檢視是哪顆鍵?」：名稱旁直接畫出手把上印的圖案(檢視＝兩個方框、選單＝三條線) */
+const xbIc=p=>'<svg viewBox="0 0 16 16" width="1.15em" height="1.15em" style="vertical-align:-.2em;margin-left:.25em" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">'+p+'</svg>',XB_VIEW=xbIc('<path d="M1.5 1.5h8.5v8.5h-8.5zM12.5 6h2v8.500h-8.500v-2"/>'),XB_MENU=xbIc('<path d="M2 4h12M2 8h12M2 12h12"/>');
+const xbG=t=>t==='檢視'?'檢視'+XB_VIEW:t==='選單'?'選單'+XB_MENU:String(t).replace(/^([ABXY])$/,(m,c)=>`<i class="psG" style="color:${{A:'#3aa53a',B:'#e0413a',X:'#3f7fd6',Y:'#d8a51c'}[c]}">${c}</i>`);
 function padHelp(back){const k=GPD.kind||'ps',ps=k!=='sw'&&k!=='xb'||k==='ps',cur=k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation';
  const R=PAD_ROWS;
  showModal(`<h2>操作說明</h2>${helpTabs(3)}<p style="margin:.3em 0">支援 <b>PS4、PS5、Switch Pro、Xbox 手把</b>。用藍牙或 USB 接上電腦／平板後<b>按任一鍵</b>就會啟用${GPD.on?'，目前偵測到：<b>'+cur+'</b>':''}。</p>
@@ -10239,21 +10289,24 @@ function ctlTea(){try{return !!(window.__mzTea&&__mzTea.isOpen&&__mzTea.isOpen()
 function ctlTeaRows(){
  if(GPD.on){const k=GPD.kind||'ps',G=n=>k==='ps'?psG(n):k==='xb'?xbG(n):esc(n),N=i=>G(padName(i,k));
   const PL=id=>{const c=padCur(id);return c?c.split('+').map(i=>G(padName(i,k))).join(' + '):''},sitD=/^1[2-5]$/.test(padCur('sit'));
-  return ['🎮 '+(k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation')+' 手把（茶館，可在設定「操控」改）',[['走路','左類比／十字鍵'],['互動（櫃台、設施）',PL('act')||'—'],['跳',PL('jump')||'—'],['坐下',[PL('atk'),sitD?'':PL('sit')].filter(Boolean).join('／')||'—'],['換角色（編組）',[PL('team'),PL('bag')].filter(Boolean).join('／')+'／點左邊頭像'],['表情',PL('emo')||'—'],['左側選單、設定',N(9)+'（選單裡 '+N(GPD.kind==='xb'?1:0)+' 返回）']]]}
+  return ['🎮 '+(k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation')+' 手把（茶館，可在設定「操控」改）',[['走路','左類比／十字鍵'],['互動（櫃台、設施）',PL('act')||'—'],['跳',PL('jump')||'—'],['坐下',[PL('atk'),sitD?'':PL('sit')].filter(Boolean).join('／')||'—'],['換角色（編組）',[PL('team'),PL('bag')].filter(Boolean).join('／')+'／點左邊頭像'],['表情',PL('emo')||'—'],['這個操作視窗 開／關',[PL('ctl'),PL('ctl')===''||!['act','jump','atk','sit','team','bag','emo','roll'].some(i=>padCur(i).split('+').includes('4'))?N(4):''].filter(Boolean).join('／')||'—'],['左側選單、設定',N(9)+'（選單裡 '+N(GPD.kind==='xb'?1:0)+' 返回）']]]}
  if(helpDev()==='tc')return ['📱 茶館操作',[['走路','點地面走過去'],['互動','走近設施點名牌'],['跳','左下「跳」'],['坐下','左下「坐下」'],['換角色（編組）','點左邊角色頭像']]];
  const K=id=>esc(kmLabel(kmCur(id)));
  return ['⌨️ 鍵盤滑鼠（茶館）',[['走路',K('up')+K('left')+K('down')+K('right')+'／方向鍵'],['互動（櫃台、設施）',K('act')+'／滑鼠點設施'],['跳',K('jump')],['坐下',K('sit')],['換角色（編組）',K('team')+'／點左邊頭像'],['表情',K('emo')]]]}
 function ctlRows(){
  if(ctlTea())return ctlTeaRows();
- if(GPD.on){const k=GPD.kind||'ps',G=n=>k==='ps'?psG(n):k==='xb'?xbG(n):esc(n),PL=id=>{const c=padCur(id);return c?c.split('+').map(i=>G(padName(i,k))).join(' + '):'—'};return ['🎮 '+(k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation')+' 手把（可在設定「操控」改）',[['移動（推到底 1 秒＝跑）','左類比']].concat(PAD_ACT.filter(a=>padCur(a[0])).map(a=>[a[1].replace(/（.*）/,''),PL(a[0])])).concat([['選怪物目標','右類比 往怪的方向推'],['暫停選單',G(padName(9,k))],['選單、題目','十字鍵選・'+(k==='xb'?xbG('A'):k==='sw'?'A':psG('○'))+' 確定']])]}
+ if(GPD.on){const k=GPD.kind||'ps',G=n=>k==='ps'?psG(n):k==='xb'?xbG(n):esc(n),PL=id=>{const c=padCur(id);return c?c.split('+').map(i=>G(padName(i,k))).join(' + '):'—'};return ['🎮 '+(k==='sw'?'Switch':k==='xb'?'Xbox':'PlayStation')+' 手把（可在設定「操控」改）',[['移動（推到底 1 秒＝跑）','左類比']].concat(PAD_ACT.filter(a=>padCur(a[0])).map(a=>[a[1].replace(/（.*）/,''),PL(a[0])])).concat([['選怪物目標','右類比 往怪的方向推'],['暫停選單',G(padName(9,k))]].concat(k==='xb'?[['<small>檢視、選單在哪？</small>','<small>手把正中間兩顆小鍵：左'+XB_VIEW+' 右'+XB_MENU+'</small>']]:[],[['選單、題目','十字鍵選・'+(k==='xb'?xbG('A'):k==='sw'?'A':psG('○'))+' 確定']]))]}
  if(helpDev()==='tc')return ['📱 畫面按鈕',HELP_ROWS.filter(r=>!/詠唱瞄準|拉近拉遠/.test(r[0])).map(r=>[r[0],esc(r[2])])]
  const K=id=>esc(kmLabel(kmCur(id)));
- return ['⌨️ 鍵盤（可在設定「操控」改）',[['移動',K('up')+K('left')+K('down')+K('right')+'／方向鍵'],['跑','方向鍵連點兩下'],['普攻','滑鼠左鍵／'+K('atk')+'（按住蓄力）'],['跳',K('jump')],['翻滾',K('roll')],['防禦',K('guard')+'／右鍵'],['技能一、二',K('s1')+'、'+K('s2')],['極限爆發',K('bu')],['英雄寶石',K('gT')+'、'+K('gY')],['互動',K('act')],['道具 1／2／3',K('i1')+'、'+K('i2')+'、'+K('i3')],['換隊友','1～4／'+K('next')],['坐下',K('sit')],['物品包',K('bag')],['大地圖',K('map')],['四人詳情',K('team')],['表情',K('emo')],['鎖定目標','滑鼠點敵人'],['暫停','Esc']]]}
+ return ['⌨️ 鍵盤（可在設定「操控」改）',[['移動',K('up')+K('left')+K('down')+K('right')+'／方向鍵'],['跑','方向鍵連點兩下'],['普攻','滑鼠左鍵／'+K('atk')+'（按住蓄力）'],['跳',K('jump')],['翻滾',K('roll')],['防禦',K('guard')+'／右鍵'],['技能一、二',K('s1')+'、'+K('s2')],['極限爆發',K('bu')],['英雄寶石',K('gT')+'、'+K('gY')],['互動',K('act')],['道具 1／2／3',K('i1')+'、'+K('i2')+'、'+K('i3')],['換隊友','1～4／'+K('next')],['坐下',K('sit')],['物品包',K('bag')],['大地圖',K('map')],['四人詳情',K('team')],['表情',K('emo')],['這個視窗 開／關',K('ctl')],['鎖定目標','滑鼠點敵人'],['暫停','Esc']]]}
 /* ★ 12-20 老師「幫操作指引視窗的開關放到暫停選單中」：暫停選單(鍵盤 Esc 那個、設定視窗的暫停／茶館分頁)一顆鈕切換 展開 → 收合 → 隱藏；隱藏也記在這台裝置 */
 let CTL_HIDE=(()=>{try{return localStorage.getItem('mzT_ctlHide')==='1'}catch(e){return false}})();
 function ctlPauseItem(){const st=CTL_HIDE?'隱藏':CTL_OPEN?'展開':'收合';return {id:'pCtl',keep:1,t:(GPD.on?'🎮':'⌨️')+' 操作指引視窗：'+st,s:'按一下切換：展開 → 收合 → 隱藏',run:()=>{
  if(CTL_HIDE){CTL_HIDE=false;CTL_OPEN=true}else if(CTL_OPEN)CTL_OPEN=false;else CTL_HIDE=true;
  try{localStorage.setItem('mzT_ctlOpen',CTL_OPEN?'1':'0');localStorage.setItem('mzT_ctlHide',CTL_HIDE?'1':'0')}catch(e){}CTL_PAD0=1;try{ctlDraw(1)}catch(e){}}}}
+function ctlToggle(){if(CTL_HIDE){CTL_HIDE=false;CTL_OPEN=true}else CTL_OPEN=!CTL_OPEN;CTL_PAD0=1;try{localStorage.setItem('mzT_ctlOpen',CTL_OPEN?'1':'0');localStorage.setItem('mzT_ctlHide','0')}catch(e){}ctlDraw(1);
+ if(!CTL_OPEN){const k=GPD.on?padLabel(padCur('ctl')):kmLabel(kmCur('ctl'));if(k!=='—')toast('操作視窗已收起（'+k+' 再打開）',1600)}}
+addEventListener('keydown',e=>{if(e.code!=='Slash'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target;if(tg&&tg.closest&&tg.closest('input,textarea,select,[contenteditable]'))return;if($('modal').style.display==='flex'||document.getElementById('mzSetW'))return;if(!ctlTea()&&!(S0&&!S0.won&&!S0.dead))return;e.preventDefault();ctlToggle()});
 function ctlDraw(force){let w=$('ctlW');
  if(!w){w=document.createElement('div');w.id='ctlW';w.innerHTML='<button type="button" id="ctlB"></button><div id="ctlP"></div>';document.body.appendChild(w);
   $('ctlB').onclick=e=>{e.stopPropagation();CTL_OPEN=!CTL_OPEN;try{localStorage.setItem('mzT_ctlOpen',CTL_OPEN?'1':'0')}catch(_){}ctlDraw(1)};
@@ -12246,6 +12299,28 @@ function mzWaterPx(x,y){const m=scOf(Math.floor(x/T),Math.floor(y/T));if(!m)retu
 function mzWind(c){if(!mzAmbOn()){if(window.FXE&&FXE.ambClear)FXE.ambClear();return}
  const n=Math.round([22,12,0][MZQ]*(S0.bt?.4:1)*Math.max(.6,Math.min(1.4,c.vw*c.vh/921600)));
  FXE.wind(ctx,Math.min(.05,DTL||.016),time,{x:cam.x,y:cam.y,w:c.vw,h:c.vh},{n:TREE==='desert'?Math.round(n*1.6):n,wind:TREE==='desert'?1.35:1,sand:TREE==='desert',ok:(x,y)=>!!scOf(Math.floor(x/T),Math.floor(y/T))&&mzEdgeA(x,y)>.3})}
+/* ★ 老師 12-24「不自然的方塊切邊要改成羽化柔邊」：蓋在角色前面的景物(沙漠/秘境的石拱雕像、木柵的竹林樹叢)要和底下的地面一樣暗。
+   原本木柵是「一格一個暗度」⇒ 靠近黑邊出現一格一格的階梯；秘境完全沒變暗 ⇒ 亮方塊。這裡在 g(已對好世界座標)上，照 mzFeather 同一條漸層逐點變暗；seam=1 再照房間接縫的混色把景物變淡。
+   傳回 1＝這塊有碰到外圍漸層。 */
+function mzEdgeTone(g,x,y,w,h,seam){let hit=0;if(!L||!L.rooms)return 0;const rx=Math.floor((x+w/2)/T/CW),ry=Math.floor((y+h/2)/T/CH);if(rx<0||ry<0||rx>=RW||ry>=RH)return 0;
+ const X=rx*CW*T,Y=ry*CH*T,X1=X+CW*T,Y1=Y+CH*T,F=MZ_FW,S=SC_SEAM,K=[[rx-1,ry,x-X,X,0,1,0],[rx+1,ry,X1-x-w,X1,0,-1,0],[rx,ry-1,y-Y,0,Y,0,1],[rx,ry+1,Y1-y-h,0,Y1,0,-1]];
+ for(const [a,b,d,ax,ay,ux,uy] of K){const v=mzVoidR(a,b),q=v?F:S;if(d>=q)continue;if(!v&&!seam)continue;hit=1;if(!g)continue;
+  const r=g.createLinearGradient(ax,ay,ax+ux*q,ay+uy*q);if(v){r.addColorStop(0,'rgba(0,0,0,1)');r.addColorStop(.45,'rgba(0,0,0,.55)')}else{r.addColorStop(0,'rgba(0,0,0,1)');r.addColorStop(.55,'rgba(0,0,0,.4)')}r.addColorStop(1,'rgba(0,0,0,0)');
+  g.globalCompositeOperation=v?'source-atop':'destination-out';g.fillStyle=r;g.fillRect(x-2,y-2,w+4,h+4)}
+ if(g)g.globalCompositeOperation='source-over';return hit}
+window.__mzEdgeTone=mzEdgeTone;
+/* 變暗／淡化後的小圖算一次就記住(每張圖、每個房間各自一份)，畫面照舊只是貼圖；總點數有上限(約 14MB)，最久沒用的先丟；換地圖全清。每幀最多新算 10 張，沒輪到的先照舊整塊淡化 */
+const EDGM=new Map();let EDGL=null,EDGN=0,EDGF=-1,EDGB=0;
+function mzEdgeSpr(key,im,w,h,x,y,ww,wh,paint){if(EDGL!==L){for(const q of EDGM.values())q.c.width=q.c.height=0;EDGM.clear();EDGL=L;EDGN=0}
+ let q=EDGM.get(key);if(q&&q.im===im){if(q.f!==EDGF){q.f=EDGF;EDGM.delete(key);EDGM.set(key,q)}return q.c}
+ {const n=performance.now();if(n-EDGF>15){EDGF=n;EDGB=0}}if(EDGB>=10)return null;EDGB++;if(q){EDGN-=q.c.width*q.c.height;EDGM.delete(key)}
+ const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));const g=c.getContext('2d');paint(g);const kx=w/ww,ky=h/wh;g.setTransform(kx,0,0,ky,-x*kx,-y*ky);mzEdgeTone(g,x,y,ww,wh,1);
+ EDGM.set(key,{c,im,f:EDGF});EDGN+=c.width*c.height;while(EDGN>3.5e6&&EDGM.size>1){const [k,o]=EDGM.entries().next().value;EDGM.delete(k);EDGN-=o.c.width*o.c.height;o.c.width=o.c.height=0}
+ return c}
+/* 木柵固定前景的一小塊：碰到外圍漸層或房間接縫才用逐點處理過的小圖，其他照舊直接畫 */
+function mzEdgeDraw(im,sx,sy,sw,sh,x,y,w,h,al){if(sw<=0||sh<=0)return;let c=im,u=sx,v=sy,a=al;
+ if(mzEdgeTone(null,x,y,w,h,1)){c=mzEdgeSpr('t'+Math.round(x)+','+Math.round(y)+','+Math.round(h),im,sw,sh,x,y,w,h,g=>g.drawImage(im,sx,sy,sw,sh,0,0,sw,sh));if(c){u=0;v=0}else{c=im;a=al*mzEdgeA(x+w/2,y+h/2)}}
+ if(a<=0)return;if(a<1){ctx.save();ctx.globalAlpha*=a;ctx.drawImage(c,u,v,sw,sh,x,y,w,h);ctx.restore()}else ctx.drawImage(c,u,v,sw,sh,x,y,w,h)}
 function mzFeather(x0,y0,x1,y1){if(!L||!L.rooms)return;const F=MZ_FW,R0=Math.max(0,Math.floor(y0/CH)),R1=Math.min(RH-1,Math.floor(y1/CH)),C0=Math.max(0,Math.floor(x0/CW)),C1=Math.min(RW-1,Math.floor(x1/CW));
  const gr=(ax,ay,bx,by)=>{const g=ctx.createLinearGradient(ax,ay,bx,by);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.45,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');return g};
  for(let ry=R0;ry<=R1;ry++)for(let rx=C0;rx<=C1;rx++){const m=L.rooms[ry*RW+rx];if(!m||!m.sc)continue;const X=rx*CW*T,Y=ry*CH*T,w=CW*T,h=CH*T;
@@ -12256,7 +12331,7 @@ function mzFeather(x0,y0,x1,y1){if(!L||!L.rooms)return;const F=MZ_FW,R0=Math.max
   /* ★ 12-20 幻境場景圖多畫 1px(w+1)會在黑邊外露出一條亮線：空的那一邊外側再補 3px 全黑 */
   ctx.fillStyle='#000';if(mzVoidR(rx-1,ry))ctx.fillRect(X-3,Y,3,h);if(mzVoidR(rx+1,ry))ctx.fillRect(X+w,Y,3,h+1);if(mzVoidR(rx,ry-1))ctx.fillRect(X,Y-3,w,3);if(mzVoidR(rx,ry+1))ctx.fillRect(X,Y+h,w+1,3)}}
 function drawScenes(x0,y0,x1,y1){for(let ry=Math.floor(y0/CH);ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.floor(x0/CW);rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){const m=L.rooms[ry*RW+rx];if(!m||!m.sc)continue;
- const gb=groveBase(m.sc),im0=gb||sceneArt(m.sc),im=im0&&s9Frame(m.sc,m,gb)||im0,X=rx*CW*T,Y=ry*CH*T;   /* ★ T1218ah 風吹草葉／水流：只在 2D 畫面、建好後才換成動態圖 */if(im){ctx.drawImage(im,X,Y,CW*T,CH*T);shore20(m.sc,X,Y,CW*T,CH*T)}else{ctx.fillStyle='#4a6b2e';ctx.fillRect(X,Y,CW*T,CH*T)}}}
+ const gb=groveBase(m.sc),im0=gb||sceneArt(m.sc),im=im0&&s9Frame(m.sc,m,gb)||im0,X=rx*CW*T,Y=ry*CH*T;   /* ★ T1218ah 風吹草葉／水流：只在 2D 畫面、建好後才換成動態圖 */if(im){ctx.drawImage(im,X,Y,CW*T+1,CH*T+1);shore20(m.sc,X,Y,CW*T,CH*T)}else{ctx.fillStyle='#4a6b2e';ctx.fillRect(X,Y,CW*T,CH*T)}}}
 /* ★ T1218cd Codex 1220 06_env 06B 淺灘透色、岸邊泡沫和碎光(fx1220_env.js Env1220.water)：只在有 Codex 水界輪廓的場景(木柵 s03/s04/s07/s08 等)，沿用涉水同一張水界判定圖；
    岸邊圖層第一次在閒置時建好，之後全特效每秒更新 15 次、省電 8 次，減少動態時固定不動；最省、關閉特效、3D 不畫。夜色遮罩、日夜斜光：遊戲沒有日夜系統，先不接。 */
 const SH20={};
@@ -12316,12 +12391,14 @@ function groveQueue(list,x0,y0,x1,y1){
   MzGrove.step(r,time,acts)
   A.items.forEach((p,j)=>{const l=X0+p[4]/kx,t=Y0+p[5]/ky,w=p[2]/kx,h=p[3]/ky,pd=Math.max(w,h)*.35;if(l+w+pd<vx0||l-pd>vx1||t+h+pd<vy0||t-pd>vy1)return
    const px=X0+p[6]/kx,py=Y0+p[7]/ky
-   list.push({tile:true,x:px,y:p[10]==='lamp'?1e9:Y0+(p[7]-6)/ky,f:()=>{const ea=mzEdgeA(px,py);if(ea<=0)return;ctx.save();if(ea<1)ctx.globalAlpha=ea;ctx.translate(X0,Y0);ctx.scale(1/kx,1/ky);try{MzGrove.draw(ctx,r,j)}finally{ctx.restore()}}})})
+   list.push({tile:true,x:px,y:p[10]==='lamp'?1e9:Y0+(p[7]-6)/ky,f:()=>{/* ★ 老師 12-24：靠近房間交界／外圍的草木逐點淡化變暗，不再被切成一條直線 */
+     let c=null,ea=1;if(mzEdgeTone(null,l,t,w,h,1)){c=mzEdgeSpr('g'+rx+','+ry+','+j,r.a,p[2],p[3],l,t,w,h,g=>g.drawImage(r.a,p[0],p[1],p[2],p[3],0,0,p[2],p[3]));if(!c&&(ea=mzEdgeA(px,py))<=0)return}
+     ctx.save();if(ea<1)ctx.globalAlpha=ea;ctx.translate(X0,Y0);ctx.scale(1/kx,1/ky);try{MzGrove.draw(ctx,r,j,c)}finally{ctx.restore()}}})})
  }
 }
 function canoPush(list,x0,y0,x1,y1){for(let ry=Math.max(0,Math.floor(y0/CH));ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.max(0,Math.floor(x0/CW));rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){const m=L.rooms[ry*RW+rx];if(!m||!m.sc||(v3active&&m.sc==="s01"))continue;
  const C=scCano(m.sc);if(!C||!C.c)continue;const ox=m.rx*CW,oy=m.ry*CH;
- for(const q of C.cells){const X=ox+q.x,Y=oy+q.y;if(X<x0-1||X>x1+1||Y<y0-2||Y>y1+2)continue;list.push({tile:true,x:(X+.5)*T,y:(oy+q.by+1)*T-2,f:()=>{ctx.save();ctx.globalAlpha=.86*mzEdgeA(X*T+T/2,Y*T+T/2);const u=q.up||0;ctx.drawImage(groveFg(m.sc)||C.c,q.x*C.kx,(q.y-u)*C.ky,C.kx,C.ky*(1+u),X*T,(Y-u)*T,T+.5,T*(1+u)+.5);ctx.restore()}})}}}
+ for(const q of C.cells){const X=ox+q.x,Y=oy+q.y;if(X<x0-1||X>x1+1||Y<y0-2||Y>y1+2)continue;list.push({tile:true,x:(X+.5)*T,y:(oy+q.by+1)*T-2,f:()=>{const u=q.up||0;mzEdgeDraw(groveFg(m.sc)||C.c,q.x*C.kx,(q.y-u)*C.ky,C.kx,C.ky*(1+u),X*T,(Y-u)*T,T+.5,T*(1+u)+.5,.86)}})}}}
 /* ★ v5.658.0 老師 12-09「地圖間的銜接不自然、有明顯邊線」：兩張場景圖交界，各自把邊緣那一條鏡像翻過去、半透明漸層疊在對方身上，交界線上兩邊顏色一樣，看起來是慢慢過渡 */
 const SC_SEAM=64,SCSE={};
 function scSeam(id){const im=groveBase(id)||sceneArt(id);if(SCSE[id]&&SCSE[id].src===im)return SCSE[id];if(!im)return null;const w=im.naturalWidth,h=im.naturalHeight,fx=Math.max(4,Math.round(SC_SEAM*w/(CW*T))),fy=Math.max(4,Math.round(SC_SEAM*h/(CH*T)));
@@ -12334,9 +12411,9 @@ function drawSeams(x0,y0,x1,y1){for(let ry=Math.max(0,Math.floor(y0/CH)-1);ry<=M
  const X=rx*CW*T,Y=ry*CH*T;
  if(rx+1<RW&&X+CW*T+SC_SEAM>=x0*T&&X+CW*T-SC_SEAM<=(x1+1)*T&&Y+CH*T>=y0*T){const n=L.rooms[ry*RW+rx+1];const B2=n&&n.sc&&scSeam(n.sc);if(B2){const sx=X+CW*T;ctx.drawImage(A.R,sx,Y,SC_SEAM,CH*T);ctx.drawImage(B2.L,sx-SC_SEAM,Y,SC_SEAM,CH*T)}}
  if(ry+1<RH&&Y+CH*T+SC_SEAM>=y0*T&&Y+CH*T-SC_SEAM<=(y1+1)*T&&X+CW*T>=x0*T){const n=L.rooms[(ry+1)*RW+rx];const B2=n&&n.sc&&scSeam(n.sc);if(B2){const sy=Y+CH*T;ctx.drawImage(A.B,X,sy,CW*T,SC_SEAM);ctx.drawImage(B2.T,X,sy-SC_SEAM,CW*T,SC_SEAM)}}}}
-function drawScFg(x,y,m){const c=groveFg(m.sc)||scFg(m.sc);if(!c)return;const ea=mzEdgeA(x*T+T/2,y*T+T/2);if(ea<=0)return;if(ea<1){ctx.save();ctx.globalAlpha=ea;drawScFg0(x,y,m,c);ctx.restore();return}drawScFg0(x,y,m,c)}
+function drawScFg(x,y,m){const c=groveFg(m.sc)||scFg(m.sc);if(!c)return;drawScFg0(x,y,m,c)}
 function drawScFg0(x,y,m,c){const lx=x-m.rx*CW,ly=y-m.ry*CH,top=Math.max(0,ly*c._ky-SC_BAND*c._ky/T),bh=ly*c._ky-top;
- if(bh>.5)ctx.drawImage(c,lx*c._kx,top,c._kx,bh,x*T,y*T-bh*T/c._ky,T+.5,bh*T/c._ky)}   /* ★ v5.658.0 只畫牆上緣那條樹葉(不再把整格牆重畫一次，才不會蓋掉房間交界的漸層) */
+ if(bh>.5)mzEdgeDraw(c,lx*c._kx,top,c._kx,bh,x*T,y*T-bh*T/c._ky,T+.5,bh*T/c._ky,1)}   /* ★ v5.658.0 只畫牆上緣那條樹葉(不再把整格牆重畫一次，才不會蓋掉房間交界的漸層) */
 // The original simulation and HTML HUD stay in charge. Ground and sprites use the same projection.
 let valley=null,v3On=false,v3low=false,v3active=false,v3frames=0,v3at=0,v3yaw=0,v3pitch=.91,v3light=0
 const groundCanvas=$('terrain3'),dock=$('view3')
@@ -13099,7 +13176,7 @@ const CELL=96,DRAW=39,DRAW0=78,FOOT=120/128;   /* ★ v5.632.0 老師：角色�
 const HEADH={ama:25,angel:25,assn:30,bball:34,cg:34,coder:36,drama:36,flute:34,fmage:34,guard:28,mazu:29,miko:30,mjj:28,nerd:34,odin:24,priest:32,sword:32,tengu:26,track:34,tsuk:32,twin:30,ugod:24,violin:32,zcg:28,zoo:30,
  /* ★ 12-13 老師「迷宮中的角色尺寸要統一頭部大小，請檢查核對所有角色尺寸」：後來加入的 19 位英雄原本沒填頭高(一律照原圖大小畫，頭從 10 到 15 點不等)，補量後填上，大家的頭都是畫面上 13 點左右 */
  archer:35,astro:35,crimson:28,dmage:30,hellg:25,nail:34,onmyo:35,qiongqi:30,redp:28,samurai:32,sci:34,shuten:34,slimeman:34,steam:30,tamamo:32,tmage:32,vamp:35,wood:28,xue:34};
-const FOOTY={guard:88,tsuk:89,sword:89,nerd:89,twin:89,zoo:89};
+const FOOTY={xmasboy:92,guard:88,tsuk:89,sword:89,nerd:89,twin:89,zoo:89};
 /* ★ 12-14 老師：「頭部尺寸是不包含頭髮和帽子，看臉部的膚色和眼睛嘴巴的高度位置」「籃球員要比劍士縮小一點才會合理」
    FACE_S＝已經放大 12 倍加格線、人工量過臉(臉頰寬＋兩眼距離，不含頭髮帽子)的角色，直接用這個係數；還沒人工量的沿用上面的頭高表。
    迷宮、茶館(tea.js 經 __mzTeaApi.hScale)都呼叫同一個 hScale()，不要各處各一套。
@@ -13109,8 +13186,8 @@ const FACE_S={sword:1.08,bball:.9,flute:.96,track:.98,mjj:.92},CARD_S={guard:1.0
    舊做法依頭高把整隻放大 0.9～1.3 倍(藝天使 1.28、鄭成功 1.14、月讀 1.0)，體型順序亂掉。改用老師核定的「預定身高表」tools/sprite_height.json：
    巨型 118／高大成人 112／成人偏高 106／一般成人 100／少年少女 94(籃球隊員光頭 90)／孩童小型 88(木靈使、菇女、雙星姊妹是幼兒體型)；係數＝預定身高×0.86÷該英雄走路圖本體高。沒列的＝1。
    這一行由 python tools/check_sprite_size.py --js 產生，不要手改；HEADH／FACE_S 保留當資料，不再拿來縮放。 */
-const BODY_H={alchboy:.88,alchem:1.02,ama:1.05,aquar:1.08,archer:1.01,aries:1.08,aso:1.21,assn:1.05,astro:1.01,athena:1.07,bajie:1.1,baleng:1.01,bard:1.01,bball:.89,biyung:1.07,blade:1.13,bluedragon:1.19,bomber:1.01,bullking:1.2,bunai:.96,cancer:1.02,capri:1.13,catbunny:.96,catchief:1.04,cg:.95,chef:1.01,chiyou:1.19,cloud:1.02,clown:1.02,coder:.94,crimson:1.22,cyborg:1.2,detainer:1.07,dmage:1.01,dolphin:.95,drama:.96,flamegirl:.96,flute:.93,fmage:.99,gemini:1.02,ghostfox:1.02,guanyu:1.13,guard:1.17,gunner:1.07,hacker:1.01,hadesch:1.19,hellg:1.16,holynec:1.06,hotgirl:1.01,image:.99,inventor:1.01,itteach:1.01,jiang:1.1,kinder:.88,lava:1.23,lavas:1.07,leo:1.15,libra:1.09,liubei:1.07,lmage:1.01,lubu:1.13,magician:1.02,match:1.02,mayaw:1.07,mazu:1.01,mech:1.01,medhorse:1.01,mermaid:1.06,mgirl:.94,miko:1.06,milin:.96,monk:1.07,mortal:1.01,nail:1.01,necro:1.08,nerd:.95,nezha:.96,nico:.97,odin:1.17,oniking:1.22,onmyo:1.07,paladin:1.15,pastry:1.02,pharaoh:1.13,phoenix:1.01,pisces:1.01,protag:.93,qiongqi:1.13,reaper:1.28,redp:1.07,robo2:1.03,sagit:1.06,samurai:1.07,scholar:1.01,sci:.95,scorpio:1.1,sheriff:1.06,shroomgirl:.91,shuten:1.17,simalao:1.06,slimeman:.94,smith:1.08,steam:1.13,strat:1.08,strong:1.13,sword:.99,tamamo:1.06,tangseng:1.07,taurus:1.16,tengu:1.15,thief:1.01,timemage:1.02,track:.93,trex:1.24,tsuk:1.06,twin:.92,ugod:1.18,vamp:1.07,viking:1.13,violin:.94,watan:1.06,wfox:.89,wood:.89,wspirit:1.07,wujing:1.12,wukong:1.02,xiaoli:.94,xue:1.14,yangjian:1.07,youyou:.89,zcg:1.05,zeus:1.15,zhangfei:1.13,zhaoyun:1.07,zhuge:1.07,zoo:.96,mona:1.02,mooncap:1.01,striker:1,voidgod:1,hexdoll:.75,locklord:.83,solfall:1.06};
-const SIZE_T={angking:1.05,dartman:1,luarmor:1,elfsup:0.86,/* ★ 12-24 四位新英雄暫定身高倍率(圖到齊後照實量調整) */leona:0.9,/* ★ T1218et 蕾歐娜(少女體型含皇冠)：比照魔法少女、偶像的畫面身高 */mazu:1.05,odin:0.9,bball:0.88,flute:0.88,track:0.95,cg:0.88,violin:0.9,coder:0.9,twin:0.95,drama:0.88,nerd:0.9,zoo:0.9,mjj:0.92,miko:0.86,tengu:0.88,fmage:0.94,priest:0.9,guard:0.92,assn:0.96,ugod:1.1,angel:0.85,zcg:1.12,ama:1.06,onmyo:0.87,xue:0.92,tamamo:0.88,redp:0.95,vamp:0.88,tmage:1.02,astro:0.89,shuten:0.94,archer:0.93,wood:1.08,steam:1.1,sci:1.03,crimson:1.1,dragcall:0.85,lava:1.2,flamegirl:0.88,ghostfox:0.79,nico:0.7,catchief:0.82,detainer:0.97,cloud:0.88,inventor:0.9,itteach:0.96,smith:0.96,magician:0.95,holynec:0.88,blade:0.95,paladin:0.92,image:0.92,lmage:0.92,thief:0.89,bard:1.05,dancer:0.89,sheriff:0.9,alchem:0.92,monk:0.93,strat:0.9,strong:0.92,mortal:0.96,mech:0.88,scholar:0.9,timemage:0.88,xiaoli:0.68,kinder:0.9,trex:1.1,oniking:0.93,necro:0.89,bunai:0.5,bomber:0.97,hadesch:0.85,medhorse:0.92,milin:0.8,viking:0.96,zeus:0.94,wspirit:0.8,gunner:0.93,match:0.8,phoenix:0.84,shroomgirl:1.1,mermaid:0.88,hotgirl:1.05,youyou:0.75,hacker:0.88,dolphin:0.8,robo2:0.9,athena:0.94,reaper:0.7,zhuyue:0.86,catbunny:0.89,nezha:0.96,wukong:1.01,jiang:0.97,zhuge:0.91,taurus:0.93,leo:0.94,virgo:1.02,scorpio:1.03,sagit:0.9,aquar:1.04,liubei:0.96,zhangfei:1.05,zhaoyun:1.03,tangseng:0.98,bajie:0.86,wujing:0.9,watan:0.88,biyung:0.88,lavas:0.93,baleng:0.87,simalao:0.86,mgirl:0.92,idol:0.9,pastry:0.9,manga:0.9,beauty:0.92,astron:0.9,cleo:0.9,lubu:1.1,mona:0.94,solfall:1.06,voidgod:1.1,striker:0.88,mooncap:0.85};   /* ★ 12-21 老師尺寸調整 LXPS-size-207-HD.json 英雄 126 筆(基準 9d3d9f33＋heroHD1220)：在預定身高表 BODY_H 上只乘一次；只改畫圖大小，不動判定與戰鬥數值 */
+const BODY_H={xmasboy:1.14,alchboy:.88,alchem:1.02,ama:1.05,aquar:1.08,archer:1.01,aries:1.08,aso:1.21,assn:1.05,astro:1.01,athena:1.07,bajie:1.1,baleng:1.01,bard:1.01,bball:.89,biyung:1.07,blade:1.13,bluedragon:1.19,bomber:1.01,bullking:1.2,bunai:.96,cancer:1.02,capri:1.13,catbunny:.96,catchief:1.04,cg:.95,chef:1.01,chiyou:1.19,cloud:1.02,clown:1.02,coder:.94,crimson:1.22,cyborg:1.2,detainer:1.07,dmage:1.01,dolphin:.95,drama:.96,flamegirl:.96,flute:.93,fmage:.99,gemini:1.02,ghostfox:1.02,guanyu:1.13,guard:1.17,gunner:1.07,hacker:1.01,hadesch:1.19,hellg:1.16,holynec:1.06,hotgirl:1.01,image:.99,inventor:1.01,itteach:1.01,jiang:1.1,kinder:.88,lava:1.23,lavas:1.07,leo:1.15,libra:1.09,liubei:1.07,lmage:1.01,lubu:1.13,magician:1.02,match:1.02,mayaw:1.07,mazu:1.01,mech:1.01,medhorse:1.01,mermaid:1.06,mgirl:.94,miko:1.06,milin:.96,monk:1.07,mortal:1.01,nail:1.01,necro:1.08,nerd:.95,nezha:.96,nico:.97,odin:1.17,oniking:1.22,onmyo:1.07,paladin:1.15,pastry:1.02,pharaoh:1.13,phoenix:1.01,pisces:1.01,protag:.93,qiongqi:1.13,reaper:1.28,redp:1.07,robo2:1.03,sagit:1.06,samurai:1.07,scholar:1.01,sci:.95,scorpio:1.1,sheriff:1.06,shroomgirl:.91,shuten:1.17,simalao:1.06,slimeman:.94,smith:1.08,steam:1.13,strat:1.08,strong:1.13,sword:.99,tamamo:1.06,tangseng:1.07,taurus:1.16,tengu:1.15,thief:1.01,timemage:1.02,track:.93,trex:1.24,tsuk:1.06,twin:.92,ugod:1.18,vamp:1.07,viking:1.13,violin:.94,watan:1.06,wfox:.89,wood:.89,wspirit:1.07,wujing:1.12,wukong:1.02,xiaoli:.94,xue:1.14,yangjian:1.07,youyou:.89,zcg:1.05,zeus:1.15,zhangfei:1.13,zhaoyun:1.07,zhuge:1.07,zoo:.96,mona:1.02,mooncap:1.01,striker:1,voidgod:1,hexdoll:.75,locklord:.83,solfall:1.06};
+const SIZE_T={angking:1.05,dartman:1,luarmor:1,elfsup:0.86,xmasboy:.98,/* ★ 12-24 聖誕快遞員：男孩本體 133/192 格＝66.5(孩童小型 88×.86÷66.5＝1.14)；合計 1.12，男孩的頭和幼兒園小孩相近，整組雪橇略高於守衛 */leona:0.9,/* ★ T1218et 蕾歐娜(少女體型含皇冠)：比照魔法少女、偶像的畫面身高 */mazu:1.05,odin:0.9,bball:0.88,flute:0.88,track:0.95,cg:0.88,violin:0.9,coder:0.9,twin:0.95,drama:0.88,nerd:0.9,zoo:0.9,mjj:0.92,miko:0.86,tengu:0.88,fmage:0.94,priest:0.9,guard:0.92,assn:0.96,ugod:1.1,angel:0.85,zcg:1.12,ama:1.06,onmyo:0.87,xue:0.92,tamamo:0.88,redp:0.95,vamp:0.88,tmage:1.02,astro:0.89,shuten:0.94,archer:0.93,wood:1.08,steam:1.1,sci:1.03,crimson:1.1,dragcall:0.85,lava:1.2,flamegirl:0.88,ghostfox:0.79,nico:0.7,catchief:0.82,detainer:0.97,cloud:0.88,inventor:0.9,itteach:0.96,smith:0.96,magician:0.95,holynec:0.88,blade:0.95,paladin:0.92,image:0.92,lmage:0.92,thief:0.89,bard:1.05,dancer:0.89,sheriff:0.9,alchem:0.92,monk:0.93,strat:0.9,strong:0.92,mortal:0.96,mech:0.88,scholar:0.9,timemage:0.88,xiaoli:0.68,kinder:0.9,trex:1.1,oniking:0.93,necro:0.89,bunai:0.5,bomber:0.97,hadesch:0.85,medhorse:0.92,milin:0.8,viking:0.96,zeus:0.94,wspirit:0.8,gunner:0.93,match:0.8,phoenix:0.84,shroomgirl:1.1,mermaid:0.88,hotgirl:1.05,youyou:0.75,hacker:0.88,dolphin:0.8,robo2:0.9,athena:0.94,reaper:0.7,zhuyue:0.86,catbunny:0.89,nezha:0.96,wukong:1.01,jiang:0.97,zhuge:0.91,taurus:0.93,leo:0.94,virgo:1.02,scorpio:1.03,sagit:0.9,aquar:1.04,liubei:0.96,zhangfei:1.05,zhaoyun:1.03,tangseng:0.98,bajie:0.86,wujing:0.9,watan:0.88,biyung:0.88,lavas:0.93,baleng:0.87,simalao:0.86,mgirl:0.92,idol:0.9,pastry:0.9,manga:0.9,beauty:0.92,astron:0.9,cleo:0.9,lubu:1.1,mona:0.94,solfall:1.06,voidgod:1.1,striker:0.88,mooncap:0.85};   /* ★ 12-21 老師尺寸調整 LXPS-size-207-HD.json 英雄 126 筆(基準 9d3d9f33＋heroHD1220)：在預定身高表 BODY_H 上只乘一次；只改畫圖大小，不動判定與戰鬥數值 */
 function hScale(k){return (BODY_H[k]||1)*(SIZE_T[k]||1)}
 /* ★ 12-21 老師「檢查所有用到走路小人的地方」：介面裡的小人(編組、圖鑑、隊伍詳情、勝利…)也乘同一個 hScale，腳底對齊 */
 function hsSty(k){const v=hScale(k);return v===1?'':';scale:'+v.toFixed(3)+';transform-origin:50% 100%'}window.hScale=hScale;window.hsSty=hsSty;
@@ -13291,6 +13368,7 @@ function drawPlayer0(depth=0){const h=hero();const k=h.k;const x=S0.x,y=S0.y-S0.
   const r=Math.max(6,18-lift*.16);shadow(x,y,r*1.35);shadow(x,y,r)
  }else shadow(x,y,Math.max(5,12-lift*.09));
  ctx.restore();if(!(S0.fly>0)&&(!S0.chg||S0.chg.t<.18))teamMark(x,y);
+ if(h.xmChim>time&&xmChimD(h,x,y-lift))return;
  let {facing,sheet,row,fr,flip,sw,rolling,turn,leftRoll,rlI,flipJump}=playerPose(h,k)
  if(k==='sword'&&sheet==='walk'&&S0.moving===1&&!S0.guard&&!v3active&&swordWalkRows.has(h)){
   const eight=oImg('h_sword_walk8')
@@ -19372,6 +19450,56 @@ if(LEO_ON){
    s2:{n:'強力黏膠星',d:'「丟鉛球」黏住的時間延長 50%。'},
    b1:{n:'萬用配方星',d:'「萬用藥」不利狀態多持續 1 回合。'},
    b2:{n:'護身糖衣星',d:'「萬用藥」讓我方全體 1 回合內免疫不利狀態。'}}}});
+}
+/* ===== ★ 12-24 聖誕快遞員：天賦「禮物配送」＋專屬玩法「派送路線」＋命星 ===== */
+if(XM_ON){
+ window.__xmcst=(t,s)=>cstHas(t,s);
+ const gi=(a,x,y,w,al)=>{const im=SGF.img('../fx/xmas/gift_'+a[0]+'.webp');if(!im)return SGF.pj(a[2],x,y-w*.5,w*.8,al);const g=ctx.globalAlpha;ctx.globalAlpha=g*(al==null?1:al);ctx.drawImage(im,x-w/2,y-w,w,w);ctx.globalAlpha=g;return true};
+ SKF.xmasboy={s1:'h',s2:'h'};Object.assign(SKIC,{'聖誕工坊':['🎄','heal'],'爬煙囪':['🏠','heal'],'全世界的聖誕夜':['🎁','heal']});
+ Object.assign(FXB_MZ,{'tpl/X01':'../muzha-test/img/fx_xmasboy_s1.webp?v=1224xm','tpl/X02':'../muzha-test/img/fx_xmasboy_s2.webp?v=1224xm','burst/xmas_bu':'../muzha-test/img/fx_xmasboy_bu.webp?v=1224xm',
+  'burst/xmas_good':'../fx/n4/xmas_give_good.webp','burst/xmas_bad':'../fx/n4/xmas_give_bad.webp','burst/xmas_out':'../fx/n4/xmas_chimney_out.webp'});
+ Object.assign(WFX_BOT,{'tpl/X01':.41,'tpl/X02':.42,'burst/xmas_out':.45,'burst/xmas_good':.35,'burst/xmas_bu':.08});Object.assign(WFX_CAP,{'tpl/X01':150,'tpl/X02':135,'burst/xmas_out':135,'burst/xmas_good':125,'burst/xmas_bad':190});   /* 圖中地面線在中心下方多少(占寬度)：對齊腳底 */
+ if(!XM_TMP&&FXT&&FXT.D)FXT.D.BN['全世界的聖誕夜']=[['xmas_good','aa',700],['xmas_bad','ta',700]];   /* 雪橇本體由 SK.bu 播在施放者頭上一次 */
+ /* 送禮物的小動畫：跟著收到的人(天賦、踩到地上的禮物共用) */
+ const wOn=(p,t,ally,w,ms)=>{if(XM_TMP||!t||MZQ>=2)return;try{wfxAt(p,0,0,w,ms,0,{t,ally,c:{game:S0,room:L,battle:S0.bt||null}})}catch(e){}},gfx=(t,ally,good)=>wOn(good?'burst/xmas_good':'burst/xmas_bad',t,ally,ally?120:Math.max(120,Math.min(200,((t&&t.d.h)||60)*1.8)),700);
+ try{if(FXT&&FXT.D){Object.assign(FXT.D.TPL,{X01:[1,1100],X02:[1,650]});   /* 單體型：每個目標身上各播一次 */
+  /* 爬煙囪：X02 是「鑽進去→跳出來」一整段，躲的那 3 秒中間由 draw 畫煙囪，所以進場只播前半(650 毫秒)、出來時改播 xmas_out */
+  FXT.D.SK[XM.N+'|聖誕工坊']=[XM_TMP?'T25az':'X01az'];FXT.D.SK[XM.N+'|爬煙囪']=[XM_TMP?'T27az':'X02s'];if(!FXT.D.BN['全世界的聖誕夜'])FXT.D.BN['全世界的聖誕夜']=[]}}catch(e){console.warn('[聖誕快遞員特效表]',e)}
+ /* 在地上放 1 個禮物：隊友踩到＝下一個好禮物、怪踩到＝下一個壞禮物 */
+ const drop=(h,x,y)=>{capZ('xmgift',XM.DROP_N);h.xmDT=time;const p=pos(h);if(blockedP(x,y,0)){x=p.x;y=p.y}say(p.x,p.y-132,'🎁 放下禮物！','#ffd9a0');
+  zone({k:'xmgift',end:time+XM.DROP_T,x,y,t0:time,h,
+   tick(z){if(time<z.t0+.6)return;for(const a of alive()){if(a===z.h)continue;const q=pos(a);if(!q||dist(q.x,q.y,z.x,z.y)>34)continue;const i=(z.h.xmPG|0)%4;z.h.xmPG=i+1;z.end=time;gfx(a,true,1);say(z.x,z.y-54,'🎁 '+xmGood(z.h,a,i)+'！',XM.G[i][3]);try{sfx('coin')}catch(e){}return}
+    for(const e of foes(z.x,z.y,46)){const i=(z.h.xmPB|0)%4;z.h.xmPB=i+1;z.end=time;gfx(e,false,0);say(e.x,e.y-eH(e)-30,'🎁 '+xmBad(z.h,e,i)+'！',XM.B[i][3]);return}},
+   draw(z){const l=z.end-time,a=l<1?Math.max(0,l):1,dp=Math.max(0,1-(time-z.t0)/.4);SGF.zone(z.x,z.y,25,15,'#ffd9a0',.25*a);const im=SGF.img('../fx/xmas/gift_drop.webp');const y=z.y-2-dp*dp*70+Math.sin(time*3)*1.5;if(im){const g=ctx.globalAlpha;ctx.globalAlpha=g*a;ctx.drawImage(im,z.x-19,y-38,38,38);ctx.globalAlpha=g}else gi(XM.G[0],z.x,y,30,a)}})};
+ SG.xmasboy={
+  atk(h){return h.xmChim>time},                       /* 躲在煙囪裡不能普攻 */
+  /* 臭襪子：中了的敵人打人少 20%(同時最多算一次) */
+  dr(t,h,amt,o,src){return src&&src.xmSock>time&&amt>0&&!(o&&(o.dot||o.self))?1-XM.SOCK:1},
+  heavy(h){if(h.xmChim>time||time-(h.xmDT==null?-99:h.xmDT)<XM.DROP_MIN)return;drop(h,S0.x+(S0.face||1)*62,S0.y)},
+  tick(t,dt,act){if(!t.alive){t.xmChim=0;t.xmGift=0;return}const p=pos(t);if(!p)return;
+   /* 煙囪時間到：跳出來送聖誕驚喜 */
+   if(t.xmGift&&!(t.xmChim>time)){t.xmGift=0;wOn('burst/xmas_out',t,true,200,900);const L=alive().sort((a,b)=>a.hp/a.mh-b.hp/b.mh),a=L[0];if(a){const q=pos(a)||p;if(S0.mp!==2){const d=DEBUFF.find(x=>a.st[x]);if(d)delete a.st[d];healE(a,t.d.sp*(XM.S2+(cstHas(t,'s2')?.5:0))*HEALM*mzCastPower(),0,t,true)}say(q.x,q.y-126,'🎁 聖誕驚喜！','#ffd9a0')}}
+   /* 雪痕：移動時沿路留下，隊友踩到加速 */
+   const T=t.xmTr||(t.xmTr=[]),b=T[T.length-1];if(!b||dist(b.x,b.y,p.x,p.y)>=XM.TR_GAP){if(!b||dist(b.x,b.y,p.x,p.y)<220)T.push({x:p.x,y:p.y,t:time+XM.TR_T,v:b&&Math.abs(p.y-b.y)>Math.abs(p.x-b.x)?1:0});else t.xmTr=[{x:p.x,y:p.y,t:time+XM.TR_T}]}
+   while(T.length&&(T[0].t<=time||T.length>24))T.shift();
+   if(!(t.xmTT>time)){t.xmTT=time+.25;for(const a of alive()){if(a===t)continue;const q=pos(a);if(q&&T.some(z=>dist(z.x,z.y,q.x,q.y)<26))addSt(a,'spdUp',.06,1,{v:XM.TR_V})}}
+   const near=foes(p.x,p.y,460);if(!near.length)return;
+   /* 專屬玩法：每 12 秒自動放 1 個禮物(在自己和最近的怪中間) */
+   if(t.xmDT==null)t.xmDT=time-XM.DROP+3;if(time-t.xmDT>=XM.DROP&&!(t.xmChim>time)){const e=near.sort((a,c)=>dist(p.x,p.y,a.x,a.y)-dist(p.x,p.y,c.x,c.y))[0];drop(t,(p.x+e.x)/2,(p.y+e.y)/2)}
+   /* 天賦：每回合輪流送 1 名隊友好禮物、1 名敵人壞禮物 */
+   if(t.xmNT==null)t.xmNT=time+2;if(time>=t.xmNT){t.xmNT=time+R;const L=alive(),a=L[(t.xmAI|0)%L.length],e=near[(t.xmEI|0)%near.length],i=(t.xmG|0)%4;t.xmAI=(t.xmAI|0)+1;t.xmEI=(t.xmEI|0)+1;t.xmG=i+1;
+     if(a){gfx(a,true,1);const q=pos(a)||p;say(q.x,q.y-120,'🎁 '+xmGood(t,a,i),XM.G[i][3])}if(e){gfx(e,false,0);say(e.x,e.y-eH(e)-30,'🎁 '+xmBad(t,e,i),XM.B[i][3])}}},
+  draw(t){if(!SGF.ok()||!t.alive)return;const p=pos(t);if(!p)return;const T=t.xmTr||[],im=SGF.img('../muzha-test/img/fx_xmasboy_trail.webp');
+   if(MZQ<2)T.forEach((z,i)=>{const a=Math.min(1,(z.t-time)/1.2)*.8;if(im){const g=ctx.globalAlpha;ctx.globalAlpha=g*a;if(z.v){ctx.save();ctx.translate(z.x,z.y);ctx.rotate(Math.PI/2);ctx.drawImage(im,-20,-10,40,20);ctx.restore()}else ctx.drawImage(im,z.x-20,z.y-10,40,20);ctx.globalAlpha=g}else SGF.glow(z.x,z.y,11,'#dff4ff',a)});
+   if(!(t.xmChim>time)&&t===H()){gi(XM.G[(t.xmG|0)%4],p.x-13,p.y-104+Math.sin(time*3)*1.5,18,.95);gi(XM.B[(t.xmG|0)%4],p.x+13,p.y-104+Math.sin(time*3+1)*1.5,18,.95)}}};
+ INFO.xmasboy={role:'輔助治療',feat:'派送路線：把禮物放在地上，踩到的人收到不同的禮物',how:'戰鬥中每 12 秒會在地上放下 1 個禮物（也可以用重擊提早放，至少隔 6 秒；地上最多 3 個、放 20 秒）：隊友踩到＝好禮物，怪物踩到＝壞禮物。雪橇走過的地方會留下雪痕，隊友踩在上面跑得更快。頭上的小圖示是下一個要送的禮物。',ctl:'按重擊提早放禮物；把怪引過去踩'};
+ CSTT.xmasboy={c:'雪橇鈴鐺座',l:'兩隻麋鹿拉著小雪橇，在夜空劃出一道會叮噹響的星光。',s:{
+  t1:{n:'禮物滿袋星',d:'熱可可與暖暖圍巾由特技 80% 提高到 100%。'},
+  t2:{n:'調皮名單星',d:'驚嚇盒由特技 60% 提高到 90%，煤炭與纏人彩帶延長為 3 回合。'},
+  s1:{n:'工坊加班星',d:'「聖誕工坊」的全隊回血由特技 50% 提高到 65%。'},
+  s2:{n:'煙囪高手星',d:'「爬煙囪」的聖誕驚喜由特技 200% 提高到 250%。'},
+  b1:{n:'溫暖平安夜星',d:'「全世界的聖誕夜」的回血與護盾由特技 50% 提高到 65%。'},
+  b2:{n:'驚喜大派送星',d:'「全世界的聖誕夜」的傷害由特技 40% 提高到 60%。'}}};
 }
 function infoMerge(){try{for(const k in INFO){const o=SIG_INFO[k];if(!o)SIG_INFO[k]=INFO[k];else if(!o.sg2){o.sg2=1;o.how=(o.how?o.how+'　':'')+'★ '+INFO[k].feat+'：'+INFO[k].how}}}catch(e){}}
 window.MZ_SG_MERGE=infoMerge;infoMerge();

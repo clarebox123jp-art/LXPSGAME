@@ -43,7 +43,7 @@ AUDIO_EXT = {'mp3', 'm4a', 'wav', 'ogg'}
 
 
 # ── 主遊戲素材總表 ──
-MAIN_DIRS = ['avatar_parts', 'cast', 'cast_expr', 'chibi', 'chibiw', 'fx', 'items', 'sfx2', 'ui', 'voice']
+MAIN_DIRS = ['avatar_parts', 'cast', 'cast_expr', 'chibi', 'chibiw', 'fest', 'fx', 'items', 'sfx2', 'ui', 'voice']
 MAIN_EXT = re.compile(r'\.(png|jpe?g|gif|webp|svg|mp3|m4a|wav|ogg|mp4|webm|woff2?|ttf|otf)$', re.I)
 IMG_PRI = {'webp': 0, 'jpg': 1, 'jpeg': 1, 'png': 2}
 MAIN_COMMENT = ('LXPSGAME 完整下載素材總表。由 tools/check_asset_manifest.py --fix 從 repo 自動產生,不可手寫。'

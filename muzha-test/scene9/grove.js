@@ -46,7 +46,7 @@ function step(r,time,actors){
  }
 }
 // 在目前座標系(已平移縮放成原圖像素)畫第 j 組
-function draw(ctx,r,j){const p=r.A.items[j],X=p[6],Y=p[7];ctx.translate(X,Y);ctx.rotate(r.st[j].rot);ctx.drawImage(r.a,p[0],p[1],p[2],p[3],p[4]-X,p[5]-Y,p[2],p[3])}
+function draw(ctx,r,j,edge){const p=r.A.items[j],X=p[6],Y=p[7];ctx.translate(X,Y);ctx.rotate(r.st[j].rot);if(edge)ctx.drawImage(edge,p[4]-X,p[5]-Y);else ctx.drawImage(r.a,p[0],p[1],p[2],p[3],p[4]-X,p[5]-Y,p[2],p[3])}
 function covered(r,u,v){const c=r.cov;if(!c)return false;const x=Math.floor(u/CELL),y=Math.floor(v/CELL);return x>=0&&y>=0&&x<c.w&&y<c.h&&!!c.g[y*c.w+x]}
 function stats(){return [...recs].map(([k,r])=>({k,ready:r.ready,fail:r.fail,items:r.A.items.length}))}
 root.MzGrove={data:DATA,has:sc=>!!DATA[sc],get,release,gc,step,draw,covered,stats}

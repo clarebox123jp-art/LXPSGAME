@@ -1813,6 +1813,7 @@ const HERO_IMGS = {
   '杏花妖':     'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/BOSS%E6%9D%8F%E8%8A%B1%E5%A6%96.png',
   // ★ v3.8.0(2026-05-25) — 木柵第三隻 BOSS:黑暗球‧希望型態
   '黑暗球‧希望型態': 'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/%E9%BB%91%E6%9A%97%E7%90%83_%E5%B8%8C%E6%9C%9B%E5%9E%8B%E6%85%8B.png',
+  '普爾非力雅': 'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('普爾非力雅.webp'),   // ★ v5.882.0 木柵第四隻 BOSS 立繪
   '綠竹筍小妖': 'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/%E7%B6%A0%E7%AB%B9%E7%AD%8D%E5%B0%8F%E5%A6%96.png',
   '茶葉精靈':   'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/%E8%8C%B6%E8%91%89%E7%B2%BE%E9%9D%88.png',
   '偷摘花的頑皮妖精': 'https://github.com/clarebox123jp-art/LXPSGAME/raw/main/%E5%81%B7%E6%91%98%E8%8A%B1%E7%9A%84%E9%A0%91%E7%9A%AE%E7%B2%BE%E9%9D%88.png',
@@ -2475,7 +2476,7 @@ try{
 //   S1 深淵俯視(c:4)：特技150% 打 HP 比例最低的 1 名對手；目標或自己 HP≤50% ⇒ 再給另 1 名對手 1 個隨機不利狀態 2 回合
 //   S2 孤獨歡欣(c:5)：所有對手各 2 個隨機不利狀態 2 回合；30% 機率回復自己已損失 HP 的 20%
 //   爆發 / 天賦在 BURST_DB / HERO_TRAIT；反傷「絕望鏡像」在 game_battle.js doDmg。
-try{ if(typeof window._LXPS_PUER_ON === 'undefined') window._LXPS_PUER_ON = false; }catch(_){}
+try{ if(typeof window._LXPS_PUER_ON === 'undefined') window._LXPS_PUER_ON = true; }catch(_){}
 // ★ v5.876.0(老師 12-24「魔物或 BOSS 或寵物只要是學生設計，在圖鑑介紹中也要顯示設計者是誰，比照英雄的做法」)
 //   魔物／BOSS 的設計者登記表：圖鑑魔物詳情頁會顯示「✏️ 由 ○年○班○O○同學 設計(年)」。
 //   只寫 班級＋座號＋姓(不寫全名、不寫信箱)；顯示時用名冊(student_roster.js)依班級座號補成遮罩姓名，名冊讀不到就顯示「班級 姓同學」。
@@ -2704,6 +2705,7 @@ const HERO_IMG_POS = {
   '杏花妖':  ['150% auto','center 22%'],   // BOSS：臉部置上
   // ★ v3.8.0 — 黑暗球‧希望型態:球形 BOSS,置中、稍微放大
   '黑暗球‧希望型態': ['140% auto','center 30%'],
+  '普爾非力雅': ['125% auto','center 8%'],   // ★ v5.882.0
   '凡人':    ['160% auto','center 14%'],   // 往上移5%（預設12+5）
   '小力':    ['140% auto','center 25%'],
   '籃球隊員':['140% auto','center 20%'],
@@ -10333,3 +10335,142 @@ try{ if(typeof window._LXPS_N4_ON === 'undefined') window._LXPS_N4_ON = { angel:
   }
 })();
 // ★★★ 12-24 學生原創 SSR 四位 登錄表 END ★★★
+
+// ★★★ 12-24 聖誕節限定 SSR「聖誕快遞員」登錄表 START ★★★
+//   獨特機制:①每回合開始輪流送好禮物／壞禮物(固定順序，看得到下一個)②製造聖誕物品卡 ③爬煙囪躲避一回合再跳出來送驚喜。
+//   本表只放資料與文字；戰鬥行為在 game_battle.js 檔尾「聖誕快遞員」區塊(技能走 CN2 引擎 fx.xm → window._xmRunFx)。
+//   配點 血52/攻8/特22/速18(總和100；hp 欄位＝配點×1.3＝68)。說明只寫 Lv1 基準。沒有印記、沒有「越疊越痛」。
+//   【取得】只能用「SSR 聖誕快遞員召喚卷」(聖誕活動限定)；不進召喚池、不進隨機／自選卷(game_battle.js _SUMMON_PERMA_LOCK_GROUPS、game_adv.js SUMMON_LOCKED 處)。
+//   【開關】window._LXPS_XMAS_HERO_ON：false ⇒ 完全不登記(圖鑑、編組、鬥技場、電腦隊友都不會出現)；圖到齊改 true。
+//      開放步驟：①根目錄放 聖誕快遞員.webp／聖誕快遞員_去背.webp／Q聖誕快遞員(縮圖).webp／聖誕快遞員動畫.mp4、walk/聖誕快遞員_*.webp
+//                ②本行 false 改 true ③跑 tools/check_asset_manifest.py --fix、升版號。
+//   【GM 預覽】GM 登入後在主控台執行 _xmGmPreview(true)(只有這台瀏覽器)；_xmGmPreview(false) 關掉。不是 GM 會被自動清掉。
+//   【本機測試】只有 127.0.0.1／localhost 網址加 ?xmdev=1 才會打開。
+try{ if(typeof window._LXPS_XMAS_HERO_ON === 'undefined') window._LXPS_XMAS_HERO_ON = true; }catch(_){}
+(function(){
+  var W = window, N = '聖誕快遞員';
+  var dev = false, gm = false, on = W._LXPS_XMAS_HERO_ON === true;
+  try{ dev = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /[?&]xmdev=1(&|$)/.test(location.search); }catch(_){ dev = false; }
+  try{ gm = localStorage.getItem('lxps_xm_gm') === '1'; }catch(_){ gm = false; }
+  W._xmGmPreview = function(v){
+    try{
+      if(v && !(typeof W._isAdminUser === 'function' && W._isAdminUser())){ console.warn('[聖誕快遞員] 只有 GM 帳號可以開預覽'); return false; }
+      if(v) localStorage.setItem('lxps_xm_gm', '1'); else localStorage.removeItem('lxps_xm_gm');
+      setTimeout(function(){ try{ location.reload(); }catch(_){} }, 300);
+      return true;
+    }catch(_){ return false; }
+  };
+  W._XMC_NAME = N;                                   // 召喚卷、GM 查詢用(英雄沒開放時也要認得名字)
+  if(!(on || dev || gm)) return;                     // 關閉 ⇒ 以下全部不執行，英雄資料根本不存在
+  if(gm && !dev && !on){
+    var _tries = 0, _tm = setInterval(function(){
+      _tries++;
+      try{
+        if(typeof W._isAdminUser === 'function' && W._isAdminUser()){ clearInterval(_tm); return; }
+        if((W._gUserId && W._progressLoaded === true) || _tries >= 25){
+          clearInterval(_tm);
+          try{ localStorage.removeItem('lxps_xm_gm'); }catch(_){}
+          try{ location.reload(); }catch(_){}
+        }
+      }catch(_){}
+    }, 1000);
+  }
+  var _put = function(tbl, k, v){ try{ if(tbl && !Object.prototype.hasOwnProperty.call(tbl, k)) tbl[k] = v; }catch(_){} };
+  var CN2 = W._CN2 || (W._CN2 = {});
+  CN2.skillMap = CN2.skillMap || {}; CN2.heroTraitMap = CN2.heroTraitMap || {}; CN2.heroByName = CN2.heroByName || {};
+  var star = function(n, fd, sd, k){ var o = { n:n, fd:fd, sd:sd, ty:'+', m:[] }; if(k) o.k = k; return o; };
+  var H = { id:'xmasboy', name:N, emoji:'🎅', elem:'light', role:'heal', move:'walk',
+    st:{ hp:Math.round(52*1.3), atk:8, sp:22, spd:18 },
+    cats:['heal','ctrl'], hex:{ heal:7, ctrl:6 },
+    tags:['全體回復HP','回復HP','護盾','回復能量','解除不利狀態','燃燒','緩速','迴避','全體傷害','光屬性傷害'],
+    lore:'大家都說他是聖誕老人的孫子，問他本人，他只會紅著臉把帽子往下拉。爺爺把力量和雪橇交給他之後，他就駕著兩隻麋鹿拉的雪橇飛奔在雪夜裡，把願望和禮物送給全世界每一個孩子。最讓他頭痛的是禮物袋裡總混著幾個「調皮鬼專用」的壞禮物——還好，它們剛好可以送給壞精靈。',
+    bio:{ role:'聖誕老人的小小接班人', trait:'認真又冒失、送錯禮物會急得團團轉', hobby:'幫麋鹿梳毛、練習爬煙囪', quote:'「叮叮噹！您的願望，準時送達！」' },
+    tr:{ name:'禮物配送', icon:'🎁',
+      desc:'每回合開始，依站位輪流送1名友方一個好禮物、送1名敵方一個壞禮物，內容依固定順序輪替(頭像旁看得到下一個)。好禮物：熱可可→暖暖圍巾→薑餅人→星星鈴鐺；壞禮物：煤炭→臭襪子→纏人彩帶→驚嚇盒。',
+      sd:'每回合都送1個隊友好禮物、送1個敵人壞禮物！下一個送什麼看頭像旁邊就知道。',
+      fd:'每回合開始，聖誕快遞員依站位順序輪流送出兩個禮物。送給1名友方的好禮物依序是：①熱可可(回復特技80%的HP)②暖暖圍巾(特技80%的護盾，2回合)③薑餅人(攻擊與特技提升20%，2回合)④星星鈴鐺(能量+1)。送給1名敵方的壞禮物依序是：①煤炭(燃燒2回合)②臭襪子(攻擊與特技降低20%，2回合)③纏人彩帶(緩速2回合)④驚嚇盒(特技60%光屬性傷害)。頭像旁會顯示下一個要送的好禮物與壞禮物。天賦每升一級，禮物的效果數值提高5%(回合數與能量不變)。' },
+    trLv:{ base:'100%', bonus:'+5%/天賦級', max:'120%（Lv5）', effect:'禮物配送：禮物的回復量、護盾、能力增減與傷害' },
+    s1:{ n:'聖誕工坊', c:2,
+      d:'全體友方回復特技50%的HP，並製造1張聖誕物品卡放進物品欄，依序為：聖誕襪→雪花水晶球→許願星→聖誕大餐。物品欄滿了會立刻自動使用；每場戰鬥最多製造5張。',
+      sd:'幫全隊補一點血，再做出1張聖誕物品卡！卡片每位隊友都能用。',
+      fx:{ xm:'s1', banner:'🎄 聖誕工坊!' } },
+    s2:{ n:'爬煙囪', c:3,
+      d:'躲進煙囪1回合：不會被選為目標，也不受任何傷害(包含全體攻擊)。下一次輪到自己行動時跳出來，送HP比例最低的1名友方「聖誕驚喜」：回復特技200%並解除1個不利狀態。只剩自己1人時，改為獲得「迴避」1回合。使用後下一回合不能再爬。',
+      sd:'躲進煙囪，誰都打不到！下次輪到自己時跳出來，幫最危險的隊友補一大口血。',
+      fx:{ xm:'s2', banner:'🏠 爬煙囪!' } },
+    bu:{ n:'全世界的聖誕夜',
+      d:'雪橇飛上夜空，同時送出所有禮物！全體友方：回復特技50%、特技50%護盾2回合、攻擊與特技提升20%共2回合，能量+1。全體敵方：特技40%光屬性傷害，並附加燃燒、緩速、攻擊與特技降低20%各1回合。',
+      sd:'四種好禮物一次送給全隊，四種壞禮物一次送給全部敵人！',
+      fx:{ xm:'bu', banner:'🎅 全世界的聖誕夜!' } },
+    cst:{ c:'雪橇鈴鐺座', l:'兩隻麋鹿拉著小雪橇，在夜空劃出一道會叮噹響的星光。', s:{
+      t1:star('禮物滿袋星','「禮物配送」的熱可可與暖暖圍巾由特技80%提高到100%。','好禮物補更多血、護盾更厚！'),
+      t2:star('調皮名單星','「禮物配送」的驚嚇盒由特技60%提高到90%，煤炭與纏人彩帶延長為3回合。','壞禮物更厲害！'),
+      s1:star('工坊加班星','「聖誕工坊」的全體回復由特技50%提高到65%。','聖誕工坊補更多血！','聖誕工坊'),
+      s2:star('煙囪高手星','「爬煙囪」的聖誕驚喜回復由特技200%提高到250%。','跳出煙囪時補更多血！','爬煙囪'),
+      b1:star('溫暖平安夜星','「全世界的聖誕夜」的回復與護盾由特技50%提高到65%。','爆發補更多血、護盾更厚！'),
+      b2:star('驚喜大派送星','「全世界的聖誕夜」的驚嚇盒由特技40%提高到60%。','爆發傷害更高！') } }
+  };
+  ['s1','s2','bu'].forEach(function(k){ H[k].fd = H[k].d; });
+  var bySkill = {}; [H.s1, H.s2, H.bu].forEach(function(k){ bySkill[k.n] = k; });
+  // 禮物與聖誕物品卡(戰鬥區塊讀這裡；art＝圖檔，還沒有圖就用文字小標)
+  var GOOD = [
+    { k:'cocoa',  n:'熱可可',   e:'☕', art:'fx/xmas/gift_cocoa.webp' },
+    { k:'scarf',  n:'暖暖圍巾', e:'🧣', art:'fx/xmas/gift_scarf.webp' },
+    { k:'ginger', n:'薑餅人',   e:'🍪', art:'fx/xmas/gift_ginger.webp' },
+    { k:'bell',   n:'星星鈴鐺', e:'🔔', art:'fx/xmas/gift_bell.webp' } ];
+  var BAD = [
+    { k:'coal',   n:'煤炭',     e:'🪨', art:'fx/xmas/gift_coal.webp' },
+    { k:'sock',   n:'臭襪子',   e:'🧦', art:'fx/xmas/gift_sock.webp' },
+    { k:'ribbon', n:'纏人彩帶', e:'🎀', art:'fx/xmas/gift_ribbon.webp' },
+    { k:'box',    n:'驚嚇盒',   e:'📦', art:'fx/xmas/gift_box.webp' } ];
+  var CARDS = [
+    { id:'stock', n:'🧦 聖誕襪',     e:'🧦', xs:'得2張物品卡', tg:'物品欄', art:'fx/xmas/card_stock.webp', d:'打開後隨機得到2張普通物品卡；物品欄放不下時，每張改為能量+1' },
+    { id:'globe', n:'🔮 雪花水晶球', e:'🔮', xs:'傷害＋緩速', tg:'敵方全體', art:'fx/xmas/card_globe.webp', d:'對全體敵方造成聖誕快遞員特技80%的光屬性傷害，並緩速1回合' },
+    { id:'star',  n:'🌟 許願星',     e:'🌟', xs:'淨化＋能量2', tg:'我方1名', art:'fx/xmas/card_star.webp', d:'解除1名友方全部不利狀態，並使能量+2' },
+    { id:'feast', n:'🍗 聖誕大餐',   e:'🍗', xs:'全隊HP25%', tg:'我方全體', art:'fx/xmas/card_feast.webp', d:'全體友方回復最大HP 25%' } ];
+  W._XMC = { ver:'xm-1224', name:N, hero:H, bySkill:bySkill, released:on, dev:dev, gmPreview:gm, GOOD:GOOD, BAD:BAD, CARDS:CARDS,
+    // 數值唯一來源(改這裡就好，說明文字要一起改)
+    C:{ COCOA:80, SCARF:80, SCARF_T:2, GINGER:20, GINGER_T:2, BELL:1, COAL_T:2, SOCK:20, SOCK_T:2, RIBBON_T:2, BOX:60, TR_LV:5,
+        S1_HEAL:50, CARD_MAX:5, GLOBE:80, GLOBE_T:1, STAR_EN:2, FEAST:25, S2_HEAL:200,
+        BU_HEAL:50, BU_SHIELD:50, BU_SHIELD_T:2, BU_GINGER:20, BU_GINGER_T:2, BU_EN:1, BU_BOX:40, BU_BAD_T:1, BU_SOCK:20 },
+    HOW:'🎄 聖誕活動限定：使用「SSR 聖誕快遞員召喚卷」獲得' };
+  W._isXmasHero = function(n){ return n === N; };
+  try{
+    if(typeof HERO_DB !== 'undefined' && !HERO_DB[N]){
+      HERO_DB[N] = { hp:H.st.hp, atk:H.st.atk, sp:H.st.sp, spd:H.st.spd,
+        s1:{ n:H.s1.n, c:H.s1.c, d:H.s1.d, fd:H.s1.fd, sd:H.s1.sd },
+        s2:{ n:H.s2.n, c:H.s2.c, d:H.s2.d, fd:H.s2.fd, sd:H.s2.sd } };
+    }
+  }catch(_eH){ console.warn('[聖誕快遞員 HERO_DB]', _eH); }
+  try{ _put(HERO_TRAIT, N, { name:H.tr.name, icon:H.tr.icon, desc:H.tr.desc, fd:H.tr.fd, sd:H.tr.sd }); }catch(_){}
+  try{ _put(BURST_DB, N, { n:H.bu.n, d:H.bu.d, fd:H.bu.fd, sd:H.bu.sd }); }catch(_){}
+  try{ _put(AVATARS, N, H.emoji); }catch(_){}
+  try{ _put(HERO_LORE, N, H.lore); }catch(_){}
+  try{ _put(HERO_BIO, N, H.bio); }catch(_){}
+  try{ _put(HERO_CATEGORIES_OVERRIDE, N, H.cats); }catch(_){}
+  try{ _put(HERO_HEX_OVERRIDE, N, H.hex); }catch(_){}
+  try{ _put(HERO_PRIMARY_CLASS, N, H.role); }catch(_){}
+  try{ _put(HERO_SKILL_EFFECTS, N, H.tags); }catch(_){}
+  try{ _put(_TRAIT_LV_INFO, N, H.trLv); }catch(_){}
+  try{ _put(HERO_IMG_POS, N, ['cover','center 20%']); }catch(_){}
+  try{ if(typeof _LXPS_HERO_SD !== 'undefined') _put(_LXPS_HERO_SD, N, { trait:H.tr.sd, s1:H.s1.sd, s2:H.s2.sd, burst:H.bu.sd }); }catch(_){}
+  CN2.skillMap[H.s1.n] = { who:N, slot:'s1', fx:H.s1.fx, hero:1 };
+  CN2.skillMap[H.s2.n] = { who:N, slot:'s2', fx:H.s2.fx, hero:1 };
+  CN2.skillMap[H.bu.n] = { who:N, slot:'burst', fx:H.bu.fx, hero:1 };
+  CN2.heroTraitMap[N] = [];
+  CN2.heroByName[N] = H;
+  // 立繪：先探測，讀得到才登錄(讀不到 ⇒ 沿用文字頭像，不會出現破圖)
+  try{
+    if(typeof HERO_IMGS !== 'undefined' && !HERO_IMGS[N] && typeof Image !== 'undefined'){
+      var _url = './' + encodeURIComponent(N + '.webp'), _im = new Image();
+      _im.onload = function(){ try{ if(!HERO_IMGS[N]) HERO_IMGS[N] = _url; }catch(_){} };
+      _im.src = _url;
+    }
+  }catch(_eImg){}
+  // 爆發底圖：借現成的金光動畫(爆發影片到了由影片蓋過)
+  try{
+    if(typeof BURST_GIF_DB !== 'undefined' && !BURST_GIF_DB[H.bu.n])
+      BURST_GIF_DB[H.bu.n] = { url:'https://raw.githubusercontent.com/clarebox123jp-art/LXPSGAME/main/' + encodeURIComponent('金色閃光炸開.gif'), sfx:[['sfx-fantasy',0.8],['sfx-powerup',0.6]], tint:'rgba(255,225,150,0.20)', dur:2600 };
+  }catch(_){}
+})();
+// ★★★ 12-24 聖誕快遞員 登錄表 END ★★★

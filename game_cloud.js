@@ -125,6 +125,7 @@
   function _lxpsCvWatch(p, ref, data){
     try{
       return Promise.resolve(p).catch(function(e){
+        try{ if(_lxpsCvMine(_lxpsCvPath(ref))) window._lxpsNoteWriteErr(e); }catch(_){}   // ★ v5.876.0 記下雲端拒絕的原因代碼(提示文字會帶上)
         try{ if(e && e.code === 'permission-denied' && _lxpsCvMine(_lxpsCvPath(ref)) && window._lxpsCvAssetTouch(data) && typeof window._lxpsCvDenied === 'function') window._lxpsCvDenied(e, _lxpsCvPath(ref)); }catch(_){}
         throw e;
       });
@@ -152,7 +153,8 @@
       };
       return fn(W);
     };
-    return (opts === undefined) ? _fsRunTransaction(db, _wrap) : _fsRunTransaction(db, _wrap, opts);
+    var _txP = (opts === undefined) ? _fsRunTransaction(db, _wrap) : _fsRunTransaction(db, _wrap, opts);
+    try{ return Promise.resolve(_txP).catch(function(e){ try{ window._lxpsNoteWriteErr(e); }catch(_){} throw e; }); }catch(_){ return _txP; }   // ★ v5.876.0 記下失敗原因代碼
   }
   /* ★ v5.726.0 補完(總部「全部 100% 存檔內容都加防線」;學生回報主管自己盤到的漏洞):
    *   權狀(vault)的批次寫入 writeBatch、刪除 deleteDoc 原本沒經過上面三個包裝(權狀用另外 import 的模組)⇒ 換帳號/頁面主人不符時擋不到。
@@ -253,11 +255,48 @@
     }catch(_){ try{ location.reload(); }catch(__){} }
   };
   // 伺服器拒絕了這一頁蓋過版本章的資產存檔 ⇒ 多半是這一頁太舊(或規則擋下)⇒ 跳一次「請重新整理」(一頁只跳一次;GM 不跳)
+  /* ★ v5.876.0(老師 12-24「iPad 一直跳出無法再存檔要重新整理的小視窗，連戰鬥中都會彈出」「一直說雲端存檔無法成功」)
+       ① 雲端每次拒絕／失敗都記下原因代碼(_lxpsNoteWriteErr)，視窗和「存檔沒成功」提示都帶上代碼 ⇒ 老師看一眼就知道是哪一種：
+          P＝雲端規則拒絕、Q＝雲端用量滿了、N＝網路不通、T＝逾時、V＝遊戲出了新版、其他＝原始代碼前幾個字。
+       ② 這台 15 分鐘內已經跳過一次、學生也按過重新整理了還是被拒絕 ⇒ 再重新整理也沒用，不再蓋住整個畫面(不打斷戰鬥)，
+          改成上方一行提示；進度照舊先存在這台平板、自動補傳。出新版(V)不受這條限制，照舊請學生重新整理。 */
+  window._lxpsWriteErrTag = function(e){
+    try{
+      var c = String((e && (e.code || e.message)) || '').replace(/^firestore\//, '');
+      if(!c) return '';
+      if(c.indexOf('permission-denied') >= 0) return 'P';
+      if(c.indexOf('resource-exhausted') >= 0 || /quota/i.test(c)) return 'Q';
+      if(c.indexOf('unavailable') >= 0 || /offline|network/i.test(c)) return 'N';
+      if(c.indexOf('deadline-exceeded') >= 0 || /timeout|逾時/i.test(c)) return 'T';
+      if(c.indexOf('lxps/') === 0) return 'L' + c.slice(5, 9);
+      return c.replace(/[^A-Za-z0-9\-]/g, '').slice(0, 10);
+    }catch(_){ return ''; }
+  };
+  window._lxpsNoteWriteErr = function(e){
+    try{ if(!e || typeof e.code !== 'string' || !/^[a-z\-\/]+$/.test(e.code)) return; var t = window._lxpsWriteErrTag(e); if(t) window._lxpsLastWriteErr = { tag: t, at: Date.now() }; }catch(_){}
+  };
+  // 最近 2 分鐘內雲端寫入失敗的原因代碼(沒有就回 '')
+  window._lxpsLastWriteErrTag = function(){
+    try{ var x = window._lxpsLastWriteErr; return (x && (Date.now() - x.at) < 120000) ? String(x.tag || '') : ''; }catch(_){ return ''; }
+  };
   window._lxpsCvDenied = function(e, path){
     try{
       if(typeof window._isAdminUser === 'function' && window._isAdminUser()) return;
       if(window._lxpsAcctSwitchBlock) return;
       window._lxpsCvDeniedN = (window._lxpsCvDeniedN || 0) + 1;
+      var _isVer = String(path || '') === 'idle-version';
+      var _code = (_isVer ? 'V' : 'P') + '-' + String(window._GAME_LOADED_VERSION || '').replace(/^v/, '') + '-' + _lxpsCvNow();
+      // ② 15 分鐘內這台已經跳過、重新整理過還是被拒絕 ⇒ 不蓋畫面，只給一行提示(一頁一次)
+      if(!_isVer && !window._lxpsCvDeniedShown){
+        var _prev = 0; try{ _prev = parseInt(localStorage.getItem('lxps_cvd_last') || '0', 10) || 0; }catch(_){}
+        if(_prev && (Date.now() - _prev) < 15 * 60 * 1000){
+          window._lxpsCvDeniedShown = true;
+          try{ console.warn('⛔ [v5.876.0] 重新整理後雲端仍拒絕存檔(' + String(path || '') + ',代碼 ' + _code + ')⇒ 不再蓋畫面', e); }catch(_){}
+          try{ if(typeof window._lxpsToast === 'function') window._lxpsToast('⚠ 雲端暫時不收這台的存檔(代碼 ' + _code + ')。可以繼續玩，進度先存在這台平板；請把代碼告訴老師。', 'warn'); }catch(_){}
+          try{ if(typeof window._lxpsPolAlert === 'function') window._lxpsPolAlert('old-page', { verdict: 'blocked', sum: '重新整理後雲端仍拒絕這一頁的資產存檔(代碼 ' + _code + ')，已改成提示、不蓋畫面', ev: { path: String(path || ''), code: String((e && e.code) || ''), again: 1 } }); }catch(_){}
+          return;
+        }
+      }
       try{ console.warn('⛔ [v5.726.0 存檔版本章] 伺服器拒絕這一頁的資產存檔(' + String(path || '') + ',版本章 ' + _lxpsCvNow() + ')⇒ 請重新整理', e); }catch(_){}
       if(window._lxpsCvDeniedShown || !document.body) return;
       window._lxpsCvDeniedShown = true;
@@ -266,10 +305,11 @@
       ov.innerHTML = '<div style="background:linear-gradient(135deg,#1b2440,#10162a);border:3px solid #ffcc66;border-radius:18px;padding:22px 24px;width:min(92vw,520px);text-align:center;color:#fff3d6;">'
         + '<div style="font-size:44px;line-height:1.2;">🔄</div>'
         + '<div style="font-size:22px;font-weight:900;color:#ffd98a;margin:6px 0 10px;">請重新整理遊戲</div>'
-        + '<div style="font-size:16px;line-height:1.7;margin-bottom:16px;">這個畫面沒辦法再存檔了(多半是遊戲已經更新)。<br>為了保護大家的英雄和道具,舊的畫面不能再存檔。<br>按下面的按鈕重新整理,會從雲端讀回你的進度。</div>'
+        + '<div style="font-size:16px;line-height:1.7;margin-bottom:16px;">這個畫面沒辦法再存檔了(多半是遊戲已經更新)。<br>為了保護大家的英雄和道具,舊的畫面不能再存檔。<br>按下面的按鈕重新整理,會從雲端讀回你的進度。<div style="font-size:13px;color:#c9b890;margin-top:8px;">代碼 ' + _code + '</div></div>'
         + '<button type="button" id="lxps-cv-denied-go" style="width:100%;min-height:50px;font-size:19px;font-weight:900;background:rgba(255,190,80,.35);border:2px solid #ffcc66;color:#fff;border-radius:12px;cursor:pointer;">🔄 重新整理</button>'
         + '</div>';
       document.body.appendChild(ov);
+      if(!_isVer){ try{ localStorage.setItem('lxps_cvd_last', String(Date.now())); }catch(_){} }
       document.getElementById('lxps-cv-denied-go').onclick = function(){
         try{ if(typeof window._lxpsMarkIntentionalReload === 'function') window._lxpsMarkIntentionalReload(); }catch(_){}
         try{ location.reload(); }catch(_){}
@@ -6470,6 +6510,18 @@
     }
     // ★ v5.111.0 — 巢狀陣列安全網(同 _fbSave;live 槽走 Transaction.set,同樣會整份拋錯)
     data = window._lxpsSanitizeForFirestore(data, '_fbSaveLive');
+    // ★ v5.880.0(12-14 學生回報主管查到,當時漏推)即時槽的字串版英雄清單 unlockedHeroes_s 也要跟著存檔更新(主檔 v5.428.0 就修了,即時槽漏掉):
+    //   即時槽是 merge 寫入,存檔資料只帶陣列版 ⇒ 雲端舊的字串版一直停在舊清單(12-14 全校 72 位:少掉後來拿到的、留著已收回的)。
+    //   「先讀字串版」或「兩份聯集」的地方(整槽還原、載入基準)就會拿到舊清單。雲端已有字串版、這次沒帶 ⇒ 同步成陣列版;陣列版本身不動。
+    const _usSync = function(w, ex){
+      try{
+        if(w && Array.isArray(w.unlockedHeroes) && w.unlockedHeroes.length && typeof w.unlockedHeroes_s !== 'string' && ex && typeof ex.unlockedHeroes_s === 'string'){
+          const _s = JSON.stringify(w.unlockedHeroes);
+          if(ex.unlockedHeroes_s !== _s) return Object.assign({}, w, { unlockedHeroes_s: _s });
+        }
+      }catch(_eUs){}
+      return w;
+    };
     // ★ v3.5.37 — 健康度守門:寫入前比對雲端 live 槽,本地差太多就拒絕
     //   背景:老師回報「有學生帳號變回 Lv1」,根因是共用 iPad 上別人沒清乾淨
     //         的本地記憶體變數,在 _progressLoaded race condition 觸發 autosave,
@@ -6537,7 +6589,7 @@
           const _existingSummary = _existing && _existing._dataSummary;
           if(!_existingSummary){
             // 雲端 live 沒摘要(舊存檔) → 用「整體有資料就放行」的寬鬆模式
-            tx.set(_liveRef, _liveWriteData, { merge: true });
+            tx.set(_liveRef, _usSync(_liveWriteData, _existing), { merge: true });
             return { written: true, reason: 'no_existing_summary' };
           }
           // 兩邊都有摘要 → 做差距比對
@@ -6676,7 +6728,7 @@
             }
           }catch(_eUL){ console.warn('[_fbSaveLive v5.291.0 聯集] 例外(照原資料寫入)', _eUL); }
           // 通過 → 寫入(★ v3.13.47 用皮膚聯集後的 _liveWriteData,確保皮膚只增不減)
-          tx.set(_liveRef, _liveWriteData, { merge: true });
+          tx.set(_liveRef, _usSync(_liveWriteData, _existing), { merge: true });
           return { written: true, reason: 'health_check_passed' };
         });
         if(!_gateResult.written && _gateResult.reason === 'stale_session') return false;   // ★ v5.442.0 過時裝置:安靜拒寫(不跳紅框)
@@ -6808,6 +6860,7 @@
               { unlocked: _newUnlocked + ' vs ' + _existUnlocked, maxLv: _newMaxLv + ' vs ' + _existMaxLv });
             return false;
           }
+          _noSumWriteData = _usSync(_noSumWriteData, _existing2);   // ★ v5.880.0 字串版英雄清單同步(同上)
         }
       } catch(_eNoSum) { console.warn('[v3.11.3 無摘要保險] 雲端比對失敗 ⇒ v5.581.0 起不寫(讀不到雲端就不拿本機資料蓋)', _eNoSum); return false; }
       await setDoc(doc(_fbDb, 'players', uid, 'saves', 'live'), _noSumWriteData, { merge: true });
@@ -9732,6 +9785,11 @@
     auditApologyV1:      { kind:'once',  label:'審查道歉補償' },
     md:                  { kind:'once',  label:'獎章補發(md_<獎章id>)' },
     heroConfirm:         { kind:'once',  label:'多出英雄確認回覆(每份清單只能回覆一次,v5.691.0)' },
+    comp1224free:        { kind:'once',  label:'12/24 伺服器錯誤補償免費召喚(v5.878.0;名單 gameConfig/comp1224)' },
+    festSt:              { kind:'once',  label:'節慶專屬關卡首通獎勵(festSt_<季號>_s<關>)' },
+    festStAll:           { kind:'once',  label:'節慶專屬關卡全部首通(festStAll_<季號>)' },
+    festStHard:          { kind:'once',  label:'節慶專屬關卡挑戰難度首勝(festStHard_<季號>_s<關>)' },
+    festStRe:            { kind:'event', keep:30,   label:'節慶專屬關卡重玩每日前 3 次(<季號>_<YYYYMMDD>_<次>)' },
     // ── 每天一次 ──
     repHeroExp:          { kind:'daily', label:'每日簽到(代表英雄經驗)' },
     freeSummon:          { kind:'daily', label:'每日免費召喚' },
@@ -9746,6 +9804,9 @@
     mzPay:               { kind:'event', keep:7,    label:'迷宮每局結算' },
     mzSeedDrop:          { kind:'event', keep:3,    label:'迷宮種子每日掉落' },
     mzSeedBuy:           { kind:'event', keep:10,   label:'迷宮種子每週購買' },
+    // ── 節慶活動(lxps_festival.js;季號=活動 id+開始那一年,例 xmas2026)──
+    festDay:             { kind:'event', keep:400,  label:'節慶每日簽到(<季號>_<YYYYMMDD>)' },
+    festRw:              { kind:'once',  label:'節慶每日登入獎勵(festRw_<季號>_d<格>)' },
     shopWk:              { kind:'event', keep:10,   label:'超商每週限購(雲端記數)' }   /* ★ v5.770.0 老師 12-12:超商每週限購全部改雲端記數 */
   };
   function _lxpsClaimKeyOnce(name, key){
@@ -9920,6 +9981,70 @@
   };
   // ── 舊名字轉接口(行為與 v5.523.5~v5.631.0 完全相同) ──
   window._fbClaimOnce = function(key, legacyField){ return window._lxpsClaim(key, '', { kind:'once', legacyField:legacyField }); };
+  /* ★ v5.878.0(老師 12-24)12/24 伺服器錯誤(存檔全部被拒)補償免費召喚 1 次——查「這個登入帳號」有沒有資格、用過沒。
+     ・名單:gameConfig/comp1224 = { m:{ uid前12碼:1 } }(GM 寫;只有當天免費召喚白用掉的帳號)。
+     ・用過沒:players/{uid}._onceClaims.comp1224free(共用領獎關卡,雲端交易登記,一輩子一次)。
+     兩個都直接問伺服器、只認登入的 uid,不看本機任何紀錄 ⇒ 共用平板不會把別人的資格帶過來。
+     回傳 { elig, claimed } 或 { error:true }(讀不到 ⇒ 呼叫端這次不問,下次再查)。 */
+  window._fbComp1224Check = async function(){
+    var uid = window._gUserId;
+    if(!uid || typeof _fbDb === 'undefined' || !_fbDb) return { error:true, reason:'nouser' };
+    try{
+      var _gd = (typeof getDocFromServer === 'function') ? getDocFromServer : getDoc;
+      var cs = await _gd(doc(_fbDb, 'gameConfig', 'comp1224'));
+      if(window._gUserId !== uid) return { error:true, reason:'switched' };
+      var m = (cs && cs.exists() && cs.data() && typeof cs.data().m === 'object' && cs.data().m) ? cs.data().m : {};
+      if(!m[String(uid).slice(0, 12)]) return { elig:false, claimed:false };
+      var ps = await _gd(doc(_fbDb, 'players', uid));
+      if(window._gUserId !== uid) return { error:true, reason:'switched' };
+      var d = (ps && ps.exists()) ? (ps.data() || {}) : null;
+      if(!d) return { error:true, reason:'nodoc' };
+      var oc = (d._onceClaims && typeof d._onceClaims === 'object') ? d._onceClaims : {};
+      return { elig:true, claimed: !!oc.comp1224free };
+    }catch(e){
+      try{ console.warn('[12/24 補償召喚] 資格查詢失敗(這次不問,下次再查)', e); }catch(_){}
+      return { error:true, reason:(e && e.code) || 'exception' };
+    }
+  };
+  /* ★ 節慶活動(lxps_festival.js;老師 12-24)
+     ・設定:gameConfig/festival(登入可讀、GM 可寫,沿用 gameConfig 既有規則,不用改規則)。學生端掛監聽 ⇒ GM 一改很快生效。
+     ・簽到與領獎記號:只讀「登入這個帳號」自己的 players/{uid}(伺服器版,不看本機快取)。 */
+  function _festParse(d, sea){
+    var days = {}, got = {}, at = {}, ev = (d && d._evtClaims && d._evtClaims.festDay) || {}, oc = (d && d._onceClaims) || {};
+    if(ev && typeof ev === 'object') Object.keys(ev).forEach(function(k){ var m = /^(.+)_(\d{8})$/.exec(k); if(m && m[1] === sea) days[m[2]] = 1; });
+    Object.keys(oc).forEach(function(k){ var m = /^festRw_(.+)_d(\d+)$/.exec(k); if(m && m[1] === sea){ got[+m[2]] = 1; at[+m[2]] = oc[k]; } });
+    return { days:days, got:got, at:at };
+  }
+  window._fbFestGet = async function(){
+    if(!window._gUserId) return { error:true, reason:'nouser' };
+    try{ var s = await getDocFromServer(doc(_fbDb, 'gameConfig', 'festival')); return { data: s.exists() ? (s.data() || {}) : {} }; }
+    catch(e){ try{ console.warn('[節慶活動] 設定讀取失敗', e); }catch(_){} return { error:true, reason:(e && e.code) || 'exception' }; }
+  };
+  window._fbFestWatch = function(cb, onErr){
+    try{ return onSnapshot(doc(_fbDb, 'gameConfig', 'festival'), function(s){ if(!s.exists() && s.metadata && s.metadata.fromCache) return; cb(s.exists() ? (s.data() || {}) : {}); }, function(e){ if(onErr) onErr(e); }); }
+    catch(e){ if(onErr) onErr(e); return function(){}; }
+  };
+  window._fbFestRead = async function(sea){
+    var uid = window._gUserId; if(!uid) return { error:true, reason:'nouser' };
+    try{
+      var s = await getDocFromServer(doc(_fbDb, 'players', uid));
+      if(window._gUserId !== uid) return { error:true, reason:'switched' };
+      if(!s.exists()) return { error:true, reason:'nodoc' };
+      return _festParse(s.data() || {}, String(sea));
+    }catch(e){ try{ console.warn('[節慶活動] 簽到紀錄讀取失敗', e); }catch(_){} return { error:true, reason:(e && e.code) || 'exception' }; }
+  };
+  /* GM:存設定(整份覆蓋該節日)後從伺服器讀回來給後台比對;查某位學生的簽到 */
+  window._fbAdminFestSave = async function(id, conf){
+    var ref = doc(_fbDb, 'gameConfig', 'festival'), o = {}, now = await getDocFromServer(ref);
+    if(now.exists()) o = now.data() || {};
+    o[id] = conf; o.updatedAt = Date.now();
+    await setDoc(ref, o);
+    var s = await getDocFromServer(ref); return s.exists() ? (s.data() || {}) : {};
+  };
+  window._fbAdminFestStudent = async function(uid, sea){
+    var s = await getDocFromServer(doc(_fbDb, 'players', String(uid)));
+    return s.exists() ? _festParse(s.data() || {}, String(sea)) : null;
+  };
   window._fbClaimDaily = function(name, dayKey, legacyField){ return window._lxpsClaim(name, dayKey, { kind:'daily', legacyField:legacyField }); };
   window._fbClaimEvent = function(name, key, keepDays){ return window._lxpsClaim(name, key, { kind:'event', keepDays:keepDays }); };
   window._fbClaimMedalRetro = async function(ids){
@@ -11798,8 +11923,15 @@
           return lines.join('\n');
         }catch(eS){ return '## ⚠ 快照失敗\n' + (eS && eS.message || eS); }
       })();
-      const _consoleDump = (typeof window._consoleDumpForBugReport === 'function')
+      let _consoleDump = (typeof window._consoleDumpForBugReport === 'function')
         ? window._consoleDumpForBugReport() : '(無 console buffer)';
+      // ★ v5.880.0(學生回報主管 12-15,當時漏推)一行超長的 log(例如存檔欄位清單 6000 多字)會把 8000 字上限吃光,
+      //   真正有用的最近紀錄被截掉 ⇒ 每行最多留 300 字。
+      try{
+        _consoleDump = String(_consoleDump).split('\n').map(function(l){
+          return l.length > 300 ? (l.slice(0, 300) + ' …(這行共 ' + l.length + ' 字,已截短)') : l;
+        }).join('\n');
+      }catch(_){}
 
       // 組裝 markdown 格式 content(管理員一鍵複製貼給 Claude 直接讀)
       const _fullContent = [
@@ -13312,8 +13444,12 @@
         const _srcAt = +srcData.savedAt || +srcData.updatedAt || +srcData._preRestoreAt || 0;
         const _L = window._lxpsHeroLedgerParse(_curD.heroOwnLedger_s) || { h:{} };
         const _SOFT = window._LXPS_HERO_SOFT_SRC || {}, _REM = window._LXPS_HERO_REMOVE_SRC || {};
-        const _list = (function(d){ try{ if(typeof d.unlockedHeroes_s === 'string'){ const p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes; }catch(_){} return null; })(srcData);
-        const _curList = (function(d){ try{ if(typeof d.unlockedHeroes_s === 'string'){ const p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes; }catch(_){} return []; })(_curD);
+        // ★ v5.880.0(12-14 學生回報主管)陣列版才是權威:即時槽的字串版以前不會跟著存檔更新,原本「先讀字串版」⇒ 從即時槽還原會拿到舊清單。
+        //   改成先讀陣列版,沒有陣列才讀字串版。
+        const _list = (function(d){ try{ if(Array.isArray(d.unlockedHeroes) && d.unlockedHeroes.length) return d.unlockedHeroes.slice(); if(typeof d.unlockedHeroes_s === 'string'){ const p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes.slice(); }catch(_){} return null; })(srcData);
+        const _curList = (function(d){ try{ if(Array.isArray(d.unlockedHeroes) && d.unlockedHeroes.length) return d.unlockedHeroes.slice(); if(typeof d.unlockedHeroes_s === 'string'){ const p = JSON.parse(d.unlockedHeroes_s); if(Array.isArray(p)) return p; } if(Array.isArray(d.unlockedHeroes)) return d.unlockedHeroes.slice(); }catch(_){} return []; })(_curD);
+        // 來源槽的字串版若和陣列版不同(舊清單)⇒ 還原前先對齊,免得把舊清單一起蓋回主檔
+        try{ if(Array.isArray(srcData.unlockedHeroes) && srcData.unlockedHeroes.length && typeof srcData.unlockedHeroes_s === 'string'){ const _sFix = JSON.stringify(srcData.unlockedHeroes); if(srcData.unlockedHeroes_s !== _sFix) srcData.unlockedHeroes_s = _sFix; } }catch(_eSf){}
         if(_list && _srcAt > 0){
           const _keptOut = [], _added = [];
           const _out = _list.filter(function(n){
@@ -13958,6 +14094,7 @@
     'summon_ticket_treasure':1,'summon_ticket_treasure_pick':1,
     'pet_summon_ticket':1,  /* ★ v4.0.0 隨機寵物召喚卷(使用紀錄供 GM 稽核) */
     'summon_ticket_ur_swap':1,  /* ★ v5.246.0 UR 英雄替換卷(取得/使用寫帳本,GM「🔁 UR轉換紀錄」讀) */
+    'summon_ticket_xmas_courier':1,  /* ★ 12-24 SSR 聖誕快遞員召喚卷(聖誕活動;取得/使用寫帳本) */
     'summon_ticket_ssr_swap':1, 'summon_ticket_sr_swap':1   /* ★ v5.454.0 SSR/SR 英雄替換券(超商每月免費 2 張;取得/使用寫帳本) */
   };
   const _LXPS_TL_OPT = {
@@ -14278,7 +14415,7 @@
         const _dstr = (_dt.getMonth() + 1) + '/' + _dt.getDate() + ' ' + String(_dt.getHours()).padStart(2, '0') + ':' + String(_dt.getMinutes()).padStart(2, '0');
         const _cnt = (b && b.n) || ((b && b.items) ? b.items.length : 0);
         const _title = (_cnt === 11) ? '10 + 1 連抽' : (_cnt > 1 ? (_cnt + ' 連抽') : '單抽');
-        const _free = (b && b.free) ? ' ・免費' : '';
+        const _free = (b && b.comp) ? ' ・補償召喚(12/24 伺服器錯誤)' : ((b && b.free) ? ' ・免費' : '');   /* ★ v5.878.0 補償召喚特別註明 */
         let _its = '';
         ((b && b.items) || []).forEach(function(it){
           const _hi = (it && (it.r === 'SSR' || it.r === '至寶'));
@@ -16018,6 +16155,23 @@
       await setDoc(doc(_fbDb, 'players', _uid), { mainStoryProgress: progObj }, { merge: true });
       return true;
     }catch(_e){ console.warn('[主線進度寫入]', _e); return false; }
+  };
+  /* ★ 節慶專屬關卡(fest_xmas_stage.js)進度:players/{uid}.festStage.<季號> = { c:{關:通關時間}, b:{關:[星,雪花,秒]}, p:看過序幕, e:看過結局 }。
+     只認登入 uid;領過沒一律看 _onceClaims(festSt_/festStAll_)。讀不到回 { error:true },呼叫端不當成「沒進度」。 */
+  window._fbFestStageRead = async function(sea){
+    const uid = window._gUserId; if(!uid || !_fbDb) return { error:true };
+    try{
+      const s = await getDocFromServer(doc(_fbDb, 'players', uid));
+      if(window._gUserId !== uid) return { error:true };
+      const d = s.exists() ? (s.data() || {}) : {}, oc = d._onceClaims || {}, got = {}, hard = {};
+      for(let i = 1; i <= 9; i++){ if(oc['festSt_' + sea + '_s' + i]) got[i] = 1; if(oc['festStHard_' + sea + '_s' + i]) hard[i] = 1; }
+      return { pr: (d.festStage && d.festStage[sea]) || {}, got: got, hard: hard,all: !!oc['festStAll_' + sea] };
+    }catch(e){ console.warn('[節慶關卡] 進度讀取失敗', e && e.code); return { error:true }; }
+  };
+  window._fbFestStageWrite = async function(uid, sea, pr){
+    if(!uid || window._gUserId !== uid || !_fbDb) return false;
+    try{ await setDoc(doc(_fbDb, 'players', uid), { festStage: { [sea]: pr } }, { merge: true }); return true; }
+    catch(e){ console.warn('[節慶關卡] 進度寫入失敗', e && e.code); return false; }
   };
   // ★ v4.65.0 — 登入後讀一次主檔 mainStoryProgress → hydrate(getDocFromServer 一次·比照 _fbReconcile*)
   window._msHydrateFromCloud = async function(){
@@ -21495,6 +21649,7 @@
       'shop','shop_purchase','arena_shop',                                     // 商店/兌換
       'event_quest','student_designer',                                        // 活動/設計師
       'admin_grant','admin_restore',                                           // GM 操作(合法)
+      'ticket_xmas_courier',                                                   // ★ 12-24 聖誕快遞員召喚卷(聖誕活動獎勵,合法來源)
       'ticket_ssr_pick','ticket_sr_pick','ticket_ur_pick','ticket_ur_swap',    // ★ v5.694.0 自選卷/替換卷(老師發的券;全體道歉補償 SSR×2＋SR×3 不可被標可疑)
     ]);
     const _isSuspiciousSrc = (s) => {
@@ -23466,6 +23621,7 @@
     'summon_ticket_ssr':'SSR 召喚卷', 'summon_ticket_sr':'SR 召喚卷',
     'summon_ticket_ssr_pick':'SSR 自選卷', 'summon_ticket_ur_pick':'UR 自選卷', 'summon_ticket_sr_pick':'SR 自選卷',
     'summon_ticket_treasure':'至寶召喚卷', 'summon_ticket_treasure_pick':'至寶自選卷',
+    'summon_ticket_xmas_courier':'聖誕快遞員召喚卷',   /* ★ 12-24 */
     'pet_summon_ticket':'寵物召喚卷', 'summon_ticket_ur_swap':'UR 英雄替換卷',
     'summon_ticket_ssr_swap':'SSR 英雄替換券', 'summon_ticket_sr_swap':'SR 英雄替換券'   /* ★ v5.454.0 */
   };
@@ -25052,10 +25208,11 @@
     var _KIND = {
       'summon_ticket_ur_pick':       { k:'ur',      nm:'👑 UR 自選卷' },
       'summon_ticket_treasure_pick': { k:'tre',     nm:'💠 自選至寶卷' },
+      'summon_ticket_xmas_courier':  { k:'xmas',    nm:'🎅 聖誕快遞員召喚卷' },   // ★ 12-24 只顯示,不參與 UR/至寶對帳
       'summon_ticket_ssr_pick':      { k:'ssrPick', nm:'🌟 SSR 自選卷' }
     };
     var _uses = [];
-    var _usedN = { ur:0, tre:0, ssrPick:0 };
+    var _usedN = { ur:0, tre:0, ssrPick:0, xmas:0 };
     _led.forEach(function(e){
       if(!e || e.ev !== 'use') return;
       var _m = _KIND[String(e.item || '')];
@@ -25395,6 +25552,7 @@
       var _TKK = {
         'summon_ticket_ur_pick':1,       'gm_summon_ticket_ur_pick':1,
         'summon_ticket_treasure_pick':1, 'gm_summon_ticket_treasure_pick':1,
+        'summon_ticket_xmas_courier':1,  // ★ 12-24
         'summon_ticket_ssr_pick':1,      'gm_summon_ticket_ssr_pick':1
       };
       _led.forEach(function(e){
