@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="mz_wip.js?v=T1218ez"></script><script src="courses.js?v=T1218ez"></script>
+<script src="mz_wip.js?v=T1218fa"></script><script src="courses.js?v=T1218fa"></script>
 <script>
 const drillKey=window!==parent&&location.hash.startsWith('#altar-')&&Object.hasOwn(window.MZPracticeCourses||{},location.hash.slice(7))?location.hash.slice(7):'';
 const drillCourse=drillKey&&MZPracticeCourses[drillKey]?.practice;
@@ -20,9 +20,9 @@ if(drillKey){
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218ez"></script>
+<script src="../muzha-test/tea.js?v=T1218fa"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218ey"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ez';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fa';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1270,8 +1270,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218ez"></script>
-<script src="../muzha-test/pack-start.js?v=T1218ez"></script>
+<script src="../muzha-test/pack-list.js?v=T1218fa"></script>
+<script src="../muzha-test/pack-start.js?v=T1218fa"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -1330,7 +1330,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
 <script src="../muzha-test/dz3d.js?v=T1218ed"></script><script src="../muzha-test/grassStep.js?v=T1218dl"></script><!-- ★ T1218ch Codex 草葉互動 1.7 --><script src="../muzha-test/rl3d.js?v=T1218co"></script>
 <script src="../muzha-test/mz_gear_db.js?v=T1218ec"></script>
-<script src="../muzha-test/mz_wpn.js?v=T1218ez"></script>
+<script src="../muzha-test/mz_wpn.js?v=T1218fa"></script>
 <script src="../muzha-test/mz_bvdb.js?v=T1218eg"></script>
 <script src="../muzha-test/realms.js?v=T1218ey"></script>
 <script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ed"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218dv"></script><script src="../muzha-test/scene9/grove.js?v=T1218ey"></script><!-- ★ T1222 Codex grove 木柵九區風動分層 --><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
@@ -8283,7 +8283,11 @@ function gpTopWin(){const C=[],add=(w,l)=>{if(gpVisEl(w))C.push([w,l||w])},g=id=
  {const e=g('mpUI');if(e&&e.style.display==='flex')add(e)}
  {const e=g('teaMask');if(e&&window.__mzTea?.isOpen?.()&&getComputedStyle(e).display!=='none')add(e,g('teaTalk')||e)}
  {const e=g('sty');if(e)add(e)}
- for(const id of ['sigIn','mzPrAsk','mzUS','mzSocInv','emoEdit']){const e=g(id);if(e)add(e,e.querySelector('.sgBox')||e)}   /* 專屬玩法說明、解鎖英雄展示、連線邀請、表情編輯 */
+ for(const id of ['sigIn','mzPrAsk','mzUS','mzSocInv','emoEdit']){const e=g(id);if(e)add(e,e.querySelector('.sgBox')||e)}
+ {const e=g('mzBuyAsk');if(e)add(e)}   /* ★ T1218fa 老師 12-24「購買也無法用搖桿或上下鍵點選購買」：小攤確認購買小窗 */
+ /* 沒登記的滿版小窗蓋在已登記視窗上面時也認得：畫面正中央如果不屬於任何已知視窗，就用蓋住中央的那一個 */
+ if(C.length){let t=document.elementFromPoint(innerWidth/2,innerHeight/2);if(t&&!C.some(([w])=>w.contains(t))){while(t.parentElement&&t.parentElement!==document.body)t=t.parentElement;const r=t.getBoundingClientRect();if(t.id!=='modal'&&getComputedStyle(t).position==='fixed'&&r.width*r.height>innerWidth*innerHeight*.45&&[...t.querySelectorAll(GP_SEL)].some(gpVis))return t}}
+   /* 專屬玩法說明、解鎖英雄展示、連線邀請、表情編輯 */
  if(C.length<2)return C[0]?C[0][1]:null;
  const hit=C.filter(([w,l])=>{const r=l.getBoundingClientRect(),n=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return n&&w.contains(n)}),Q=hit.length?hit:C;
  Q.sort((a,b)=>(gpZ(a[0])-gpZ(b[0]))||(a[0].compareDocumentPosition(b[0])&4?-1:1));return Q[Q.length-1][1]}
@@ -8307,8 +8311,11 @@ function gpTabStep(L,dir){const bar=gpTabBar(L);if(!bar)return false;const bs=gp
 function gpTabHints(){const k=GPD.kind,pad=!!GPD.on&&GPD.has,inSet=!!document.getElementById('mzSetW'),l=pad?(k==='ps'?'L1':k==='sw'?'L':'LB'):inSet?'Q':kmShort(kmCur('bu')),r=pad?(k==='ps'?'R1':k==='sw'?'R':'RB'):inSet?'E':kmShort(kmCur('s1'));   /* ★ 12-20 鍵盤換分頁鍵跟著自訂快捷鍵(Q／E 走 kmTr 翻譯；設定視窗裡不翻譯，固定 Q／E) */
  document.querySelectorAll(GP_TABBAR).forEach(b=>{if(!gpIsBar(b)){b.classList.remove('gpTabs');return}b.classList.add('gpTabs');if(b.dataset.gl!==l)b.dataset.gl=l;if(b.dataset.gr!==r)b.dataset.gr=r})}
 setInterval(gpTabHints,350);
+setInterval(()=>{const pad=!!GPD.on&&GPD.has;for(const id of ['gNext','tS']){const b=$(id);if(!b)continue;if(pad){const t=padName(9);if(b.dataset.pk!==t)b.dataset.pk=t}else if(b.dataset.pk!=null)delete b.dataset.pk}},350);
+/* ★ T1218fa 鍵盤方向鍵也能在小攤、確認購買、選科目這幾個畫面移動框框，Enter＝按下去 */
+addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.code];if(!d||!e.isTrusted||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;const L=gpLayer();if(!L||!L.querySelector||L.gpM||!(L.id==='mzBuyAsk'||L.querySelector('.farmerHead,.grove')))return;e.preventDefault();e.stopImmediatePropagation();gpMoveFocus(L,d[0],d[1])},true);
 addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!(e.code==='KeyQ'||e.code==='KeyE'))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;const L=gpLayer();if(!L||L==='TEA')return;if(gpTabStep(L,e.code==='KeyE'?1:-1)){e.preventDefault();e.stopImmediatePropagation()}},true);
-(()=>{const st=document.createElement('style');st.textContent='.gpTabs{align-items:center}.gpTabs::before,.gpTabs::after{content:attr(data-gl);flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;min-width:2.3em;height:1.55em;padding:0 .45em;margin:0 .4em;border-radius:.78em;background:#4a3320;color:#fff8e6;font:900 .78em/1 system-ui,sans-serif;letter-spacing:.02em;box-shadow:inset 0 -2px 0 rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.35);pointer-events:none;order:-999}.gpTabs::after{content:attr(data-gr);order:999}.mzs-nav.gpTabs{flex-wrap:nowrap}';document.head.appendChild(st)})();
+(()=>{const st=document.createElement('style');st.textContent='.gpTabs{align-items:center}.gpTabs::before,.gpTabs::after{content:attr(data-gl);flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;min-width:2.3em;height:1.55em;padding:0 .45em;margin:0 .4em;border-radius:.78em;background:#4a3320;color:#fff8e6;font:900 .78em/1 system-ui,sans-serif;letter-spacing:.02em;box-shadow:inset 0 -2px 0 rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.35);pointer-events:none;order:-999}.gpTabs::after{content:attr(data-gr);order:999}.mzs-nav.gpTabs{flex-wrap:nowrap}';st.textContent+='.grove footer button[data-pk]::after{content:attr(data-pk);display:inline-block;margin-left:.5em;padding:.15em .5em;border-radius:.7em;background:#4a3320;color:#fff8e6;font:900 .72em/1.2 system-ui,sans-serif;vertical-align:middle}';document.head.appendChild(st)})();
 /* ★ 12-20 可選的東西：多收 summary(可展開的說明)、出發編組的英雄卡／隊伍格、信箱信件、文字框；畫面固定位置(position:fixed)的按鈕也算看得見；原本不能聚焦的(div、SVG 星星)自動補 tabindex */
 const GP_SEL='button:not([disabled]),[role=button],a[href],input,select,textarea,.mb,summary,.fm-card[data-k],.fm-slot,.teaMl';
 function gpVis(b){const r=b.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(b).visibility!=='hidden'}
@@ -8320,7 +8327,7 @@ function gpTx(b){return (b.textContent||b.getAttribute('aria-label')||'').trim()
 function gpDef(L,bs){bs=bs||gpBtns(L);if(L.gpDef){const d=L.gpDef();if(d&&bs.includes(d))return d}
  const no=bs.filter(b=>GP_NO.test(gpTx(b)));if(no.length&&bs.length<=4&&bs.some(b=>!no.includes(b)&&GP_YES.test(gpTx(b))))return no[0];
  return bs.find(b=>b.matches('.pri:not([disabled])'))||bs.find(b=>/先進入|繼續|確定|好|出發|開始|選難度|下一步|^\s*▶|›\s*$/.test(b.textContent.trim()))||bs[0]}
-function gpKeyOf(b){return b.id?'#'+b.id:b.dataset?(b.dataset.f!=null?'f'+b.dataset.f+'.'+String(b.className).split(' ')[0]:b.dataset.j!=null&&b.classList.contains('tit')?(b.classList.contains('on')?'tit':''):b.dataset.star!=null?'s'+b.dataset.star:b.dataset.k!=null?'k'+b.dataset.k+(b.className&&b.className.baseVal==null?'.'+String(b.className).split(' ')[0]:''):b.dataset.id!=null?'i'+b.dataset.id:''):''}
+function gpKeyOf(b){return b.id?'#'+b.id:b.dataset?(b.dataset.f!=null?'f'+b.dataset.f+'.'+String(b.className).split(' ')[0]:b.dataset.j!=null&&b.classList.contains('tit')?(b.classList.contains('on')?'tit':''):b.dataset.star!=null?'s'+b.dataset.star:b.dataset.k!=null?'k'+b.dataset.k+(b.className&&b.className.baseVal==null?'.'+String(b.className).split(' ')[0]:''):b.dataset.id!=null?'i'+b.dataset.id:b.closest?.('.grove')&&(b.dataset.v!=null||b.dataset.n!=null||b.dataset.q!=null)?'g'+(b.parentElement.id||'')+'.'+(b.dataset.v??b.dataset.n??b.dataset.q):''):''}
 /* 視窗內容換掉(同一個 #modal 換畫面、星盤重畫…)或框框掉回 body：回到同一顆(同 id／同一顆星／同一張卡)，找不到就放主要按鈕 */
 function gpFocusDef(L){const bs=gpBtns(L),k=GPD.lf;let t=k&&bs.find(b=>gpKeyOf(b)===k)||null;if(!t)t=gpDef(L,bs);if(t){t.focus({preventScroll:true});t.scrollIntoView?.({block:'nearest'})}return t}
 function gpClick(a){if(!a||a.tagName==='SELECT')return;if(typeof a.click==='function'){a.click();return}   /* SVG(天賦星盤的星星)沒有 click()：先送 Enter(星盤會選這顆並把框框移到「點亮」)，沒人處理再送 click */
@@ -8345,6 +8352,8 @@ function gpMoveFocus(L,dx,dy){document.documentElement.classList.add('gpNav');co
  const gap=q=>dx>0?q.left-r.right:dx<0?r.left-q.right:dy>0?q.top-r.bottom:r.top-q.bottom;
  for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect(),g=gap(q);if(g<-T)continue;const o=ov(q),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy;
   if(o<=4)continue;const d=Math.max(0,g)+Math.abs(dx?y:x)*.3;if(d<bd){bd=d;best=b}}
+ /* ★ T1218fa 老師 12-24「搖桿沒辦法選到探索設定」：按上／下時正下方沒有按鈕，但那個方向還有別的按鈕(例如右下角的「探索設定」)⇒ 先去最近的那顆，全部都沒有才繞回另一頭 */
+ if(!best&&dy&&!L.gpNoWrap)for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect(),g=gap(q);if(g<-T)continue;const side=Math.max(0,q.left-r.right,r.left-q.right),d=g+side*.6;if(d<bd){bd=d;best=b}}
  if(!best&&!L.gpNoWrap){let far=-1;for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect();if(ov(q)<=4)continue;const x=q.left+q.width/2-cx,y=q.top+q.height/2-cy,back=-(dx?x*dx:y*dy);if(back>far){far=back;best=b}}}
  if(!best)for(const b of bs){if(b===cur)continue;const q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy;const along=dx?x*dx:y*dy;if(along<=4)continue;const d=along+Math.abs(dx?y:x)*2.5;if(d<bd){bd=d;best=b}}
  if(best){best.focus();best.scrollIntoView?.({block:'nearest'})}}
@@ -8420,6 +8429,7 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
    if((B[3]&&!P[3])||(B[9]&&!P[9]))sk?.click();
    GPD.prev=B;return}
   if(L.id==='form'&&fmPad(B,P,BK)){GPD.un=1;GPD.prev=B;return}
+  if(B[9]&&!P[9]&&L.querySelector?.('.grove')){const b=[$('gNext'),$('tS')].find(x=>x&&gpVisEl(x)&&!x.disabled);if(b){try{sfx&&sfx('ui')}catch(_){}gpClick(b);GPD.un=1;GPD.prev=B;return}}   /* ★ T1218fa 選科目／探索設定／選種子：選單鍵＝右下角的下一步(出發) */
   if(L.id==='lxdex'&&(B[6]&&!P[6]||B[7]&&!P[7])){const bs=[...L.querySelectorAll('.flt button')].filter(gpVisEl);if(bs.length&&!L.querySelector('.gl')){let i=bs.findIndex(b=>b.classList.contains('on'));i=((i<0?0:i)+(B[7]&&!P[7]?1:-1)+bs.length)%bs.length;bs[i].click();try{sfx&&sfx('ui')}catch(_){}}GPD.un=1;GPD.prev=B;return}   /* ★ 12-20 老師：英雄圖鑑上面的篩選(全部/近戰/中程…)用 L2、R2 切換 */   /* ★ 12-20 英雄召集(編組)畫面的手把快捷鍵 */
   if(B.some(Boolean)||Math.abs(ax)>.6||Math.abs(ay)>.6)GPD.un=1;
   {const a=document.activeElement;if(a&&a!==document.body&&L.contains(a)&&gpVis(a)){GPD.lf=gpKeyOf(a)||GPD.lf;if(!GPD.un&&now-GPD.layT<1500&&now-(GPD.fT||0)>150){GPD.fT=now;const d=gpDef(L);if(d&&d!==a)d.focus({preventScroll:true})}}   /* 視窗剛出現、內容還在長出來時，框框跟著換到主要按鈕(還沒動過搖桿才換) */
@@ -9514,10 +9524,10 @@ function openShop(back,_only,owlBuy=false){back=back||closeModal;const it=[{k:'s
    +'<div style="display:flex;align-items:center;justify-content:center;gap:.7em;margin:.55em 0">購買數量<button data-d="-1" class="mb" style="'+BB+(n<=1?';opacity:.4" disabled':'"')+'>−</button><b style="font-size:1.4em;min-width:2em">'+n+'</b><button data-d="1" class="mb" style="'+BB+(n>=max?';opacity:.4" disabled':'"')+'>＋</button></div>'
    +'<div style="display:flex;justify-content:space-between;padding:0 .7em">合計<span>'+icI('leaf')+' '+(P*n)+'　剩 '+(S0.coins-P*n)+'</span></div>'
    +'<div style="display:flex;gap:.7em;justify-content:center;margin-top:.7em"><button class="mb" data-x="0" style="'+BB+'">取消</button><button class="mb pri" data-x="1" style="'+BB+'">確認購買</button></div></div>';
-   o.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{n=Math.max(1,Math.min(max,n+ +x.dataset.d));paint()});
+   o.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{const d=x.dataset.d;n=Math.max(1,Math.min(max,n+ +d));paint();(o.querySelector('[data-d="'+d+'"]:not([disabled])')||o.querySelector('[data-d]:not([disabled])')||o.querySelector('[data-x="1"]')).focus()});
    o.querySelector('[data-x="0"]').onclick=close;o.querySelector('[data-x="1"]').onclick=()=>{close();buy(idx,nm,n)}};
-  const close=()=>{o.remove();removeEventListener('keydown',kh,true)},kh=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();o.querySelector('[data-x="1"]').click()}};
-  addEventListener('keydown',kh,true);paint();document.body.appendChild(o)}
+  const close=()=>{o.remove();removeEventListener('keydown',kh,true)},kh=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();const a=document.activeElement;(a&&a!==o&&o.contains(a)&&a.tagName==='BUTTON'?a:o.querySelector('[data-x="1"]')).click()}};
+  addEventListener('keydown',kh,true);paint();document.body.appendChild(o);o.gpDef=()=>o.querySelector('[data-x="1"]');o.gpDef().focus({preventScroll:true})}
  function buy(idx,nm,n){for(let k=0;k<n;k++){const b=$('mbox').querySelector('.ch button[data-i="'+idx+'"]');if(!b||b.disabled||b.dataset.nm!==nm)break;const c0=S0.coins;on=1;try{b.click()}finally{on=0}if(S0.coins===c0&&(+b.dataset.p||0)>0)break}}
  document.addEventListener('click',e=>{if(on||!S0)return;const b=e.target.closest&&e.target.closest('#mbox .ch button[data-i][data-p]');if(!b||b.disabled||!$('mbox').querySelector('.farmerHead'))return;e.preventDefault();e.stopImmediatePropagation();shopAsk(b)},true)})();
 /* ★ v5.738.0 老師 12-11「左下方新增物品包可以查詢所持物(分頁：消耗品、裝備、任務道具)」：B 鍵／左下 🎒 物品包；消耗品點一下就用 */
