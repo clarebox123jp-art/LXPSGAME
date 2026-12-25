@@ -6364,7 +6364,7 @@ const SK_ELF={
  reg('elfsup',{n:N4P.elfsup.n,el:'grass',cls:'r',hp:Math.round(56*1.3),atk:8,sp:18,spd:16,melee:0,motion:'走路',
   tal:'小藥櫃：自己被攻擊時回復 20＋最大血量 5%（每回合最多 3 次）；如果自己血是滿的，改送給血量比例最低的隊友。',
   s1:{n:'製藥',c:4,d:'全隊立刻回復最大血量 25%，並各拿到 1 瓶「隨身藥瓶」（每人最多 2 瓶）：血量掉到 50% 以下時自動喝掉，回復最大血量 25%。'},
-  s2:{n:'丟鉛球',c:4,d:'丟出丟鉛球：1 名敵人被黏住 1 回合（不能動）；BOSS 改為變慢 1 回合、下一招延後。'},
+  s2:{n:'丟鉛球',c:4,d:'丟出黏黏的鉛球：1 名敵人被黏住 1 回合（不能動）；BOSS 改為變慢 1 回合、下一招延後。'},
   bu:{n:'萬用藥',d:'範圍內全部敵人各中 1 種隨機不利狀態 2 回合（中毒／燃燒／麻痺／失明／易傷／緩速）；我方全體解除全部不利狀態，隨身藥瓶補滿 2 瓶。'}},SK_ELF,{role:['heal','sup'],pj:'leaf',pjT:'leaf',area:'f e460 m420'});}
 /* ===== ★ 12-24 聖誕節限定 SSR「聖誕快遞員」迷宮版(代號 xmasboy) =====
    開關在 mz_wip.js(xmasboy:0＝未開放，完全不登記)；測試只在 127.0.0.1 用 window.__mzWipDev=1。
@@ -6413,7 +6413,8 @@ const MZ_READY=Object.assign({},window.MZ_READY_LIST,MZTEST?window.MZ_READY_TEST
 for(const [k,[name]] of Object.entries(forestSSR))MZ_READY[name]=k
 if(LEO_ON)MZ_READY[LEO.N]='leona'
 if(XM_ON){MZ_READY[XM.N]='xmasboy';MZ_EYE.xmasboy=['聖誕快遞員.webp',.556,.1273,.0362]}   /* 立繪雙眼位置(量藍色虹膜，1024×1536) */
-for(const k in N4P)if(n4On(k))MZ_READY[N4P[k].n]=k
+for(const k in N4P)if(n4On(k))MZ_READY[N4P[k].n]=k;
+if(n4On('dartman'))MZ_EYE.dartman=['飛鏢客.webp',.413,.1797,.0365];if(n4On('luarmor'))MZ_EYE.luarmor=['陸・戰甲型態.webp',.523,.206,.047];   /* 立繪雙眼：中心 x/寬、y/高、兩眼距離/高 */
    /* 名單搬到 mz_ready.js(迷宮與小遊戲共用同一份) */
 const HKEYS=Object.values(MZ_READY).filter(k=>HD[k]&&SK[k]);
 /* ★ T1218o 存檔隊伍在英雄資料全部載入後才檢查;舊預設(劍士/籃球/直笛/田徑、劍士當隊長)一次性改成新預設,自己換過的隊伍不動 */
@@ -13192,7 +13193,7 @@ const CELL=96,DRAW=39,DRAW0=78,FOOT=120/128;   /* ★ v5.632.0 老師：角色�
 const HEADH={ama:25,angel:25,assn:30,bball:34,cg:34,coder:36,drama:36,flute:34,fmage:34,guard:28,mazu:29,miko:30,mjj:28,nerd:34,odin:24,priest:32,sword:32,tengu:26,track:34,tsuk:32,twin:30,ugod:24,violin:32,zcg:28,zoo:30,
  /* ★ 12-13 老師「迷宮中的角色尺寸要統一頭部大小，請檢查核對所有角色尺寸」：後來加入的 19 位英雄原本沒填頭高(一律照原圖大小畫，頭從 10 到 15 點不等)，補量後填上，大家的頭都是畫面上 13 點左右 */
  archer:35,astro:35,crimson:28,dmage:30,hellg:25,nail:34,onmyo:35,qiongqi:30,redp:28,samurai:32,sci:34,shuten:34,slimeman:34,steam:30,tamamo:32,tmage:32,vamp:35,wood:28,xue:34};
-const FOOTY={xmasboy:92,guard:88,tsuk:89,sword:89,nerd:89,twin:89,zoo:89};
+const FOOTY={dartman:88,luarmor:88,xmasboy:92,guard:88,tsuk:89,sword:89,nerd:89,twin:89,zoo:89};
 /* ★ 12-14 老師：「頭部尺寸是不包含頭髮和帽子，看臉部的膚色和眼睛嘴巴的高度位置」「籃球員要比劍士縮小一點才會合理」
    FACE_S＝已經放大 12 倍加格線、人工量過臉(臉頰寬＋兩眼距離，不含頭髮帽子)的角色，直接用這個係數；還沒人工量的沿用上面的頭高表。
    迷宮、茶館(tea.js 經 __mzTeaApi.hScale)都呼叫同一個 hScale()，不要各處各一套。
@@ -13203,7 +13204,7 @@ const FACE_S={sword:1.08,bball:.9,flute:.96,track:.98,mjj:.92},CARD_S={guard:1.0
    巨型 118／高大成人 112／成人偏高 106／一般成人 100／少年少女 94(籃球隊員光頭 90)／孩童小型 88(木靈使、菇女、雙星姊妹是幼兒體型)；係數＝預定身高×0.86÷該英雄走路圖本體高。沒列的＝1。
    這一行由 python tools/check_sprite_size.py --js 產生，不要手改；HEADH／FACE_S 保留當資料，不再拿來縮放。 */
 const BODY_H={xmasboy:1.14,alchboy:.88,alchem:1.02,ama:1.05,aquar:1.08,archer:1.01,aries:1.08,aso:1.21,assn:1.05,astro:1.01,athena:1.07,bajie:1.1,baleng:1.01,bard:1.01,bball:.89,biyung:1.07,blade:1.13,bluedragon:1.19,bomber:1.01,bullking:1.2,bunai:.96,cancer:1.02,capri:1.13,catbunny:.96,catchief:1.04,cg:.95,chef:1.01,chiyou:1.19,cloud:1.02,clown:1.02,coder:.94,crimson:1.22,cyborg:1.2,detainer:1.07,dmage:1.01,dolphin:.95,drama:.96,flamegirl:.96,flute:.93,fmage:.99,gemini:1.02,ghostfox:1.02,guanyu:1.13,guard:1.17,gunner:1.07,hacker:1.01,hadesch:1.19,hellg:1.16,holynec:1.06,hotgirl:1.01,image:.99,inventor:1.01,itteach:1.01,jiang:1.1,kinder:.88,lava:1.23,lavas:1.07,leo:1.15,libra:1.09,liubei:1.07,lmage:1.01,lubu:1.13,magician:1.02,match:1.02,mayaw:1.07,mazu:1.01,mech:1.01,medhorse:1.01,mermaid:1.06,mgirl:.94,miko:1.06,milin:.96,monk:1.07,mortal:1.01,nail:1.01,necro:1.08,nerd:.95,nezha:.96,nico:.97,odin:1.17,oniking:1.22,onmyo:1.07,paladin:1.15,pastry:1.02,pharaoh:1.13,phoenix:1.01,pisces:1.01,protag:.93,qiongqi:1.13,reaper:1.28,redp:1.07,robo2:1.03,sagit:1.06,samurai:1.07,scholar:1.01,sci:.95,scorpio:1.1,sheriff:1.06,shroomgirl:.91,shuten:1.17,simalao:1.06,slimeman:.94,smith:1.08,steam:1.13,strat:1.08,strong:1.13,sword:.99,tamamo:1.06,tangseng:1.07,taurus:1.16,tengu:1.15,thief:1.01,timemage:1.02,track:.93,trex:1.24,tsuk:1.06,twin:.92,ugod:1.18,vamp:1.07,viking:1.13,violin:.94,watan:1.06,wfox:.89,wood:.89,wspirit:1.07,wujing:1.12,wukong:1.02,xiaoli:.94,xue:1.14,yangjian:1.07,youyou:.89,zcg:1.05,zeus:1.15,zhangfei:1.13,zhaoyun:1.07,zhuge:1.07,zoo:.96,mona:1.02,mooncap:1.01,striker:1,voidgod:1,hexdoll:.75,locklord:.83,solfall:1.06};
-const SIZE_T={angking:1.05,dartman:1,luarmor:1,elfsup:0.86,xmasboy:.98,/* ★ 12-24 聖誕快遞員：男孩本體 133/192 格＝66.5(孩童小型 88×.86÷66.5＝1.14)；合計 1.12，男孩的頭和幼兒園小孩相近，整組雪橇略高於守衛 */leona:1.08,/* ★ T1218et 蕾歐娜(少女體型含皇冠)；12-25 老師「蕾歐娜的小人尺寸要放大20%」0.9→1.08 */mazu:1.05,odin:0.9,bball:0.88,flute:0.88,track:0.95,cg:0.88,violin:0.9,coder:0.9,twin:0.95,drama:0.88,nerd:0.9,zoo:0.9,mjj:0.92,miko:0.86,tengu:0.88,fmage:0.94,priest:0.9,guard:0.92,assn:0.96,ugod:1.1,angel:0.85,zcg:1.12,ama:1.06,onmyo:0.87,xue:0.92,tamamo:0.88,redp:0.95,vamp:0.88,tmage:1.02,astro:0.89,shuten:0.94,archer:0.93,wood:1.08,steam:1.1,sci:1.03,crimson:1.1,dragcall:0.85,lava:1.2,flamegirl:0.88,ghostfox:0.79,nico:0.7,catchief:0.82,detainer:0.97,cloud:0.88,inventor:0.9,itteach:0.96,smith:0.96,magician:0.95,holynec:0.88,blade:0.95,paladin:0.92,image:0.92,lmage:0.92,thief:0.89,bard:1.05,dancer:0.89,sheriff:0.9,alchem:0.92,monk:0.93,strat:0.9,strong:0.92,mortal:0.96,mech:0.88,scholar:0.9,timemage:0.88,xiaoli:0.68,kinder:0.9,trex:1.1,oniking:0.93,necro:0.89,bunai:0.5,bomber:0.97,hadesch:0.85,medhorse:0.92,milin:0.8,viking:0.96,zeus:0.94,wspirit:0.8,gunner:0.93,match:0.8,phoenix:0.84,shroomgirl:1.1,mermaid:0.88,hotgirl:1.05,youyou:0.75,hacker:0.88,dolphin:0.8,robo2:0.9,athena:0.94,reaper:0.7,zhuyue:0.86,catbunny:0.89,nezha:0.96,wukong:1.01,jiang:0.97,zhuge:0.91,taurus:0.93,leo:0.94,virgo:1.02,scorpio:1.03,sagit:0.9,aquar:1.04,liubei:0.96,zhangfei:1.05,zhaoyun:1.03,tangseng:0.98,bajie:0.86,wujing:0.9,watan:0.88,biyung:0.88,lavas:0.93,baleng:0.87,simalao:0.86,mgirl:0.92,idol:0.9,pastry:0.9,manga:0.9,beauty:0.92,astron:0.9,cleo:0.9,lubu:1.1,mona:0.94,solfall:1.06,voidgod:1.1,striker:0.88,mooncap:0.85};   /* ★ 12-21 老師尺寸調整 LXPS-size-207-HD.json 英雄 126 筆(基準 9d3d9f33＋heroHD1220)：在預定身高表 BODY_H 上只乘一次；只改畫圖大小，不動判定與戰鬥數值 */
+const SIZE_T={angking:1.05,dartman:1.02,luarmor:1.12,elfsup:1,/* ★ 12-25 飛鏢客/陸 依實圖與劍士、守衛並排調整(陸含牛角、重裝坦克)；輔助精靈的圖已畫成小個子(本體 140/192)，不可再縮 */xmasboy:.98,/* ★ 12-24 聖誕快遞員：男孩本體 133/192 格＝66.5(孩童小型 88×.86÷66.5＝1.14)；合計 1.12，男孩的頭和幼兒園小孩相近，整組雪橇略高於守衛 */leona:1.08,/* ★ T1218et 蕾歐娜(少女體型含皇冠)；12-25 老師「蕾歐娜的小人尺寸要放大20%」0.9→1.08 */mazu:1.05,odin:0.9,bball:0.88,flute:0.88,track:0.95,cg:0.88,violin:0.9,coder:0.9,twin:0.95,drama:0.88,nerd:0.9,zoo:0.9,mjj:0.92,miko:0.86,tengu:0.88,fmage:0.94,priest:0.9,guard:0.92,assn:0.96,ugod:1.1,angel:0.85,zcg:1.12,ama:1.06,onmyo:0.87,xue:0.92,tamamo:0.88,redp:0.95,vamp:0.88,tmage:1.02,astro:0.89,shuten:0.94,archer:0.93,wood:1.08,steam:1.1,sci:1.03,crimson:1.1,dragcall:0.85,lava:1.2,flamegirl:0.88,ghostfox:0.79,nico:0.7,catchief:0.82,detainer:0.97,cloud:0.88,inventor:0.9,itteach:0.96,smith:0.96,magician:0.95,holynec:0.88,blade:0.95,paladin:0.92,image:0.92,lmage:0.92,thief:0.89,bard:1.05,dancer:0.89,sheriff:0.9,alchem:0.92,monk:0.93,strat:0.9,strong:0.92,mortal:0.96,mech:0.88,scholar:0.9,timemage:0.88,xiaoli:0.68,kinder:0.9,trex:1.1,oniking:0.93,necro:0.89,bunai:0.5,bomber:0.97,hadesch:0.85,medhorse:0.92,milin:0.8,viking:0.96,zeus:0.94,wspirit:0.8,gunner:0.93,match:0.8,phoenix:0.84,shroomgirl:1.1,mermaid:0.88,hotgirl:1.05,youyou:0.75,hacker:0.88,dolphin:0.8,robo2:0.9,athena:0.94,reaper:0.7,zhuyue:0.86,catbunny:0.89,nezha:0.96,wukong:1.01,jiang:0.97,zhuge:0.91,taurus:0.93,leo:0.94,virgo:1.02,scorpio:1.03,sagit:0.9,aquar:1.04,liubei:0.96,zhangfei:1.05,zhaoyun:1.03,tangseng:0.98,bajie:0.86,wujing:0.9,watan:0.88,biyung:0.88,lavas:0.93,baleng:0.87,simalao:0.86,mgirl:0.92,idol:0.9,pastry:0.9,manga:0.9,beauty:0.92,astron:0.9,cleo:0.9,lubu:1.1,mona:0.94,solfall:1.06,voidgod:1.1,striker:0.88,mooncap:0.85};   /* ★ 12-21 老師尺寸調整 LXPS-size-207-HD.json 英雄 126 筆(基準 9d3d9f33＋heroHD1220)：在預定身高表 BODY_H 上只乘一次；只改畫圖大小，不動判定與戰鬥數值 */
 function hScale(k){return (BODY_H[k]||1)*(SIZE_T[k]||1)}
 /* ★ 12-21 老師「檢查所有用到走路小人的地方」：介面裡的小人(編組、圖鑑、隊伍詳情、勝利…)也乘同一個 hScale，腳底對齊 */
 function hsSty(k){const v=hScale(k);return v===1?'':';scale:'+v.toFixed(3)+';transform-origin:50% 100%'}window.hScale=hScale;window.hsSty=hsSty;
@@ -19387,7 +19388,7 @@ if(LEO_ON){
    if(TMPFX(k)){FXT.D.SK[n+'|'+d.s1.n]=[o.fxT[0]];FXT.D.SK[n+'|'+d.s2.n]=[o.fxT[1]];if(!FXT.D.BN[d.bu.n])FXT.D.BN[d.bu.n]=[]}
    else{const c=o.code;Object.assign(FXT.D.TPL,{[c+'1']:[1,1100],[c+'2']:[1,1200]});
     Object.assign(FXB_MZ,{['tpl/'+c+'1']:'../muzha-test/img/fx_'+k+'_s1.webp'+IMV,['tpl/'+c+'2']:'../muzha-test/img/fx_'+k+'_s2.webp'+IMV,['burst/'+k+'_bu']:'../muzha-test/img/fx_'+k+'_bu.webp'+IMV});
-    FXT.D.SK[n+'|'+d.s1.n]=[c+'1'+o.fxT[0].slice(3)];FXT.D.SK[n+'|'+d.s2.n]=[c+'2'+o.fxT[1].slice(3)];FXT.D.BN[d.bu.n]=[[k+'_bu',o.buSide,1400]]}}}catch(e){console.warn('[四位新英雄特效表]',k,e)}};
+    if(o.cap)Object.assign(WFX_CAP,o.cap);FXT.D.SK[n+'|'+d.s1.n]=[c+'1'+o.fxT[0].slice(3)];FXT.D.SK[n+'|'+d.s2.n]=[c+'2'+o.fxT[1].slice(3)];FXT.D.BN[d.bu.n]=[[k+'_bu',o.buSide,1400]]}}}catch(e){console.warn('[四位新英雄特效表]',k,e)}};
  /* ---------- 天使王守護者 ---------- */
  set4('angking',{skf:{s1:'h',s2:'d'},ic:{'天使之光':['✨','heal'],'天使劍擊':['🗡️','atk'],'天使之心':['💛','heal']},fxT:['T25az','T15e1'],code:'N1',buSide:'aa',
   sg:{
@@ -19448,7 +19449,10 @@ if(LEO_ON){
    b2:{n:'麻痺電網星',d:'「雷射朝水」麻痺機率由 50% 提高為 70%。'}}}});
  /* ---------- 陸・戰甲型態---------- */
  const luPts=(t)=>{const c=t.luC,p=pos(t)||S0,C=N4C.lu;if(!c)return [];c.p.forEach(q=>{if(q.i>=c.n)return;const a=q.i*2.094+time*.5,tx=p.x+Math.cos(a)*C.OFF,ty=p.y+Math.sin(a)*C.OFF*.6;q.x+=(tx-q.x)*.12;q.y+=(ty-q.y)*.12});return c.p.filter(q=>q.i<c.n)};
- set4('luarmor',{skf:{s1:'d',s2:'s'},ic:{'亂刀揮擊':['⚔️','atk'],'盾牌防護':['🛡️','def'],'上吧！複製人':['👥','atk']},fxT:['T15e1','T27az'],code:'N3',buSide:'ta',
+ /* ★ 12-25 複製人用 Codex 的殘影走路圖(fx_luarmor_clone，768×576、4 欄×3 列 正/背/右)：跟著本尊的方向踏步；圖沒到就退回染色殘影 */
+ const luGhost=(q,a,p)=>{const im=n4Tmp('luarmor')?null:n4Img('fx_luarmor_clone');if(!im||!im.naturalWidth)return false;const s=im.naturalWidth/4,DW=DRAW*hScale('luarmor'),FT=hFoot('luarmor'),dx=q.x-(q.lx==null?q.x:q.lx),dy=q.y-(q.ly==null?q.y:q.ly),mv=Math.abs(dx)+Math.abs(dy)>.35;q.lx=q.x;q.ly=q.y;
+  if(mv)q.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy<0?0:2);const d=q.dir==null?2:q.dir,row=d===0?1:d===2?0:2,f=mv?Math.floor(time*7+q.i)%4:1,c=ctx,g=c.globalAlpha;if(MZQ<2)SGF.glow(q.x,q.y-DW*.4,DW*.5,'#ffd27a',a*.35);c.save();c.globalAlpha=g*Math.min(1,a*1.28);c.translate(q.x,q.y);if(d===3)c.scale(-1,1);c.drawImage(im,f*s,row*s,s,s,-DW/2,-DW*FT,DW,DW);c.restore();c.globalAlpha=g;return true};
+ set4('luarmor',{skf:{s1:'d',s2:'s'},ic:{'亂刀揮擊':['⚔️','atk'],'盾牌防護':['🛡️','def'],'上吧！複製人':['👥','atk']},fxT:['T15e1','T27s'],code:'N3',cap:{'tpl/N32':125},buSide:'ta',
   sg:{
    dr(t,h,amt,o,src){if(t!==h||!(amt>0)||!o||o.dot||o.self||!(h===H()||S0.mp))return 1;const C=N4C.lu,p=pos(t)||S0;
     if(t.luSh&&t.luSh.t>time){if(t.luSh.n>0&&src&&src.hp>0&&S0.mp!==2){t.luSh.n--;const act=S0.ai;S0.sched.push({act,t:.08,f:()=>{if(src.hp>0){dmgEnemy(src,t.d.atk*C.SH_D*SKM,{skill:1,n4x:1});fx({k:'spark',x:src.x,y:src.y-30,c:'#ffd27a',life:.3})}}});say(p.x,p.y-120,'🛡 盾反！','#ffd27a')}return 0}
@@ -19469,7 +19473,7 @@ if(LEO_ON){
      const ox=S0.x,oy=S0.y;fx({k:'poof',x:ox,y:oy-20,c:'#ffd27a'});S0.x=b.x;S0.y=b.y;b.x=ox;b.y=oy;S0.iv=Math.max(S0.iv||0,.5);fx({k:'poof',x:S0.x,y:S0.y-20,c:'#ffd27a'});say(S0.x,S0.y-140,'👥 換位！','#ffd27a');return}
     if(!cdOk(h,'squad',C.SIG_CD))return;luCall(h,C.SIG_T,1);say(S0.x,S0.y-140,'👥 複製人小隊！再按重擊＝換位','#ffd27a')},
    draw(t){if(!SGF.ok()||!t.alive)return;const p=pos(t);if(!p)return;
-    if(luCl(t)>0){const left=t.luC.t-time,a=left<1?Math.max(.2,left):.78;for(const q of luPts(t)){if(!SGF.ghost(t.k,q.x,q.y,'#ffd27a',a,q.x<p.x))SGF.glow(q.x,q.y-34,22,'#ffd27a',a)}}
+    if(luCl(t)>0){const left=t.luC.t-time,a=left<1?Math.max(.2,left):.78;for(const q of luPts(t)){if(!luGhost(q,a,p)&&!SGF.ghost(t.k,q.x,q.y,'#ffd27a',a,q.x<p.x))SGF.glow(q.x,q.y-34,22,'#ffd27a',a)}}
     if(t.luSh&&t.luSh.t>time)SGF.bubble(p.x,p.y-30,30,40,'#ffd27a',.75)}},
   info:{role:'近戰坦克',feat:'複製人小隊：分身補刀、代擋、換位',how:'重擊叫出 3 個複製人 12 秒(16 秒一次)：你每次出手，每個複製人各補一刀(40%)；你被打時由 1 個複製人代擋並消失。複製人在場時再按重擊，會和最遠的複製人瞬間交換位置(3 秒一次，換位瞬間不會受傷)。',ctl:'按重擊叫出；再按重擊換位'},
   cst:{c:'戰甲三影座',l:'一副戰甲的星影後面，跟著三個一模一樣的影子。',s:{

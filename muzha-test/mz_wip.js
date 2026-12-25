@@ -14,7 +14,7 @@
   luarmor:0,   /* 陸・戰甲型態(地・前排・複製人) */
   elfsup:0     /* 輔助精靈(草・補師・隨身藥瓶) */
  };
- var ART={xmasboy:1};   /* 正式圖已到齊(只是還沒開放)：測試時直接用正式圖，不用暫代圖 */
+ var ART={xmasboy:1,dartman:1,luarmor:1};   /* 正式圖已到齊(只是還沒開放)：測試時直接用正式圖，不用暫代圖 */
  var dev=false;
  try{dev=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&window.__mzWipDev===1}catch(e){dev=false}
  window.MZ_WIP={
