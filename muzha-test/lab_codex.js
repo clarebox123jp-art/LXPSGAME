@@ -39,7 +39,7 @@ var CSS=[
 '@keyframes dxSpin{to{transform:rotate(360deg)}}',
 '#lxdex .cw{position:absolute;left:0;right:0;top:50%;height:min(100%,660px);transform:translateY(-50%)}',
 '#lxdex .bvB{position:absolute;left:18px;bottom:22px;z-index:12;transform:rotate(-2.5deg);height:44px;padding:0 16px;border-radius:99px;border:3px solid #fff;background:linear-gradient(#ff7a59,#e2442b);color:#fff;font-size:19px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.3);cursor:pointer}',
-'#lxBv{position:absolute;inset:0;z-index:20;background:#05060b;display:flex;align-items:center;justify-content:center}#lxBv video{width:100%;height:100%;object-fit:contain}#lxBv .bvX{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}#lxBv .bvT{position:absolute;color:#fff;font-size:18px;font-weight:800}',
+'#lxBv{position:absolute;inset:0;z-index:20;background:#05060b;display:flex;align-items:center;justify-content:center}#lxBv video{width:100%;height:100%;object-fit:contain}#lxBv .bvS{position:absolute;left:4%;right:4%;bottom:5%;text-align:center;pointer-events:none;color:#fff;text-shadow:0 0 3px #000,0 1px 4px #000,0 0 10px #000}#lxBv .bvS b{display:block;font-size:19px;line-height:1.3}#lxBv .bvS small{display:block;font-size:15px;line-height:1.35;margin-top:3px}#lxBv .bvX{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}#lxBv .bvT{position:absolute;color:#fff;font-size:18px;font-weight:800}',
 '#lxdex .cardf{position:absolute;left:30px;top:8px;bottom:86px;aspect-ratio:300/455;border-radius:20px;overflow:hidden;border:6px solid #fff;transform:rotate(-2.5deg);box-shadow:0 0 0 3px var(--a),0 14px 30px rgba(40,20,80,.35);background:#20243a}',
 '#lxdex .cardf img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}',
 '#lxdex .cardf .big{display:none;position:absolute;left:0;right:0;top:50%;aspect-ratio:1;transform:translateY(-55%);background:33.333% 0/400% 300% no-repeat}',
@@ -139,11 +139,24 @@ function $(i){return D.getElementById(i)}
 /* 立繪：先查試玩版的小表(mzt_data.js，LV10／LV20 造型優先、不用 Q 版)，沒有再用迷宮自己的頭像圖 */
 var NM=null;/* ★ 12-20 老師「英雄圖鑑的立繪新增動畫播放的功能(同主遊戲)，可以欣賞該皮膚的爆發動畫」：資料 mz_bvdb.js(由主遊戲 _BURST_VIDEO_DB 產生) */
 function bvOf(k){try{if(!NM)picOf(k);var B=window.MZ_BVDB||{};return B[NM[k]]||B[HD[k].n]||''}catch(e){return ''}}
-function bvStop(){var o=$('lxBv');if(!o)return;var v=o.querySelector('video');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}o.remove()}
+/* ★ 12-25 老師「欣賞動畫大小姐沒有聲音」：主遊戲的爆發語音、補播音效、字幕另外放在 burst_voice_db.js，迷宮原本只播影片 ⇒ 這裡一起播(時間表同主遊戲：lead＝語音先行毫秒、at＝影片開始後第幾毫秒補播音效) */
+var bvAu=[],bvTm=[];
+function bvVoice(k){var B=window._BURST_VOICE_DB||{},n=NM&&NM[k],x=(n&&B[n])||B[HD[k].n];return x&&x.burst||null}
+(function(){if(window._BURST_VOICE_DB||D.getElementById('lxBvDb'))return;var s=D.createElement('script');s.id='lxBvDb';s.src='../burst_voice_db.js?v='+(window.MZ_TEST_VER||'');D.head.appendChild(s)})();
+function bvHush(){bvTm.forEach(clearTimeout);bvTm=[];bvAu.forEach(function(a){try{a.pause();a.removeAttribute('src');a.load()}catch(e){}});bvAu=[]}
+function bvStop(){bvHush();var o=$('lxBv');if(!o)return;var v=o.querySelector('video');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}o.remove()}
 function bvPlay(k){var u=bvOf(k),cf=el&&el.querySelector('.cardf');if(!u||!cf)return;bvStop();var o=D.createElement('div');o.id='lxBv';o.innerHTML='<video playsinline preload="auto"></video><button class="bvX" aria-label="關閉">✕</button><span class="bvT">載入中…</span>';cf.appendChild(o);
- var v=o.querySelector('video'),done=function(){bvStop()};v.src=u;try{v.volume=Math.max(0,Math.min(1,(A.sfxVol!=null?A.sfxVol:1)))}catch(e){}
- v.oncanplay=function(){var t=o.querySelector('.bvT');if(t)t.remove()};v.onended=function(){setTimeout(done,350)};v.onerror=function(){var t=o.querySelector('.bvT');if(t)t.textContent='動畫載入失敗，請稍後再試';setTimeout(done,1800)};
- o.querySelector('.bvX').onclick=function(e){e.stopPropagation();done()};o.onclick=function(e){e.stopPropagation()};var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(function(){})})}
+ var v=o.querySelector('video'),vol=1,vo=bvVoice(k),au=null,lead=0,alive=function(){return $('lxBv')===o},done=function(){if(alive())bvStop()};v.src=u;try{vol=Math.max(0,Math.min(1,(A.sfxVol!=null?A.sfxVol:1)));v.volume=vol}catch(e){}
+ if(vo){var mk=function(f){var a=new Audio('../'+f);a.preload='auto';a.volume=vol;bvAu.push(a);return a},once=0;
+  if(vo.file&&vol>0&&!A.voiceOff){au=mk(vo.file);lead=Math.min(1000,+vo.lead||0)}
+  /* iPad：補播的音效要在點按當下先「靜音播一下」解鎖，時間到才放得出來 */
+  var fx=(vol>0&&vo.at||[]).map(function(e){var a=mk(e[0]);a.muted=true;var p=a.play(),ok=function(){if(!a._go){a.pause();try{a.currentTime=0}catch(_){}a.muted=false}};if(p&&p.then)p.then(ok,function(){a.muted=false});return [a,+e[1]||0]});
+  var say=function(){if(!au||au._on)return;au._on=1;var p=au.play();if(p&&p.catch)p.catch(function(){au.ended_=1})};
+  if(vo.ja||vo.zh){var sb=D.createElement('div');sb.className='bvS';[vo.ja,vo.zh].forEach(function(t,i){if(!t)return;var d=D.createElement(i?'small':'b');d.textContent=t;sb.appendChild(d)});o.appendChild(sb)}
+  if(lead)say();
+  v.addEventListener('playing',function(){if(once)return;once=1;say();fx.forEach(function(x){bvTm.push(setTimeout(function(){var a=x[0];a._go=1;a.muted=false;try{a.currentTime=0}catch(_){}var p=a.play();if(p&&p.catch)p.catch(function(){})},x[1]))})})}
+ v.oncanplay=function(){var t=o.querySelector('.bvT');if(t)t.remove()};v.onended=function(){var t0=Date.now(),w=function(){if(!alive())return;if(au&&au._on&&!au.ended_&&!au.ended&&!au.paused&&Date.now()-t0<3000)return void setTimeout(w,120);done()};setTimeout(w,350)};v.onerror=function(){var t=o.querySelector('.bvT');if(t)t.textContent='動畫載入失敗，請稍後再試';setTimeout(done,1800)};
+ o.querySelector('.bvX').onclick=function(e){e.stopPropagation();done()};o.onclick=function(e){e.stopPropagation()};var go=function(){if(!alive())return;var p=v.play();if(p&&p.catch)p.catch(function(){if(!alive())return;v.muted=true;v.play().catch(function(){})})};if(lead)bvTm.push(setTimeout(go,lead));else go()}
 function picOf(k){if(!NM){NM={};var L=window.MZ_READY_LIST||{};for(var n in L)NM[L[n]]=n}var P=window.__mzLabPics||{},f=P[NM[k]]||P[HD[k].n];return f?'../'+encodeURIComponent(f):heroPic(k)}
 function inRun(){try{return !!(A.S0&&A.S0.team&&!A.S0.dead&&!A.S0.won)}catch(e){return false}}
 function teamIdx(k){try{if(inRun())return A.S0.team.findIndex(function(t){return t.k===k})}catch(e){}return -1}

@@ -25,6 +25,7 @@ for(let i=0;i<(a==='stomp'?4:1);i++){let v=(p-i*.16)*1.8;if(v<=0||v>=1)continue;
 if(a==='shield'||a==='cast')orb(0,-24,150,c,47,.6)
 g.restore();return}
 if(a==='breath'){   /* ★ 12-23 原本 80 顆白芯光球疊成一團白色鋸齒光塊→依龍王屬性色的柔霧氣流(不疊加變白)＋細亮芯＋飛散光點 */
+if(window.MZART&&MZART.breath(g,({'#8aff62':'grass','#ffec87':'light','#888eff':'wind','#cc79ff':'dark','#ff6826':'fire','#45edff':'water','#ffc16c':'earth'})[c]||'omni',-60,-103,tx,ty,t,1)){g.restore();return}   /* ★ 12-25 GPT 吐息圖 */
 g.globalCompositeOperation='source-over';const N=low?26:52;
 for(let i=0;i<N;i++){let v=(t*1.7+i*.618)%1,X=-60+(tx+60)*v,Y=-103+(ty+103)*v+S(i*73+t*8)*v*34,r=(13+30*v)*(i%3?1:.72);blob(X,Y,r*1.5,r,c,.42*(1-v*.72))}
 g.globalCompositeOperation='lighter';
@@ -34,7 +35,7 @@ if(a==='claw'||a==='tail'){for(let j=0;j<3;j++){let r=(a==='claw'?113:194)+j*11,
 if(a==='roar')for(let i=0;i<4;i++){let r=35+((p+i*.25)%1)*210;g.save();g.globalAlpha*=1-r/245;arc(-43,-132,r,r*.72,1.95,2.35,7);g.restore()}
 if(a==='dash'){for(let n=0;n<48;n++){let v=(n*.618+t*2)%1;orb(37+v*168,-20-100*(n%7)/7-v*26,14*(1-v),'#ff5919',8*(1-v))}}if(a==='dash')for(let i=0;i<29;i+=q){let Y=-15-i*5;ray(5,Y,80+165*((t*3+i*.73)%1),Y+S(i)*10,3+i%5)}
 if(a==='homing')for(let j=0;j<count;j++){let v=p*2-j/count;if(v<0||v>1)continue;let pt=f=>[-50+(tx+50)*f,-110+(ty+110)*f+S(f*Math.PI)*(j%2?1:-1)*(46+7*j)];for(let i=0;i<11;i+=q){let h=m(1,Math.max(0,v-i*.018));orb(...pt(h),18-i*1.55,c,16-i*1.4,1-i*.089)}}
-if(a==='cast'){g.globalAlpha*=.56;let r=78*u;orb(0,-164,r);for(let i=0;i<16;i++)ray(0,-164,C(i*T/16+t)*r*2,-164+S(i*T/16+t)*r*2,8);if(p>.55){let v=(p-.55)/.45;for(let j=-4;j<=4;j++){let X=j*78;blob(X,-150,46*v,260,c,.5);blob(X,-150,13*v,250,'#fff3c0',.55,true);blob(X,88,34*v,11,c,.7,true)}blob(0,-80,480,320,c,.1)}}   /* ★ 12-23 日輪神罰：整片泛白→細光柱＋落點光暈，全畫面光暈壓到一成 */
+if(a==='cast'){g.globalAlpha*=.56;let r=78*u;orb(0,-164,r);for(let i=0;i<16;i++)ray(0,-164,C(i*T/16+t)*r*2,-164+S(i*T/16+t)*r*2,8);if(p>.55){let v=(p-.55)/.45;for(let j=-4;j<=4;j++){let X=j*78;if(window.MZART&&MZART.pillar(g,X,96,430,v)){blob(X,88,34*v,11,c,.7,true);continue}blob(X,-150,46*v,260,c,.5);blob(X,-150,13*v,250,'#fff3c0',.55,true);blob(X,88,34*v,11,c,.7,true)}blob(0,-80,480,320,c,.1)}}   /* ★ 12-23 日輪神罰：整片泛白→細光柱＋落點光暈，全畫面光暈壓到一成 */
 if(a==='shield'){g.globalAlpha*=.69;orb(0,-89,132,c,119,.23);for(let i=0;i<17;i++){let l=i*T/17+t;arc(0,-89,122,111,l,.26,4);g.save();g.translate(115*C(l),-89+105*S(l));g.rotate(l+S(t*3)*.3);ray(0,-19,0,16,9);ray(0,-15,0,8,3,'white');g.restore()}}
 if(a==='flight'){
 for(let j=0;j<8;j++){let l=t*6+j*2.4,h=(j/8+t*.8)%1;arc(0,-h*133,60+h*85,18+h*17,l,2.7,5*(1-h),'#96ecff')}

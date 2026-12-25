@@ -15,7 +15,7 @@ var D = {"SK":{"幼兒園小孩|大聲啼哭":["FAez"],"幼兒園小孩|午睡�
 /* ★ hq/mainfx(老師 12-23 特效總檢查第 4 筆)對照表漏登的技能 → 補上最貼近內容的現成模板(不用新圖)。
    被動技能平常走「·觸發」鍵;這裡補的是「主動施放/直接呼叫」時用的鍵,兩邊都有才不會出現「沒有任何特效」。結尾的 1 = 這招沒有手寫音效,播模板預設音效。 */
 (function(){ var A = {"御雲使‧沐雲雪|軟軟的雲": ["T26s"], "偵探|察覺蛛絲馬跡": ["T21e1", 1], "小力|愛護校犬": ["T24s"], "田徑隊員|起跑衝刺": ["T28s"],
-  "我的豚豚|回聲定位": ["T26s"], "藝天使．克雷爾|七彩天使神光": ["T31a1", "T26a1"], "魔劍姬‧伊莉雅|神魔滅殺": ["T17e1", "T23e1"], "魔劍姬‧伊莉雅|魔皇鬥氣": ["T28s"],
+  "我的豚豚|回聲定位": ["T26s"], "藝天使．克雷爾|七彩天使神光": ["T35a1"], "魔劍姬‧伊莉雅|神魔滅殺": ["T17e1", "T23e1"], "魔劍姬‧伊莉雅|魔皇鬥氣": ["T28s"],
   "寶箱怪|箱底抹油": ["T34s"], "行走的二宮尊德像|書卷疾走": ["T34s", 1], "仙人掌怪|針狀葉": ["T26s", 1], "仙人掌怪|針狀葉·觸發": ["T13e1"],
   "大小姐·蕾歐娜|千金一擲": ["T15e1"], "大小姐·蕾歐娜|大小姐的施捨": ["T25az"]};
   for(var k in A){ if(A.hasOwnProperty(k) && !D.SK[k]) D.SK[k] = A[k]; } })();
@@ -146,6 +146,18 @@ FX.on = function(){ return !off(); };
 /* ── 素材：一次抓成 Blob，之後每次播放各給一個 blob 網址（動畫才會從第一格開始） ── */
 var _blob = {}, _wait = {}, _bad = {};
 function fileUrl(p){ return FX.base + p.split('/').map(encodeURIComponent).join('/') + '.webp'; }
+/* ★ 12-25 新版手繪圖(Codex 12-23 主遊戲特效請求,已驗收):呼叫端照舊用原本的名字(tpl/T01、hit/H_ice…),只有「實際下載的檔」換成新檔名。
+   學生裝置會永久快取舊圖,所以一律新檔名、舊檔保留(幻境迷宮自己讀 fx/tpl/T01 等舊檔,不受影響);新檔讀不到就退回舊檔一次。
+   H_dark／H_fire／H_wind 的新版退件,維持原圖。 */
+var V2 = { 'tpl/T01':'tpl/T01_v2', 'tpl/T11':'tpl/T11_v2', 'tpl/T15':'tpl/T15_v2', 'tpl/T21':'tpl/T21_v2',
+  'hit/H_earth':'hit/H_earth_v2', 'hit/H_grass':'hit/H_grass_v2', 'hit/H_ice':'hit/H_ice_v2', 'hit/H_light':'hit/H_light_v2',
+  'hit/H_thunder':'hit/H_thunder_v2', 'hit/H_water':'hit/H_water_v2', 'hit/H_spark':'hit/H_spark_v2',
+  'tpl/T35':'n4/clair_s1', 'tpl/T36':'n4/clair_s1_revive' };   /* T35/T36 = 藝天使「七彩天使神光」專屬(治療/救回倒下的隊友) 老師 12-25 */
+D.TPL.T35 = D.TPL.T36 = [1, 1600]; (FX.extraPre = FX.extraPre || {})['藝天使．克雷爾'] = ['tpl/T36'];
+/* ★ 12-25 老師「荒島、迷宮、主遊戲都通用新版視覺特效」:這張表是三個遊戲共用的新版名單(迷宮直接讀 FX.V2;小遊戲因為要能獨立執行,MG_LXFX.V2 放同一份,改這裡要一起改)。
+   Codex 交新圖 → 審過 → 只要在表裡加一行「'rm/名稱':'rm/名稱_v2'」就會換。 */
+FX.V2 = V2;
+function grab(p){ return fetch(fileUrl(p), { credentials:'omit' }).then(function(r){ return (r && r.ok) ? r.blob() : null; }).then(function(b){ return b && b.size > 0 ? b : null; }, function(){ return null; }); }
 function load(p, cb){
   if(_blob[p]){ cb(_blob[p]); return; }
   if(_bad[p]){ cb(null); return; }
@@ -154,7 +166,7 @@ function load(p, cb){
   var done = function(b){ var a = _wait[p] || []; delete _wait[p]; if(b) _blob[p] = b; else _bad[p] = 1; for(var i = 0; i < a.length; i++){ try{ a[i](b); }catch(e){} } };
   try{
     if(typeof fetch !== 'function'){ done(null); return; }
-    fetch(fileUrl(p), { credentials:'omit' }).then(function(r){ return (r && r.ok) ? r.blob() : null; }).then(function(b){ done(b && b.size > 0 ? b : null); }, function(){ done(null); });
+    grab(V2[p] || p).then(function(b){ return b || !V2[p] ? b : grab(p); }).then(done);
   }catch(e){ done(null); }
 }
 FX.load = load;
@@ -233,7 +245,7 @@ FX.cardFx = function(p, h, o){
 };
 FX.sideFx = function(p, side, ms){ if(off() || !p || _bad[p]) return false; onSide(p, side, ms || 1300); return true; };
 /* 屬性 → 短版命中圖(從 T01～T17 單體模板剪出命中那 0.5 秒,fx/hit/H_*.webp) */
-FX.hitFor = function(a){ return 'hit/H_' + elemOf(a); };
+FX.hitFor = function(a){ return (a && ELT[a.element || a.elem]) ? 'hit/H_' + elemOf(a) : 'hit/H_slash'; };   /* ★ 12-25 沒有屬性的角色 → 白色刀光 */
 FX.hitEl = function(el){ return ELT[el] ? 'hit/H_' + el : 'hit/H_spark'; };
 /* 開戰後先把最常用的幾支抓好(一次一支,不搶頻寬) */
 FX.preloadCommon = function(){ if(off()) return; var L = ['hit/H_spark', 'tpl/T26', 'hit/P_burst', 'hit/R_ring'], i; for(i = 0; i < L.length; i++) enqueue(L[i]); };
@@ -286,6 +298,7 @@ FX.skill = function(name, a, targets, _rec){
   var k = skillKey(name, a); if(!k) return false;
   if(ACT && ACT.a === a && ACT.n === name) ACT.played = true;
   if(_rec) _rec.played = true;
+  if(_stuBy === a){ _stuBy = null; return true; }   /* ★ 12-25 同一招剛播了學生英雄專屬圖 → 不再疊通用模板 */
   var segs = D.SK[k], noCase = segs[segs.length - 1] === 1, i, t = 0;
   targets = targets || [];
   var opp = oppOf(a.side), en = [], al = [], seen = [];
@@ -295,6 +308,7 @@ FX.skill = function(name, a, targets, _rec){
     (function(code, delay){
       var tp = code.slice(0, 3), ps = code.slice(3);
       if(tp.charAt(0) === 'F'){ var el = ELT[elemOf(a)]; ps = code.slice(2); tp = (code.charAt(1) === 'A') ? el[1] : el[0]; }
+      if(tp === 'T35' && al[0] && !(al[0].curHp > 0)) tp = 'T36';   /* 藝天使救回倒下的隊友 */
       var info = D.TPL[tp] || [1, 1200], wide = info[0] === 2, ms = info[1], p = 'tpl/' + tp;
       setTimeout(function(){
         if(noCase) sfx(TSFX[tp]);
@@ -315,6 +329,52 @@ FX.skill = function(name, a, targets, _rec){
   }
   return true;
 };
+/* ★ 12-25 學生原創英雄專屬手繪圖(fx/stu,Codex 12-23 請求第四項):取代 game_battle.js _CN2X.view 的畫布小圖(含表情符號鐵鎚／拳頭／齒輪字元)與暫用模板。
+   f=檔名 ms=播放時間 k=卡寬倍率 w='each' 每個目標｜'one' 第一個目標｜'self' 自己｜'side' 對方全體(只打一人時改播在那人身上)
+   snd=[音效, 音量, 延遲](沿用原本合成音效,延遲對到圖裡命中的那一格)。
+   圖還沒下載好／讀不到／動畫關閉 ⇒ 整支照舊播原本的畫法,不會空白。兩支未採用、維持原本畫法:彩虹(星光帶方形底、兩端切齊)、相機(四角光暈在圖邊被切齊,鋪滿畫面看得到直線邊)。 */
+var STU = {
+  gearSlash:{ f:'gear_slash', ms:1050, k:1.9, w:'each', snd:[['gear', .8, 0], ['clang', .9, 200], ['hiss', .5, 300]] },
+  steamVent:{ f:'steam_vent', ms:1100, k:1.8, w:'each', self:1, snd:[['hiss', 1, 0], ['gear', .6, 300]] },
+  greatBlade:{ f:'great_blade', ms:1050, k:2.6, w:'one', snd:[['blade', 1, 100], ['squish', .7, 320]] },
+  certificate:{ f:'certificate', ms:1100, k:2, w:'one', snd:[['ding', 1, 150]] },
+  work:{ f:'work_show', ms:1100, k:1.9, w:'self', snd:[['ding', .8, 0], ['clap', .7, 200]] },
+  redFist:{ f:'red_fist', ms:1050, k:1.9, w:'one', snd:[['punch', 1, 200], ['rumble', .4, 280]] },
+  bloodWave:{ f:'blood_wave', ms:1300, k:3.2, w:'side', snd:[['rumble', 1, 0], ['punch', .8, 250], ['hiss', .4, 450]] },
+  nails:{ f:'nails', ms:520, k:1.5, w:'each', snd:[] },
+  hammer:{ f:'hammer', ms:1100, k:2.4, w:'one', snd:[['dong', 1, 330]] }
+};
+var STUPRE = { '蒸氣龐克未來機械人':['gearSlash', 'steamVent'], '史萊姆人':['greatBlade'], '科展小組':['certificate', 'work'], '血紅戰甲':['redFist', 'bloodWave'], '釘子手':['nails', 'hammer'] };
+var _stuBy = null;
+function stuPlay(V, key, a, ts, o){
+  var s = STU[key], p = s && 'stu/' + s.f, i;
+  if(!s || off() || V.fxOff()) return false;
+  if(!_blob[p]){ load(p, function(){}); return false; }
+  ts = (ts || []).filter(Boolean); o = o || {};
+  var u = uniq(ts), snd = function(n, v, d){ if(V.snd) V.snd(n, v, d); }, n = +o.n || 0;
+  if(s.w === 'self' ? !a : !u.length) return false;
+  var on = function(h, k, d){ setTimeout(function(){ FX.cardFx(p, h, { k:k, ms:s.ms, big:1 }); }, d); };
+  if(s.w === 'each'){ if(s.self && a) on(a, s.k, 0); for(i = 0; i < u.length && i < 6; i++) on(u[i], s.k, i * 90); }
+  else if(s.w === 'one') on(u[0], s.k * (key === 'greatBlade' ? 1 + Math.min(n, 4) * 0.06 : 1), 0);   /* 合體的分身越多刀越大 */
+  else if(s.w === 'self') on(a, s.k, 0);
+  else { if(u.length > 1) onSide(p, u[0].side, s.ms); else on(u[0], s.k, 0); }
+  for(i = 0; i < s.snd.length; i++) snd.apply(null, s.snd[i]);
+  if(key === 'nails') for(i = 0; i < ts.length; i++){ snd('shot', .8, i * 120); snd('ting', .7, i * 120 + 180); }
+  if(key === 'hammer'){
+    for(i = 0; i < Math.min(n, 6); i++) snd('ting', .6, 450 + i * 70);
+    try{ var g2 = document.getElementById('gc'); if(g2 && g2.animate) g2.animate([{ translate:'0px 0px' }, { translate:'-10px 8px' }, { translate:'9px -7px' }, { translate:'-6px 4px' }, { translate:'0px 0px' }], { duration:420, delay:350 });   /* 用 translate 屬性:#gc 本身有縮放用的 transform,直接動 transform 會讓整個畫面瞬間跳大 */ }catch(e){}
+  }
+  _stuBy = a; setTimeout(function(){ if(_stuBy === a) _stuBy = null; }, 0);
+  return true;
+}
+function stuHook(){
+  var V = window._CN2X && window._CN2X.view; if(!V || !V.play || V.play._stu) return;
+  var old = V.play;
+  V.play = function(key, a, ts, o){ var ok = false; try{ ok = stuPlay(V, key, a, ts, o); }catch(e){ try{ console.warn('[學生英雄特效 ' + key + ']', e); }catch(_){} } if(!ok) return old.apply(V, arguments); };
+  V.play._stu = 1;
+}
+stuHook();   /* game_battle.js 先載入;萬一順序不同,下面每 3 秒的檢查會補接 */
+
 /* 手寫粒子特效「只在模板播放的那個技能 case 裡」暫停：case 內同步呼叫與它排的 setTimeout 都會被標記 */
 var _sup = 0;
 FX.sup = function(){ return _sup > 0; };
@@ -336,7 +396,7 @@ FX.webpFor = function(url, bn){
   var n = null;
   if(bn && BRM[bn]) n = BRM[bn];
   else { try{ n = decodeURIComponent(String(url).split('?')[0].split('/').pop()).replace(/\.(gif|webp|png)$/i, ''); }catch(e){ return null; } }
-  return (n && D.RM.hasOwnProperty(n)) ? fileUrl('rm/' + n) : null;
+  return (n && D.RM.hasOwnProperty(n)) ? fileUrl(V2['rm/' + n] || 'rm/' + n) : null;
 };
 FX.isNewBurst = function(bn){ return !off() && !!(bn && D.BN[bn]); };
 /* ★ fxMerge 12-22(Codex 主遊戲特效整併,Claude 接線):原本沒有爆發動畫層的兩招補一層通用模板(模板從 fx/tpl 讀)。
@@ -484,11 +544,13 @@ function pump(){
 FX.preloadHero = function(h){
   if(off() || !h || !h.name) return;
   var k, s, j;
-  try{ FX.preloadCommon(); enqueue('hit/H_' + elemOf(h)); }catch(e){}
+  try{ FX.preloadCommon(); enqueue(FX.hitFor(h)); }catch(e){}
+  try{ var sp = STUPRE[h.name]; if(sp) for(j = 0; j < sp.length; j++) enqueue('stu/' + STU[sp[j]].f); }catch(e){}   /* ★ 12-25 學生原創英雄專屬圖 */
   try{ var xf = FX.extraPre && FX.extraPre[h.name]; if(xf) for(j = 0; j < xf.length; j++) enqueue(xf[j]); }catch(e){}   /* ★ 12-24 專屬特效(不在對照表)先抓好 */
   for(k in D.SK){ if(D.SK.hasOwnProperty(k) && k.indexOf(h.name + '|') === 0){ s = D.SK[k];
     for(j = 0; j < s.length; j++){ if(s[j] === 1) continue; if(s[j].charAt(0) === 'F'){ var el = ELT[elemOf(h)]; enqueue('tpl/' + (s[j].charAt(1) === 'A' ? el[1] : el[0])); } else enqueue('tpl/' + s[j].slice(0, 3)); } } }
   try{ var bd = (typeof BURST_DB !== 'undefined') ? BURST_DB[h.name] : null, bn = bd && bd.n;
+    if(bn && FX.fsPreGlyphs) FX.fsPreGlyphs((typeof BURST_GIF_DB !== 'undefined' && BURST_GIF_DB[bn] && BURST_GIF_DB[bn].url) || '', bn);
     if(bn && FSX[bn]){ for(j = 0; j < FSX[bn].length; j++) enqueue('tpl/' + FSX[bn][j][0]); }
     if(bn && BMK[bn]) enqueue('tpl/' + BMK[bn]);
     else if(bn && D.BN[bn]){ for(j = 0; j < D.BN[bn].length; j++) enqueue(bnPath(D.BN[bn][j][0])); }
@@ -497,6 +559,7 @@ FX.preloadHero = function(h){
 };
 setInterval(function(){
   try{
+    stuHook();
     if(off() || typeof G === 'undefined' || !G) return;
     var a = (G.p1 || []).concat(G.p2 || []), i;
     for(i = 0; i < a.length; i++){ if(a[i] && a[i].name && !_pre['h:' + a[i].name + ':' + (a[i].element || '')]){ _pre['h:' + a[i].name + ':' + (a[i].element || '')] = 1; FX.preloadHero(a[i]); } }
@@ -831,8 +894,24 @@ function shapeSprite(kind, s, col){
   var g = c.getContext('2d'); g.translate(pad, pad); drawShape(g, kind, b, col);
   c._r = pad * s / b; _shapeCache[k] = c; return c;
 }
+/* ★ 12-25 表情符號／簡單圖形 → 手繪小圖(fx/ui/glyph_*_v1.webp)。用到才下載;還沒下載好或讀不到就照舊畫原本的符號。
+   愛心／星星／羽毛原本是程式畫的圖形,只有整層都是相近顏色時才換圖(多色彩帶、黑羽毛保留原本上色)。
+   🔨📌 在主遊戲由 lxfs_refine.js 改畫,走不到這裡;這兩張只當它載入失敗時的備援。幻境迷宮共用本檔但有自己的圖示,不啟用。 */
+var GPIC = { '⚙':'gear', '☁️':'cloud', '🐱':'cat', '🏆':'trophy', '📌':'pin', '🔨':'hammer', '💰':'coins', '🛡':'shield', '👻':'ghost', '💢':'angry', '☾':'moon', '♥':'heart', '♪':'note', '♩':'note', '♫':'notes', '♬':'notes' };
+var GPIC_TINT = { heart:/^#ff[59]a[ce][80]/, star5:/^#ff(ff|[def])/, feather:/^#ff[f]/ }, GPIC_SHAPE = { heart:'heart', star5:'star', feather:'feather' };
+var _gimg = {}, _gOn = true;
+try{ _gOn = !/\/muzha/.test(location.pathname); }catch(e){ _gOn = false; }
+function glyphPic(kind, colors){
+  if(!_gOn) return null;
+  var n = GPIC[kind], i;
+  if(!n && GPIC_SHAPE[kind]){ for(i = 0; i < colors.length; i++) if(!GPIC_TINT[kind].test(colors[i])) return null; n = GPIC_SHAPE[kind]; }
+  if(!n) return null;
+  if(!_gimg[n]){ _gimg[n] = new Image(); _gimg[n].src = './fx/ui/glyph_' + n + '_v1.webp'; }
+  return _gimg[n];
+}
 L.glyphs = function(o, R){
-  var n = o.n || 40, P = [], i;
+  var n = o.n || 40, P = [], i, pics = {};
+  o.kinds.forEach(function(k){ pics[k] = glyphPic(k, o.colors); });
   for(i = 0; i < n; i++){
     var ang = (o.dir != null ? o.dir : -Math.PI / 2) + (R() - 0.5) * (o.spread != null ? o.spread : 0.8), sp = lerp(o.speed ? o.speed[0] : 150, o.speed ? o.speed[1] : 450, R());
     P.push({ k:pick(R, o.kinds), c:pick(R, o.colors), x0:o.area ? lerp(o.area[0], o.area[2], R()) : (o.x != null ? o.x : W / 2) + (R() - 0.5) * (o.jitter || 0), y0:o.area ? lerp(o.area[1], o.area[3], R()) : (o.y != null ? o.y : H / 2) + (R() - 0.5) * (o.jitter || 0),
@@ -846,7 +925,10 @@ L.glyphs = function(o, R){
       var sc = o.pop ? (u < 0.15 ? ease(u / 0.15) * 1.25 : lerp(1.25, 1, ease((u - 0.15) / 0.2))) : 1;
       if(o.halo !== false) glow(g, x, y, p.s * 2.2, p.c, a * 0.45);
       g.save(); g.translate(x, y); g.rotate(o.align != null ? Math.atan2(p.vy + (o.gravity || 0) * lt, p.vx) + o.align : (o.upright ? Math.sin(p.ph + lt * 2) * 0.25 : p.rot + p.vr * lt)); g.scale(sc * (o.flipX ? Math.cos(p.ph + lt * 5) : 1), sc); g.globalAlpha = a;
-      var spr = shapeSprite(p.k, p.s, p.c); g.drawImage(spr, -spr._r, -spr._r, spr._r * 2, spr._r * 2); g.restore();
+      var pic = pics[p.k], q = p.s * 1.1;
+      if(pic && pic.complete && pic.naturalWidth) g.drawImage(pic, -q, -q, q * 2, q * 2);
+      else { var spr = shapeSprite(p.k, p.s, p.c); g.drawImage(spr, -spr._r, -spr._r, spr._r * 2, spr._r * 2); }
+      g.restore();
     }
   };
 };
@@ -1069,7 +1151,7 @@ function draw(ctx, B, t, scale){
   var sh = shakeAt(B.rec, t); g.setTransform(scale, 0, 0, scale, sh[0] * scale, sh[1] * scale);
   for(var i = 0; i < B.layers.length; i++) B.layers[i](g, t);
 }
-root.LXFS = { W:W, H:H, build:build, draw:draw, L:L, glow:glow, rgba:rgba, env:env, ease:ease, bell:bell, lerp:lerp };
+root.LXFS = { glyphPic:glyphPic, W:W, H:H, build:build, draw:draw, L:L, glow:glow, rgba:rgba, env:env, ease:ease, bell:bell, lerp:lerp };
 try{ if(root.LXFS_REFINE) root.LXFS_REFINE(root.LXFS); }catch(e){}   /* ★ fxMerge 九種圖層改畫(共用 lxfs_refine.js;沒載入就維持原畫法) */
 })(typeof window !== 'undefined' ? window : this);
 /* 爆發特效配方(第 1 組):id = fx/fs 檔名(沿用原本 GIF/WebP 的名字) */
@@ -1904,10 +1986,10 @@ var R5 = [
   ['circle', { x:W / 2, y:H * 0.95, r:700, color:'#5ae08a', t0:0.16, dur:2.4, flat:1, spin:0, sides:64 }],
   ['circle', { x:W / 2, y:H * 0.95, r:640, color:'#4ad0ff', t0:0.24, dur:2.3, flat:1, spin:0, sides:64 }],
   ['circle', { x:W / 2, y:H * 0.95, r:580, color:'#c88aff', t0:0.32, dur:2.2, flat:1, spin:0, sides:64 }],
-  ['glyphs', { area:[0, 0, W, H * 0.5], n:8, kinds:['☁️'], colors:['#ffffff'], speed:[20, 60], size:[90, 140], spin:0, life:[1.6, 2.2], t0:0.1, stagger:0.6 }],
-  ['glyphs', { area:[0, 0, W, H * 0.6], n:6, kinds:['🐱'], colors:['#ffffff'], speed:[10, 40], size:[60, 90], spin:0.3, life:[1.2, 1.8], t0:0.4, stagger:0.8, pop:true }],
+  ['glyphs', { area:[0, 0, W, H * 0.5], n:8, kinds:['☁️'], colors:['#ffffff'], speed:[20, 60], size:[90, 140], spin:0, life:[1.6, 2.2], t0:0.1, stagger:0.6, upright:true }],
+  ['glyphs', { area:[0, 0, W, H * 0.6], n:6, kinds:['🐱'], colors:['#ffffff'], speed:[10, 40], size:[60, 90], spin:0.3, life:[1.2, 1.8], t0:0.4, stagger:0.8, pop:true, upright:true }],
   ['flash', { color:'#ffffff', t0:1.0, dur:0.35, alpha:0.9 }],
-  ['glyphs', { x:W / 2, y:H * 0.45, n:1, kinds:['🏆'], colors:['#ffffff'], speed:[0, 0], size:[220, 220], spin:0, life:[1.6, 1.6], t0:1.05, stagger:0, pop:true }],
+  ['glyphs', { x:W / 2, y:H * 0.45, n:1, kinds:['🏆'], colors:['#ffffff'], speed:[0, 0], size:[220, 220], spin:0, life:[1.6, 1.6], t0:1.05, stagger:0, pop:true, upright:true }],
   ['rays', { x:W / 2, y:H * 0.45, n:20, color:'#ffe07a', t0:1.05, dur:1.6, r:1300, spin:0.25, alpha:0.5 }],
   ['glyphs', { area:[0, -100, W, H * 0.2], n:70, kinds:['card', 'star5'], colors:['#ff6a6a', '#ffd04a', '#5ae08a', '#4ad0ff', '#c88aff'], dir:PI / 2, spread:0.6, speed:[200, 500], size:[16, 30], spin:5, life:[1.0, 1.6], t0:1.2, stagger:1.2 }],
   sparkle(['#fff6d0', '#ffffff'], 1.2, 1.5, 120)
@@ -1957,6 +2039,11 @@ FX.fsIdFor = function(url, bn){
     var n = (bn && BRM2[bn]) || decodeURIComponent(String(url || '').split('?')[0].split('/').pop()).replace(/\.(gif|webp|png)$/i, '');
     return REC.hasOwnProperty(n) ? n : null;
   }catch(e){ return null; }
+};
+/* ★ 12-25 這位英雄的爆發配方會用到哪些手繪小圖,開戰後先抓好 */
+FX.fsPreGlyphs = function(url, bn){
+  var r = REC[FX.fsIdFor(url, bn)]; if(!r) return;
+  r.layers.forEach(function(l){ if(l[0] === 'glyphs' && !/[🔨📌]/u.test(l[1].kinds[0])) l[1].kinds.forEach(function(k){ window.LXFS.glyphPic(k, l[1].colors); }); });
 };
 FX.fsHas = function(url, bn){ return !!FX.fsIdFor(url, bn); };
 FX.fsDurMs = function(id){ var r = REC[id]; return r ? Math.round(r.dur * 1000) : 0; };

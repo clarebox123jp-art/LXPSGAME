@@ -17261,7 +17261,7 @@ function renderCard(h){
   const _illusOld = el.querySelector('.card-illus-space');
   // ★ v4.18.0 — 排除寵物浮動去背圖(.pet-float-img),避免無英雄肖像時把寵物圖誤當肖像保存重用
   let _imgOld = _illusOld ? _illusOld.querySelector('img:not(.pet-float-img)') : null;
-  if(_imgOld) _illusOld.removeChild(_imgOld); // 先把img從舊DOM取出保存
+  if(_imgOld) _imgOld.parentNode.removeChild(_imgOld); /* ★ 12-25 圖被特效包一層時原本會丟錯、卡片不更新 */ // 先把img從舊DOM取出保存
   // ★ 12-15「前鋒隊伍顯示後備隊伍的圖片」:同一格換了另一位英雄(後備↔前鋒)時,舊圖不能沿用,改重建這位的圖
   if(_imgOld && _imgOld.getAttribute('data-lxhero') !== h.name) _imgOld = null;
   window._lxpsMorphHtml(el, _rcHtml);   /* ★ v5.627.0 只改有變的字(原:el.innerHTML=_rcHtml;) */
@@ -20785,6 +20785,9 @@ window._BURST_VIDEO_DB = window._BURST_VIDEO_DB || {
   '墮落戰神・虛空型態': { url: _BV_RAW('墮落戰神・虛空型態動畫.mp4') },
   '墨娜': { url: _BV_RAW('墨娜動畫.mp4') },
   ...(window._XMC ? { '聖誕快遞員': { url: _BV_RAW('聖誕快遞員動畫.mp4') + '&r=2' /* 12-25 重做同檔名換片：只讓這支重抓 */ } } : {}),   /* ★ 12-24 聖誕快遞員(沒開放時 _XMC 不存在＝不登記；GM 預覽看得到) */
+  '飛鏢客': { url: _BV_RAW('飛鏢客動畫.mp4') },   /* ★ 12-25 學生原創 SSR(老師 12-25：學生設計的先不加語音) */
+  '輔助精靈': { url: _BV_RAW('輔助精靈動畫.mp4') },
+  '陸・戰甲型態': { url: _BV_RAW('陸・戰甲型態動畫.mp4') },
   '大小姐·蕾歐娜': { url: _BV_RAW('大小姐·蕾歐娜動畫.mp4') }   /* ★ 12-22 Codex Google Vids 直式 540×960 3 秒無聲(SHA256 CA71331E…)；語音獨立先行見 burst_voice_db lead */
 };
 /* ★ v5.472.0 十二星神爆發動畫:上傳完成的星座才登記(原版=XX星神動畫.mp4、異性版=XX星神_異性版動畫.mp4)。
@@ -74831,7 +74834,13 @@ window._logExpanded = false;
         return '<div class="tob-wk tob-wk-s' + (active ? ' tob-wk-go' : '') + '" style="background-image:url(&quot;' + (W._STU7?.sprite(n,'w') || './walk/' + encodeURIComponent(n + '_w') + '.webp') + '?v=' + (W._CN_WALK_VER || '3') + '&quot;);background-position:' + (f * 100 / 3).toFixed(3) + '% 100%' + _hs + '"></div>';
       }
       if(CH.indexOf(n) >= 0) return '<div class="tob-wk tob-wk-c" style="background-image:url(&quot;./chibiw/' + encodeURIComponent(n) + (W._lxpsWebpOK === false ? '.png' : '.webp') + '&quot;)' + _hs + '"></div>';
-      var cd = D.getElementById('card-' + h.side + '-' + h.pos), im = cd && cd.querySelector('img');
+      /* ★ 12-25 老師「中間行動順序小怪的圖示」:小怪/BOSS 沒有走路小人,原本抓卡片裡的第一張圖,卡片右上角加了屬性圖示後就抓成屬性圖(每隻都一樣)。
+         改用牠自己的去背全身圖;沒有去背圖才用卡片上最大的那張圖(＝肖像)裁圓 */
+      var pc = W._scCastPicOf ? W._scCastPicOf(n) : null;
+      if(pc && pc.src && pc.cut && !pc.svg) return '<div class="tob-wk tob-wk-c" style="background-image:url(&quot;' + pc.src.replace(/"/g, '%22') + '&quot;)' + _hs + '"></div>';
+      var cd = D.getElementById('card-' + h.side + '-' + h.pos), im = null;
+      if(cd) Array.prototype.forEach.call(cd.querySelectorAll('img'), function(q){ if(q.src && q.offsetWidth >= 60 && (!im || q.offsetWidth > im.offsetWidth)) im = q; });
+      if(!im && pc && pc.src) im = { src: pc.src };
       if(im && im.src) return '<div class="tob-wk tob-wk-p" style="background-image:url(&quot;' + im.src.replace(/"/g, '%22') + '&quot;)"></div>';
     }catch(_){}
     return '';
@@ -100726,6 +100735,7 @@ window._FM_DEFS = {
     if(!hasG() || !isL(a) || !target || a === target || !a.side || a.side === target.side) return 0;
     if(!(typeof rawDmg === 'number' && rawDmg > 0) || !(target.curHp > 0)) return 0;
     if(o.isHeal || o._isDot || o._isDotTick || o._fromBurn || o.isRebound || o.isReflect || o._cstReact) return 0;
+    if(!o.isSkill && !o.isBurst) return 0;   /* ★ 12-25 老師：只有技能(含爆發)追加，普攻不追加 */
     return kcAmt(a);
   }
   /* 同一招對同一個目標只追加一次:同回合、同一種出手(普攻/技能/爆發＋招名)、2.5 秒內算同一招 */
@@ -100897,8 +100907,8 @@ window._FM_DEFS = {
   if(!W._N4 || !W._N4.heroes || !W._N4.heroes.length) return;
   var N4 = W._N4, NA = (N4.byId.angel || {}).name, ND = (N4.byId.dart || {}).name, NL = (N4.byId.lu || {}).name, NE = (N4.byId.elf || {}).name;
   var C = N4.C = { ANGEL_SHARE:30, ANGEL_SHARE_LV:2, ANGEL_WING_SHARE:60, ANGEL_TAKE:0.5, ANGEL_STOP_HP:0.30, ANGEL_S1:100, ANGEL_S2:250, ANGEL_BU_HEAL:40, ANGEL_WING_T:2,
-    DART_MAX:7, DART_REFILL:2, DART_PICK:4, DART_SPD:20, DART_SPD_LV:2, DART_S1:70, DART_S1_BOUNCE:35, DART_S2:80, DART_BU:250, DART_BU_PARA:50,
-    LU_REGEN:8, LU_REGEN_LV:1, LU_REGEN_CLONE:4, LU_S1:80, LU_ECHO:40, LU_COUNTER:100, LU_COUNTER_MAX:3, LU_BU:150, LU_BOOM:130, LU_CLONES:3, LU_CLONE_T:3,
+    DART_MAX:7, DART_REFILL:2, DART_PICK:4, DART_SPD:20, DART_SPD_LV:2, DART_S1:70, DART_S1_BOUNCE:35, DART_S2:80, DART_BU:200, DART_BU_PARA:50, DART_WET_T:2, DART_COND:20,
+    LU_REGEN:8, LU_REGEN_LV:1, LU_REGEN_CLONE:4, LU_S1:70, LU_PART:25, LU_ECHO:40, LU_COUNTER:100, LU_COUNTER_MAX:3, LU_BU:150, LU_BOOM:130, LU_CLONES:3, LU_CLONE_T:3,
     ELF_HEAL_FLAT:20, ELF_HEAL_PCT:5, ELF_HEAL_LV:1, ELF_HEAL_MAX:3, ELF_S1:25, ELF_POT:25, ELF_POT_MAX:2, ELF_POT_AT:0.5, ELF_BU_T:2 };
   function hasG(){ try{ return typeof G !== 'undefined' && !!G; }catch(_){ return false; } }
   function is(h, n){ return !!(h && n && h.name === n); }
@@ -100914,7 +100924,7 @@ window._FM_DEFS = {
   function spv(a){ try{ return W._lxpsSpv(a); }catch(_){ return (a && a.sp) || 0; } }
   function tlv(a){ try{ if(a && a.side === 'p1' && typeof _getTraitLv === 'function') return Math.max(0, Math.min(4, _getTraitLv(a.name) | 0)); }catch(_){} return 0; }
   function sealed(h){ try{ return (h.status || []).some(function(s){ return s && (s.type === '_traitSeal' || s.type === 'imprison' || s.type === 'confused'); }); }catch(_){ return false; } }
-  function S(h){ if(!h._n4) h._n4 = { light:0, wing:0, darts:C.DART_MAX, sky:0, spdAdd:0, clones:0, cloneT:0, guard:null, elfR:-1, elfN:0 }; return h._n4; }
+  function S(h){ if(!h._n4) h._n4 = { light:0, wing:0, darts:C.DART_MAX, sky:0, spdAdd:0, clones:0, cloneT:0, part:0, shade:0, guard:null, elfR:-1, elfN:0 }; return h._n4; }
   function hpSum(t){ var n = Math.max(0, +t.curHp || 0); try{ (t.buffs || []).forEach(function(b){ if(b && b.type === 'shield'){ var v = (typeof _lxpsShAmt === 'function') ? _lxpsShAmt(b) : (b._amt != null ? b._amt : b.amt != null ? b.amt : b.val); n += Math.max(0, +v || 0); } }); }catch(_){} return n; }
   function fxCard(p, h, o){ try{ if(typeof _lxFxOk === 'function' && _lxFxOk() && !W._lxpsAnimOff && !document.hidden && h) LXPS_FX.cardFx(p, h, o || { k:1.3, ms:900 }); }catch(_){} }
   function fxSide(p, side, ms){ try{ if(typeof _lxFxOk === 'function' && _lxFxOk() && !W._lxpsAnimOff && !document.hidden) LXPS_FX.sideFx(p, side, ms || 1300); }catch(_){} }
@@ -100953,6 +100963,30 @@ window._FM_DEFS = {
   function cleanse(h){ try{ if(typeof BAD_STATUS !== 'undefined') h.status = (h.status || []).filter(function(s){ return !(s && BAD_STATUS.indexOf(s.type) >= 0); }); }catch(_){} }
 
   /* ─────────── 飛鏢客：星鏢數量 ─────────── */
+  /* ★ 12-25 老師選定：雷射讓對手「濕潤」2 回合；濕潤的對手被星鏢打中 ⇒ 導電，其他濕潤的對手各受 攻擊 20%(導電本身不會再導電) */
+  function wetOn(f, t){
+    try{
+      if(!f || !(f.curHp > 0)) return;
+      f.status = f.status || [];
+      var w = f.status.find(function(x){ return x && x.type === 'wet'; });
+      if(!w) f.status.push({ type:'wet', dur:t + 1, _wetBoost:0.5 }); else w.dur = Math.max(w.dur || 0, t + 1);   // 當回合結束就會先扣 1 ⇒ +1(同美人魚「水花」寫法)
+      rc(f);
+    }catch(_){}
+  }
+  function conduct(a, t){
+    var L = alive(opp(a.side)).filter(function(x){ try{ return x !== t && hasStatus(x, 'wet'); }catch(_){ return false; } });
+    if(!L.length) return;
+    say('⚡ 星鏢打在濕潤的 [' + t.name + '] 身上,電流導到 ' + L.map(function(x){ return '[' + x.name + ']'; }).join('、') + '!各 攻擊 ' + C.DART_COND + '%');
+    L.forEach(function(x){
+      fxCard('hit/H_thunder', x, { k:0.95, ms:380, light:true });
+      hit(a, x, atk(a) * C.DART_COND / 100, { isSkill:true, elem:'thunder', mustHit:true, ignoreEvasion:true, noGuard:true, noCrit:true, noCounter:true, _n4c:1, skillLabel:'導電' });
+    });
+  }
+  function dartHit(a, t, n, o){
+    var wet = false, h0 = hpSum(t); try{ wet = hasStatus(t, 'wet'); }catch(_){}
+    hit(a, t, n, o);
+    if(wet && (hpSum(t) < h0 || !(t.curHp > 0))) conduct(a, t);
+  }
   function dartSync(a){
     var s = S(a), want = 0;
     if(s.darts >= C.DART_MAX && !sealed(a)) want = Math.round((a._n4Spd0 != null ? a._n4Spd0 : a.spd) * (C.DART_SPD + C.DART_SPD_LV * tlv(a)) / 100);
@@ -100978,7 +101012,7 @@ window._FM_DEFS = {
       foes = alive(opp(a.side)); if(!foes.length) break;
       var t = rnd(foes);
       fxCard('hit/H_thunder', t, { k:1.25, ms:520, light:true });
-      hit(a, t, atk(a) * p / 100, { isSkill:true, elem:'thunder', mustHit:true, ignoreEvasion:true, noGuard:true, noHidden:true, skillLabel:'吞射朝天' });
+      dartHit(a, t, atk(a) * p / 100, { isSkill:true, elem:'thunder', mustHit:true, ignoreEvasion:true, noGuard:true, noHidden:true, skillLabel:'吞射朝天' });
     }
     dartSet(a, s.darts + n);
     say('🌟 [' + a.name + '] 星鏢全部飛回手上(' + S(a).darts + ' 枚)');
@@ -100994,6 +101028,18 @@ window._FM_DEFS = {
       fxCard('hit/H_earth', tg, { k:1.15, ms:480, light:true });
       hit(a, tg, atk(a) * p / 100, { isSkill:true, elem:'earth', skillLabel:label || '複製人補刀' });
     }
+  }
+  /* ★ 12-25 老師選定：自我修復補滿後多出來的血存成「備用零件」，存到最大 HP 25% ⇒ 自動組出 1 個複製人(最多 3 個；滿 3 個就先留著) */
+  function partAdd(a, n){
+    var s = S(a), need = Math.max(1, Math.floor(a.hp * C.LU_PART / 100));
+    if(n > 0){ s.part = Math.min(need, (s.part || 0) + n); say('🔩 [' + a.name + '] 補滿後多出來的 ' + n + ' HP 存成備用零件(' + s.part + '/' + need + ')'); }
+    if((s.part || 0) >= need && s.clones < C.LU_CLONES){
+      s.part = 0; if(s.clones <= 0) s.cloneT = C.LU_CLONE_T; s.clones++;
+      say('👥 [' + a.name + '] 備用零件存滿了,自動組出 1 個複製人!(現在 ' + s.clones + ' 個)');
+      ban(a, '🔩 組出複製人!', '#e8c890', 1000);
+      fxOwn('lu_clone_in', function(q){ var r = cardRect(a); if(r) LXPS_FX.pointFx(q, r.x + 150, r.y, 300, { ms:1050, z:7 }); }, function(){ fxCard('tpl/T33', a, { k:1.2, ms:1000 }); });
+    }
+    rc(a);
   }
   function cloneBoom(a){
     var s = S(a), n = s.clones; s.clones = 0; s.cloneT = 0;
@@ -101018,6 +101064,25 @@ window._FM_DEFS = {
     say('🧪 [' + h.name + '] HP 掉到一半以下,口袋裡的「隨身藥瓶」自己打開了!回復 ' + n + ' HP(還剩 ' + h._n4Pot + ' 瓶)');
     ban(h, '🧪 隨身藥瓶!', '#a8f0b8', 950); ownCard('elf_potion', h, { k:1.1, ms:800 }, function(){ fxCard('tpl/T31', h, { k:1.2, ms:950 }); }); snd('sfx-heal', 0.6);
     heal(h._n4PotBy || h, h, n); rc(h);
+  }
+
+  /* ★ 12-25 老師選定：黏球第一次挨打時炸開 ⇒ 其他對手降速 1 回合；黏不住的對手(BOSS)⇒ 第一個打中牠的隊友得 1 瓶藥 */
+  function glueBurst(t, act){
+    var g = t._n4Glue; if(!g) return;
+    if((G.round || 0) > g.r){ t._n4Glue = null; return; }
+    if(!act || act.side !== g.side) return;
+    t._n4Glue = null;
+    if(g.stuck){
+      var L = alive(t.side).filter(function(x){ return x !== t; });
+      ownCard('elf_glue', t, { k:1.7, ms:900 }, function(){ fxCard('tpl/T13', t, { k:1.5, ms:900 }); });
+      ban(t, '🟢 黏球炸開!', '#a8f0b8', 1000);
+      L.forEach(function(x){ try{ addStatus(x, 'spddown', 1); }catch(_){} rc(x); });
+      say('🟢 [' + t.name + '] 身上的黏球被打爆了!' + (L.length ? '黏液噴到其他對手,速度下降 1 回合' : '旁邊沒有其他對手'));
+    } else {
+      var full = (act._n4Pot || 0) >= C.ELF_POT_MAX; potGive(g.by, act, false);
+      say('🧪 [' + act.name + '] 第一個打中黏住的 [' + t.name + '],' + (full ? '不過身上的藥瓶已經滿了' : '拿到 1 瓶「隨身藥瓶」'));
+      if(!full) ownCard('elf_potion', act, { k:1.1, ms:800 }, function(){ fxCard('tpl/T31', act, { k:1.1, ms:900 }); });
+    }
   }
 
   /* ═══════════ 技能／爆發 ═══════════ */
@@ -101084,14 +101149,14 @@ window._FM_DEFS = {
         t = (i === 0 && pref && pref.curHp > 0) ? pref : rnd(foes);
         var c = (cnt.get(t) || 0) + 1; cnt.set(t, c);
         ownLine('dart_throw', a, t, 450, i * 110); fxCard('hit/H_thunder', t, { k:1.2, ms:480, light:true });
-        hit(a, t, atk(a) * p / 100, { isSkill:true, elem:'thunder', skillLabel:'飛鏢閃射' });
+        dartHit(a, t, atk(a) * p / 100, { isSkill:true, elem:'thunder', skillLabel:'飛鏢閃射' });
         if(c >= 2){
           var others = alive(o).filter(function(x){ return x !== t; });
           if(others.length){
             var b = rnd(others);
             say('↪️ 星鏢從 [' + t.name + '] 身上彈開,射向 [' + b.name + ']!(攻擊 ' + C.DART_S1_BOUNCE + '%)');
             (function(bb){ ownCard('dart_bounce', bb, { k:1.35, ms:700 }, function(){ fxCard('hit/H_thunder', bb, { k:1.0, ms:420, light:true }); }); })(b);
-            hit(a, b, atk(a) * C.DART_S1_BOUNCE / 100, { isSkill:true, elem:'thunder', skillLabel:'飛鏢彈射' });
+            dartHit(a, b, atk(a) * C.DART_S1_BOUNCE / 100, { isSkill:true, elem:'thunder', skillLabel:'飛鏢彈射' });
           }
         }
       }
@@ -101119,9 +101184,10 @@ window._FM_DEFS = {
       foes.forEach(function(f){
         hit(a, f, atk(a) * p / 100 * m, { isBurst:true, isAoe:true, elem:'thunder', skillLabel:'雷射朝水' });
         if(f.curHp > 0 && Math.random() * 100 < ch){ try{ addStatus(f, 'para', 1); }catch(_){} rc(f); }
+        wetOn(f, C.DART_WET_T);   // 先麻痺再濕潤 ⇒ 這次的麻痺不會因為濕潤多 1 回合
       });
       dartSet(a, C.DART_MAX);
-      say('🌟 [' + a.name + '] 星鏢補滿 ' + C.DART_MAX + ' 枚!');
+      say('🌟 [' + a.name + '] 星鏢補滿 ' + C.DART_MAX + ' 枚!對手全體「濕潤」' + C.DART_WET_T + ' 回合:這時被星鏢打中會導電');
     }
     else if(key === 'lu.s1'){
       p = C.LU_S1 + (cst(a, 's1') ? 10 : 0);
@@ -101135,6 +101201,8 @@ window._FM_DEFS = {
         hit(a, t, atk(a) * p / 100, { isSkill:true, elem:'earth', skillLabel:'亂刀揮擊' });
       }
       cloneEcho(a, null, '亂刀揮擊');
+      s.shade = 1;   // ★ 12-25 殘影：到下一次輪到自己之前，代擋 1 次單體攻擊
+      say('💨 [' + a.name + '] 砍完留下 1 個殘影:1 回合內替自己擋下 1 次單體攻擊'); rc(a);
     }
     else if(key === 'lu.s2'){
       try{ addBuff(a, 'immune', 1); addBuff(a, 'taunt', 1); }catch(_){}
@@ -101163,8 +101231,9 @@ window._FM_DEFS = {
       ownCard('elf_glue', t, { k:1.5, ms:1050 }, function(){ fxCard('tpl/T13', t, { k:1.4, ms:1000 }); }); snd('sfx-fantasy', 0.7);
       try{ addStatus(t, 'stun', 1); }catch(_){}
       var stuck = false; try{ stuck = hasStatus(t, 'stun'); }catch(_){}
-      if(stuck){ say('🟢 [' + a.name + '] 丟鉛球命中![' + t.name + '] 被黏住,1 回合不能行動'); fxCard('tpl/T19', t, { k:1.1, ms:1100 }); }
-      else { try{ addStatus(t, 'spddown', 1); }catch(_){} say('🟢 [' + a.name + '] 丟鉛球命中![' + t.name + '] 太強壯黏不住,改為速度下降 1 回合'); }
+      if(stuck){ say('🟢 [' + a.name + '] 丟鉛球命中![' + t.name + '] 被黏住,1 回合不能行動;第一次挨打時黏球會炸開'); fxCard('tpl/T19', t, { k:1.1, ms:1100 }); }
+      else { try{ addStatus(t, 'spddown', 1); }catch(_){} say('🟢 [' + a.name + '] 丟鉛球命中![' + t.name + '] 太強壯黏不住,改為速度下降 1 回合;第一個打中牠的隊友可得 1 瓶藥'); }
+      t._n4Glue = { by:a, side:a.side, stuck:stuck, r:(G.round || 0) + 1 };   // ★ 12-25 黏球：1 回合內第一次被直接打中時觸發(見 glueBurst)
       if(cst(a, 's2')){ try{ addStatus(t, 'weakened', 2); }catch(_){} }
       ban(t, '🟢 黏住!', '#a8f0b8', 1000); rc(t);
     }
@@ -101190,17 +101259,21 @@ window._FM_DEFS = {
         if(s.sky > 0) dartRain(h);
         else { var add = C.DART_REFILL + (cst(h, 't1') ? 1 : 0); if(s.darts < C.DART_MAX){ dartSet(h, s.darts + add); } else dartSync(h); }
       } else if(is(h, NL)){
-        if(!sealed(h) && h.curHp < h.hp){
+        s.shade = 0;
+        var over = 0;
+        if(!sealed(h)){
           var p = C.LU_REGEN + C.LU_REGEN_LV * tlv(h) + (s.clones > 0 ? C.LU_REGEN_CLONE : 0) + (cst(h, 't1') ? 2 : 0);
           var n = Math.floor(h.hp * p / 100);
-          say('🛡️ [' + h.name + '] 自我修復:回復 ' + n + ' HP(最大 HP 的 ' + p + '%)');
-          heal(h, h, n); rc(h);
+          var no = false; try{ no = hasStatus(h, 'noheal_curse') || hasStatus(h, 'imprison'); }catch(_){}
+          if(!no) over = Math.max(0, n - Math.max(0, h.hp - h.curHp));
+          if(h.curHp < h.hp){ say('🛡️ [' + h.name + '] 自我修復:回復 ' + n + ' HP(最大 HP 的 ' + p + '%)'); heal(h, h, n); rc(h); }
         }
         if(s.clones > 0){
           if(s.cloneFresh){ s.cloneFresh = 0; }
           s.cloneT--;
           if(s.cloneT <= 0) cloneBoom(h); else rc(h);
         }
+        partAdd(h, over);   // 放在倒數之後 ⇒ 剛組好的複製人有完整 3 回合
       }
     }catch(_e){ console.warn('[N4 回合開始]', _e); }
   };
@@ -101211,12 +101284,12 @@ window._FM_DEFS = {
     doDmg = function(target, rawDmg, opts){
       var o = opts || {}, pre = null;
       try{
-        if(hasG() && target && target.curHp > 0 && typeof rawDmg === 'number' && rawDmg > 0 && !o._n4 && !o.isHeal){
+        if(hasG() && target && target.curHp > 0 && typeof rawDmg === 'number' && rawDmg > 0 && !o._n4c && !o.isHeal){   /* ★ 12-25 原本連這幾位英雄的技能也整個跳過 ⇒ 對打時複製人不擋、小藥櫃不補；改成只跳過「導電」(反擊、反彈本來就不算直接攻擊，不會互相觸發) */
           var dot = !!(o._isDot || o._isDotTick || o._fromBurn || o._fromBleedProc);
           var act = o.actor || ((!dot && !o.fixedDmg && G.activeChar && G.activeChar.side && G.activeChar.side !== target.side) ? G.activeChar : null);
           var direct = !!(act && act !== target && act.side && act.side !== target.side && !dot && !o.fixedDmg && !o.isFixed && !o.isRebound && !o.isReflect && !o.isTraitShare && !o.isChaos);
           var normal = direct && !o.isSkill && !o.isBurst;
-          pre = { act:act, direct:direct, normal:normal, hp0:hpSum(target) };
+          pre = { act:act, direct:direct, normal:normal, hp0:hpSum(target), wet:(target.status || []).some(function(x){ return x && x.type === 'wet'; }) };
           /* 飛鏢客普攻:0 枚 ⇒ 撿鏢(這次不攻擊);有鏢 ⇒ 丟 1 枚(同一次行動只扣一次) */
           if(normal && is(act, ND)){
             var sd = S(act), seq = G._actSeq || 0;
@@ -101230,6 +101303,13 @@ window._FM_DEFS = {
           /* 陸:複製人代擋(單體直接攻擊;同一次行動只擋一下、消失 1 個);自己正在無敵時不用複製人 */
           if(direct && !o.isAoe && is(target, NL)){
             var sl = S(target), sq = G._actSeq || 0;
+            if(sl.shade > 0 && !(target.buffs || []).some(function(b){ return b && b.type === 'immune'; }) && target._n4BlockSeq !== sq){   // 殘影先擋(時間比較短)
+              target._n4BlockSeq = sq; sl.shade = 0;
+              say('💨 [' + act.name + '] 打中的是 [' + target.name + '] 的殘影!這一擊無效');
+              ban(target, '💨 殘影代擋!', '#e8c890', 950); ownCard('lu_clone_block', target, { k:1.4, ms:950 }, function(){ fxCard('tpl/T26', target, { k:1.12, ms:1000, hue:58 }); });
+              rc(target);
+              return 0;
+            }
             if(sl.clones > 0 && !(target.buffs || []).some(function(b){ return b && b.type === 'immune'; }) && target._n4BlockSeq !== sq){
               target._n4BlockSeq = sq; sl.clones--;
               say('👥 [' + target.name + '] 的複製人衝上來替他擋下 [' + act.name + '] 的攻擊後消失了!這一擊無效(還剩 ' + sl.clones + ' 個)');
@@ -101286,6 +101366,9 @@ window._FM_DEFS = {
           var sq3 = G._actSeq || 0;
           if(act2._n4EchoSeq !== sq3){ act2._n4EchoSeq = sq3; cloneEcho(act2, target, '複製人補刀'); }
         }
+        /* 飛鏢客普攻的星鏢也會導電；黏球第一次挨打 */
+        if(pre.normal && pre.wet && hitOk && is(act2, ND)) conduct(act2, target);
+        if(pre.direct && hitOk && target._n4Glue) glueBurst(target, act2);
         /* 輔助精靈:小藥櫃(被攻擊時回復;血滿改送給最需要的友方) */
         if(pre.direct && is(target, NE) && target.curHp > 0 && !sealed(target)){
           var se = S(target), r = G.round || 0;
@@ -101329,7 +101412,11 @@ window._FM_DEFS = {
           var s = h._n4;
           if(is(h, NA)){ out += chip('聖光 ' + Math.floor(s.light), '#ffe9a0'); if(s.wing > 0) out += chip('六翼全開 ' + s.wing, '#ffd060'); }
           else if(is(h, ND)){ out += darts(s.darts); if(s.sky > 0) out += chip('天上 ' + s.sky, '#8fc0ff'); }
-          else if(is(h, NL) && s.clones > 0){ out += ICO['luarmor_count' + s.clones] ? box(ico('luarmor_count' + s.clones, 22) + ' ' + s.cloneT + '回合', '#e8c890') : chip('複製人×' + s.clones + '(' + s.cloneT + '回合)', '#e8c890'); }
+          else if(is(h, NL)){
+            if(s.shade > 0) out += chip('殘影', '#cfd8ff');
+            if(s.part > 0) out += chip('零件 ' + Math.min(99, Math.floor(s.part * 100 / Math.max(1, Math.floor(h.hp * C.LU_PART / 100)))) + '%', '#c8d0dc');
+            if(s.clones > 0) out += ICO['luarmor_count' + s.clones] ? box(ico('luarmor_count' + s.clones, 22) + ' ' + s.cloneT + '回合', '#e8c890') : chip('複製人×' + s.clones + '(' + s.cloneT + '回合)', '#e8c890');
+          }
         } else if(is(h, ND)){ out += darts(C.DART_MAX); }
         return out ? base + '<div style="position:absolute;left:2px;right:2px;bottom:2px;text-align:center;pointer-events:none;z-index:3;">' + out + '</div>' : base;
       }catch(_){ return base; }
@@ -101349,7 +101436,7 @@ window._FM_DEFS = {
           if(k === 'angel.s2') return 250 + Math.min(300, Math.floor(s.light / Math.max(1, atk(a)) * 100));
           if(k === 'dart.s1') return s.darts >= 3 ? 250 : 20;
           if(k === 'dart.s2') return (s.darts >= 5 && s.sky <= 0) ? 330 : 5;
-          if(k === 'lu.s1') return 320 + s.clones * 40;
+          if(k === 'lu.s1') return 300 + s.clones * 40;
           if(k === 'lu.s2') return (a.curHp < a.hp * 0.6 && !s.guard) ? 260 : 40;
           if(k === 'elf.s1') return hurt ? 300 : 10;
           if(k === 'elf.s2') return 150;

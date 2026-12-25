@@ -97909,6 +97909,7 @@ window._forestCastArt['大小姐·蕾歐娜'] = [600,840,0,0.115,0.14,0,1];   //
 if(window._XMC) window._forestCastArt[window._XMC.name] = [600,840,0,0.158,0.135,0,1];   // ★ 12-24 聖誕快遞員 cast/ 去背全身(男孩臉中心 y≈133、頭頂帽到下巴約 113，量自 840 高)
 /* ★ 12-25 飛鏢客、陸：cast/ 去背全身(臉中心/頭高為圖高比例，量自 840 高) */
 if(window._N4?.byName['飛鏢客']) window._forestCastArt['飛鏢客'] = [600,840,0,0.158,0.125,0,1];
+if(window._N4?.byName['輔助精靈']) window._forestCastArt['輔助精靈'] = [600,840,0,0.17,0.2,0,1];
 if(window._N4?.byName['陸・戰甲型態']) window._forestCastArt['陸・戰甲型態'] = [600,840,0,0.165,0.155,0,1];
 for (const name of Object.keys(window._forestCastArt)) {
   if (!window._LXPS_HWALK.includes(name)) window._LXPS_HWALK.push(name);
@@ -98065,6 +98066,9 @@ window._lxpsChibiHtml = function(name, em, front){
   var SC_REF_WU = 4.0;   /* v5.579.0 固定基準:頭頂到對話框上緣 ≈ 4 個頭 */
   var MOB_H = 3.4, MOB_H_TALL = 4.6;   /* ★ v5.755.0 劇情小怪整隻站立:只放 1～2 隻代表所以略放大;Q 版小怪(體型 0.72)身高 ≈ 3.4 個頭(史萊姆 0.6 更矮、哥布林 0.8 略高);寫實全身圖(圖高 ≥420,中國關)≈ 4.6 個頭 × 體型 */
   var SC_SCALE = { '小劇團員': 1.1, '大力士': 1.05, '冰法師': 1.05, '守衛': 1.1, '占星師': 0.95, '神射手': 0.9, '武鬥家': 1.05, '煉金術師': 1.6, '聖騎士': 1.05, '軍師': 1.3, '陰陽師': 1.2, '吸血鬼': 1.15, '機械師': 1.1, '程式設計師': 1.1, '警長': 0.95 };   /* 後半為 Claude 依老師標準判斷 */   /* 老師個別指定的大小 */
+  /* ★ 12-25 茶農阿伯(迷宮裡賣東西的那位,同一張圖);z=幾個頭高 */
+  (W._scNpcArt = W._scNpcArt || {})['茶農阿伯'] = { src: './cast/' + encodeURIComponent('茶農阿伯') + '.webp?v=5887b', w: 700, h: 1200, z: 3.4 };   /* 12-25 GPT 高清招手版 */
+  W._scNpcArt['嚮導'] = { src: './cast/' + encodeURIComponent('嚮導') + '.webp?v=5887b', w: 700, h: 1200, z: 4.6 };   /* 埃及關嚮導(12-25 GPT) */
   var NPC_CUT = { '墨靈': [640, 535, 3.5] };   /* 不在英雄名單裡的 NPC 去背圖 cast/<名>.webp:[寬, 高, 顯示高度(幾個頭)] */
   function picOf(key, label, side){
     if(String(key).indexOf('pet:') === 0){   /* ★ v5.787.0 野生動物去背圖(冒險事件) */
@@ -98146,6 +98150,8 @@ window._lxpsChibiHtml = function(name, em, front){
       return { who: '' };
     }
     if(/隊長/.test(nm)) return { who: '隊長' };
+    /* ★ 12-25 老師「茶農阿伯的立繪」:「茶農阿伯遠遠招手:」這種『名字＋動作』的寫法,整句被當成人名、找不到圖變成鬼臉 ⇒ 開頭是有立繪的 NPC 就認那個人 */
+    var _na = W._scNpcArt; if(_na) for(var _nk in _na){ if(nm.length > _nk.length && nm.indexOf(_nk) === 0) return { who: _nk, label: _nk }; }
     return { who: nm, label: label };
   }
   function advSceneLines(){

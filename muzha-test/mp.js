@@ -652,7 +652,7 @@ var EST=['idle','nap','rec','running','suspended','wind'];
 var gT0=0,expSaid=false;
 /* ★ 連線修正(斷線回來不卡死)：KEEP＝真人斷線後座位替他保留多久(這段時間電腦代打，回來直接接手)；dead＝這個分頁已經停止送資料(座位沒了正在重新加入、或同帳號在別處接手)；
    uid0＝開局時每個座位是誰(同一個人回來坐自己的座位，隊長那台自動同意)；graceAt＝剛換隊長時給舊隊長的保留起算時間；mySid＝這個分頁的場次編號(越晚進房越大) */
-var KEEP=15000/* ★ T1218fg2 老師 12-25「空位即時處理」30→15 秒 */ /* ★ T1218ej 3 分鐘→30 秒：斷線的人最慢 30 秒就能用房號接回自己的角色(30 秒內回來座位還在、直接接手) */,netDown=false,netTm=null,netEl=null,dead=false,rjOn=false,chkLostAt=0,failN=0,uid0={},graceAt={},goneUid={},mySid=0,sidAt=0;
+var KEEP=15000/* ★ T1218fh2 老師 12-25「空位即時處理」30→15 秒 */ /* ★ T1218ej 3 分鐘→30 秒：斷線的人最慢 30 秒就能用房號接回自己的角色(30 秒內回來座位還在、直接接手) */,netDown=false,netTm=null,netEl=null,dead=false,rjOn=false,chkLostAt=0,failN=0,uid0={},graceAt={},goneUid={},mySid=0,sidAt=0;
 var rjCode='',rjSeat=0,rjT0=0,rjTm=null,rjQuiet=false,RJ_MAX=240000,evHold=false;   /* gT0＝這間房開房的雲端時間：比它舊的資料是同一格房間上一局留下來的，一律不理 */
 function startGame(r){if(!G.routes().trees.some(t=>t[0]===(parse(r.meta.cfg).route?.tree||'bamboo')))return leaveLocal('尚未解鎖此幻境');idleSince=Date.now();started=true;lobStop();var c=parse(r.meta.cfg);team=c.t;hum=c.h;hz=Math.max(5,Math.min(15,c.hz|0||8));isHost=r.meta.host===N.user().uid;capS=capSeat(r);gT0=+r.meta.t0||0;uid0={};graceAt={};failN=0;for(var u0=1;u0<=4;u0++)uid0[u0]=(r.seats&&r.seats[u0])||'';
   try{resumed=late||sessionStorage.getItem('mp_play')===code+':'+mySeat;sessionStorage.setItem('mp_play',code+':'+mySeat)}catch(e){}
@@ -863,7 +863,7 @@ function onPos(p){if(!p)return;sidSee(p[mySeat]);if(dead)return;var now=performa
     var a=q[1].split(',');if(a.length<6||!Number.isFinite(+a[0])||!Number.isFinite(+a[1]))return;if(ctl[cs]===s)busySeat[s]=(+a[5]&8)!==0;var b=buf[cs]||(buf[cs]=[]),prev=b[b.length-1];
     if(prev&&(now-prev.at>750||Math.abs(+a[0]-prev.x)>400||Math.abs(+a[1]-prev.y)>400))b.length=0;
     b.push({at:now,x:+a[0],y:+a[1],f:+a[2]?1:-1,d:+a[3]|0,m:+a[4]|0,fl:+a[5]|0});if(b.length>12)b.shift()})}}
-/* ===== ★ T1218fg2 老師 12-25「掛機／斷線＝AI代理、主動離開立刻讓位並補上線上玩家的英雄、新玩家進來換掉 AI代理、空位即時」=====
+/* ===== ★ T1218fh2 老師 12-25「掛機／斷線＝AI代理、主動離開立刻讓位並補上線上玩家的英雄、新玩家進來換掉 AI代理、空位即時」=====
    隊長那台裁決，寫在房間設定(meta/cfg)：h＝哪幾個座位是真人、t＝四位英雄、m＝電腦隊友歸誰管、v＝這個座位正在等管理的人交出要補上的英雄(附一次性編號)。
    每台看到 cfg 變了就照做(applyCfg)：座位改成電腦隊友、換管理的人、把英雄換成新的(G.eng.swapHero)。 */
 /* stale＝座位空著時留在上面的舊名片：新的人坐進來，要等他自己的名片到了才算數(座位和名片是分開送到的) */

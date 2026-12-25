@@ -10,11 +10,11 @@
   leona:1,  /* 大小姐·蕾歐娜(SSR，主遊戲 v5.869.0)：Codex 動作圖 12 張(mazeArt1223/22)＋特效 9 張(27/leonaFX)到齊，老師 12-23「已全部生好，做進迷宮中」⇒ T1218et 開放 */
   /* ★ 12-24 四位學生原創 SSR(老師 12-24 設計定稿)：程式、技能、專屬玩法已做好；等 Codex 的動作圖與特效圖(請求單：分工/四位新英雄_迷宮動作圖與特效請求_1224_給Codex.md)到齊才改 1 */
   angking:0,   /* 天使王守護者(光・守護・會飛) */
-  dartman:0,   /* 飛鏢客(雷・連擊・七星鏢匣) */
-  luarmor:0,   /* 陸・戰甲型態(地・前排・複製人) */
-  elfsup:0     /* 輔助精靈(草・補師・隨身藥瓶) */
+  dartman:1,   /* 飛鏢客(雷・連擊・七星鏢匣) */
+  luarmor:1,   /* 陸・戰甲型態(地・前排・複製人) */
+  elfsup:1     /* 輔助精靈(草・補師・隨身藥瓶) */
  };
- var ART={xmasboy:1,dartman:1,luarmor:1};   /* 正式圖已到齊(只是還沒開放)：測試時直接用正式圖，不用暫代圖 */
+ var ART={xmasboy:1,dartman:1,luarmor:1,elfsup:1};   /* 正式圖已到齊(只是還沒開放)：測試時直接用正式圖，不用暫代圖 */
  var dev=false;
  try{dev=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&window.__mzWipDev===1}catch(e){dev=false}
  window.MZ_WIP={
