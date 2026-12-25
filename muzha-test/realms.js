@@ -239,11 +239,11 @@ window.Realms=(()=>{
   return cv
  }
  function ocPiece(f,fg,m,ox,oy,w,h){   // 一塊景物(圖面原尺寸)，剪好羽化後記住
-  const mk=m.rx+','+m.ry;if(f.c&&f.cs===fg&&f.cm===m&&f.ck===mk){const i=ocL.indexOf(f);if(i>=0&&i<ocL.length-1){ocL.splice(i,1);ocL.push(f)}return f.c}
+  const sw=m.sc.startsWith('desert')&&window.__mzDzSwayRec?window.__mzDzSwayRec(m.sc):null,mk=m.rx+','+m.ry+(sw?'~':'');if(f.c&&f.cs===fg&&f.cm===m&&f.ck===mk){const i=ocL.indexOf(f);if(i>=0&&i<ocL.length-1){ocL.splice(i,1);ocL.push(f)}return f.c}
   const W=fg.naturalWidth,H=fg.naturalHeight;if(!W)return null
   const x=Math.max(0,Math.floor(f.l*W/100)-1),y=Math.max(0,Math.floor(f.u*H/100)-1);let r=0,b=0;for(let j=0;j<f.a.length;j+=2){r=Math.max(r,f.a[j]);b=Math.max(b,f.a[j+1])}
   const cv=document.createElement('canvas');cv.width=Math.max(1,Math.min(W,Math.ceil(r*W/100)+1)-x);cv.height=Math.max(1,Math.min(H,Math.ceil(b*H/100)+1)-y)
-  const g=cv.getContext('2d');g.save();g.beginPath();for(let j=0;j<f.a.length;j+=2)g.lineTo(f.a[j]*W/100-x,f.a[j+1]*H/100-y);g.closePath();g.clip();g.drawImage(fg,-x,-y);g.restore()
+  const g=cv.getContext('2d');g.save();g.beginPath();for(let j=0;j<f.a.length;j+=2)g.lineTo(f.a[j]*W/100-x,f.a[j+1]*H/100-y);g.closePath();g.clip();g.drawImage(fg,-x,-y);g.restore();if(sw){g.save();g.translate(-x,-y);g.scale(W/sw.A.w,H/sw.A.h);window.MzDzSway.punch(g,sw);g.restore()}
   ocSoft(cv);if(window.__mzEdgeTone){const kx=W/w,ky=H/h;g.setTransform(kx,0,0,ky,-x-ox*kx,-y-oy*ky);window.__mzEdgeTone(g,ox+x/kx,oy+y/ky,cv.width/kx,cv.height/ky,1);g.setTransform(1,0,0,1,0,0)}
   cv._x=x;cv._y=y;f.c=cv;f.cs=fg;f.cm=m;f.ck=mk
   const old=ocL.indexOf(f);if(old>=0)ocL.splice(old,1);ocL.push(f)
@@ -535,6 +535,7 @@ const atlas=new Image(),props=new Image()
    else if(index&&im.naturalWidth)cell(c,im,index-1,0,0,w+1,h+1)
    else if(index===0&&!nw&&altar(k).naturalWidth)cell(c,altar(k),0,0,0,w+1,h+1)
    else cell(c,atlas,t.id,0,0,w+1,h+1)
+   if(art&&k==='desert'&&window.__mzDzSwayBase)window.__mzDzSwayBase(c,m,w+1,h+1)   /* ★ T1218fj 沙漠草木隨風搖曳(scene9/dzsway.js) */
    if(!art)for(const dim of [0,1]){
     const grad=c.createLinearGradient(0,0,dim?0:w,dim?h:0)
     for(const a of [0,.075,.925,1])grad.addColorStop(a,a===0||a===1?'#0b0a1aca':'#0b0a1a00')
