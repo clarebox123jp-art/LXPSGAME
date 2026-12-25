@@ -98,7 +98,7 @@
   ];
   var ITEM_NAME = { coins:'知識幣', summon_crystal:'召喚水晶', skill_upgrade_book:'技能升級書', hero_exp_book_premium:'豪華典藏經驗書', treasure_exp_scroll:'至寶經驗卷軸', burst_upgrade_fruit:'超越極限果實', summon_ticket_xmas_courier:'SSR 聖誕快遞員召喚卷' };
   var ITEM_IMG = { coins:'minigame/img/coinrush_coin_gold.webp' };
-  var RE_RW = [['coins', 2000]], HARD_RW = [['coins', 30000]];       // 重玩每天前 3 次(五關合計)／挑戰難度每關每季一次
+  var RE_RW = [['coins', 2000]], HARD_RW = [['coins', 30000]], HARD_UP = [['coins', 20000]], HARD_UP_T = Date.parse('2026-12-25T09:40:00+08:00');       // 重玩每天前 3 次(五關合計)／挑戰難度每關每季一次
   var ALL_ITEM = [['summon_ticket_xmas_courier', 1]];
   var LETTER = ['願望，不一定是最貴的那一個，', '而是有人願意花時間做的那一個。', '壞掉的東西，也一直在等，', '等有人把它好好抱起來。', '沿著極光往北走，來遺忘之島找我。——爺爺'];
 
@@ -427,7 +427,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     });
     if(q.p) p.p = 1; if(q.e) p.e = 1;
     if(q.h) p.h = Object.assign({}, q.h, p.h || {});
-    S.cloud[u + '|' + sea] = { got:r.got || {}, hard:r.hard || {}, all:!!r.all };
+    S.cloud[u + '|' + sea] = { got:r.got || {}, hard:r.hard || {}, hardAt:r.hardAt || {}, hardUp:r.hardUp || {}, all:!!r.all };
     return true;
   }
   async function saveProg(){
@@ -479,6 +479,13 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
   async function claimHard(n){
     var r = await claim('festStHard', season() + '_s' + n, HARD_RW), c = cloud();
     if((r.ok || r.already) && c) c.hard[n] = 1;
+    return r;
+  }
+  /* ★ v5.885.0(老師 12-25「補」)挑戰首勝獎勵由 1 萬提高到 3 萬之前(12/25 09:40 新版上線)就領過的人,每關補 2 萬;看雲端登記時間判斷,另外登記 festStHardUp,每關只補一次 */
+  function needUp(n){ var c = cloud(), t = c && c.hardAt ? +c.hardAt[n] || 0 : 0; return !!(t > 0 && t < HARD_UP_T && !(c.hardUp && c.hardUp[n])); }
+  async function claimUp(n){
+    var r = await claim('festStHardUp', season() + '_s' + n, HARD_UP), c = cloud();
+    if((r.ok || r.already) && c) (c.hardUp = c.hardUp || {})[n] = 1;
     return r;
   }
   /* ★ v5.883.0(老師 12-24)第一次看完序幕劇情 ⇒ 送傳說至寶「聖誕襪」(每人一件,雲端登記);當下沒連上,下次打開地圖再補 */
@@ -534,7 +541,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
   function pendKey(u){ return 'lxps_festst_pend_' + u; }
   function pend(on){ try{ if(!uid()) return; if(on) localStorage.setItem(pendKey(uid()), season()); else localStorage.removeItem(pendKey(uid())); }catch(_){} }
   function all5(){ return [1,2,3,4,5].every(cleared); }
-  function owed(){ var c = cloud(), p = prog(); return !c || !!(S.iou && S.iou[uid()]) || [1,2,3,4,5].some(function(k){ return (cleared(k) && !c.got[k]) || ((p.h || {})[k] && !c.hard[k]); }) || (all5() && !c.all); }
+  function owed(){ var c = cloud(), p = prog(); return !c || !!(S.iou && S.iou[uid()]) || [1,2,3,4,5].some(function(k){ return (cleared(k) && !c.got[k]) || ((p.h || {})[k] && !c.hard[k]) || needUp(k); }) || (all5() && !c.all); }
   var _late = { u:'', at:0, n:0 };                              // 登入後問一次;沒連上就每分鐘再試,最多 5 次
   async function lateCheck(){
     var u = uid(); if(!u){ _late.u = ''; return; }
@@ -557,6 +564,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       }
       for(var n = 1; n <= 5 && !sw0(); n++) if(p.c[n] && !c.got[n]){ var r = await claimFirst(n); if(r.ok) got = got.concat(STAGES[n - 1].rw); else if(r.err) break; }
       for(var m = 1; m <= 5 && !sw0(); m++) if((p.h || {})[m] && !c.hard[m]){ var r2 = await claimHard(m); if(r2.ok) got = got.concat(HARD_RW); else if(r2.err) break; }
+      for(var v = 1; v <= 5 && !sw0(); v++) if(needUp(v)){ var r3 = await claimUp(v); if(r3.ok) got = got.concat(HARD_UP); else if(r3.err) break; }
       if(!sw0() && all5()){ var a = await claimAll(); if(a.ok) got = got.concat(ALL_ITEM); }            // 五關都通關就該有召喚卷(結局看到一半關掉遊戲也補得到)
       if(!sw0()) pend(owed());
     }finally{ _busy = false; }

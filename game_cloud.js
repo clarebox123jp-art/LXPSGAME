@@ -346,7 +346,8 @@
     'tre-unsourced': '多出查不到來源的台灣至寶(已隔離,沒有存進存檔)',
     'removed-back': '已收回的英雄又出現在清單(已擋下不顯示、不存檔)',   // ★ 12-14
     'slot-split':'三份存檔(主檔/即時槽/備份槽)的知識幣或背包差很多(只通知,沒有改資料;請老師看哪一份才對)',   // ★ 12-14
-    'save-big': '存檔太大(超過 800 KB,上限 1024 KB;沒有刪任何東西,存檔照常,請老師安排瘦身)'   // ★ 存檔瘦身保險
+    'save-big': '存檔太大(超過 800 KB,上限 1024 KB;沒有刪任何東西,存檔照常,請老師安排瘦身)',   // ★ 存檔瘦身保險
+    'urshard-30': 'UR 靈魂碎片滿 30 片(只通知;請到 GM 後台 0e 按「清查全體碎片」)'   // ★ v5.885.0
   };
   function _polMe(){ try{ return (_fbAuth && _fbAuth.currentUser && _fbAuth.currentUser.uid) || ''; }catch(_){ return ''; } }
   function _polLs(k){ try{ var r = localStorage.getItem(k); return r ? JSON.parse(r) : null; }catch(_){ return null; } }
@@ -9789,6 +9790,7 @@
     festSt:              { kind:'once',  label:'節慶專屬關卡首通獎勵(festSt_<季號>_s<關>)' },
     festStAll:           { kind:'once',  label:'節慶專屬關卡全部首通(festStAll_<季號>)' },
     festStHard:          { kind:'once',  label:'節慶專屬關卡挑戰難度首勝(festStHard_<季號>_s<關>)' },
+    festStHardUp:        { kind:'once',  label:'節慶專屬關卡挑戰首勝補發 2 萬(獎勵調高前已領 1 萬的人;festStHardUp_<季號>_s<關>)' },
     festStRe:            { kind:'event', keep:30,   label:'節慶專屬關卡重玩每日前 3 次(<季號>_<YYYYMMDD>_<次>)' },
     // ── 每天一次 ──
     repHeroExp:          { kind:'daily', label:'每日簽到(代表英雄經驗)' },
@@ -16164,9 +16166,9 @@
     try{
       const s = await getDocFromServer(doc(_fbDb, 'players', uid));
       if(window._gUserId !== uid) return { error:true };
-      const d = s.exists() ? (s.data() || {}) : {}, oc = d._onceClaims || {}, got = {}, hard = {};
-      for(let i = 1; i <= 9; i++){ if(oc['festSt_' + sea + '_s' + i]) got[i] = 1; if(oc['festStHard_' + sea + '_s' + i]) hard[i] = 1; }
-      return { pr: (d.festStage && d.festStage[sea]) || {}, got: got, hard: hard,all: !!oc['festStAll_' + sea] };
+      const d = s.exists() ? (s.data() || {}) : {}, oc = d._onceClaims || {}, got = {}, hard = {}, hardAt = {}, hardUp = {};
+      for(let i = 1; i <= 9; i++){ if(oc['festSt_' + sea + '_s' + i]) got[i] = 1; if(oc['festStHard_' + sea + '_s' + i]){ hard[i] = 1; hardAt[i] = +oc['festStHard_' + sea + '_s' + i] || 0; } if(oc['festStHardUp_' + sea + '_s' + i]) hardUp[i] = 1; }
+      return { pr: (d.festStage && d.festStage[sea]) || {}, got: got, hard: hard, hardAt: hardAt, hardUp: hardUp, all: !!oc['festStAll_' + sea] };
     }catch(e){ console.warn('[節慶關卡] 進度讀取失敗', e && e.code); return { error:true }; }
   };
   window._fbFestStageWrite = async function(uid, sea, pr){

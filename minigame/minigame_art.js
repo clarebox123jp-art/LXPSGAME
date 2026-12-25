@@ -4664,7 +4664,7 @@ function acctNote(u){ if(!u || !u.uid) return; var a = acctList().filter(functio
    · 是「複製」:畫室原本這件完全不動。· 雲端:不直接寫雲端;下次打開美術設計師時由它原本的自動同步(MG_CSYNC designDrafts/<自己>)上傳 ⇒ 不需要改雲端規則。
    · 新編號 ⇒ 不會蓋到任何既有作品。· 玩家存檔(Firestore)完全沒碰,圖只在作品庫裡。· from = 來源記號(再按一次時提醒「已經複製過」)。
    DSGCP = 美術設計師的畫布大小/上限(要跟 minigame_designer_db.js 的 KINDS、DRAFT_MAX、designer.js 的 PL_MAX 一致;那邊有載入就用那邊的) */
-var DSGCP = { MAX: 8, PL: 6, K: { skin: { n: '角色皮膚', e: '🦸', W: 756, H: 1080 }, deco: { n: '荒島裝飾', e: '🏝', W: 768, H: 768 } } };
+var DSGCP = { MAX: 20, PL: 6, K: { skin: { n: '角色皮膚', e: '🦸', W: 756, H: 1080 }, deco: { n: '荒島裝飾', e: '🏝', W: 768, H: 768 } } };
 function dsgCpConf(){ var G = window.DSG_DB, o = { MAX: DSGCP.MAX, PL: DSGCP.PL, K: DSGCP.K }; try{ if(G && G.KINDS && G.KINDS.skin && G.KINDS.deco){ o.K = G.KINDS; if(G.DRAFT_MAX > 0) o.MAX = G.DRAFT_MAX; } }catch(e){} return o; }
 function dsgCpDb(cb){ var fin = false; function f(db){ if(fin){ try{ if(db) db.close(); }catch(e){} return; } fin = true; cb(db); }
   try{ var q = indexedDB.open('lxps_dsg', 1); q.onupgradeneeded = function(){ try{ q.result.createObjectStore('d'); }catch(e){} }; q.onsuccess = function(){ f(q.result); }; q.onerror = function(){ f(null); }; q.onblocked = function(){ f(null); }; setTimeout(function(){ f(null); }, 8000); }catch(e){ f(null); } }

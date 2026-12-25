@@ -2061,6 +2061,9 @@ async function _showAdminStatsPanelImpl(){
           <button id="_admin-urseal-close" style="flex:1;min-width:120px;padding:11px 16px;font-size:14px;font-weight:800;background:rgba(220,90,90,0.2);border:2px solid #dd6666;color:#ffcaca;border-radius:8px;cursor:pointer;font-family:inherit;">🔒 重新封印</button>
         </div>
         <div id="_admin-urseal-result" style="margin-top:10px;font-size:14px;"></div>
+        <!-- ★ v5.885.0(老師 12-25)解除封印前，先清查全體玩家的碎片數量合不合理(唯讀，不改資料) -->
+        <button id="_admin-urseal-scan" style="margin-top:12px;width:100%;padding:12px 16px;font-size:15px;font-weight:800;background:rgba(255,200,90,0.18);border:2px solid #ffc85a;color:#ffe6b0;border-radius:8px;cursor:pointer;font-family:inherit;">🔍 清查全體碎片(只看不改；解除封印前先按)</button>
+        <div id="_admin-urseal-scanres" style="margin-top:10px;font-size:14px;color:#f0e0c0;line-height:1.6;"></div>
       </div>
 
       <!-- ★ v5.16.0 — 動態題庫擴充(動態內容層第一期):GM 遊戲內直接新增題目 → Firestore dynamicContent → 全體玩家下次開機自動合併,免改檔免部署 -->
@@ -10445,6 +10448,23 @@ async function _showAdminStatsPanelImpl(){
     if(reloadBtn) reloadBtn.addEventListener('click', _reload);
     openBtn.addEventListener('click', function(){ _set(true); });
     closeBtn.addEventListener('click', function(){ _set(false); });
+    // ★ v5.885.0 清查全體碎片：逐位比對「打贏場數＝應有片數」「獲得−用掉＝現有」、重複發、合成扣片(唯讀)
+    const scanBtn = document.getElementById('_admin-urseal-scan'), scanEl = document.getElementById('_admin-urseal-scanres');
+    if(scanBtn && scanEl) scanBtn.addEventListener('click', async function(){
+      const esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); };
+      scanBtn.disabled = true; scanEl.textContent = '讀取全校存檔中，請稍等...';
+      try{
+        const F = window._fbFns, snap = await F.getDocs(F.collection(window._fbDb, 'players'));
+        const rows = []; let all = 0, err = 0;
+        snap.forEach(function(ds){ all++; try{ const d = ds.data() || {}, c = window._lxpsURShardCheck(d, ds.id); if(c) rows.push({ uid: ds.id, name: (d.nickname || d.displayName || d.name || '(無暱稱)') + '（' + ds.id.slice(0, 8) + '）', c: c }); }catch(_){ err++; } });
+        rows.sort(function(a, b){ return (b.c.bad.length ? 1 : 0) - (a.c.bad.length ? 1 : 0) || b.c.got - a.c.got; });
+        const bad = rows.filter(function(r){ return r.c.bad.length; }), full = rows.filter(function(r){ return r.c.held >= 30; }), sum = function(k){ return rows.reduce(function(n, r){ return n + r.c[k]; }, 0); };
+        scanEl.innerHTML = '<div style="font-weight:800;color:' + (bad.length || err ? '#ffb38a' : '#8fffb0') + ';">' + (bad.length ? '⚠ 有 ' + bad.length + ' 位數量不合理，先不要解除封印' : err ? '⚠ 有存檔讀不出來，先不要解除封印' : '✅ 全部合理') + '</div>'
+          + '<div>檢查 ' + all + ' 份存檔' + (err ? '(讀不出來 ' + err + ' 份)' : '') + '；拿過碎片 ' + rows.length + ' 位、滿 30 片 ' + full.length + ' 位；全體累計獲得 ' + sum('got') + ' 片(應有 ' + sum('exp') + ' 片)、用掉 ' + sum('out') + ' 片、現有 ' + sum('held') + ' 片、合成 ' + sum('syn') + ' 張。</div>'
+          + '<div style="max-height:320px;overflow-y:auto;background:rgba(0,0,0,0.3);border-radius:6px;padding:6px 10px;margin-top:6px;">' + (rows.map(function(r){ const c = r.c; return '<div style="padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.08);">' + (c.bad.length ? '⚠' : '✅') + ' <b>' + esc(r.name) + '</b> 現有 ' + c.held + '、獲得 ' + c.got + '、用掉 ' + c.out + '、打贏 ' + c.win + ' 場' + (c.syn ? '、合成 ' + c.syn + ' 張' : '') + c.bad.map(function(b){ return '<div style="color:#ffb38a;padding-left:22px;">' + esc(b) + '</div>'; }).join('') + '</div>'; }).join('') || '還沒有人拿到碎片。') + '</div>';
+      }catch(e){ scanEl.textContent = '⚠ 清查失敗：' + ((e && e.message) || e) + '。請檢查網路後再試一次。'; }
+      scanBtn.disabled = false;
+    });
     setTimeout(_reload, 300);
   })();
 

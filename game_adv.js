@@ -37756,8 +37756,44 @@ window._urShardNote = function(kind, n, src){
     n = Math.floor(Number(n) || 0); if(n <= 0) return;
     if(kind === 'get') _urShardStat('urShardGot', n); else _urShardStat('urShardOut', n);
     _urShardLedgerPush({ k: kind === 'get' ? 'get' : 'out', n: n, src: String(src || (kind === 'get' ? '獲得' : '使用')).slice(0, 40) });
+    if(kind === 'get') setTimeout(function(){ try{ window._urShardFullAlert(); }catch(_){} }, 1500);
     try{ if(typeof window._logActivity === 'function') window._logActivity('shard', { rarity: 'ur', amount: kind === 'get' ? n : -n, source: String(src || '') }); }catch(_){}
   }catch(_e){ try{ console.warn('[UR 靈魂碎片記帳]', _e); }catch(_){} }
+};
+// ★ v5.885.0(老師 12-25「要在第一位學生滿30片時檢查是否所有玩家獲得的數量是合理」)
+//   任何一位學生第一次滿 30 片 ⇒ 通知 GM(資料警報)。每個帳號只通知一次(記在 medalStats.urShardAl30，跟著存檔)；只通知，不動任何資料。
+//   GM 收到後到後台「0e. UR 靈魂碎片封印」按「🔍 清查全體碎片」。
+window._urShardFullAlert = function(){
+  try{
+    if(!window._gUserId || window._progressLoaded !== true || typeof window._lxpsPolAlert !== 'function') return false;
+    if(typeof window._isAdminUser === 'function' && window._isAdminUser()) return false;
+    var held = backpackGet('soul_shard_ur'); if(held < _SOUL_SHARD_DEF.ur.need || _urShardStat('urShardAl30') > 0) return false;
+    var win = _urShardStat('puerWin'), got = _urShardStat('urShardGot'), out = _urShardStat('urShardOut');
+    window._lxpsPolAlert('urshard-30', { verdict: 'suspect', sum: 'UR 靈魂碎片滿 30 片：現有 ' + held + '、累計獲得 ' + got + '、用掉 ' + out + '、打贏普爾非力雅 ' + win + ' 場。請到 GM 後台 0e 按「清查全體碎片」。', ev: { urShard: { held: held, got: got, out: out, win: win } } });
+    _urShardStat('urShardAl30', 1);
+    try{ if(typeof _saveMedals === 'function') _saveMedals(); }catch(_){}
+    return true;
+  }catch(_){ return false; }
+};
+try{ setInterval(function(){ window._urShardFullAlert(); }, 60000); }catch(_){}
+// GM 清查用(唯讀純計算)：一位玩家的碎片數量合不合理；沒拿過碎片回 null
+//   應有累計＝打贏普爾非力雅場數(每場 1 片)＋帳本裡其他來源的片數
+window._lxpsURShardCheck = function(d, uid){
+  var r = window._lxpsURShardReport(d, uid), ms = {}, bad = [];
+  try{ ms = (typeof d.medalStats_s === 'string' && d.medalStats_s) ? (JSON.parse(d.medalStats_s) || {}) : (d.medalStats || {}); }catch(_){ ms = d.medalStats || {}; }
+  var win = Math.floor(Number(ms.puerWin) || 0), used = Math.floor(Number(ms.puerUsed) || 0), got = Math.max(r.got, r.statGot), out = Math.max(r.out, r.statOut);
+  if(!(got > 0 || r.held > 0 || win > 0)) return null;
+  var other = 0, dup = 0, isB = function(g){ return g.src.indexOf('普爾非力雅') >= 0; };
+  r.gets.forEach(function(g){ if(!isB(g)) other += g.n; });
+  r.gets.filter(isB).sort(function(a, b){ return a.at - b.at; }).forEach(function(g, i, L){ if(i && g.at - L[i - 1].at < 60000) dup++; });
+  var exp = win + other, more = '打贏 ' + win + ' 場' + (other ? '＋其他來源 ' + other + ' 片' : '');
+  if(got > exp) bad.push('多了 ' + (got - exp) + ' 片：累計獲得 ' + got + '，但' + more + '只應有 ' + exp + ' 片');
+  if(got < exp) bad.push('少了 ' + (exp - got) + ' 片：' + more + '應有 ' + exp + ' 片，累計只有 ' + got + ' 片');
+  if(r.held !== got - out) bad.push('現有 ' + r.held + ' 片，和「獲得 ' + got + ' − 用掉 ' + out + '」＝ ' + (got - out) + ' 對不起來');
+  if(win > used) bad.push('打贏 ' + win + ' 場，比扣掉的挑戰次數 ' + used + ' 還多');
+  if(dup) bad.push('有 ' + dup + ' 筆獲得紀錄相隔不到 1 分鐘(可能重複發)');
+  if(r.syn * 30 > out) bad.push('合成 ' + r.syn + ' 張應扣 ' + (r.syn * 30) + ' 片，只扣了 ' + out + ' 片');
+  return { held: r.held, syn: r.syn, win: win, exp: exp, got: got, out: out, other: other, bad: bad };
 };
 // 合成 1 張(召喚星空「🔨 合成」)
 // ★ v5.876.0(老師 12-24「普爾非力雅的UR靈魂碎片暫時(可以看見但說明顯示『暫時封印中』)可先記錄，等確認這隻BOSS沒BUG再由GM解除封印讓學生可以合成使用」)
