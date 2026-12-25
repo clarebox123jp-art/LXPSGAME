@@ -168,7 +168,7 @@
     st：wait 還在讀／ok 讀到了(has＝主遊戲有英雄資料、list＝名單)／err 讀不到(離線、逾時…)。讀不到時用這台裝置上次讀到的(只存名單，鍵 mzMainOwn.帳號)；
     連上次的都沒有就是 err——不可以當成「沒有主遊戲資料」。只讀不寫，不動主遊戲存檔。從主遊戲進來的不走這裡(直接問主遊戲)。 */
  let mainSt={st:'wait'},mainBusy=null
- function mainOwn(){return mainSt.st==='ok'?{st:'ok',has:mainSt.has,list:mainSt.list.slice(),cached:!!mainSt.cached}:{st:mainSt.st}}
+ function mainOwn(){return mainSt.st==='ok'?{st:'ok',has:mainSt.has,list:mainSt.list.slice(),cached:!!mainSt.cached,name:mainSt.name||''}:{st:mainSt.st}}
  function mainFetch(){
   if(!pub||!F||!db||!uid)return Promise.resolve(mainOwn())
   if(mainBusy)return mainBusy
@@ -182,7 +182,9 @@
     let list=[]
     if(d){if(Array.isArray(d.unlockedHeroes))list=d.unlockedHeroes;else if(typeof d.unlockedHeroes_s==='string'){try{const x=JSON.parse(d.unlockedHeroes_s);if(Array.isArray(x))list=x}catch(_){}}}
     list=list.filter(n=>typeof n==='string'&&n).slice(0,2000)
-    mainSt={st:'ok',has:list.length>0,list}
+    /* ★ 老師 12-25「登入帳號的暱稱沒有繼承主遊戲」：同一份主檔順便讀 displayName(只讀；是不是詞庫裡的稱呼由 mz_name.js 判斷，不是就不用、不顯示) */
+    const name=d&&typeof d.displayName==='string'?d.displayName.slice(0,60):''
+    mainSt={st:'ok',has:list.length>0,list,name}
     try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),has:mainSt.has,list}))}catch(_){}
    }catch(e){
     if(who!==uid)return mainOwn()
@@ -195,7 +197,7 @@
   mainBusy.finally(()=>{mainBusy=null})
   return mainBusy
  }
- const api={valid,has:k=>names.has(k),get:read,set:change,flush,finish,mainOwn,mainRetry:mainFetch}
+ const api={valid,has:k=>names.has(k),get:read,set:change,flush,finish,mainOwn,mainRetry:mainFetch,mainWait:()=>mainBusy||Promise.resolve(mainOwn())}
  if(fromMain)window.MZTrialAccount=api
  badge.onclick=()=>flush()
  addEventListener('online',flush)

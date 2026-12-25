@@ -35,6 +35,21 @@ function main(){
    修正前這種帳號不會出現取名視窗、茶館導覽也不會接著跑，稱呼永遠是「冒險者」。 */
 function pub(){try{return !!(account()&&parent.__mzPubAcct)}catch(_){return false}}
 let greeted=false
+/* ★ 老師 12-25「我登入帳號的暱稱沒有繼承到我主遊戲的」：公開版登入帳號時，直接沿用主遊戲的暱稱(蓋掉以前在這裡自己取的)，存進帳號迷宮紀錄(mzt_name)，斷線也看得到。
+   只收詞庫裡的稱呼(含限定稱號)；主遊戲的名字是真名或沒取過 ⇒ 不用、不顯示、不存，照舊在這裡自己選。只讀主遊戲，不會改到主遊戲。 */
+let mainNm=''
+function mainPull(){
+ if(!pub())return
+ const a=account();if(typeof a.mainWait!=='function')return
+ a.mainWait().then(()=>{
+  if(account()!==a||!a.valid())return
+  const r=a.mainOwn(),n=String(r&&r.name||'').replace(/^\d{4,5}\s*/,'').replace(/\s*[(（].*$/,'').replace(/\s*#\d+$/,'').trim()
+  if(!ok(n))return
+  mainNm=n
+  try{if(localStorage.getItem(KEY)!==n)localStorage.setItem(KEY,n)}catch(_){}
+  try{window.dispatchEvent(new Event('mzname'))}catch(_){}
+ }).catch(()=>{})
+}
 function get(){var m=main();if(m||account()&&!pub())return m;try{var v=localStorage.getItem(KEY)||'';return ok(v)?v:''}catch(e){return ''}}
 function set(a,n){if(account()&&!pub()||ADJ.indexOf(a)<0||NOUN.indexOf(n)<0)return false;try{localStorage.setItem(KEY,a+n)}catch(e){}try{window.dispatchEvent(new Event('mzname'))}catch(e){}return true}
 /* ★ 12-23 老師「iPad 進茶館第一次問暱稱，按確認無效」根因：從主遊戲登入進來改稱呼時，這裡呼叫主遊戲的 _mzSaveNickname，
@@ -64,7 +79,10 @@ async function saveMain(user,a,n){
  return {name:nick,synced}
 }
 var css=0;
-function ask(cb,o){o=o||{};var old=document.getElementById('mzNm');if(old)old.remove();
+function ask(cb,o){o=o||{};
+ if(!o.change&&!o._w&&pub()){const a=account();if(a.mainOwn&&a.mainWait&&a.mainOwn().st==='wait'){   /* 主遊戲暱稱還在讀：等讀完再決定要不要問 */
+  a.mainWait().catch(()=>{}).then(()=>setTimeout(()=>{const g=get();if(g){if(cb)cb(g)}else ask(cb,Object.assign({_w:1},o))},0));return}}
+ var old=document.getElementById('mzNm');if(old)old.remove();
  if(!css){css=1;var st=document.createElement('style');st.textContent='#mzNm{position:fixed;inset:0;z-index:99995;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,10,24,.28);padding:0 8px 10px;box-sizing:border-box;font-family:inherit}'
  +'#mzNm .bx{width:min(680px,100%);background:#fffaf0;border:3px solid #c9a35a;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.4);padding:10px 14px;box-sizing:border-box;color:#3a2a10}'
  +'#mzNm .tk{display:flex;gap:10px;align-items:center}#mzNm .tk img{width:56px;height:56px;object-fit:contain;flex:none}#mzNm .tk p{margin:0;font-size:16px;line-height:1.45}#mzNm .tk b{color:#8a5a12}#mzNm .tk p.er{color:#b3261e;font-weight:800;background:#ffe9e4;border-radius:8px;padding:2px 8px;animation:mzNmEr .35s}@keyframes mzNmEr{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}#mzNm button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}'
@@ -182,5 +200,6 @@ function ask(cb,o){o=o||{};var old=document.getElementById('mzNm');if(old)old.re
  function finish(nm){if(!d.isConnected)return;greeted=true;/* ★ T1218m 老師 12-18「一直被問玩家暱稱」：從主遊戲進來，打過招呼記在帳號迷宮存檔；借用帳號模式本來不用的 mzt_name 欄(舊版也認得，不會讀檔失敗)，下次不再跳 */try{if(account()&&!pub()&&!ok(localStorage.getItem(KEY)))localStorage.setItem(KEY,'#greeted')}catch(_){}d.remove();if(cb)cb(nm)}
 }
 function need(cb){var g=get();if(g){if(cb)cb(g);return}ask(cb)}
-window.__mzName={ADJ:ADJ,NOUN:NOUN,get:get,set:set,ok:ok,enc:enc,dec:dec,ask:ask,need:need,linked:function(){var a=account();try{if(a&&parent.__mzPubAcct)return false}catch(_){}return !!a},   /* ★ T1218dw 公開版自己登入的帳號紀錄不算「主遊戲連結」(登入／登出鈕要照常顯示) */welcome:function(){if(!session()||greeted)return false;try{var v=localStorage.getItem(KEY);if(v==='#greeted'||ok(v))return false}catch(_){}return true},fixed:function(){return pub()?false:account()?!session():!!main()},code:function(){return enc(get())},setFull:function(s){var p=split(s);return !!p&&set(ADJ[p[0]],NOUN[p[1]])},ANON:ANON};
+mainPull();
+window.__mzName={ADJ:ADJ,NOUN:NOUN,get:get,set:set,ok:ok,enc:enc,dec:dec,ask:ask,need:need,linked:function(){var a=account();try{if(a&&parent.__mzPubAcct)return false}catch(_){}return !!a},   /* ★ T1218dw 公開版自己登入的帳號紀錄不算「主遊戲連結」(登入／登出鈕要照常顯示) */welcome:function(){if(!session()||greeted)return false;try{var v=localStorage.getItem(KEY);if(v==='#greeted'||ok(v))return false}catch(_){}return true},fixed:function(){return pub()?!!mainNm:account()?!session():!!main()},code:function(){return enc(get())},setFull:function(s){var p=split(s);return !!p&&set(ADJ[p[0]],NOUN[p[1]])},ANON:ANON};
 })();

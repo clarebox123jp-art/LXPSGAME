@@ -31184,6 +31184,51 @@ window._cstGsS2Rec = function(a, opts, amt){   // s2「拆盾回收星」:子彈
     if(got > 0){ log('✨ [' + g.name + '] 命星:拆盾回收!穿透扣下 ' + amt + ' 護盾,一半(' + got + ')轉給 [' + low.name + ']!'); try{ renderCard(low); }catch(_){} }
   }catch(_){}
 };
+// ★ v5.889.0 坦克護隊:p=機率(每升 1 級天賦 +lv)、share=替隊友承受的比例。只擋對單體的直接攻擊;每次攻擊最多由一位代擋;疑惑/天賦封印/禁錮時停用。
+window._LXPS_TANK_COVER = {
+  '聖騎士': { p:0.30, lv:0.03, share:1,   say:'🛡️ 聖盾護友' },
+  '豬八戒': { p:0.30, lv:0.03, share:1,   say:'🐷 皮厚讓我來' },
+  '神槍手': { p:0.30, lv:0.03, share:0.5, say:'🔫 掩護隊友' },
+};
+window._lxpsTankCover = function(target, rawDmg, opts){   // 回傳 undefined = 沒有代擋;否則回傳本體結算結果
+  if(!target || !(rawDmg > 0) || !(target.curHp > 0) || opts.fixedDmg || opts._fromBurn || opts._isDot || opts._isDotTick || opts._fromBleedProc || opts.isRebound || opts.isHeal) return undefined;
+  var act = opts.actor || G.activeChar;
+  if(!act || act.side === target.side) return undefined;
+  var T = window._LXPS_TANK_COVER, team = G[target.side] || [];
+  if(target.name === '金牛星神' || team.some(function(x){ return x && x.name === '金牛星神' && x.curHp > 0; })) return undefined;   // 金牛必定代擋,交給他
+  for(var i = 0; i < team.length; i++){
+    var h = team[i], c = h && T[h.name];
+    if(!c || h === target || !(h.curHp > 0) || T[target.name] || hasStatus(h, 'confused') || (h.status || []).some(function(s){ return s && (s.type === '_traitSeal' || s.type === 'imprison'); })) continue;
+    var lv = 0; try{ lv = h.side === 'p1' ? Math.min(4, _getTraitLv(h.name) || 0) : 0; }catch(_){}
+    if(Math.random() >= c.p + lv * c.lv) continue;
+    try{ playSfx('sfx-guard', 0.7); }catch(_){}
+    try{ log(c.say + '![' + h.name + '] 擋在 [' + target.name + '] 身前' + (c.share < 1 ? ',替他承受一半傷害!' : ',代替他挨了這一下!')); }catch(_){}
+    try{ bannerFX(h, c.say + '!', '#ffe9a0', 900); }catch(_){}
+    try{ showShieldVFX(h, 'block'); }catch(_){}
+    var o2 = Object.assign({}, opts, { noGuard:true, _tankCoverChecked:true });
+    if(c.share >= 1) return doDmg(h, rawDmg, o2);
+    var half = Math.max(1, Math.floor(rawDmg * c.share));
+    doDmg(h, half, Object.assign({}, o2, { noCounter:true }));
+    return doDmg(target, Math.max(0, rawDmg - half), o2);
+  }
+  return undefined;
+};
+// 嘲諷共用函式:狀態物件與角色物件兩處都要記目標(輪到對手時讀的是狀態上的那一個,漏掉會馬上被清除)
+window._lxpsTaunt = function(by, foes, dur, bossFail){
+  (foes || []).forEach(function(t){
+    try{
+      if(!t || !(t.curHp > 0) || (typeof _tauntImmuneCheck === 'function' && _tauntImmuneCheck(t))) return;
+      if(bossFail && typeof BOSS_NAMES !== 'undefined' && BOSS_NAMES.includes(t.name) && Math.random() < bossFail){ log('🛡 [' + t.name + '] 不受嘲諷影響!'); return; }
+      addStatus(t, 'taunt', dur || 1);
+      var st = (t.status || []).find(function(s){ return s && s.type === 'taunt'; });
+      if(!st) return;
+      st._tauntTarget = by; t._tauntTarget = by;
+      try{ bannerFX(t, '🛡 被嘲諷!', '#ddbb66', 800); }catch(_){}
+      log('🛡 [' + t.name + '] 被 [' + by.name + '] 嘲諷,下次行動只能攻擊他!');
+      try{ renderCard(t); }catch(_){}
+    }catch(_e){ console.warn('[嘲諷]', _e); }
+  });
+};
 window._cstGsB2Arm = function(h){ try{ if(!h || !window._cstHasN(h,'b2','神槍手')) return; _cstS1Mark(h, '_cstGsCover', 1); G._cstGsCv = 1; log('✨ [' + h.name + '] 命星:烈焰掩護!進入「掩護射擊」1 回合:友方被攻擊時代承一半傷害並開火反擊!'); try{ renderCard(h); }catch(_){} }catch(_){} };
 window._cstGsB2Cover = function(target, rawDmg, opts){   // b2「烈焰掩護星」:回傳 undefined = 不代承;否則回傳代承後本體受到的傷害
   try{
@@ -38854,6 +38899,10 @@ function doDmg(target, rawDmg, opts={}){
           }
         }
       }catch(_eMochiGuard){ console.warn('[麻吉喵‧Nico Q彈代承 hook] 失敗', _eMochiGuard); }
+    }
+    // ★ v5.889.0 老師 12-25「坦克的技能或天賦要能保護隊友」:聖騎士／豬八戒／神槍手 天賦代擋(資料表 _LXPS_TANK_COVER)
+    if(!opts.noGuard && !opts.isAoe && !opts.isNioGuard && !opts.isChaos && !opts._mochiGuardChecked && !opts._dianweiGuardChecked && !opts._diaochanGuardChecked && !opts._taurusGuardChecked && !opts._tankCoverChecked){
+      try{ const _tkR = window._lxpsTankCover(target, rawDmg, opts); if(_tkR !== undefined) return _tkR; }catch(_eTkCov){ console.warn('[坦克護隊 代擋]', _eTkCov); }
     }
     // ✨ v5.264.0 命星 布奶鳥獸 s2「羽翼守護星」:帶羽翼守護(只由點亮的命星寫入)的友方被攻擊 ⇒ 30% 由布奶鳥獸代承一半傷害
     if(!opts.noGuard && !opts.isNioGuard && !opts.isChaos && !opts._mochiGuardChecked && !opts._dianweiGuardChecked && target && Array.isArray(target.buffs) && target.buffs.length){
@@ -50222,6 +50271,7 @@ function execSkill(a, sk, cost, stype){
       doDmg(_ft, _nmDmg, {actor:a, isSkill:true, isAoe:true, element:'earth', elem:'earth'});
       try{ renderCard(_ft); }catch(_){}
     });
+    window._lxpsTaunt(a, _nmFoes, 1, 0.5);   // ★ v5.889.0 真身嘲諷
     try{ renderCard(a); }catch(_){}
     updateUI(); setTimeout(endBatchTotals, 50); endAction(a, cost);
   }
@@ -50770,7 +50820,7 @@ function execSkill(a, sk, cost, stype){
       log(`🐐 [${a.name}] 山嶽衝撞!`);
       try{ playSkillFX('山嶽衝撞', a, [t]); }catch(_){}
       try{ doDmg(t, Math.max(1, Math.floor(atkv(a)*1.50)), {actor:a, isSkill:true, elem:'earth'}); }catch(_){}
-      try{ if(t.curHp > 0){ addStatus(t, 'taunt', 1); t._tauntTarget = a; } }catch(_){}   // 🔧 v5.258.0 舊 bug:目標已被打倒就不掛嘲諷(對齊 AI 版)
+      try{ if(t.curHp > 0) window._lxpsTaunt(a, [t], 1); }catch(_){}   // 🔧 v5.258.0 舊 bug:目標已被打倒就不掛嘲諷(對齊 AI 版)
       try{ if(t.curHp > 0 && window._cstHasN(a,'s1','摩羯星神')){ const _cstCpTz = (t.status||[]).find(s=>s && s.type==='taunt'); if(_cstCpTz) _cstCpTz._cstCapRam = a; } }catch(_eCstCpS1M){}   // ✨ 命星 摩羯星神 s1:標記此嘲諷來自山嶽衝撞
       try{ renderCard(t); }catch(_){}
       updateUI(); endAction(a, cost);
@@ -65426,6 +65476,7 @@ function _realAiAct(a){
       addStatus(t, sp.st, sp.d || (sp.st === 'poison' ? 5 : (sp.st === 'bleed' ? 2 : 1)));   // ★ 審查:未指定回合時,中毒 5、出血 2(對齊既有慣例)
       var obj = (t.status || []).find(function(s){ return s && s.type === sp.st; });
       if(!obj) return false;
+      if(sp.st === 'taunt'){ var _tkBy = (typeof G !== 'undefined' && G) ? G.activeChar : null; if(!_tkBy || _tkBy.side === t.side){ t.status = t.status.filter(function(s){ return s !== obj; }); return false; } obj._tauntTarget = _tkBy; t._tauntTarget = _tkBy; }
       if(sp.strong) obj._strong = true;
       try{ bannerFX(t, _stName(sp.st, sp.strong) + '!', '#ffcc88', 700); }catch(_){}
       if(!had){ try{ log('  └ [' + t.name + '] 陷入「' + _stName(sp.st, sp.strong) + '」!'); }catch(_){} }
@@ -66964,6 +67015,7 @@ function aiUseSkill(a,sk,cost,pref){
     a.buffs.push(window._cstNmS2Tag(a, {type:'niuGuard', dur:2, _dr:0.60}));   // ✨ v5.268.0 命星 牛魔王 s2
     try{ bannerFX(a,'🐂 牛魔真身!','#ff8844',1000); }catch(_){}
     enemies.forEach(e=>{ if(e.curHp>0) doDmg(e,Math.max(1,Math.floor(atkv(a)*0.9*(1+_ntLv2*0.05))),{actor:a,isSkill:true,element:'earth',isAoe:true}); });
+    window._lxpsTaunt(a, enemies, 1, 0.5);   // ★ v5.889.0 真身嘲諷
     try{ renderCard(a); }catch(_){}
   }
   else if(n==='紫金紅葫蘆'){ // 金角大王 S1:特170%單體火+40%暈眩1回
@@ -67367,7 +67419,7 @@ function aiUseSkill(a,sk,cost,pref){
     try{ bannerFX(a,'🐐 山嶽衝撞!','#aa8855',900); }catch(_){}
     if(t){
       doDmg(t,Math.max(1,Math.floor(atkv(a)*1.50*(1+_capLv1*0.05))),{actor:a,isSkill:true,element:'earth',elem:'earth'});
-      if(t.curHp>0){ try{ addStatus(t,'taunt',1); t._tauntTarget=a; renderCard(t); }catch(_){} }
+      if(t.curHp>0) window._lxpsTaunt(a, [t], 1);
       try{ if(t.curHp>0 && window._cstHasN(a,'s1','摩羯星神')){ const _cstCpTzA = (t.status||[]).find(s=>s && s.type==='taunt'); if(_cstCpTzA) _cstCpTzA._cstCapRam = a; } }catch(_eCstCpS1A){}   // ✨ 命星 摩羯星神 s1(AI)
     }
   }
@@ -101215,7 +101267,7 @@ window._FM_DEFS = {
       say('💨 [' + a.name + '] 砍完留下 1 個殘影:1 回合內替自己擋下 1 次單體攻擊'); rc(a);
     }
     else if(key === 'lu.s2'){
-      try{ addBuff(a, 'immune', 1); addBuff(a, 'taunt', 1); }catch(_){}
+      try{ addBuff(a, 'immune', 1); addBuff(a, 'taunt', 1); W._lxpsTaunt(a, foes, 1, 0.5); }catch(_){}
       s.guard = { n:0 };
       say('🛡️ [' + a.name + '] 盾牌防護!「無敵」1 回合＋「嘲諷」1 回合;無敵期間每擋下 1 次攻擊就用盾牌反擊(最多 ' + C.LU_COUNTER_MAX + ' 次)');
       ownCard('lu_shield', a, { k:1.4, ms:1150 }, function(){ fxCard('tpl/T26', a, { k:1.2, ms:1150, hue:58 }); }); snd('sfx-guard', 0.8); rc(a);

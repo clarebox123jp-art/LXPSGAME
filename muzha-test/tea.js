@@ -586,6 +586,7 @@ function hopY(t){return t>0?Math.sin((1-t/HOP_T)*Math.PI)*HOP_H:0}
 function sitTog(){if(modalOn()||tutOn)return;if(P.sit){stand();return}if(HOP>0)return;tgt=null;pend=null;P.back=null;P.sit={floor:1,a8:P.a8==null?(P.dir===1?4:P.dir===2?(P.face<0?6:2):0):P.a8};A.sfx('sfx-sel',.35);   /* 老師 12-14：坐下換成輕音(選擇中) */A.toast('坐下休息一下（一移動就站起來）',1500)}
 function jump(){if(modalOn()||tutOn||HOP>0||ROLL>0)return;stand();HOP=HOP_T;A.sfx('sfx-evade',.3)}
 function nmAsk(){var NM=window.__mzName;if(!NM||modalOn()||tutOn)return;if(NM.fixed()){A.toast('你用的是主遊戲的稱呼，要改請到主遊戲改',2200);return}NM.ask(function(){nmPaint()},{change:1})}
+try{addEventListener('mzname',function(){try{if(open){nmPaint();teamDraw()}}catch(e){}})}catch(e){}   /* 主遊戲暱稱讀到後，茶館左上角馬上換 */
 function nmPaint(){var b=$('teaNmB'),NM=window.__mzName;if(!b||!NM)return;var n=NM.get();b.style.display=n&&!NET?'':'none';   /* 連線時左上隊伍列已經有自己的稱呼(點自己那一列就能改)，這顆不顯示，免得擠到上方橫幅 */
  b.textContent='🪪 '+n+(NM.fixed()?'':' ✏');layT=0;accInit();b.onclick=function(e){e.stopPropagation();if(modalOn()||tutOn)return;if(NM.fixed()){A.toast('你用的是主遊戲的稱呼，要改請到主遊戲改',2200);return}NM.ask(function(){nmPaint()},{change:1})}}
 /* ---------- 帳號：登入／登出、GM 選單入口 ----------
