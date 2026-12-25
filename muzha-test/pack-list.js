@@ -4204,7 +4204,7 @@ self.MZ_PACK=[
 ["muzha-test/img/h_leona_roll.webp", 130982, "8d4755cb890dbc707f7039c2"],
 ["muzha-test/img/h_leona_run.webp", 473484, "fe45d9d917d7aa5987fb64a9"],
 ["muzha-test/img/h_leona_run_left.webp", 151944, "ff19f4cab74d316c40453682"],
-["muzha-test/img/h_leona_sit.webp", 68732, "9cea21f24fba8a135abe240c"],
+["muzha-test/img/h_leona_sit.webp", 207838, "1ba3e141f1d4b8e18f31e052"],
 ["muzha-test/img/h_leona_walk.webp", 413712, "b42f74deb0dff8f66e0932b3"],
 ["muzha-test/img/h_leona_walk_left.webp", 120190, "db65ead7e565326ec55bd00f"],
 ["muzha-test/img/h_leona_win.webp", 119992, "b697ea65f5d219cd3285a876"],
@@ -4235,7 +4235,7 @@ self.MZ_PACK=[
 ["muzha-test/img/h_xmasboy_roll.webp", 129826, "13bd04e5d12235b2b74568cc"],
 ["muzha-test/img/h_xmasboy_run.webp", 455054, "b6bc5374e2f6df7cf3b2a381"],
 ["muzha-test/img/h_xmasboy_run_left.webp", 147596, "0cf0a609cb4f36cc29846336"],
-["muzha-test/img/h_xmasboy_sit.webp", 99430, "eaf8447f43b01f362a1fc6a0"],
+["muzha-test/img/h_xmasboy_sit.webp", 169044, "aa4236709699b2cce17072dc"],
 ["muzha-test/img/h_xmasboy_walk.webp", 348030, "8dc16b2c6fcb7f61398deae9"],
 ["muzha-test/img/h_xmasboy_walk_left.webp", 112332, "c001f9d390fe27b382808c36"],
 ["muzha-test/img/h_xmasboy_win.webp", 118688, "dc6f73747d92f93fa4d5873e"]
