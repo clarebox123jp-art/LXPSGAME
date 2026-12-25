@@ -3930,6 +3930,7 @@
     clear: function(){ _msClearBattleField(); }
   };
   function _msBattleEnemies(key, p1){
+    window._lxpsMsTier = !!(_MS_EXT[key] && _MS_EXT[key].tier);   // ★ 12-25 聖誕挑戰難度要吃星級 BOSS 強化;主線故事關照舊不吃
     if(_MS_EXT[key]){ var _exE = _MS_EXT[key], _exL = _exE.enemies(p1 || []); _MS_STORY_STAR[key] = _exE.star; return _exL; }   // 我方已建好 ⇒ 可依真正的能力決定星級
     try{
       if(key === "battle_ch1_1" || key === "battle_ch1_2"){

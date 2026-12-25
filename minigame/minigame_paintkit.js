@@ -1225,12 +1225,58 @@ K.penTap = (function(){
   document.addEventListener('contextmenu', function(e){ if(e.pointerType === 'pen' || (P && Date.now() - P.t < 3000)){ if(hot(e.target)) e.preventDefault(); } }, true);
   return { on: true };
 })();
+/* ══ ★ 2026-12-25(老師「所有調整大小的視窗都不可以蓋住畫布」)K.dock(host, area, onRe):畫布區以外的停靠區,美術設計師與自由創作共用 ══
+   · T = 畫布上方一條(顯示比例、旋轉);B = 畫布下方一條(選取、臨界值):有東西時把畫布區上下縮小讓位(area 的 margin),不疊在畫布上。
+   · L = 左側(調整、變形、圖層透明度、骨架大小…):疊在左邊工具面板上;左邊沒有面板(直向、收合、隱藏介面)⇒ 自動改放 B。
+   · onRe(做版面變動的函式):呼叫端可在畫布區大小改變前後保持目前的顯示比例。 */
+K.dock = function(host, area, onRe){
+  var D = {}, dead = false, busy = false, raf = 0, mo = null, ro = null, mt = 0, mb = 0, xl = 0;
+  if(!document.getElementById('mgpk-dock-css')){ var st = document.createElement('style'); st.id = 'mgpk-dock-css';
+    st.textContent = '.mgpk-dk{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch}.mgpk-dk:empty{display:none!important}'
+      + '.mgpk-dkT{z-index:9;flex-wrap:wrap;gap:.5vmin 1vmin;padding:.5vmin .6vmin}.mgpk-dkT>*{position:static!important;transform:none!important;flex:0 1 auto;max-width:100%;box-sizing:border-box;flex-wrap:wrap;justify-content:center}.mgpk-dkT.tight .lb{display:none}'
+      + '.mgpk-dkB{z-index:31;flex-direction:column;justify-content:flex-start;gap:.5vmin;padding:.5vmin .6vmin;overflow:auto}.mgpk-dkL{z-index:45;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:.6vmin;overflow:auto;touch-action:pan-y}'
+      + '.mgpk-dkB>*,.mgpk-dkL>*{position:static!important;transform:none!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;max-width:100%!important;max-height:none!important;box-sizing:border-box;flex:0 0 auto}'
+      + '.mgpk-dkL>*{width:100%!important;margin:0!important;justify-content:flex-start!important}.mgpk-dkL label{display:flex;align-items:center;gap:.6vmin;width:100%}.mgpk-dkL label input[type=range]{flex:1;min-width:0;width:auto!important}.mgpk-dk button{min-height:0}';
+    (document.head || document.documentElement).appendChild(st); }
+  function mk(c){ var e = document.createElement('div'); e.className = 'mgpk-dk ' + c; e.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); }); host.appendChild(e); return e; }
+  D.T = mk('mgpk-dkT'); D.B = mk('mgpk-dkB'); D.L = mk('mgpk-dkL');
+  function css(e, o){ var k; for(k in o){ if(o.hasOwnProperty(k) && e.style[k] !== o[k]) e.style[k] = o[k]; } }
+  function move(from, to, only){ var a = [], i; for(i = 0; i < from.children.length; i++){ if(!only || from.children[i]._dkL) a.push(from.children[i]); } for(i = 0; i < a.length; i++) to.appendChild(a[i]); }
+  D.pos = function(){
+    if(dead || busy || !host.parentNode) return; busy = true;
+    try{ var hr = host.getBoundingClientRect(), r = area.getBoundingClientRect(), vm = Math.min(window.innerWidth, window.innerHeight) / 100, left = r.left - hr.left, top = r.top - hr.top - mt, H = r.height + mt + mb, W = r.width, wide, t, b, kids, i, tight = false;
+      if(W < 2 || H < 2) return;
+      wide = left >= Math.max(150, 22 * vm);
+      if(wide) move(D.B, D.L, true); else move(D.L, D.B, false);
+      css(D.T, { left: left + 'px', top: top + 'px', width: W + 'px' });
+      if(D.T.firstChild){ D.T.classList.remove('tight'); kids = D.T.children; for(i = 1; i < kids.length; i++){ if(kids[i].offsetHeight && kids[i].offsetTop > kids[0].offsetTop + kids[0].offsetHeight / 2) tight = true; } if(tight) D.T.classList.add('tight'); }
+      css(D.B, { left: left + 'px', width: W + 'px', maxHeight: Math.round(H * 0.5) + 'px' });
+      t = D.T.offsetHeight; b = D.B.offsetHeight;
+      css(D.B, { top: (top + H - b) + 'px' });
+      css(D.L, { left: Math.round(.6 * vm) + 'px', top: Math.round(top + .6 * vm) + 'px', width: Math.round(left - 1.2 * vm) + 'px', maxHeight: Math.round(H - 1.2 * vm) + 'px' });
+      if(t !== mt || b !== mb){ var go = function(){ mt = t; mb = b; area.style.marginTop = t + 'px'; area.style.marginBottom = b + 'px'; }; if(onRe) onRe(go); else go(); }
+      D.mt = mt; D.mb = mb;
+    }finally{ busy = false; } };
+  D.soon = function(){ if(raf || dead) return; raf = requestAnimationFrame(function(){ raf = 0; D.pos(); }); };
+  /* where:'L' 左側、'B' 畫布下方、'T' 畫布上方 */
+  D.put = function(el, where){ el._dkL = where === 'L'; (where === 'T' ? D.T : where === 'L' ? D.L : D.B).appendChild(el); D.pos(); return el; };
+  D.off = function(){ dead = true; if(K._dk === D) K._dk = null; if(ro) ro.disconnect(); if(mo) mo.disconnect(); window.removeEventListener('resize', D.soon); };
+  try{ if(window.MutationObserver){ mo = new MutationObserver(D.soon); mo.observe(D.T, { childList: true }); mo.observe(D.B, { childList: true, subtree: true }); mo.observe(D.L, { childList: true }); } }catch(e1){}
+  try{ if(window.ResizeObserver){ ro = new ResizeObserver(D.soon); ro.observe(D.T); ro.observe(D.B); ro.observe(area); ro.observe(host); } }catch(e2){}
+  window.addEventListener('resize', D.soon);
+  K._dk = D; return D; };
+/* 圖層 ⋯ 選單放在右側面板裡(面板寬、貼著那一列),不伸到畫布上 */
+K.menuIn = function(m, row, panel){
+  var r = row.getBoundingClientRect(), p = panel.getBoundingClientRect(), H = window.innerHeight, top = Math.max(4, p.top), bot = Math.min(H - 4, p.bottom), w = Math.max(120, p.width - 6), h, y;
+  m.style.width = Math.round(w) + 'px'; m.style.maxHeight = Math.round(Math.max(90, bot - top)) + 'px'; m.style.overflowY = 'auto'; h = m.offsetHeight;
+  y = r.bottom + 2; if(y + h > bot) y = r.top - h - 2; if(y < top) y = Math.max(top, bot - h);
+  m.style.left = Math.round(p.left + 3) + 'px'; m.style.top = Math.round(y) + 'px'; m.style.visibility = 'visible'; };
 /* ══ ★ v1.2.2(2026-12-02 10:01・老師「IPAD 版的圖層調整透明度的長條太短無法調整,改成點了後浮現放大尺寸的透明度調節條」)══
    K.opPop({ find, label, min, max }):在螢幕下方浮出一條放大的調節條(滑桿高 12vmin、圓鈕 9vmin、左右 −/＋ 各 5%、大字顯示百分比、完成鈕),
    手指在 iPad 上好拉;點空白處或「完成」收起。它不自己改資料:每次拖動就把數值寫回圖層選單裡那根(隱藏的)原本滑桿並送出 input / change 事件,
    所以創藝工坊與美術設計師原本的處理(即時預覽、復原步驟、存檔)一行都不用改。find() 每次重新查那根滑桿(圖層選單重畫後也找得到)。 */
 K.opPop = function(cfg){
-  var old = document.getElementById('mgpk-oppop'), src, mn, mx, ov, rg, big, v0, tm;
+  var old = document.getElementById('mgpk-oppop'), src, mn, mx, ov, rg, big, v0, tm, iv = 0, dk = K._dk;
   if(old && old.parentNode) old.parentNode.removeChild(old);
   src = cfg && cfg.find ? cfg.find() : null;
   if(!src) return false;
@@ -1249,7 +1295,8 @@ K.opPop = function(cfg){
       + '#mgpk-oppop input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:9vmin;height:9vmin;margin-top:-3.1vmin;border-radius:50%;background:#ffd45a;border:.6vmin solid #3a2f45;box-shadow:0 .4vmin 1.2vmin rgba(0,0,0,.4)}'
       + '#mgpk-oppop input[type=range]::-moz-range-thumb{width:9vmin;height:9vmin;border-radius:50%;background:#ffd45a;border:.6vmin solid #3a2f45;box-shadow:0 .4vmin 1.2vmin rgba(0,0,0,.4)}'
       + '#mgpk-oppop .ok{display:block;width:100%;margin-top:2vmin;min-height:0;height:10vmin;border-radius:2vmin;border:.5vmin solid #3a2f45;background:#7fd0ff;color:#123;font-size:4vmin;font-weight:900;cursor:pointer}'
-      + '@media (orientation:landscape) and (max-height:520px){#mgpk-oppop .pc{width:min(80vw,900px);padding:1.4vmin 2.4vmin 1.8vmin}#mgpk-oppop .tt{margin-bottom:.6vmin;font-size:4vmin}#mgpk-oppop .tt b{font-size:7.5vmin}#mgpk-oppop .ok{height:9vmin;margin-top:1vmin}}';
+      + '@media (orientation:landscape) and (max-height:520px){#mgpk-oppop .pc{width:min(80vw,900px);padding:1.4vmin 2.4vmin 1.8vmin}#mgpk-oppop .tt{margin-bottom:.6vmin;font-size:4vmin}#mgpk-oppop .tt b{font-size:7.5vmin}#mgpk-oppop .ok{height:9vmin;margin-top:1vmin}}'
+      + '#mgpk-oppop.dk{display:block;background:none;z-index:auto}#mgpk-oppop.dk .pc{width:100%;margin:0;padding:1.4vmin 1.6vmin;border-width:.4vmin;border-radius:1.6vmin;box-shadow:0 .6vmin 1.6vmin rgba(0,0,0,.35)}#mgpk-oppop.dk .tt{font-size:max(13px,2.4vmin);margin-bottom:.4vmin}#mgpk-oppop.dk .tt b{font-size:max(20px,4.4vmin);min-width:0}#mgpk-oppop.dk .rw{flex-wrap:wrap;justify-content:space-between;gap:.6vmin}#mgpk-oppop.dk input[type=range]{order:-1;flex:1 0 100%;height:9vmin}#mgpk-oppop.dk .rw button{width:max(44px,8vmin);height:max(44px,8vmin);font-size:4.4vmin}#mgpk-oppop.dk .ok{margin-top:.8vmin;height:max(40px,7vmin);font-size:max(15px,2.8vmin)}.mgpk-dkB #mgpk-oppop.dk{width:100%}.mgpk-dkB #mgpk-oppop.dk .rw{flex-wrap:nowrap}.mgpk-dkB #mgpk-oppop.dk input[type=range]{order:0;flex:1 1 0}';
     (document.head || document.documentElement).appendChild(st);
   }
   function fire(el, name){
@@ -1263,7 +1310,10 @@ K.opPop = function(cfg){
     t = cfg.find(); if(!t) return;
     t.value = String(v); fire(t, 'input'); if(fin) fire(t, 'change');
   }
-  function close(){ clearTimeout(tm); if(ov && ov.parentNode) ov.parentNode.removeChild(ov); ov = null; }
+  function close(){ clearTimeout(tm); clearInterval(iv); document.removeEventListener('pointerdown', outside, true); if(ov && ov.parentNode) ov.parentNode.removeChild(ov); ov = null; }
+  /* ★ 2026-12-25 停靠模式:點調節條外面 = 收起;那根滑桿不見了(選單收起、換圖層)也收起 */
+  function outside(e){ if(ov && !contains2(ov, e.target)) close(); }
+  function contains2(a, b){ while(b){ if(b === a) return true; b = b.parentNode; } return false; }
   ov = document.createElement('div'); ov.id = 'mgpk-oppop';
   ov.innerHTML = '<div class="pc"><div class="tt"><span>' + (cfg.label || '🔅 圖層透明度') + '</span><b>' + v0 + '%</b></div>'
     + '<div class="rw"><button type="button" data-d="-5" aria-label="少一點">−</button><input type="range" min="' + mn + '" max="' + mx + '" step="1" value="' + v0 + '" data-tw="64"><button type="button" data-d="5" aria-label="多一點">＋</button></div>'
@@ -1279,7 +1329,8 @@ K.opPop = function(cfg){
     if(d != null){ put((+rg.value) + (+d), true); }
   });
   ov.addEventListener('pointerdown', function(e){ e.stopPropagation(); }, false);
-  document.body.appendChild(ov);
+  if(dk && dk.L.parentNode && dk.L.getClientRects){ ov.className = 'dk'; dk.put(ov, 'L'); setTimeout(function(){ if(ov) document.addEventListener('pointerdown', outside, true); }, 0); iv = setInterval(function(){ if(!ov || !ov.parentNode || !cfg.find()) close(); }, 400); }
+  else document.body.appendChild(ov);
   try{ rg.setAttribute('data-tw', String(Math.round(Math.min(window.innerWidth || 800, window.innerHeight || 600) * 0.09))); }catch(_tw){}   /* 筆拖時圓鈕寬 = 9vmin */
   return true;
 };

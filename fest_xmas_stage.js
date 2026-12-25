@@ -98,7 +98,7 @@
   ];
   var ITEM_NAME = { coins:'知識幣', summon_crystal:'召喚水晶', skill_upgrade_book:'技能升級書', hero_exp_book_premium:'豪華典藏經驗書', treasure_exp_scroll:'至寶經驗卷軸', burst_upgrade_fruit:'超越極限果實', summon_ticket_xmas_courier:'SSR 聖誕快遞員召喚卷' };
   var ITEM_IMG = { coins:'minigame/img/coinrush_coin_gold.webp' };
-  var RE_RW = [['coins', 2000]], HARD_RW = [['coins', 10000]];       // 重玩每天前 3 次(五關合計)／挑戰難度每關每季一次
+  var RE_RW = [['coins', 2000]], HARD_RW = [['coins', 30000]];       // 重玩每天前 3 次(五關合計)／挑戰難度每關每季一次
   var ALL_ITEM = [['summon_ticket_xmas_courier', 1]];
   var LETTER = ['願望，不一定是最貴的那一個，', '而是有人願意花時間做的那一個。', '壞掉的東西，也一直在等，', '等有人把它好好抱起來。', '沿著極光往北走，來遺忘之島找我。——爺爺'];
 
@@ -475,7 +475,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if((r.ok || r.already) && c) c.got[n] = 1;
     return r;
   }
-  /* 挑戰難度:每關每季一次,額外知識幣 10000(老師 12-24) */
+  /* 挑戰難度:每關每季一次,額外知識幣 30000(老師 12-25 難度提高後由 10000 調高;雲端登記 festStHard,領過就不會再發) */
   async function claimHard(n){
     var r = await claim('festStHard', season() + '_s' + n, HARD_RW), c = cloud();
     if((r.ok || r.already) && c) c.hard[n] = 1;
@@ -763,7 +763,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if(why){ sfx('sfx-cancel', .4); dialog('第 ' + n + ' 關 ' + s.t, '<p>' + why + '</p>', ['知道了']); return; }
     sfx('sfx-sel', .5);
     var h = '<p><b>' + s.mode + '</b>：' + s.tip + '</p>' + (b ? '<p>最佳紀錄　<span style="color:#d08a00">' + '★'.repeat(b[0]) + '</span>　剩下 ' + b[1] + ' 片雪花　' + clock(b[2]) + '</p>' : '')
-      + (S.trial ? '<p>GM 試玩：不寫進度、不發獎，題目也不計入獎章。</p>' : first || (c && !c.got[n]) ? '<p>第一次通關可以得到</p>' + itemsHtml(s.rw) + (uid() ? '' : '<p>登入後才能領獎勵喔！</p>') : '<p>每天前 3 次重玩通關，各得知識幣 2000（五關合計）。挑戰難度第一次獲勝，' + (c && c.hard[n] ? '這一關已經領過囉。' : '再多得知識幣 10000！') + '</p>');
+      + (S.trial ? '<p>GM 試玩：不寫進度、不發獎，題目也不計入獎章。</p>' : first || (c && !c.got[n]) ? '<p>第一次通關可以得到</p>' + itemsHtml(s.rw) + (uid() ? '' : '<p>登入後才能領獎勵喔！</p>') : '<p>每天前 3 次重玩通關，各得知識幣 2000（五關合計）。挑戰難度第一次獲勝，' + (c && c.hard[n] ? '這一關已經領過囉。' : '再多得知識幣 30000（每關只能領一次）！') + '</p>');
     var bt = pend ? ['直接挑戰精靈', '重新開始', '返回'] : first ? ['出發！', '返回'] : ['看劇情玩', '略過劇情', '返回'];
     var k = await dialog('第 ' + n + ' 關　' + s.c + '・' + s.t, h, bt);
     if(k < 0 || k === bt.length - 1) return;
@@ -1123,23 +1123,33 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       }catch(x){ console.warn('[聖誕關卡] 精靈登錄', n, x); }
     });
   }
-  /* 敵人強度(主線星級口徑):看這一隊建好之後真正的攻擊力與血量(含等級、裝備、至寶),一般隊伍都能過;挑戰難度再加 1.2 星 */
+  /* 敵人強度(主線星級口徑):看這一隊建好之後真正的攻擊力與血量(含等級、裝備、至寶),一般隊伍都能過 */
+  /* ★ 12-25(老師「挑戰版的聖誕活動關卡太簡單了 把強度調到跟台灣第三關一樣」)挑戰難度:不看隊伍,固定成台灣第三章《部族傳說》的平均星級(★9),
+     並和冒險關一樣吃「8～10 星 BOSS 強化」(def.tier);王的血量不再另外乘 HPM。 */
+  /* 挑戰難度的頭目登記成「真 BOSS」:血量份量、鎖血反擊、秒殺保護、答錯扣血都和台灣關的王一樣;兩隻小精靈當菁英(台灣關也是一王兩菁英,血量與傷害的分配才會相同)。一般難度維持原樣(不登記) */
+  function trueBoss(nm, y){ try{ if(y) _ZEUS_TRUE_BOSSES.add(nm); else _ZEUS_TRUE_BOSSES.delete(nm); var m = '搗蛋小精靈'; if(W._ELITE_ENEMY_NAMES && !(ELF[m] && ELF[m].hm)){ if(y) W._ELITE_ENEMY_NAMES.add(m); else W._ELITE_ENEMY_NAMES.delete(m); } }catch(x){ console.warn('[聖誕關卡] BOSS 登記', x); } }
+  function starHard(){
+    var T = (W._LXPS_STAR_SCORE && W._LXPS_STAR_SCORE.taiwan) || {}, k = Object.keys(T).filter(function(x){ return x.indexOf('twi_') === 0; }), s = k.reduce(function(a, x){ return a + T[x]; }, 0) / (k.length || 1) || 9.73;
+    var d = 1; try{ d = ADV_CONFIDENCE_HP_MULT[String(_advPlayerDifficulty || '').split('（')[0]] || 1; }catch(_){}
+    return s - Math.log(d) / Math.LN2;                                                  // 先扣掉冒險難度會再加的星,活動關沒有選難度
+  }
   function starOf(n, p1, hard){
+    if(hard) return starHard();
     var A = 0, H0 = 0; (p1 || []).forEach(function(h){ if(h){ A += Math.max(+h.atk || 0, +h.sp || 0); H0 += +h.curHp || +h.hp || 0; } });
     var pw = Math.sqrt(Math.max(.3, A / 70) * Math.max(.3, H0 / 340));                // 1 = 四位沒練過的英雄
-    return Math.round((Math.max(1.4, Math.min(7.2, 3.6 + 2.2 * Math.log(pw) / Math.LN2)) + (n - 1) * 0.12 + (hard ? (n === 5 ? 0.5 : 1.2) : 0)) * 100) / 100;
+    return Math.round((Math.max(1.4, Math.min(7.2, 3.6 + 2.2 * Math.log(pw) / Math.LN2)) + (n - 1) * 0.12) * 100) / 100;
   }
   async function prefight(n){
     var R = S.run, s = STAGES[n - 1], e = ELF[s.elf], hard = false;
     page('st' + n, '');
     var again = S.trial || cleared(n), im = artUrl(e.img) || ((typeof HERO_IMGS !== 'undefined' && HERO_IMGS[s.elf]) || '');
-    var k = await dialog(s.elf + '出現了！', '<img src="' + im + '" alt="" style="height:clamp(100px,26vh,240px);max-width:90%;object-fit:contain"><p style="font-size:clamp(20px,2.8vh,25px)">' + e.how + '</p>', again ? ['選隊伍（一般）', '選隊伍（挑戰）', '先離開'] : ['選隊伍', '先離開']);
+    var k = await dialog(s.elf + '出現了！', '<img src="' + im + '" alt="" style="height:clamp(100px,26vh,240px);max-width:90%;object-fit:contain"><p style="font-size:clamp(20px,2.8vh,25px)">' + e.how + '</p>' + (again ? '<p style="font-size:clamp(18px,2.5vh,22px)">挑戰難度是 ★' + Math.floor(starHard()) + '，和台灣第三關一樣強。請帶練好的隊伍！' + (cloud() && cloud().hard[n] ? '挑戰獎勵已經領過囉。' : '第一次挑戰成功可得知識幣 30000（每關只能領一次）。') + '</p>' : ''), again ? ['選隊伍（一般）', '選隊伍（挑戰）', '先離開'] : ['選隊伍', '先離開']);
     if(S.run !== R || !S.ov) return;
     if(k < 0 || k === (again ? 2 : 1)){ (S.pend = S.pend || {})[n] = R; bgm(mapBgm()); map(); return; }
     hard = again && k === 1; R.hard = hard;
     var key = 'fest_xmas_' + n, host = el('<div style="position:fixed;inset:0;z-index:9860;display:flex;align-items:center;justify-content:center;background:rgba(6,10,26,.86)"></div>'); host.id = 'mainstory-fest-pick';
     var team = { heroes:['主角', '劍士', '祭司', '火法師'], elems:['light', 'fire', 'grass', 'fire'], exp:0, freePick:true, protagFb:'小劇團員', pickTitle:'挑戰' + s.elf + '・自己選隊伍', bgm:battleBgm(n), bg:(ART['st' + n] && ART['st' + n].src) || s.fb };
-    var def = { team:team, star:1, enemies:function(p1){ def.star = starOf(n, p1, hard); R.lvStar = def.star; var el0 = ['water', 'fire', 'grass', 'earth', 'dark'][n - 1]; return [{ name:'搗蛋小精靈', element:el0 }, { name:s.elf, element:e.el, isMainBoss:true, sbHpMul:HPM[n - 1] }, { name:'搗蛋小精靈', element:e.el }]; }, done:function(win, fail){ battleEnd(R, win, fail); } };
+    var def = { team:team, star:1, tier:hard, enemies:function(p1){ trueBoss(s.elf, hard); def.star = starOf(n, p1, hard); R.lvStar = def.star; var el0 = ['water', 'fire', 'grass', 'earth', 'dark'][n - 1]; return [{ name:'搗蛋小精靈', element:el0, sbHpMul:hard ? 0.82 : undefined }, { name:s.elf, element:e.el, isMainBoss:true, sbHpMul:hard ? 0.76 : HPM[n - 1] }, { name:'搗蛋小精靈', element:e.el, sbHpMul:hard ? 0.82 : undefined }]; }, done:function(win, fail){ battleEnd(R, win, fail); } };
     W._msExt.battle(key, def); document.body.appendChild(host);
     host.addEventListener('click', function(ev){ if(ev.target === host){ host.remove(); prefight(n); } });
     W._msExt.pick(host, key, function(){ host.remove(); R.key = key; fight(R, def); });
@@ -1312,5 +1322,5 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
 
   W._fxsOpen = open;
   W._fxs = { S:S, GIFTS:GIFTS, ATTR:ATTR, CRAFT:CRAFT, REPAIR:REPAIR, STAGES:STAGES, ELF:ELF, STORY:STORY, ST_LINES:ST_LINES, KIDS:KIDS, has:has, makeCase:makeCase, depth:depth, makeLiar:makeLiar, makePack:makePack, packBad:packBad, packFit:packFit, starOf:starOf,
-    canPlay:canPlay, prog:prog, map:map, run:run, claimFirst:claimFirst, claimAll:claimAll, claimReplay:claimReplay, claimHard:claimHard, catchUp:catchUp, lateCheck:lateCheck, close:closeOv, battleEnd:battleEnd, prefight:prefight, syncBtn:syncBtn, HPM:HPM };
+    canPlay:canPlay, prog:prog, map:map, run:run, claimFirst:claimFirst, claimAll:claimAll, claimReplay:claimReplay, claimHard:claimHard, catchUp:catchUp, lateCheck:lateCheck, close:closeOv, battleEnd:battleEnd, prefight:prefight, syncBtn:syncBtn, HPM:HPM, regElves:regElves };
 })();

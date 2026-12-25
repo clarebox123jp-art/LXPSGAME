@@ -37,7 +37,7 @@
 'use strict';
 if(window.ARTW) return;
 var ART_SRC_V = (function(){ try{ var c = document.currentScript, m = c && /[?&]v=([^&#]+)/.exec(c.src); return m ? decodeURIComponent(m[1]) : ''; }catch(e){ return ''; } })();   /* ★ v1.685.0 設定頁顯示「實際載入的檔案版號」(ART_FILE_VER 的 ?v=) */
-var ART_VER = 'v1.4.41'; /* ★ v1.4.41(2026-12-23・總部「學生作品不可遺失:搬移的空窗要補」)登入帳號搬移:美術設計師那一份先上傳雲端、並確認雲端清單已登記,才刪畫室這件;上傳失敗/離線 ⇒ 不刪,退回成複製(畫室這件先留著) */ void 'v1.4.40'; /* ★ v1.4.40(2026-12-23・老師「新增搬移」)畫室作品「🦸 複製到美術設計師」的視窗多一個選擇:📄 複製(畫室這件留著)/🚚 搬移(畫室這件會移走)。搬移 = 先複製、確認美術設計師那邊真的存好讀得回來,才照原本刪除作品的做法刪掉畫室這件;任何一步失敗都不刪 */ void 'v1.4.39'; /* ★ v1.4.39(2026-12-23・老師「新增創意工坊的自由創作作品可以轉移到美術設計師的功能」)畫室每件自由創作作品多一顆「🦸 複製到美術設計師」:複製一份(原作留著)、每個圖層都保留、畫布形狀不同時完整縮放置中不變形;美術設計師作品滿了會提示、複製過會提醒 */ void 'v1.4.38'; /* ★ v1.641.0(2026-12-11・老師「創藝工坊的老師台 新增把作品傳送到交給老師」)老師台看繳交/評分牆「📤 傳給美術老師」;學生畫室看得到美術老師的評分 */ void 'v1.4.35'; /* ★ v1.639.0(2026-12-11・老師「照建議做」林誼睿案)同步狀態紅字(待補登記/版本太舊)、老師台📋清單落後掃描＋一鍵補正 */ void 'v1.4.34'; /* ★ v1.634.0 sfx2 (2026-12-10)音效:時間到 a_timeup、刪作品 a_trash,復原/圖層/蓋章/油漆桶/換工具/吸管/存檔不出聲(sfxNone) */ void 'v1.4.33'; /* ★ v1.632.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)對稱/透視/三分法輔助線、對稱轉換、透視吸附、換色範圍改呼叫 MGPK 共用(美術設計師用同一支);畫出來跟原本一樣 */ void 'v1.4.32'; /* ★ v1.631.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點(dab)、彩虹/霓虹線(lineSeg)、👆 塗抹(smudgeSeg)改呼叫 MGPK 共用筆頭,美術設計師用同一支;畫出來跟原本一樣 */ void 'v1.4.31';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)自由創作加設計師的 🫠 液化(範圍/強度/擴散、6 種方式)、🖍 蠟筆、🖌 毛筆、🖋 平頭麥克筆(麥克筆改名圓頭麥克筆)、👾 像素模式(畫筆/橡皮擦/油漆桶對齊格子);只在自由創作,關卡/活動照關卡筆刷 */ void 'v1.4.30';   /* ★ v1.627.0 追加(2026-12-10・老師)⚙ 筆刷設定直接放左欄(不再是小視窗)、直式滑桿點哪跳哪、手機橫向右欄顏色區/圖層不被切 */ /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣。」)自由創作版面比照美術設計師(深色底、上方圖示+文字工具列、左欄筆刷/工具/貼紙格子、右上顏色+最近顏色+吸管、右下圖層)+粗細/透明度直式滑桿常駐畫布最左邊(MGPK.vsHtml) */ /* ★ v1.4.29(2026-12-10・老師)點對話框外面就關(只按安全鈕)、🔍 顯示比例條、◧ 收合面板、🏷 隱藏按鈕文字、GM 一鍵換作品牆名字 */ /* ★ v1.4.29(2026-12-10)久沒開的平板不再誤顯示敬請期待(快取不過期、公開網址重問、沒問到改再試一次) */ void 'v1.4.28';   /* ★ v1.4.28(2026-12-10・老師)姓名保護「陳○宏」、點畫布關小視窗不畫、長按變形狀秒數、🙈 左上角隱藏介面、最近顏色記住 */ void 'v1.4.27';   /* ★ v1.4.27(2026-12-10)草稿:打開時沒確認到雲端的作品,存草稿只存這台不蓋雲端 */ void 'v1.4.26';   /* ★ v1.4.26(2026-12-10・老師「創藝工坊也要」草稿)自由創作新畫布=草稿作品、💾/離開可取名轉正式、作品集 ✏️ 取名改名 */ void 'v1.4.25';   /* ★ v1.4.25(2026-12-10・老師「創藝工坊新增 圖層合併功能,使用後可以勾選要合併的圖層」)圖層視窗 ☑:勾選 2 層以上合併(合到最上面被勾的那層、保留效果、可復原;隱藏/阿爾法鎖定不能勾) */ void 'v1.4.24';   /* ★ v1.4.24(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)各筆刷筆壓手感(MGPK.FEEL)、水彩水痕邊、炭筆粉彩顆粒、麥克筆整筆同濃度、噴槍停住持續噴、鉛筆輕淡重深 */ void 'v1.4.23';   /* ★ v1.4.23(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、自己的作品轉給別人改送副本、評分/資源規則改用 ART_DB.RULES、時間用 MG_NOW 校正 */ void 'v1.4.22';   /* ★ v1.4.22(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖 ⇒ 提示「無法在鎖定色彩區以外的地方畫圖喔」(創藝工坊＋美術設計師) */ void 'v1.4.21';   /* ★ v1.4.21(2026-12-09・老師「筆刷還是會突然莫名變成100%」)滑桿閘門:沒按住拖動不准改粗細/透明度/防抖;筆碰滑桿不再點哪跳哪(paintkit) */ void 'v1.4.19';   /* ★ v1.4.19(2026-12-09・老師)找回不在清單上的作品:美術設計師＋創藝工坊兩種一起查 */ void 'v1.4.18';   /* ★ v1.4.18(2026-12-09・老師)老師台每日備份可直接打姓名/學號/班級座號 */ void 'v1.4.17';   /* ★ v1.4.17(2026-12-09・老師)老師台每日備份頁「🔎 找回不在清單上的作品」 */ void 'v1.4.16';   /* ★ v1.4.16(2026-12-09・老師)麥克筆等筆刷起筆不再先出現大圓點 */ void 'v1.4.15';   /* ★ v1.4.15(2026-12-08・夜間監督・老師七大重點第 3 項)視窗按 Esc 只按安全鈕關閉 */ void 'v1.4.14'; /* v1.4.15 另含:刪作品時雲端檔案保留當備份、每日備份(村子進度 dayExtra)、老師台 🗓 每日備份 */   /* ★ v1.4.14(2026-12-07・老師「別台登入要先存檔登出」)ARTW.flushAll */ void 'v1.4.13'; var _AV1413 =   /* ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」) 作品 ⬇️下載/☁️上傳/🔀轉移、訪客作品全部搬到我的帳號 */ void 'v1.4.12'; var _AV1412 =   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
+var ART_VER = 'v1.4.48'; /* ★ v1.4.41(2026-12-23・總部「學生作品不可遺失:搬移的空窗要補」)登入帳號搬移:美術設計師那一份先上傳雲端、並確認雲端清單已登記,才刪畫室這件;上傳失敗/離線 ⇒ 不刪,退回成複製(畫室這件先留著) */ void 'v1.4.40'; /* ★ v1.4.40(2026-12-23・老師「新增搬移」)畫室作品「🦸 複製到美術設計師」的視窗多一個選擇:📄 複製(畫室這件留著)/🚚 搬移(畫室這件會移走)。搬移 = 先複製、確認美術設計師那邊真的存好讀得回來,才照原本刪除作品的做法刪掉畫室這件;任何一步失敗都不刪 */ void 'v1.4.39'; /* ★ v1.4.39(2026-12-23・老師「新增創意工坊的自由創作作品可以轉移到美術設計師的功能」)畫室每件自由創作作品多一顆「🦸 複製到美術設計師」:複製一份(原作留著)、每個圖層都保留、畫布形狀不同時完整縮放置中不變形;美術設計師作品滿了會提示、複製過會提醒 */ void 'v1.4.38'; /* ★ v1.641.0(2026-12-11・老師「創藝工坊的老師台 新增把作品傳送到交給老師」)老師台看繳交/評分牆「📤 傳給美術老師」;學生畫室看得到美術老師的評分 */ void 'v1.4.35'; /* ★ v1.639.0(2026-12-11・老師「照建議做」林誼睿案)同步狀態紅字(待補登記/版本太舊)、老師台📋清單落後掃描＋一鍵補正 */ void 'v1.4.34'; /* ★ v1.634.0 sfx2 (2026-12-10)音效:時間到 a_timeup、刪作品 a_trash,復原/圖層/蓋章/油漆桶/換工具/吸管/存檔不出聲(sfxNone) */ void 'v1.4.33'; /* ★ v1.632.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)對稱/透視/三分法輔助線、對稱轉換、透視吸附、換色範圍改呼叫 MGPK 共用(美術設計師用同一支);畫出來跟原本一樣 */ void 'v1.4.32'; /* ★ v1.631.0(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點(dab)、彩虹/霓虹線(lineSeg)、👆 塗抹(smudgeSeg)改呼叫 MGPK 共用筆頭,美術設計師用同一支;畫出來跟原本一樣 */ void 'v1.4.31';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)自由創作加設計師的 🫠 液化(範圍/強度/擴散、6 種方式)、🖍 蠟筆、🖌 毛筆、🖋 平頭麥克筆(麥克筆改名圓頭麥克筆)、👾 像素模式(畫筆/橡皮擦/油漆桶對齊格子);只在自由創作,關卡/活動照關卡筆刷 */ void 'v1.4.30';   /* ★ v1.627.0 追加(2026-12-10・老師)⚙ 筆刷設定直接放左欄(不再是小視窗)、直式滑桿點哪跳哪、手機橫向右欄顏色區/圖層不被切 */ /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣就好了。再修:筆刷粗細和透明度改成直式常駐在畫布最左邊緣。」)自由創作版面比照美術設計師(深色底、上方圖示+文字工具列、左欄筆刷/工具/貼紙格子、右上顏色+最近顏色+吸管、右下圖層)+粗細/透明度直式滑桿常駐畫布最左邊(MGPK.vsHtml) */ /* ★ v1.4.29(2026-12-10・老師)點對話框外面就關(只按安全鈕)、🔍 顯示比例條、◧ 收合面板、🏷 隱藏按鈕文字、GM 一鍵換作品牆名字 */ /* ★ v1.4.29(2026-12-10)久沒開的平板不再誤顯示敬請期待(快取不過期、公開網址重問、沒問到改再試一次) */ void 'v1.4.28';   /* ★ v1.4.28(2026-12-10・老師)姓名保護「陳○宏」、點畫布關小視窗不畫、長按變形狀秒數、🙈 左上角隱藏介面、最近顏色記住 */ void 'v1.4.27';   /* ★ v1.4.27(2026-12-10)草稿:打開時沒確認到雲端的作品,存草稿只存這台不蓋雲端 */ void 'v1.4.26';   /* ★ v1.4.26(2026-12-10・老師「創藝工坊也要」草稿)自由創作新畫布=草稿作品、💾/離開可取名轉正式、作品集 ✏️ 取名改名 */ void 'v1.4.25';   /* ★ v1.4.25(2026-12-10・老師「創藝工坊新增 圖層合併功能,使用後可以勾選要合併的圖層」)圖層視窗 ☑:勾選 2 層以上合併(合到最上面被勾的那層、保留效果、可復原;隱藏/阿爾法鎖定不能勾) */ void 'v1.4.24';   /* ★ v1.4.24(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)各筆刷筆壓手感(MGPK.FEEL)、水彩水痕邊、炭筆粉彩顆粒、麥克筆整筆同濃度、噴槍停住持續噴、鉛筆輕淡重深 */ void 'v1.4.23';   /* ★ v1.4.23(2026-12-10・老師「要做」創藝主管四角度建議)雲端較新時這台的修改另存副本、訪客作品勾選才搬、自己的作品轉給別人改送副本、評分/資源規則改用 ART_DB.RULES、時間用 MG_NOW 校正 */ void 'v1.4.22';   /* ★ v1.4.22(2026-12-09・老師)阿爾法鎖定時在鎖定色彩區以外畫圖 ⇒ 提示「無法在鎖定色彩區以外的地方畫圖喔」(創藝工坊＋美術設計師) */ void 'v1.4.21';   /* ★ v1.4.21(2026-12-09・老師「筆刷還是會突然莫名變成100%」)滑桿閘門:沒按住拖動不准改粗細/透明度/防抖;筆碰滑桿不再點哪跳哪(paintkit) */ void 'v1.4.19';   /* ★ v1.4.19(2026-12-09・老師)找回不在清單上的作品:美術設計師＋創藝工坊兩種一起查 */ void 'v1.4.18';   /* ★ v1.4.18(2026-12-09・老師)老師台每日備份可直接打姓名/學號/班級座號 */ void 'v1.4.17';   /* ★ v1.4.17(2026-12-09・老師)老師台每日備份頁「🔎 找回不在清單上的作品」 */ void 'v1.4.16';   /* ★ v1.4.16(2026-12-09・老師)麥克筆等筆刷起筆不再先出現大圓點 */ void 'v1.4.15';   /* ★ v1.4.15(2026-12-08・夜間監督・老師七大重點第 3 項)視窗按 Esc 只按安全鈕關閉 */ void 'v1.4.14'; /* v1.4.15 另含:刪作品時雲端檔案保留當備份、每日備份(村子進度 dayExtra)、老師台 🗓 每日備份 */   /* ★ v1.4.14(2026-12-07・老師「別台登入要先存檔登出」)ARTW.flushAll */ void 'v1.4.13'; var _AV1413 =   /* ★ v1.4.13(2026-12-07・老師「把訪客增加作品搬到自己帳號,作品檔案有 下載－上傳－轉移 三顆功能,轉移可選轉到哪一個帳號」) 作品 ⬇️下載/☁️上傳/🔀轉移、訪客作品全部搬到我的帳號 */ void 'v1.4.12'; var _AV1412 =   /* ★ v1.4.12(2026-12-07・老師「創藝工坊新增上傳作業的功能,GM 可以開作業上傳區,學生用自己帳號可直接上傳作業,就在下載的旁邊」)📥 作業上傳區;(2026-12-07・老師「筆刷粗細突然變成100、防抖也會突然變成100」＋「參考圖濃淡調低再調高、切回筆刷變0%看不見」) 筆刷設定/繪圖輔助小視窗也受防手掌保護;滑桿防手掌在 MGPK v1.3.2 */ void 'v1.4.11';   /* ★ v1.4.11(2026-12-07・老師「IPAD創藝工坊的右側工具欄(圖層)無法往下捲動,導致無法新增或移動圖層」) 畫布外層 touch-action 改 pan-x pan-y,iPad 圖層欄/左右欄可以捲;(2026-12-07・老師「線條停下自動轉成向量線條的功能,把停滯時間標準延長到1秒」) 說明改停 1 秒 */ void 'v1.4.10';   /* ★ v1.4.10(2026-12-07・老師「再仔細檢查創藝工坊…用 Procreate 的質量去比較」→「全修」) 還沒儲存的畫不被蓋、登入未確定不清草稿、雲端晚到照樣合併、關卡草稿連雲端刪、切背景/✖ 立即存、接著畫按✖不刪原草稿、活動領獎不卡、交件逾時、換人清視窗、只讀本人作品、最小字級、接 MGPK v1.3.0 */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-04・老師「還有甚麼沒有存到雲端的一起修好」)— ①畫室作品、關卡草稿、還沒儲存的畫:打開前先問雲端,別台較新就先下載(artPull→MG_CSYNC.pull) ②還沒儲存的畫(sdraft)也上雲,換平板可以接著畫;丟掉/儲存時雲端一起清 ③切到別的 App/關畫面時,排隊中的草稿立刻上傳(不用等 20 秒) */ void 'v1.4.3'; void 'v1.4.2';   /* ★ v1.4.2(2026-12-04・老師「畫圖題右上角新增參考示範,半透明示範圖另外一層讓學生描」「系統先自己判定照著示範是否都能三星」)— demoDraw/demoOk,🖼 參考示範鈕+小視窗(顯示/隱藏、透明度、上/下),吸管可吸示範圖顏色 */ void 'v1.4.1';   /* ★ v1.4.1 面板防手掌自救+iPad 不用接觸面判斷(paintkit v1.2.6~1.2.7) */ void 'v1.4.0'; void 'v1.3.9';   /* ★ v1.4.0(2026-12-03・老師「PC 版觸控筆點不到左右面板」「新增移動功能(確認/取消)」「左方工具分成筆刷/工具兩類」「關卡畫圖介面左右面板重新排版,要看到完整介面」「隱藏地圖名稱的功能刪除」「洗水彩筆流程的小提示是版畫的流程」)— 筆點面板靠 paintkit v1.2.5 K.penOwn;✋ 移動(moveStart,V 鍵);左欄 🖌 筆刷/🧰 工具 兩段,橫向螢幕排兩欄、選色器縮小、面板不放捲動箭頭;拿掉 🏷;sort 關卡 sets[].tip */ void 'v1.3.8';   /* ★ v1.3.9(2026-12-02・老師「創藝工坊:解鎖美術設計師的關卡更好過(選 A)、繪圖像 Procreate 一樣順暢穩定、版面更直覺」)— 2 星容錯放寬到錯一半以內(starsByMiss)、測驗同一題再錯不多扣星、畫畫題只拿 1 星可選「再修一下」、解鎖頁每關「▶ 挑戰」鈕+工坊關卡標「拿 ⭐⭐ 解鎖設計師」、復原紀錄加記憶體上限(undoBudget/opFree)並把丟掉的畫布立刻還記憶體 */ void 'v1.3.8';   /* ★ v1.3.8(2026-12-02 11:51~11:55・老師「iPad 使用多視窗功能時,會失去復原的快捷功能」「連點左上角的復原按鈕似乎都沒效」)— 多視窗時上方工具列讓開 iPadOS 26 系統視窗按鈕(paintkit K.winCtl)+畫布左下 ↶↷ 浮動鈕 #art-cv-wur;多指輕點走 multiTapGo(pointer 路徑+原生 touch 備用 PK.multiTap,PK.tapOnce 去重) */ void 'v1.3.6';   /* ★ v1.3.7(2026-12-02 11:32~11:35・老師「美術設計師和自由創作都新增畫布旋轉功能,也可以輸入角度」「防抖功能看起來沒有實質作用?再讓他更有感一些」「新增防止手掌壓到左右側面板」「新增混色筆功能,可以調節混色範圍」)— 上方 🔄 旋轉鈕+輸入角度(rotPop/rotSec/rotInGo,👁 檢視也有);防抖改拉繩+慢追(paintkit v1.2.3 K.stroke,傳 scr);面板防手掌 MGPK.palmGuard;🎨 混色筆(BRUSH.mix、mixSeg、混色範圍/程度滑桿 P.mixR/mixA);prefSave 改合併存 */ void 'v1.3.5';   /* ★ v1.3.6(2026-12-02 11:14・老師「秀拉點描法關卡中的點的反應要更靈敏即時,並且可以用手指來點」)— 點描關畫筆不做頭尾變細/防抖/筆壓,一按就出現完整大小圓點;用過觸控筆後手指仍可點(其他關卡照舊防手掌) */ void 'v1.3.4';   /* ★ v1.3.5(2026-12-02・老師「創藝工坊的自由創作區的作品檔案庫,新增同美術設計師的『下載圖片』功能」)— 🎨 我的畫室每件作品加「⬇️ 下載圖片」:圖層照畫布規則合成(透明度/混合模式/剪切遮罩,wkCompose),透明/白色背景二選一 PNG;iPad 走分享選單「儲存影像」、電腦存下載資料夾(wkDownload/wkDlSave) */ void 'v1.3.3';   /* ★ v1.3.3(2026-11-25・老師「秀拉點描法關卡的審核太嚴苛,降低標準」+「有更新時不要強制中斷畫圖」)— 點描 3★ ≥25 點≥2 色/2★ ≥12/1★ ≥6、線條多改成降等不直接 0★、黑灰點算一色;ARTW.busy/flush 給小遊戲本體判斷畫圖中;繪圖板筆拖滑桿在 paintkit v1.2.1 */ void 'v1.3.2';   /*★ v1.3.2(2026-11-25・老師「平板會不小心旋轉…圖片看起來被壓扁,又轉不回原本的視角」)— 轉螢幕後螢幕畫布重新量大小(延遲重量+ResizeObserver+每格檢查比例),畫面中心不跑;繪圖板筆修正在 paintkit v1.2.0 */ void 'v1.3.1';   /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」):👁 檢視加旋轉區(目前角度、逆/順 45°/90°/180°、復原 0°)+ 畫布左上角度標籤(viewRotTo/degTxt/rotBadge) */ void 'v1.3.0';   /* ★ v1.3.0(2026-11-19 15:09・老師選「乙」:跟 Procreate 比還缺的 17 項 +「畫筆感壓、即時反應和流暢感再提升」「網路上推薦的其他繪圖 APP 好用功能學起來」)
    ① 色彩和諧(選色器下 🎡 配色:互補/相近/三等分/分割互補)② 圖層 ⧉ 複製、⤓ 向下合併(Ctrl+J/E)③ ✂️ 剪切遮罩 ④ 〰 防抖 StreamLine ⑤ 👆 塗抹筆
    ⑥ ↔ 翻轉檢視 ⑦ 兩指旋轉畫布(Shift+滾輪)⑧ 四指點一下/Tab 全螢幕 ⑨ 🦋 對稱輔助(左右/上下/四向/放射,所有筆刷)⑩ 📐 透視格線一點/兩點+線條吸附
    ⑪ ⬚ 選取(矩形/橢圓/手繪/魔術棒/反轉/移動選取,畫/擦/填/調整都只在選取裡)⑫ 🎛 調整(色相/彩度/明度/模糊)+ 🌗 灰階檢視 ⑬ 🔁 重新著色 ⑭ 🎭 混合模式
@@ -2590,21 +2590,29 @@ function canvasOpen(opt){
   var vLay = !!(PK && PK.vsHtml && PK.vsBind);   /* ★ v1.627.0 比照美術設計師的版面(直式滑桿、右上顏色+最近顏色、右下圖層、貼紙在左欄);沒有 paintkit 時維持舊版面 */
   var bh = '<div class="cvh">🖌 <span class="lb">筆刷</span></div>', bk = [], tk = [];
   for(k = 0; k < allowed.length; k++){ if(allowed[k] === 'stamp') tk.push(allowed[k]); else if(allowed[k] !== 'eraser') bk.push(allowed[k]); }
+  if(vLay && S.freeAll){ (function(){ var od = ['pencil', 'charcoal', 'water', 'air', 'mix', 'smudge', 'crayon', 'ink', 'marker', 'mflat'], a = [], i0; for(i0 = 0; i0 < od.length; i0++) if(bk.indexOf(od[i0]) >= 0) a.push(od[i0]); for(i0 = 0; i0 < bk.length; i0++) if(a.indexOf(bk[i0]) < 0) a.push(bk[i0]); bk = a; })(); }   /* ★ v1.4.48(2026-12-25・老師「自由創作和美術工作坊的介面要一模一樣、調整視窗不可以蓋住畫布」)筆刷順序同設計師 */
   if(allowed.indexOf('eraser') >= 0) bk.push('eraser');
   function toolBtn(t0){ return '<button class="cvb" data-tool="' + t0 + '" title="' + BRUSH[t0].n + ({ pencil: ' (B)', eraser: ' (E)' }[t0] || '') + '">' + BRUSH[t0].e + '<small>' + BRUSH[t0].n + '</small></button>'; }
   for(k = 0; k < bk.length; k++) bh += toolBtn(bk[k]);
   if(!vLay) bh += '<button class="cvb" data-c="cvset" title="筆刷設定:防抖、頭尾變細、筆壓">⚙<small>筆刷設定</small></button>';   /* ★ v1.627.0 比照設計師:筆刷設定直接放在左欄(工具下面),不再是小視窗 */
+  var tabs = vLay && S.freeAll;   /* ★ v1.4.48 自由創作:分頁(畫筆/參考/文字貼片)＋畫法(自由手繪/像素點陣),同設計師 */
   bh += '<div class="cvh">🧰 <span class="lb">工具</span></div>';
+  if(tabs && PK.liqField) bh += toolBtn('liquify');
   if(!vLay) bh += '<button class="cvb" data-tool="eyedrop" title="吸管 (I)">🧪<small>吸管</small></button>';   /* ★ v1.627.0 比照設計師:吸管放到右上角顏色旁邊 */
   /* ★ v1.2.0 油漆桶(G)、剪刀(L)、變形(T) */
   if(PK) bh += '<button class="cvb" data-tool="bucket" title="油漆桶 (G):點一下填滿;也可以把右邊的顏色拖進畫好的線條裡">🪣<small>油漆桶</small></button><button class="cvb" data-tool="lasso" title="剪刀 (L):圈起來剪下、拖到別的地方或別的圖層">✂️<small>剪刀</small></button><button class="cvb" data-c="move" title="移動 (V):把剪下來的東西(或整個圖層)拖到想要的位置,好了按 ✅ 確認">✋<small>移動</small></button><button class="cvb" data-c="xform" title="變形 (T):把這個圖層放大縮小、旋轉、翻面、扭曲">⤡<small>變形</small></button>'
     /* ★ v1.3.0 選取(S)、重新著色(R)、文字(X 用掉了 ⇒ 鍵盤 Y)、筆刷設定 */
-    + '<button class="cvb" data-tool="select" title="選取 (S):圈出範圍,之後只畫在範圍裡">⬚<small>選取</small></button>' + (opt.gray ? '' : '<button class="cvb" data-tool="recolor" title="重新著色 (R):點色塊換成目前的顏色">🔁<small>換色</small></button>') + '<button class="cvb" data-tool="text" title="文字:點一下畫面輸入文字">🔤<small>文字</small></button>';
-  if(vLay && S.freeAll && PK.liqField) bh += toolBtn('liquify') + '<button class="cvb" data-c="pxm" id="art-cv-pxm" title="像素模式:畫筆、橡皮擦、油漆桶都對齊格子(像點陣圖)">👾<small>像素</small></button>';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)🫠 液化、👾 像素模式 */
-  for(k = 0; k < tk.length; k++) bh += toolBtn(tk[k]);
+    + '<button class="cvb" data-tool="select" title="選取 (S):圈出範圍,之後只畫在範圍裡">⬚<small>選取</small></button>' + (opt.gray ? '' : '<button class="cvb" data-tool="recolor" title="重新著色 (R):點色塊換成目前的顏色">🔁<small>換色</small></button>') + (PK && vLay ? '<button class="cvb" data-c="adj" title="調整:色相、彩度、明度、模糊">🎛<small>調整</small></button>' : '') + (tabs ? '' : '<button class="cvb" data-tool="text" title="文字:點一下畫面輸入文字">🔤<small>文字</small></button>');
+  if(vLay && S.freeAll && PK.liqField && !tabs) bh += toolBtn('liquify') + '<button class="cvb" data-c="pxm" id="art-cv-pxm" title="像素模式:畫筆、橡皮擦、油漆桶都對齊格子(像點陣圖)">👾<small>像素</small></button>';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)🫠 液化、👾 像素模式 */
+  if(!tabs) for(k = 0; k < tk.length; k++) bh += toolBtn(tk[k]);
   if(vLay && S.freeAll) bh += '<div class="cvset" id="art-cv-tx" style="display:none"></div>';   /* ★ v1.630.0 液化方式/像素格數(選到才出現) */
   if(vLay && allowed.indexOf('stamp') >= 0) bh += '<div class="cvh">🏷 <span class="lb">貼紙</span></div><div id="art-cv-stk" class="cvstk"></div>';
   if(vLay) bh += '<div class="cvh" id="art-cv-seth">⚙ <span class="lb">筆刷設定</span></div><div class="cvset" id="art-cv-set"></div>';   /* ★ v1.627.0 貼紙跟著工具放左欄 */
+  if(vLay && PK) bh += '<div class="cvh" id="art-cv-gdh">📏 <span class="lb">繪圖輔助(只是看的,不會畫進作品)</span></div><div class="cvset" id="art-cv-gd"></div>';   /* ★ v1.4.48(2026-12-25・老師「自由創作和美術工作坊的介面要一模一樣、調整視窗不可以蓋住畫布」)上方的格線/輔助/檢視/置中/快捷鍵改放左欄 */
+  if(tabs) bh = '<div class="cvtabs" id="art-cv-tabs"><button data-tb="paint" class="on">🖌<span class="lb"> 畫筆</span></button><button data-tb="ref">🖼<span class="lb"> 參考</span></button><button data-tb="text">🔤<span class="lb"> 文字貼片</span></button></div>'
+    + '<div class="cvpg" data-pg="paint"><div class="cvpm" id="art-cv-pm"><button data-pmode="free" class="on">✍️<span class="lb">自由手繪</span></button><button data-pmode="pixel">👾<span class="lb">像素點陣</span></button></div>' + bh + '</div>'
+    + '<div class="cvpg" data-pg="ref" style="display:none"><div class="cvset" id="art-cv-rf"></div></div>'
+    + '<div class="cvpg" data-pg="text" style="display:none"><div class="cvset"><div class="r">🔤 ' + T({ c: '點一下畫布上想放字的地方,打字後可以拖動、放大、旋轉,好了按 ✅ 確認。', p: '點擊畫布輸入文字;可拖曳、縮放、旋轉,完成按 ✅ 確認。' }) + '</div><div class="r" style="opacity:.8">' + T({ c: '⭐ 貼紙在「🖌 畫筆」分頁下面。', p: '貼紙位於「畫筆」分頁下方。' }) + '</div></div></div>';
   wrap.innerHTML = '<style>#art-cv .cvtop{display:flex;align-items:center;gap:1vmin;padding:1vmin 1.4vmin;background:#fff9ef;border-bottom:.45vmin solid #3a2f45}'
     + '#art-cv .cvtop .tt{flex:1;font-weight:900;font-size:2.3vmin;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}'
     + '#art-cv .cvmain{flex:1;display:flex;min-height:0}'
@@ -2683,22 +2691,30 @@ function canvasOpen(opt){
     + '#art-cv.vl .mini,#art-cv.vl .lmn,#art-cv.vl .ctx{color:#2b2335}'
     + '#art-cv.vl .cvtop button,#art-cv.vl .cvl button,#art-cv.vl .cvr button{min-height:0}#art-cv.vl #art-cv-wheel button{height:auto;padding:.3vmin 1vmin;font-size:max(11px,1.5vmin)}#art-cv.vl #art-cv-lyr .lyr .mck{min-width:max(30px,4vmin);min-height:max(30px,4vmin)}#art-cv .zb .zl{white-space:nowrap}#art-cv.vl.hidel .cvl{display:none!important}#art-cv.vl .cvset{grid-column:1 / -1;background:rgba(0,0,0,.22);border-radius:1.2vmin;padding:.5vmin .8vmin;font-size:1.5vmin;font-weight:800;color:#fff}#art-cv.vl .cvset .r{display:flex;align-items:center;flex-wrap:wrap;gap:.5vmin;margin:.35vmin 0}#art-cv.vl .cvset input[type=range]{flex:1;min-width:8vmin;margin:0;touch-action:none}#art-cv.vl .cvset b{min-width:2.6vmin;text-align:right}#art-cv.vl .cvset input[type=checkbox]{width:2.4vmin;height:2.4vmin;margin:0 .4vmin 0 0}#art-cv.vl .cvset label{display:flex;align-items:center}#art-cv.vl .cvset .mini{font-size:1.5vmin;padding:.2vmin .8vmin;border:0}#art-cv.vl .cvset .q{width:2.8vmin;height:2.8vmin;min-height:0;font-size:1.5vmin;border:.25vmin solid #3a2f45;border-radius:50%;background:#9fd3ff;color:#123;padding:0;cursor:pointer}#art-cv.vl .cvset.flash{animation:artSetFl 1s ease-out}@keyframes artSetFl{0%{box-shadow:0 0 0 .6vmin #ffd45a}100%{box-shadow:0 0 0 0 rgba(255,212,90,0)}}#art-cv.vl.nolbl .cvcur .cvb small{display:none}#art-cv.vl .srow .slab{color:#fff}#art-cv.vl .rlh .mini{min-height:0;height:max(22px,3.2vmin);padding:0 .5vmin;line-height:1}#art-cv.vl #art-cv-lyr .lyr .mini{min-height:max(22px,3.6vmin);height:auto}#art-cv.vl #art-cv-lyr .lyr{padding:.25vmin .4vmin}#art-cv.vl #art-cv-pal .mini{min-height:0;height:auto;line-height:1.2;white-space:normal}#art-cv.vl .cvcur .cvb{min-height:0}'
     + '#art-cv.vl .mgpk-vdock{flex:0 0 auto;align-self:stretch;height:auto;padding-left:env(safe-area-inset-left)}#art-cv.vl.hidel .mgpk-vdock{padding-left:calc(env(safe-area-inset-left))}#art-cv.vl.uioff .mgpk-vdock{display:none}'
+    /* ★ v1.4.48 跟美術設計師同尺寸:上方工具列、筆刷格、分頁、畫法、顯示比例/旋轉列、圖層列 */
+    + '#art-cv.vl .cvtop .tt{flex:0 1 auto;max-width:26vw}#art-cv.vl .cvtop .sp{flex:1 1 0;width:auto}#art-cv.vl .cvtop button.abtn:not(.cvuib){min-height:64px}#art-cv.vl .cvl .cvb{min-height:64px;font-size:3.2vmin}#art-cv.vl .cvb small{font-size:1.55vmin}#art-cv.vl .cvl{gap:.6vmin}#art-cv.vl .cvh{font-size:1.8vmin}'
+    + '#art-cv.vl .cvpg{display:contents}#art-cv.vl .cvtabs{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:.6vmin;padding:.5vmin 0}#art-cv.vl .cvl .cvtabs button{border:0;border-radius:1.2vmin;padding:.8vmin 1vmin;min-height:64px;font:inherit;font-size:max(12px,1.9vmin);font-weight:900;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}#art-cv.vl .cvl .cvtabs button.on{background:#ffd45a;color:#4a2a00}'
+    + '#art-cv.vl .cvpm{grid-column:1 / -1;display:flex;gap:.6vmin}#art-cv.vl .cvl .cvpm button{flex:1;border:0;border-radius:1.2vmin;height:64px;min-height:0;padding:0;line-height:1.2;font:inherit;font-size:2.8vmin;font-weight:900;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}#art-cv.vl .cvl .cvpm button .lb{display:block;font-size:max(11px,1.7vmin)}#art-cv.vl .cvl .cvpm button.on{background:#ffd45a;color:#4a2a00}'
+    + '#art-cv.vl .zb{background:rgba(0,0,0,.58);border-radius:2vmin;padding:.5vmin 1.1vmin;gap:.8vmin;font-size:max(12px,1.7vmin);box-shadow:0 .3vmin .8vmin rgba(0,0,0,.3)}#art-cv.vl #art-cv-zr{gap:.5vmin;padding:.4vmin .9vmin}#art-cv.vl .zb input[type=range]{width:clamp(96px,20vmin,240px);accent-color:#ffd23f}#art-cv.vl .zb input[type=number]{width:3.6em;padding:.2vmin .3vmin;border:0;border-radius:1vmin;font:inherit;text-align:center;color:#2b2335;background:#fff}#art-cv.vl .zb b{min-width:3.3em}#art-cv.vl .zb button{border:0;border-radius:1.4vmin;padding:.3vmin .8vmin;font:inherit;background:rgba(255,255,255,.22);color:#fff}#art-cv.uioff .mgpk-dkT{display:none}'
+    + '#art-cv .cvpop h4{display:flex;align-items:center;justify-content:space-between}#art-cv .cvx{margin-left:auto}#art-cv:not(.vl) .cvx{display:none}'
+    + '#art-cv.vl .lmn{position:fixed;z-index:80;left:-999px;top:0;visibility:hidden;box-sizing:border-box;margin:0;border:.3vmin solid #ffd45a;border-radius:1.2vmin;box-shadow:0 1vmin 3vmin rgba(0,0,0,.55)}#art-cv.vl .lyr .lic{width:4.2vmin;height:4.2vmin;background:#fff;border-radius:.6vmin;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:#333;font-size:2.4vmin}'
+    + '@media (orientation:landscape) and (max-height:520px){#art-cv.vl .cvtop button.abtn:not(.cvuib),#art-cv.vl .cvl .cvb,#art-cv.vl .cvl .cvtabs button,#art-cv.vl .cvl .cvpm button{min-height:0;height:auto}}'
     + '@media (orientation:landscape) and (max-height:520px){#art-cv.vl .cvl{width:25vw;grid-template-columns:repeat(auto-fill,minmax(10.5vmin,1fr))}#art-cv.vl .cvb{font-size:3.8vmin}#art-cv.vl .cvb small{font-size:2vmin}#art-cv.vl .cvh,#art-cv.vl .cvsec{font-size:2.5vmin}#art-cv.vl .cvr{width:21vw}#art-cv.vl .cvtop .abtn{font-size:3vmin;padding:1vmin 1.6vmin}#art-cv.vl .cvtop .tt{font-size:3.2vmin}#art-cv.vl .cvcur #art-cv-cur{width:5.4vmin!important;height:5.4vmin!important}#art-cv.vl .cvcur .slab{font-size:2.2vmin}#art-cv.vl .cvcur .cvb{font-size:2.6vmin}#art-cv.vl .cvcur .cvb small{font-size:2.4vmin}#art-cv.vl #art-cv-wheel canvas{max-width:min(100%,26vh)!important}#art-cv.vl .cvset{font-size:2.2vmin}#art-cv.vl .cvset .mini,#art-cv.vl .cvset .q{font-size:2.2vmin}#art-cv.vl .cvset .q{width:4vmin;height:4vmin}#art-cv.vl .cvset input[type=checkbox]{width:3.6vmin;height:3.6vmin}#art-cv.vl #art-cv-pal .sw{width:4.2vmin!important;height:4.2vmin!important}#art-cv.vl .rlw{min-height:28vmin}#art-cv.vl .lyr{font-size:2.3vmin}#art-cv.vl .rtop>.cvsec:first-child{display:none}}'
     + '@media (orientation:landscape) and (max-height:500px){#art-cv.vl #art-cv-wheel canvas{max-width:min(100%,21vh)!important}#art-cv.vl .rtop{gap:.2vmin;overflow:visible}#art-cv.vl .cvrch{font-size:2.1vmin;margin:0}#art-cv.vl #art-cv-rec{min-height:3vmin}#art-cv.vl .rlw{min-height:0}#art-cv.vl #art-cv-lyr{min-height:calc(2 * (max(24px,6.4vmin) + .6vmin) + 1vmin)}}'   /* ★ v1.627.0 手機橫向:顏色區不捲、圖層至少看到 2 層 */
     + '@media (orientation:landscape) and (min-aspect-ratio:4/3) and (max-aspect-ratio:3/2){#art-cv.vl .cvl{width:22vw}#art-cv.vl .cvr{width:19vw}}'
-    + '@media (orientation:portrait){#art-cv.vl .cvl{width:30vw}#art-cv.vl .cvr{width:26vw}#art-cv.vl .cvtop .abtn{font-size:2.6vmin}}'
+    + '@media (orientation:portrait){#art-cv.vl .cvtop .abtn{font-size:2.6vmin}#art-cv.vl .cvmain{display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#art-cv.vl .cvmain>.mgpk-vdock{grid-column:1;grid-row:1}#art-cv.vl .cvmain>.cvstage,#art-cv.vl #art-cv-stage{grid-column:2 / 4;grid-row:1;min-width:0;min-height:0}#art-cv.vl .cvl{grid-column:1 / 3;grid-row:2;width:auto;height:34vh}#art-cv.vl .cvr{grid-column:3;grid-row:2;width:auto;height:34vh;overflow-y:auto}#art-cv.vl .cvr .lywin,#art-cv.vl #art-cv-lyr{min-height:16vh}}'
     + '</style>'
     + '<div class="cvtop"><button class="abtn ghost cvuib" data-c="uihide" title="隱藏介面(四指點一下也可以)">🙈<span class="lb"> 隱藏介面</span></button><button class="abtn ghost" data-c="x" title="離開畫布">🔙<span class="lb"> 離開</span></button><span class="tt">🎨 ' + esc(opt.title || (opt.draft ? '📝 草稿(還沒取名字)' : '創作畫布')) + (opt.ask ? ':' + esc(opt.ask) : '') + '</span>'
     + (opt.endMs ? '<span class="cvtimer" id="art-cv-timer">⏱</span>' : '')
     /* ★ v1.627.0(2026-12-10・老師「自由創作的面板完全和美術設計師一樣」)上方工具列比照設計師:圖示+文字的按鈕(擠不下時 topFit 自動先收次要按鈕的文字)、◧ 面板/🏷 名稱也放上來 */
-    + '<button class="abtn" data-c="undo" title="復原 (Ctrl+Z)">↶<span class="lb"> 復原</span></button><button class="abtn" data-c="redo" title="重做 (Ctrl+Shift+Z)">↷<span class="lb"> 重做</span></button><span class="sp"></span><button class="abtn sec" data-c="grid" title="三分法格線">#️⃣<span class="lb"> 格線</span></button>' + (PK ? '<button class="abtn sec" data-c="guide" title="繪圖輔助:對稱、透視格線">📏<span class="lb"> 輔助</span></button><button class="abtn sec" data-c="adj" title="調整:色相、彩度、明度、模糊">🎛<span class="lb"> 調整</span></button><button class="abtn sec" data-c="view" title="檢視:翻轉、灰階、參考小視窗、全螢幕">👁<span class="lb"> 檢視</span></button>' : '') + '<button class="abtn sec" data-c="rot" title="旋轉畫布(可輸入角度)">🔄<span class="lb"> 旋轉</span></button>' + '<button class="abtn sec" data-c="fit" title="置中 (Ctrl+0)">⤢<span class="lb"> 置中</span></button><button class="abtn sec" data-c="pnl" title="收合/展開左右面板">◧<span class="lb"> 面板</span></button><button class="abtn sec" data-c="lbl" title="顯示/隱藏功能名稱">🏷<span class="lb"> 名稱</span></button><button class="abtn sec" data-c="keys" title="快捷鍵 (?)">⌨<span class="lb"> 快捷鍵</span></button><button class="abtn" data-c="how" title="怎麼玩">❓<span class="lb"> 怎麼玩</span></button>' + (hasDemo ? '<button class="abtn" data-c="demo" id="art-cv-demob" title="參考示範:半透明示範圖,可以照著描(不會算進作品)" style="background:#c9f2c0;color:#2b2335">🖼<span class="lb"> 參考示範</span></button>' : '')
+    + '<button class="abtn" data-c="undo" title="復原 (Ctrl+Z)">↶<span class="lb"> 復原</span></button><button class="abtn" data-c="redo" title="重做 (Ctrl+Shift+Z)">↷<span class="lb"> 重做</span></button><span class="sp"></span>' + (vLay ? '' : '<button class="abtn sec" data-c="grid" title="三分法格線">#️⃣<span class="lb"> 格線</span></button>' + (PK ? '<button class="abtn sec" data-c="guide" title="繪圖輔助:對稱、透視格線">📏<span class="lb"> 輔助</span></button><button class="abtn sec" data-c="adj" title="調整:色相、彩度、明度、模糊">🎛<span class="lb"> 調整</span></button><button class="abtn sec" data-c="view" title="檢視:翻轉、灰階、參考小視窗、全螢幕">👁<span class="lb"> 檢視</span></button>' : '') + '<button class="abtn sec" data-c="rot" title="旋轉畫布(可輸入角度)">🔄<span class="lb"> 旋轉</span></button>' + '<button class="abtn sec" data-c="fit" title="置中 (Ctrl+0)">⤢<span class="lb"> 置中</span></button>') + '<button class="abtn sec" data-c="pnl" title="收合/展開左右面板">◧<span class="lb"> 面板</span></button><button class="abtn sec" data-c="lbl" title="顯示/隱藏功能名稱">🏷<span class="lb"> 名稱</span></button>' + (vLay ? '' : '<button class="abtn sec" data-c="keys" title="快捷鍵 (?)">⌨<span class="lb"> 快捷鍵</span></button>') + '<button class="abtn" data-c="how" title="怎麼玩">❓<span class="lb"> 怎麼玩</span></button>' + (hasDemo ? '<button class="abtn" data-c="demo" id="art-cv-demob" title="參考示範:半透明示範圖,可以照著描(不會算進作品)" style="background:#c9f2c0;color:#2b2335">🖼<span class="lb"> 參考示範</span></button>' : '')
     + (opt.task ? '<button class="abtn go" id="art-cv-done" data-c="done">' + (opt.submitLabel || '✅ 交件') + '</button>' : '<button class="abtn go cvsave" id="art-cv-done" data-c="save">💾<span class="lb"> 儲存</span></button>') + '</div>'
     + '<div class="cvmain"><div class="cvl" id="art-cv-left" data-noscrhint="1">' + bh + '</div>'
     /* ★ v1.627.0(老師「筆刷粗細和透明度改成直式常駐在畫布最左邊緣」)直式滑桿(MGPK.vsHtml,上 = 大);id 跟原本橫向滑桿一樣,paintTools/setSize/setOp 照舊接 */
     + (vLay ? '<div class="mgpk-vdock" id="art-cv-vdock">' + PK.vsHtml({ id: 'art-cv-size', vid: 'art-cv-sizev', label: '📏<br><span id="art-cv-sizel">粗細</span>', min: 1, max: 100, value: 10, title: '筆刷粗細(往上拉變粗;油漆桶/換色時是臨界值)' }) + PK.vsHtml({ id: 'art-cv-op', vid: 'art-cv-opv', label: '🔅<br><span id="art-cv-opl">透明</span>', min: 5, max: 100, value: 100, val: '100%', cls: 'op', title: '筆刷透明度(往上拉越不透明)' }) + '</div>' : '')
     + '<div class="stage" id="art-cv-stage"><canvas id="art-cv-c"></canvas>'
     /* ★ v1.3.1(2026-11-23・老師「旋轉畫布功能,顯示當前角度、復原原本角度、45/90/180 度順逆時針旋轉」)— 畫布轉歪時左上角顯示目前角度;點字 = 打開旋轉面板,點 ⟲ = 回到原本角度 */
-    + '<div class="zb" id="art-cv-zb">🔍 <span class="zl">顯示比例</span><input type="range" min="0" max="1000" step="1" value="376" style="touch-action:none"><b>100%</b><button data-zb="1" title="回到剛好放滿畫面">↺</button></div>'   /* ★ v1.627.0 */
+    + '<div class="zb" id="art-cv-zb">🔍<span class="zl lb"> 顯示比例</span><input type="range" min="0" max="1000" step="1" value="376" style="touch-action:none"><b>100%</b><button data-zb="1" title="回到剛好放滿畫面">↺</button></div>'   /* ★ v1.627.0 */
     + '<div class="rotb" id="art-cv-rotb"><span data-rb="open" id="art-cv-rotbt"></span><button data-rb="0" title="復原原本角度">⟲ 復原</button></div>'
     + '<div class="mgpk-wur" id="art-cv-wur"><button type="button" data-wur="undo" title="復原">↶</button><button type="button" data-wur="redo" title="重做">↷</button></div></div>'   /* ★ v1.3.8 iPad 多視窗才出現(html.mg-ipwin,樣式在 paintkit K.winCtl):上方工具列被系統視窗按鈕蓋到時,畫布左下角一樣能復原/重做 */
     /* ★ v1.2.2(2026-11-13・老師「圖層改成單獨視窗內捲動,讓選色器永遠固定在右上區域」)— 右欄分三段,右欄本身不再整欄捲動:
@@ -2714,10 +2730,11 @@ function canvasOpen(opt){
     /* ★ v1.3.7 🎨 混色筆才出現:混色範圍(一次沾起多大一圈)、混色程度(底下的顏色混進來多少) */
     + '<div class="srow" id="art-cv-mx1" style="display:none"><span class="slab">混色範圍</span><input class="hsl" type="range" min="0" max="100" id="art-cv-mxr"><span class="slab sv" id="art-cv-mxrv"></span></div>'
     + '<div class="srow" id="art-cv-mx2" style="display:none"><span class="slab">混色程度</span><input class="hsl" type="range" min="0" max="100" id="art-cv-mxa"><span class="slab sv" id="art-cv-mxav"></span><button class="q" data-lmh="mix">?</button></div></div>'
-    + '<div class="rlw" id="art-cv-lwin"><div class="rlh"><span class="slab">📚 圖層</span><button class="mini" data-c="ladd" title="新增圖層">＋</button><button class="mini" data-c="lup" title="往上移">▲</button><button class="mini" data-c="ldn" title="往下移">▼</button><button class="mini" data-c="ldup" title="複製圖層 (Ctrl+J)">⧉</button><button class="mini" data-c="lmrg" title="向下合併 (Ctrl+E)">⤓</button><button class="mini" data-c="lmsel" title="合併圖層:勾選要合併的圖層">☑</button><button class="mini" data-c="ldel" title="刪除圖層(可以復原)">🗑</button></div><div id="art-cv-lyr" data-noscrhint="1"></div></div>'
+    + '<div class="rlw" id="art-cv-lwin"><div class="rlh"><span class="slab">📚 圖層</span><button class="mini" data-c="ladd" title="新增圖層">＋</button><button class="mini" data-c="lup" title="往上移">▲</button><button class="mini" data-c="ldn" title="往下移">▼</button>' + (vLay ? '' : '<button class="mini" data-c="ldup" title="複製圖層 (Ctrl+J)">⧉</button><button class="mini" data-c="lmrg" title="向下合併 (Ctrl+E)">⤓</button>') + '<button class="mini" data-c="ldel" title="刪除圖層(可以復原)">🗑</button><button class="mini" data-c="lmsel" title="合併圖層:勾選要合併的圖層">☑</button></div><div id="art-cv-lyr" data-noscrhint="1"></div></div>'
     + (vLay ? '' : '<div class="rbot" id="art-cv-rbot" data-noscrhint="1">' + (allowed.indexOf('stamp') >= 0 ? '<div class="slab" style="text-align:left">🏷 貼紙</div><div id="art-cv-stk"></div>' : '') + '<div class="slab" style="text-align:left">🕘 最近</div><div id="art-cv-rec"></div>' + (PK && !opt.gray ? '<div class="slab" style="text-align:left">🎨 調色盤</div><div id="art-cv-pal"></div>' : '') + '</div>') + '</div></div>';
   if(vLay) wrap.classList.add('vl');   /* ★ v1.627.0 比照美術設計師的版面 */
   root.appendChild(wrap);
+  var DK = null;
   var stage = $('art-cv-stage'), dc = $('art-cv-c'), dx = null, dOut = null, bbuf = null, dpr = A.lite ? 1 : Math.min(2, window.devicePixelRatio || 1);   /* ★ v1.1.1 省電:螢幕畫布不用 2 倍解析度(Retina iPad 每幀像素少 3/4) */
   /* ★ v1.3.7(2026-12-02 11:35・老師「新增防止手掌壓到左右側面板」)— 共用 MGPK.palmGuard:正在畫/觸控筆剛用過/大面積接觸時,畫布以外的手指觸碰不算 */
   /* ★ v1.4.12(2026-12-07・老師「筆刷粗細突然變成100超粗、防抖也是會突然變成100」)畫布右上角的小視窗(筆刷設定/繪圖輔助/檢視)不算畫布區 ⇒ 一樣受防手掌保護 */
@@ -2736,6 +2753,15 @@ function canvasOpen(opt){
     if(want){ try{ c0 = dc.getContext('2d', { desynchronized: true, alpha: false }); at = c0 && c0.getContextAttributes ? c0.getContextAttributes() : null; }catch(_d){ c0 = null; } }
     if(c0 && at && at.desynchronized){ dOut = c0; bbuf = document.createElement('canvas'); dx = bbuf.getContext('2d'); S.desync = true; }
     else { dx = c0 || dc.getContext('2d'); } })();
+  /* ★ v1.4.48(2026-12-25)停靠區(MGPK.dock,跟美術設計師共用):顯示比例/旋轉在畫布上方一條、選取/臨界值在畫布下方一條、其他調整視窗在左邊面板上;畫布縮小讓位,顯示比例(%)不變 */
+  if(vLay && PK.dock){ if(PK._dk) PK._dk.off();
+    DK = PK.dock(wrap, stage, function(go){ var ok = S.view && S.view.s > 0 && !S.closed, p = ok ? S.view.s / fitS() : 0, r = stage.getBoundingClientRect(), wp = ok ? toWorld(r.left + r.width / 2, r.top + r.height / 2) : null; go(); if(!ok) return; sizeDc(); r = stage.getBoundingClientRect(); S.fs0 = fitS(); S.view.s = fitS() * p; anchor(wp, r.width / 2, r.height / 2); req(); });
+    var zr = document.createElement('div'); zr.id = 'art-cv-zr'; zr.className = 'zb'; zr.title = '旋轉畫布(只轉畫面,作品不會變)';
+    zr.innerHTML = '<span>🔄<span class="lb"> 旋轉</span></span><button data-zr="-90" title="逆時針 90°">↺90</button><button data-zr="-45" title="逆時針 45°">↺45</button><input type="number" id="art-cv-ra" min="-180" max="180" step="1" inputmode="numeric" value="0" title="輸入角度:正數順時針、負數逆時針,按 Enter"><span>°</span><button data-zr="45" title="順時針 45°">↻45</button><button data-zr="90" title="順時針 90°">↻90</button><button data-zr="180" title="轉 180°">180</button><button data-zr="0" title="回到原本角度 0°">0°</button>';
+    zr.addEventListener('click', function(e){ var t = upFind(e.target, 'data-zr'), v; if(!t) return; e.stopPropagation(); sfx('sfx-tap', 0.2); v = +t.getAttribute('data-zr'); viewRotTo(v ? (S.view.r || 0) + v * Math.PI / 180 : 0); });
+    var zra = function(){ var el = $('art-cv-ra'), d = parseFloat(el.value), dr; if(!isFinite(d)){ el.value = degOf(S.view.r); return; } dr = (clamp(Math.round(d), -360, 360) * Math.PI / 180 - (S.view.r || 0)) % (Math.PI * 2); if(dr > Math.PI) dr -= Math.PI * 2; if(dr < -Math.PI) dr += Math.PI * 2; viewRotTo((S.view.r || 0) + dr); };
+    zr.addEventListener('change', zra); zr.addEventListener('keydown', function(e){ e.stopPropagation(); if(e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
+    DK.put($('art-cv-zb'), 'T'); DK.put(zr, 'T'); }
   /* 舊作品的圖層:全部載完再「照順序」放回去(原本誰先載完誰先放,順序可能亂掉) */
   if(opt.layers && opt.layers.length){ (function(){ var n = 0, i, ims = []; function fin(){ var j; S.layers = []; S.li = 0; for(j = 0; j < ims.length; j++){ if(ims[j]){ addLayer(ims[j], nmOf(opt.lnames, j)); propApply(S.layers[S.li], opt.lprops, j); } } if(!S.layers.length) addLayer(); S.li = S.layers.length - 1; cacheDirty(); paintLayers(); fit(); }
     for(i = 0; i < opt.layers.length; i++) (function(src, ix){ var im = new Image(); im.onload = function(){ ims[ix] = im; n++; if(n === opt.layers.length) fin(); }; im.onerror = function(){ n++; if(n === opt.layers.length) fin(); }; im.src = src; })(opt.layers[i], i); })(); }
@@ -2753,7 +2779,7 @@ function canvasOpen(opt){
     dc.width = nw; dc.height = nh; if(bbuf){ bbuf.width = dc.width; bbuf.height = dc.height; }
     if(wp) anchor(wp, r.width / 2, r.height / 2);
     return true; }
-  function resize(){ sizeDc(); req(); topFit(); }
+  function resize(){ var f0 = S.fs0, f1, r, wp; sizeDc(); f1 = fitS(); if(f0 && S.view.s > 0 && Math.abs(f1 / f0 - 1) > 0.005){ r = stage.getBoundingClientRect(); wp = toWorld(r.left + r.width / 2, r.top + r.height / 2); S.view.s *= f1 / f0; anchor(wp, r.width / 2, r.height / 2); } S.fs0 = f1; req(); topFit(); }   /* ★ v1.4.48 畫布區大小變了 ⇒ 顯示比例(%)維持不變 */
   /* ★ v1.627.0 上方工具列擠不下 ⇒ 先收次要按鈕(格線/輔助/調整/檢視/旋轉/置中/面板/名稱/快捷鍵)的文字,還擠不下再收全部文字(只留圖示;儲存/交件保留) */
   function topFit(){ var tp = wrap.querySelector('.cvtop'); if(!tp || !vLay || S.closed) return; tp.classList.remove('f1', 'f2'); if(tp.scrollWidth > tp.clientWidth + 2){ tp.classList.add('f1'); if(tp.scrollWidth > tp.clientWidth + 2) tp.classList.add('f2'); } }
   function resizeSoon(){ resize(); setTimeout(function(){ if(!S.closed) resize(); }, 150); setTimeout(function(){ if(!S.closed) resize(); }, 400); setTimeout(function(){ if(!S.closed) resize(); }, 900); }
@@ -2761,7 +2787,7 @@ function canvasOpen(opt){
   function vm(){ var v = S.view, c = Math.cos(v.r || 0) * v.s, s = Math.sin(v.r || 0) * v.s, f = v.fx || 1; return { a: c * f, b: s * f, c: -s, d: c, e: v.x, f: v.y }; }
   /* 讓畫布上的點 wp 出現在舞台上的 (lx, ly)(縮放/旋轉時手指下面的那一點不跑掉) */
   function anchor(wp, lx, ly){ var m = vm(); S.view.x = lx - (m.a * wp.x + m.c * wp.y); S.view.y = ly - (m.b * wp.x + m.d * wp.y); }
-  function fit(){ var r = stage.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H) * 0.94; S.view.s = s; S.view.r = 0; anchor({ x: W / 2, y: H / 2 }, r.width / 2, r.height / 2); req(); }
+  function fit(){ var r = stage.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H) * 0.94; S.view.s = s; S.fs0 = s; S.view.r = 0; anchor({ x: W / 2, y: H / 2 }, r.width / 2, r.height / 2); req(); }
   function zbBind(){ var z = $('art-cv-zb'); if(!z || z._b) return; z._b = 1; var ip = z.querySelector('input');
     ip.addEventListener('input', function(){ S.zbDrag = 1; var p = zbPct(+ip.value); zbSet(p); z.querySelector('b').textContent = p + '%'; z._p = p; });
     ip.addEventListener('change', function(){ S.zbDrag = 0; }); ip.addEventListener('pointerup', function(){ S.zbDrag = 0; });
@@ -2771,6 +2797,7 @@ function canvasOpen(opt){
   function req(){ if(S.rafq) return; S.rafq = true; requestAnimationFrame(render); }
   function render(){
     S.rafq = false; if(S.closed) return;
+    var gk = S.sym + S.grid + S.gview + S.refw + S.view.fx + S.persp.m; if(vLay && gk !== S.gdK){ S.gdK = gk; gdInline(); }
     if(Math.abs(stage.clientWidth * dpr - dc.width) > dpr * 2 || Math.abs(stage.clientHeight * dpr - dc.height) > dpr * 2) sizeDc();   /* ★ v1.3.2 比例對不上(轉螢幕量到舊大小)⇒ 先重量再畫 */
     rotBadge(); zbBind(); zbSync();
     var v = S.view, i, L, m = vm();
@@ -3263,15 +3290,16 @@ function canvasOpen(opt){
   var PKB = 'font:900 clamp(11px,1.9vmin,17px) sans-serif;padding:.45vmin 1vmin;border-radius:1.2vmin;border:.3vmin solid #3a2f45;background:#fff;color:#2b2335;cursor:pointer;white-space:nowrap;touch-action:manipulation';
   function floatBar(top){ var b = document.createElement('div'), o = { el: b };
     b.style.cssText = 'position:absolute;left:50%;' + (top === false ? 'bottom:1vmin' : 'top:1vmin') + ';transform:translateX(-50%);z-index:31;display:flex;flex-wrap:wrap;gap:.5vmin;align-items:center;justify-content:center;max-width:96%;background:rgba(255,249,239,.97);border:.4vmin solid #3a2f45;border-radius:1.6vmin;padding:.5vmin .9vmin;box-shadow:0 .6vmin 1.6vmin rgba(0,0,0,.3);font:900 clamp(11px,1.9vmin,17px) sans-serif;color:#2b2335';
-    b.addEventListener('pointerdown', function(e){ e.stopPropagation(); }); stage.appendChild(b); o.close = function(){ if(b.parentNode) b.parentNode.removeChild(b); }; return o; }
-  stage.addEventListener('click', function(e){ var t = upFind(e.target, 'data-sm') || upFind(e.target, 'data-sa'), a;
+    b.addEventListener('pointerdown', function(e){ e.stopPropagation(); }); if(DK) DK.put(b, top === false ? 'L' : 'B'); else stage.appendChild(b); o.close = function(){ if(b.parentNode) b.parentNode.removeChild(b); }; return o; }
+  function selClick(e){ var t = upFind(e.target, 'data-sm') || upFind(e.target, 'data-sa'), a;
     if(!t) return; e.stopPropagation(); sfx('sfx-tap', 0.2);
     if(t.getAttribute('data-sm')){ S.selMode = t.getAttribute('data-sm'); selBarPaint(); paintTools(); return; }
     a = t.getAttribute('data-sa');
     if(a === 'all'){ var c = PK.selNew(W, H); c.getContext('2d').fillRect(0, 0, W, H); selSet(c); }
     else if(a === 'inv' && S.sel){ PK.selInvert(S.sel); selSet(S.sel); }
     else if(a === 'none') selSet(null);
-    else if(a === 'cut' && S.sel) xformStart(); });
+    else if(a === 'cut' && S.sel) xformStart(); }
+  stage.addEventListener('click', selClick); if(DK) DK.B.addEventListener('click', selClick);
   /* ══ ★ v1.3.0 🔤 文字(老師選乙第 16 項):打字 → 變成浮動圖片(可移動/縮放/旋轉)→ ✅ 完成就畫進圖層 ══ */
   var FONTS = [['"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif', '黑體'], ['"Yuanti TC","jf open 粉圓","Arial Rounded MT Bold","Microsoft JhengHei",sans-serif', '圓體'], ['"Noto Serif TC","Songti TC","PMingLiU",serif', '明體'], ['"Kaiti TC","DFKai-SB","BiauKai",serif', '楷書']];
   function textAt(cx, cy){
@@ -3305,7 +3333,7 @@ function canvasOpen(opt){
     x = f.L.c.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(f.bak, 0, 0);
     /* ★ v1.2.2 同一步重填:次數記號跟著新的復原步驟;臨界值拉到填不到任何地方 = 那一步沒了,次數也扣回(拉回來又填到就再算回 1 次) */
     if(fillDo(f)){ if(f.cnt) f.op.n = 1; else { cntOp(f.op); f.cnt = 1; } } else if(f.cnt){ S.strokes = Math.max(0, S.strokes - 1); f.cnt = 0; } cacheDirty(); req(); paintLayersSoon(); draftSoon(); }
-  function tolShow(){ if(!S.lastFill || S.closed) return; tolClose(true); S.tolBar = PK.tolBar(stage, S.lastFill.tol, function(t){ S.tol = t; bucketRe(t); }, function(){ S.tolBar = null; S.lastFill = null; paintTools(); }); }
+  function tolShow(){ if(!S.lastFill || S.closed) return; tolClose(true); S.tolBar = PK.tolBar(stage, S.lastFill.tol, function(t){ S.tol = t; bucketRe(t); }, function(){ S.tolBar = null; S.lastFill = null; paintTools(); }); if(DK && S.tolBar.el) DK.put(S.tolBar.el, 'B'); }
   function tolClose(keep){ if(S.tolBar){ var b = S.tolBar; S.tolBar = null; b.close(); } if(!keep) S.lastFill = null; }
   /* ══ ★ v1.2.0 ✂️ 剪刀 / ⤡ 變形(老師「剪刀工具,把包圍起來區塊內的圖剪下、拖曳移到指定圖層」「變形工具」)══
      剪刀:圈一圈 ⇒ 圈裡的圖從作用圖層剪下來變成浮動圖片;變形:把整個作用圖層拿起來。
@@ -3323,6 +3351,7 @@ function canvasOpen(opt){
       onTarget: function(i){ if(S.layers[i]){ S.float.tgt = S.layers[i]; paintLayers(); } },
       onNew: function(){ var n0 = S.layers.length, keep = S.li; addLayer(); if(S.layers.length > n0){ var nl = S.layers[S.li]; opPush({ t: 'add', L: nl, i: S.li }); S.float.tgt = nl; S.li = S.layers.indexOf(S.float.src); if(S.li < 0) S.li = keep; cacheDirty(); xbarSync(); paintLayers(); } },
       onOk: floatCommit, onCancel: floatCancel });
+    if(DK && S.xbar.el) DK.put(S.xbar.el, 'L');
     cacheDirty(); req(); paintLayers();
     if(S.xmode === 'move' && cut !== 'text') toast(T({ c: '✋ 拖它到想要的位置(拖到右邊的圖層上 = 放進那個圖層),好了按 ✅ 確認,不要了按 ✖ 取消', p: '✋ 拖曳移動(拖到右側圖層即放入該圖層),完成按 ✅ 確認、放棄按 ✖ 取消' }));
     else if(cut === 'text') toast(T({ c: '🔤 文字放好了!拖它移動、拉角放大、拉 ⟳ 旋轉,好了按 ✅', p: '🔤 拖曳移動、縮放、旋轉,完成後按 ✅' }));
@@ -3660,7 +3689,7 @@ function canvasOpen(opt){
       h += '<div class="scard">' + T({ c: '✂️ <b>剪刀</b>:把想搬走的地方圈起來,就從目前的圖層剪下來;拖它移動,拖到右邊圖層列放開 = 放進那個圖層。⤡ <b>變形</b>:把整個圖層拿起來放大縮小、旋轉、翻面;「扭曲」可以單獨拉每個角。好了按 ✅,反悔按 ✖。', p: '✂️ <b>剪刀</b>:圈選範圍自目前圖層剪下,可拖曳移動或拖至右側圖層放入。⤡ <b>變形</b>:整個圖層縮放、旋轉、翻轉、扭曲。按 ✅ 完成、✖ 取消。' }) + '</div>';
       h += '<div class="scard">' + T({ c: '📚 <b>圖層</b>:點 ✏️ 可以幫圖層改名字;點 ⋯ 打開 🔅透明度、🎯參照、🔒阿爾法鎖定(每一項旁邊的 ? 有說明)。🎨 外圈轉色相、中間三角形選深淺和鮮豔。', p: '📚 圖層可點 ✏️ 重新命名;「⋯」可設定透明度、參照、阿爾法鎖定(? 為說明)。🎨 外環選色相,內三角形選明度與彩度。' }) + '</div>'; }
     if(PK){ h += '<div class="scard">' + T({ c: '★ <b>新工具</b>:⬚ <b>選取</b>(圈好範圍,畫畫/填色/調整都只在裡面)、🔁 <b>換色</b>(點色塊換成目前顏色)、🔤 <b>文字</b>、👆 <b>塗抹</b>(把顏色推開混在一起)、⚙ <b>筆刷設定</b>(防抖讓線條更順、頭尾變細、筆壓軟硬、油漆桶縫隙偵測)。', p: '★ 新增:選取、重新著色、文字、塗抹、筆刷設定(防抖、頭尾漸細、筆壓曲線、填色縫隙偵測)。' }) + '</div>';
-      h += '<div class="scard">' + T({ c: '★ 上面多了三顆:📏 <b>繪圖輔助</b>(對稱畫、透視格線)、🎛 <b>調整</b>(色相/彩度/明度/模糊)、👁 <b>檢視</b>(翻轉檢視、黑白檢視、參考小視窗、全螢幕)。圖層多了 ⧉ 複製、⤓ 向下合併,⋯ 裡有 ✂️ 剪切遮罩和 🎭 混合模式;選色器下面的 🎡 配色可以找互補色、相近色。兩指轉動可以旋轉畫布。', p: '★ 頂列新增繪圖輔助、調整、檢視;圖層新增複製、向下合併、剪切遮罩與混合模式;選色器新增色彩和諧;兩指可旋轉畫布。' }) + '</div>'; }
+      h += '<div class="scard">' + T({ c: '★ 左邊面板有:📏 <b>繪圖輔助</b>(對稱畫、透視格線)、🎛 <b>調整</b>(色相/彩度/明度/模糊)、👁 <b>檢視</b>(翻轉檢視、黑白檢視、參考小視窗、全螢幕)。圖層多了 ⧉ 複製、⤓ 向下合併,⋯ 裡有 ✂️ 剪切遮罩和 🎭 混合模式;選色器下面的 🎡 配色可以找互補色、相近色。兩指轉動可以旋轉畫布。', p: '★ 頂列新增繪圖輔助、調整、檢視;圖層新增複製、向下合併、剪切遮罩與混合模式;選色器新增色彩和諧;兩指可旋轉畫布。' }) + '</div>'; }
     h += '<div class="scard">' + (opt.task ? '✅ 畫好按右上角 <b>交件</b>,系統給評分卡;沒過關可以繼續修改。畫到一半離開,下次會問你要不要接著畫。' : '💾 按右上角 <b>儲存</b> 存到你的畫室。') + '</div>';
     modal(h, [{ t: '好', cls: 'go' }, { t: '⌨ 電腦快捷鍵', cls: 'ghost', cb: keysHelp }]);
   }
@@ -3695,7 +3724,7 @@ function canvasOpen(opt){
     if(m1 && m2){ m1.style.display = m2.style.display = mxOn ? '' : 'none'; if(mxOn){ $('art-cv-mxr').value = P.mixR; $('art-cv-mxrv').textContent = P.mixR; $('art-cv-mxa').value = P.mixA; $('art-cv-mxav').textContent = P.mixA; } }
     if(vLay){ PK.vsSync($('art-cv-vdock')); var vd = $('art-cv-vdock'); if(vd) vd.classList.toggle('off', S.eyedrop || S.tool === 'lasso' || S.tool === 'text' || (S.tool === 'select' && !tolTool()));
       var szE = $('art-cv-size'), szV = szE && szE.parentNode && szE.parentNode.parentNode; if(szV && szV.style) szV.style.opacity = pxUse(S.tool) || (S.px.on && S.tool === 'bucket') ? '.4' : '';   /* ★ v1.630.0(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)像素模式:格子大小固定 ⇒ 粗細滑桿變淡 */
-      var pxb = $('art-cv-pxm'); if(pxb) pxb.className = 'cvb' + (S.px.on ? ' on' : ''); txPaint(); }   /* ★ v1.627.0 直式滑桿跟著數值;用不到粗細的工具變淡 */
+      var pxb = $('art-cv-pxm'); if(pxb) pxb.className = 'cvb' + (S.px.on ? ' on' : ''); var pmb = $('art-cv-pm'); if(pmb){ pmb.children[0].className = S.px.on ? '' : 'on'; pmb.children[1].className = S.px.on ? 'on' : ''; } txPaint(); }   /* ★ v1.627.0 直式滑桿跟著數值;用不到粗細的工具變淡 */
   }
   function paintColor(){
     var h = '', hv = hex2hsv(S.color), i;
@@ -3744,26 +3773,31 @@ function canvasOpen(opt){
     if(S.closed || !$('art-cv-lyr')) return;
     if(S.msel){ var mn = mselN(); h += '<div class="lmsb"><span>☑ 勾選要合併的圖層(已勾 ' + mn + ' 層)</span><button class="mini go" data-c="lmgo"' + (mn < 2 ? ' disabled' : '') + '>✅ 合併</button><button class="mini" data-c="lmcx">✖ 取消</button></div>'; }   /* ★ v1.619.0 勾選合併 */
     for(i = S.layers.length - 1; i >= 0; i--){ L = S.layers[i]; var th = thumbOf(L);
-      h += '<div class="lyr' + (i === S.li ? ' on' : '') + (S.msel && S.msel[L.id] && mselOk(L) ? ' mk' : '') + (S.float && S.float.tgt === L ? ' tg' : '') + '" data-li="' + i + '"' + (L.clip && i > 0 ? ' style="margin-left:2.2vmin"' : '') + '>' + (L.clip && i > 0 ? '<span title="剪切遮罩" style="font-size:1.6vmin;margin-left:-2vmin">↳</span>' : '') + (S.msel ? '<button class="mini mck' + (mselOk(L) ? '' : ' no') + '" data-mck="' + i + '" title="' + (mselOk(L) ? '勾選要合併' : (L.vis ? '阿爾法鎖定中,不能合併' : '隱藏中,不能合併')) + '">' + (!mselOk(L) ? (L.vis ? '🔒' : '🚫') : (S.msel[L.id] ? '☑' : '☐')) + '</button>' : '') + '<button class="mini" data-vis="' + i + '">' + (L.vis ? '👁' : '🚫') + '</button><img src="' + th + '" alt=""><span class="nm">' + esc(L.n) + ((L.a < 1 ? '🔅' : '') + (L.ref ? '🎯' : '') + (L.lk ? '🔒' : '') + (L.bm && L.bm !== 'source-over' && PK ? '🎭' : '')) + '</span>' + (PK ? '' : '<button class="mini ren" data-ren="' + i + '" title="改圖層名稱">✏️</button>') + (PK ? '<button class="mini ren" data-lm="' + i + '" title="透明度/參照/阿爾法鎖定"' + (S.lmenu === L.id ? ' style="background:#ffd93b"' : '') + '>⋯</button>' : '') + '</div>';   /* ★ v1.2.0 圖層名稱可以改 */
+      h += '<div class="lyr' + (i === S.li ? ' on' : '') + (S.msel && S.msel[L.id] && mselOk(L) ? ' mk' : '') + (S.float && S.float.tgt === L ? ' tg' : '') + '" data-li="' + i + '"' + (L.clip && i > 0 ? ' style="margin-left:2.2vmin"' : '') + '>' + (L.clip && i > 0 ? '<span title="剪切遮罩" style="font-size:1.6vmin;margin-left:-2vmin">↳</span>' : '') + (S.msel ? '<button class="mini mck' + (mselOk(L) ? '' : ' no') + '" data-mck="' + i + '" title="' + (mselOk(L) ? '勾選要合併' : (L.vis ? '阿爾法鎖定中,不能合併' : '隱藏中,不能合併')) + '">' + (!mselOk(L) ? (L.vis ? '🔒' : '🚫') : (S.msel[L.id] ? '☑' : '☐')) + '</button>' : '') + '<button class="mini" data-vis="' + i + '">' + (L.vis ? '👁' : '🚫') + '</button><img src="' + th + '" alt=""><span class="nm">' + esc(L.n) + ((L.a < 1 ? '🔅' : '') + (L.ref ? '🎯' : '') + (L.lk ? '🔒' : '') + (L.bm && L.bm !== 'source-over' && PK ? '🎭' : '')) + '</span>' + (PK && !vLay ? '' : '<button class="mini ren" data-ren="' + i + '" title="改圖層名稱">✏️</button>') + (PK ? '<button class="mini ren" data-lm="' + i + '" title="透明度/參照/阿爾法鎖定"' + (S.lmenu === L.id ? ' style="background:#ffd93b"' : '') + '>⋯</button>' : '') + '</div>';   /* ★ v1.2.0 圖層名稱可以改 */
       /* ★ v1.2.0(老師 18:44「圖層新增右側功能鍵可開啟下拉視窗:透明度、參照、阿爾法鎖定。都有 ? 可開啟說明視窗。參考 procreate」) */
       if(PK && S.lmenu === L.id) h += '<div class="lmn"><div class="r"><button class="mini" data-ren="' + i + '" style="flex:1">✏️ 改名字</button></div><div class="r">🔅 透明 <input type="range" min="10" max="100" value="' + Math.round(L.a * 100) + '" data-lmo="' + i + '" style="display:none"><b>' + Math.round(L.a * 100) + '%</b><button class="mini" data-lmpop="' + i + '" style="flex:1">👆 點這裡放大調整</button><button class="q" data-lmh="op">?</button></div>'
         + '<div class="r"><label><input type="checkbox" data-lmr="' + i + '"' + (L.ref ? ' checked' : '') + '>🎯 參照</label><button class="q" data-lmh="ref">?</button></div><div class="r"><label><input type="checkbox" data-lmk="' + i + '"' + (L.lk ? ' checked' : '') + '>🔒 阿爾法鎖定</label><button class="q" data-lmh="lk">?</button></div>'
         + (i > 0 ? '<div class="r"><label><input type="checkbox" data-lmc="' + i + '"' + (L.clip ? ' checked' : '') + '>✂️ 剪切遮罩</label><button class="q" data-lmh="clip">?</button></div>' : '')
-        + '<div class="r">🎭 <select data-lbm="' + i + '" style="flex:1;min-width:0;font:inherit">' + bmOpts(L.bm) + '</select><button class="q" data-lmh="bm">?</button></div></div>'; }   /* ★ v1.3.0 剪切遮罩、混合模式 */
+        + '<div class="r">🎭 <select data-lbm="' + i + '" style="flex:1;min-width:0;font:inherit">' + bmOpts(L.bm) + '</select><button class="q" data-lmh="bm">?</button></div>' + (vLay ? '<div class="r"><button class="mini" data-lmdup="' + i + '" style="flex:1">⧉ 複製圖層</button><button class="mini" data-lmdn="' + i + '" style="flex:1"' + (i > 0 ? '' : ' disabled') + '>⤓ 向下合併</button></div>' : '') + '</div>'; }   /* ★ v1.3.0 剪切遮罩、混合模式 */
+    if(vLay && S.iref){ var iR = S.iref;   /* ★ v1.4.48 參考圖列(同設計師):👁 顯示、⋯ 大小/透明度、✖ 拿掉 */
+      h += '<div class="lyr" style="border-style:dashed;opacity:' + (iR.on ? 1 : .7) + '"><button class="mini" data-irl="on" title="顯示/隱藏參考圖">' + (iR.on ? '👁' : '🚫') + '</button><span class="lic">🖼</span><span class="nm">參考圖(不會放進作品)</span><button class="mini" data-irl="m" title="放大縮小/透明度">⋯</button><button class="mini" data-irl="del" title="拿掉參考圖">✖</button></div>';
+      if(S.lmenu === '_iref') h += '<div class="lmn"><div class="r">🔍 大小 <input type="range" min="30" max="250" value="' + iR.zm + '" data-irr="z" style="display:none"><b>' + iR.zm + '%</b><button class="mini" data-irl="z" style="flex:1">👆 點這裡放大調整</button></div><div class="r">🔅 透明度 <input type="range" min="10" max="100" value="' + iR.a + '" data-irr="a" style="display:none"><b>' + iR.a + '%</b><button class="mini" data-irl="a" style="flex:1">👆 點這裡放大調整</button></div><div class="r"><button class="mini" data-irl="r" style="flex:1">↺ 大小回到 100%</button></div></div>'; }
     /* ★ v1.2.2 圖層清單在自己的小視窗裡捲:重畫縮圖時保持原本捲到的位置;換作用圖層、加減圖層、開關 ⋯ 選單時才自動捲到看得到那一列 */
     var box = $('art-cv-lyr'), st = box.scrollTop, key = S.li + '|' + S.layers.length + '|' + (S.lmenu || 0) + '|' + (S.msel ? 1 : 0);
     box.innerHTML = h; box.scrollTop = st;
     if(key !== S.lyKey){ S.lyKey = key; lyShow(box); }
+    lmPos(); if(!box._lmScr){ box._lmScr = 1; box.addEventListener('scroll', lmPos, { passive: true }); }
   }
   /* ★ v1.3.0 流暢度:圖層縮圖先縮成 64×48 再轉圖(原本每畫一筆就把每一層全尺寸轉 PNG,舊 iPad 會卡一下) */
   function thumbOf(L){ var t = S.thC || (S.thC = document.createElement('canvas')), x; t.width = 64; t.height = 48; x = t.getContext('2d'); x.clearRect(0, 0, 64, 48);
     var k2 = Math.min(64 / W, 48 / H), w2 = W * k2, h2 = H * k2; x.drawImage(L.c, (64 - w2) / 2, (48 - h2) / 2, w2, h2); try{ return t.toDataURL('image/png'); }catch(e){ return ''; } }
   function bmOpts(cur){ var h = '', i; if(!PK || !PK.BM) return h; for(i = 0; i < PK.BM.length; i++) h += '<option value="' + PK.BM[i][0] + '"' + ((cur || 'source-over') === PK.BM[i][0] ? ' selected' : '') + '>' + PK.BM[i][1] + '</option>'; return h; }
+  function lmPos(){ var box = $('art-cv-lyr'), m = vLay && PK.menuIn && box ? box.querySelector('.lmn') : null; if(m && m.previousSibling) PK.menuIn(m, m.previousSibling, $('art-cv-right')); }   /* ★ v1.4.48 ⋯ 選單留在右邊面板裡 */
   function lyShow(box){
     var t = box.querySelector('.lyr.on'), m = box.querySelector('.lmn'), a, b, top, bot;
     if(m && m.previousSibling) t = m.previousSibling;
     if(!t) return;
-    a = t.offsetTop - 4; b = (m || t).offsetTop + (m || t).offsetHeight + 4;
+    a = t.offsetTop - 4; if(vLay) m = null; b = (m || t).offsetTop + (m || t).offsetHeight + 4;
     top = box.scrollTop; bot = top + box.clientHeight;
     if(b > bot) top = b - box.clientHeight;
     if(a < top) top = a;
@@ -3779,11 +3813,12 @@ function canvasOpen(opt){
   function popClose(){ if(S.pop){ if(S.pop.parentNode) S.pop.parentNode.removeChild(S.pop); S.pop = null; S.popId = ''; } }
   function popShow(id, html, bind){ var same = S.popId === id; popClose(); if(same) return null;
     var m = document.createElement('div'); m.className = 'cvpop'; m.innerHTML = html; m.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
-    stage.appendChild(m); S.pop = m; S.popId = id; if(bind) bind(m); return m; }
+    if(DK){ m.addEventListener('click', function(e){ if(upFind(e.target, 'data-popx')){ e.stopPropagation(); e.stopImmediatePropagation(); popClose(); } }, true); DK.put(m, 'L'); } else stage.appendChild(m);
+    S.pop = m; S.popId = id; if(bind) bind(m); return m; }
   function q(k){ return '<button class="q" data-lmh="' + k + '">?</button>'; }
   function chip(attr, val, on, lab){ return '<button class="mini" ' + attr + '="' + val + '"' + (on ? ' style="background:#ffd93b;box-shadow:0 0 0 .3vmin #ff7a59"' : '') + '>' + lab + '</button>'; }
   /* ★ v1.627.0(老師「⚙ 筆刷設定也要像設計師一樣直接放在左欄」)setHtml/setBind 共用:左欄 #art-cv-set 常駐(vLay),沒有新版面時才是 ⚙ 小視窗 */
-  function setHtml(pop){ return (pop ? '<h4>⚙ 筆刷設定</h4>' : '')
+  function setHtml(pop){ return (pop ? '<h4>⚙ 筆刷設定<button class="mini cvx" data-popx="1" title="關閉">✖</button></h4>' : '')
       + '<div class="r">〰 防抖 <input type="range" min="0" max="100" value="' + P.sl + '" data-pr="sl"><b>' + P.sl + '</b>' + q('sl') + '</div>'
       + '<div class="r">✒ 頭尾變細 <input type="range" min="0" max="100" value="' + P.tp + '" data-pr="tp"><b>' + P.tp + '</b>' + q('taper') + '</div>'
       + '<div class="r">🖊 筆壓 ' + chip('data-pc', 'soft', P.pc === 'soft', '軟') + chip('data-pc', 'std', P.pc === 'std', '標準') + chip('data-pc', 'hard', P.pc === 'hard', '硬') + q('pc') + '</div>'
@@ -3802,8 +3837,42 @@ function canvasOpen(opt){
     var m = $('art-cv-set');
     if(m){ var h = $('art-cv-seth') || m; try{ h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }catch(e){ h.scrollIntoView(); } m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash'); return; }   /* ★ v1.627.0 左欄常駐時:捲到設定、閃一下 */
     popShow('set', setHtml(true), function(m2){ setBind(m2, true); }); }
+  /* ★ v1.4.48 左欄常駐的「📏 繪圖輔助」(同設計師 gdPanel):對稱、透視、三分法、黑白檢視、小視窗,加上翻轉檢視、清掉圖層、置中、快捷鍵 */
+  function gdInline(){ var m = $('art-cv-gd'); if(!m) return; var R = S.sym === 'rad';
+    m.innerHTML = '<div class="r">🦋 對稱 ' + chip('data-sy', 'off', S.sym === 'off', '關') + chip('data-sy', 'v', S.sym === 'v', '左右') + chip('data-sy', 'h', S.sym === 'h', '上下') + chip('data-sy', 'quad', S.sym === 'quad', '四向') + chip('data-sy', 'rad', R, '放射') + '</div>'
+      + (R ? '<div class="r">份數 ' + [4, 6, 8, 12].map(function(n){ return chip('data-sn', n, S.symN === n, n); }).join('') + '</div>' : '')
+      + '<div class="r">📐 透視 ' + chip('data-pp', '0', !S.persp.m, '關') + chip('data-pp', '1', S.persp.m === 1, '一點透視') + chip('data-pp', '2', S.persp.m === 2, '兩點透視') + '</div>'
+      + (S.persp.m ? '<div class="r"><label><input type="checkbox" data-psn="1"' + (S.persp.snap ? ' checked' : '') + '> 線條吸附(畫線自動對齊格線)</label></div>' : '')
+      + '<div class="r">' + chip('data-gv', 'grid', S.grid, '#️⃣ 三分法') + chip('data-gv', 'gray', S.gview, '🌗 黑白檢視') + chip('data-gv', 'ref', S.refw, '🖼 小視窗') + '</div>'
+      + '<div class="r">' + chip('data-gv', 'flip', S.view.fx < 0, '↔ 翻轉檢視') + chip('data-gv', 'clr', false, '🗑 清掉這個圖層') + '</div>'
+      + '<div class="r">' + chip('data-gv', 'keys', false, '⌨ 快捷鍵') + '</div>';
+    if(m._b) return; m._b = 1;
+    m.onclick = function(e){ var t = upFind(e.target, 'data-sy') || upFind(e.target, 'data-sn') || upFind(e.target, 'data-pp') || upFind(e.target, 'data-gv'), a; if(!t) return; e.stopPropagation(); sfx('sfx-tap', 0.2);
+      if((a = t.getAttribute('data-sy'))) S.sym = a; else if((a = t.getAttribute('data-sn'))) S.symN = +a;
+      else if((a = t.getAttribute('data-pp')) != null){ S.persp.m = +a; if(S.persp.m) toast(T({ c: '📐 拖紅色圓點可以移動消失點', p: '📐 可拖曳紅點調整消失點' })); }
+      else { a = t.getAttribute('data-gv'); if(a === 'grid') S.grid = !S.grid; else if(a === 'gray') grayToggle(); else if(a === 'ref') refToggle(); else if(a === 'flip') viewFlip(); else if(a === 'clr') layerClear(); else if(a === 'keys') keysHelp(); }
+      gdInline(); req(); };
+    m.onchange = function(e){ if(e.target.getAttribute('data-psn')) S.persp.snap = !!e.target.checked; }; }
+  function layerClear(){ var L = S.layers[S.li], c; if(!L) return; if(S.float || S.adj){ toast('先按 ✅ 確認或 ✖ 取消'); return; } if(L.lk){ toast('🔒 這個圖層開了阿爾法鎖定,先在 ⋯ 裡關掉'); return; } if(!layerUsed(L.c)){ toast('這個圖層本來就是空的'); return; }
+    c = mkC(); c.getContext('2d').drawImage(L.c, 0, 0); L.c.getContext('2d').clearRect(0, 0, W, H); opPush({ t: 'px', L: L, x: 0, y: 0, c: c }); S.dirty++; cacheDirty(); req(); paintLayers(); draftSoon(); toast('🗑 清掉「' + L.n + '」了(按 ↶ 可以復原)'); }
+  /* ★ v1.4.48 分頁:畫筆/參考/文字貼片 */
+  function tabSet(id){ var b = $('art-cv-tabs'), g, i; if(!b) return; if(S.float){ toast('先按 ✅ 確認或 ✖ 取消'); return; } S.tab = id;
+    for(i = 0; i < b.children.length; i++) b.children[i].className = b.children[i].getAttribute('data-tb') === id ? 'on' : '';
+    g = wrap.querySelectorAll('.cvpg'); for(i = 0; i < g.length; i++) g[i].style.display = g[i].getAttribute('data-pg') === id ? '' : 'none';
+    if(id === 'text') setTool('text'); else if(S.tool === 'text') setTool(S.lastBrush && BRUSH[S.lastBrush] ? S.lastBrush : 'pencil'); if(id === 'ref') refInline(); $('art-cv-left').scrollTop = 0; }
+  function refInline(){ var m = $('art-cv-rf'), R = S.iref; if(!m) return;
+    m.innerHTML = '<div class="r"><b>🖼 參考圖</b></div>' + (irefOk() ? '<div class="r">' + chip('data-rf', 'add', false, R ? '📂 換一張' : '📂 匯入參考圖') + (R ? chip('data-rf', 'on', R.on, R.on ? '👁 顯示中' : '🚫 隱藏中') + chip('data-rf', 'del', false, '🗑 拿掉') : '') + '</div>'
+      + (R ? '<div class="r">🔍 大小 <input type="range" min="30" max="250" value="' + R.zm + '" data-rfz="1"><b>' + R.zm + '%</b></div><div class="r">🔅 透明度 <input type="range" min="10" max="100" value="' + R.a + '" data-rfa="1"><b>' + R.a + '%</b></div><div class="r" style="opacity:.8">📂 ' + esc(R.n || '') + '(只存在這台裝置,存檔不會帶走)</div>' : '')
+      + '<div class="r" style="opacity:.75">©️ 別人的圖只能參考練習,不可以描了當自己的作品投稿</div>' : '<div class="r">這台裝置不能匯入參考圖</div>');
+    if(m._b) return; m._b = 1;
+    m.onclick = function(e){ var t = upFind(e.target, 'data-rf'), a; if(!t) return; e.stopPropagation(); sfx('sfx-tap', 0.2); a = t.getAttribute('data-rf'); if(a === 'add') irefImport(); else irefDo(a); };
+    m.oninput = function(e){ var z = e.target.getAttribute('data-rfz'), a = e.target.getAttribute('data-rfa'); if(!z && !a) return; irefSetK(z ? 'z' : 'a', +e.target.value); if(e.target.nextSibling) e.target.nextSibling.textContent = e.target.value + '%'; };
+    m.onchange = function(){ paintLayers(); }; }
+  function irefDo(a){ if(!S.iref) return; if(a === 'on') S.iref.on = !S.iref.on; else if(a === 'del'){ S.iref = null; if(PK && PK.lref) PK.lref.del(irefKey()); toast('🗑 參考圖拿掉了'); } req(); refInline(); paintLayers(); }
+  function irefSetK(k2, v){ var R = S.iref; if(!R) return; if(k2 === 'z'){ R.zm = clamp(v, 30, 250); irefDraw(); } else R.a = clamp(v, 10, 100); R.on = true; req(); }
+  function irefDraw(){ var R = S.iref, x, k, w2, h2; if(!R || !R.im) return; x = R.c.getContext('2d'); k = Math.min(W * 0.9 / R.im.width, H * 0.9 / R.im.height) * R.zm / 100; w2 = R.im.width * k; h2 = R.im.height * k; x.clearRect(0, 0, W, H); x.drawImage(R.im, (W - w2) / 2, (H - h2) / 2, w2, h2); }
   function guidePop(){
-    function html(){ var R = S.sym === 'rad'; return '<h4>📏 繪圖輔助</h4>'
+    function html(){ var R = S.sym === 'rad'; return '<h4>📏 繪圖輔助<button class="mini cvx" data-popx="1" title="關閉">✖</button></h4>'
       + '<div class="r">🦋 對稱 ' + chip('data-sy', 'off', S.sym === 'off', '關') + chip('data-sy', 'v', S.sym === 'v', '左右') + chip('data-sy', 'h', S.sym === 'h', '上下') + chip('data-sy', 'quad', S.sym === 'quad', '四向') + chip('data-sy', 'rad', R, '放射') + q('sym') + '</div>'
       + (R ? '<div class="r">放射份數 ' + chip('data-sn', '4', S.symN === 4, '4') + chip('data-sn', '6', S.symN === 6, '6') + chip('data-sn', '8', S.symN === 8, '8') + chip('data-sn', '12', S.symN === 12, '12') + '</div>' : '')
       + '<div class="r">📐 透視 ' + chip('data-pp', '0', !S.persp.m, '關') + chip('data-pp', '1', S.persp.m === 1, '一點') + chip('data-pp', '2', S.persp.m === 2, '兩點') + q('persp') + '</div>'
@@ -3821,7 +3890,7 @@ function canvasOpen(opt){
   function demoC(){ if(!S.demo.c){ var c = mkC(), x = c.getContext('2d'); demoDraw(opt.task, x, W, H); S.demo.c = c; } return S.demo.c; }
   function demoPop(){
     if(!S.demo.on && S.popId !== 'demo'){ S.demo.on = true; req(); }
-    function html(){ return '<h4>🖼 參考示範</h4>'
+    function html(){ return '<h4>🖼 參考示範<button class="mini cvx" data-popx="1" title="關閉">✖</button></h4>'
       + '<div class="r">' + chip('data-dm', 'on', S.demo.on, '👁 顯示') + chip('data-dm', 'off', !S.demo.on, '🙈 隱藏') + '</div>'
       + '<div class="r">透明度 <input type="range" min="10" max="80" value="' + S.demo.a + '" data-dma="1"><b>' + S.demo.a + '%</b></div>'
       + '<div class="r">' + chip('data-dm', 'up', S.demo.up, '⬆ 蓋在畫的上面') + chip('data-dm', 'dn', !S.demo.up, '⬇ 墊在畫的下面') + '</div>'
@@ -3832,7 +3901,7 @@ function canvasOpen(opt){
         if(a === 'on') S.demo.on = true; else if(a === 'off') S.demo.on = false; else if(a === 'up'){ S.demo.up = true; S.demo.on = true; } else if(a === 'dn'){ S.demo.up = false; S.demo.on = true; }
         m.innerHTML = html(); req(); }; }); }
   function viewPop(){
-    function html(){ return '<h4>👁 檢視</h4>'
+    function html(){ return '<h4>👁 檢視<button class="mini cvx" data-popx="1" title="關閉">✖</button></h4>'
       + '<div class="r">' + chip('data-vw', 'flip', S.view.fx < 0, '↔ 翻轉檢視') + q('flip') + '</div>'
       + '<div class="r">' + chip('data-vw', 'gray', S.gview, '🌗 灰階檢視') + q('gray') + '</div>'
       + '<div class="r">' + chip('data-vw', 'ref', S.refw, '🖼 參考小視窗') + q('refw') + '</div>'
@@ -3855,7 +3924,7 @@ function canvasOpen(opt){
       + chip('data-vw', 'r45', false, '↻ 順 45°') + chip('data-vw', 'r90', false, '↻ 順 90°') + chip('data-vw', 'r180', false, '↻ 順 180°')
       + chip('data-vw', 'rot0', false, '⟲ 復原原本角度(0°)').replace('class="mini"', 'class="mini rz"') + '</div>'; }
   function rotPop(){
-    function html(){ return '<h4>🔄 旋轉畫布</h4>' + rotSec() + '<div class="r" style="font-weight:700;opacity:.75">' + T({ c: '也可以兩指轉動畫布;電腦 Shift+滾輪', p: '亦可兩指旋轉;電腦 Shift+滾輪' }) + '</div>'; }
+    function html(){ return '<h4>🔄 旋轉畫布<button class="mini cvx" data-popx="1" title="關閉">✖</button></h4>' + rotSec() + '<div class="r" style="font-weight:700;opacity:.75">' + T({ c: '也可以兩指轉動畫布;電腦 Shift+滾輪', p: '亦可兩指旋轉;電腦 Shift+滾輪' }) + '</div>'; }
     popShow('rot', html(), function(m){ rotPopBind(m, html); }); }
   /* 輸入框:轉到指定角度(走最短方向) */
   function rotInGo(){ var el = $('art-cv-rin'), d, r0, dr; if(!el) return; d = parseFloat(String(el.value).replace(/[^\d.\-]/g, '')); if(!isFinite(d)){ el.value = degOf(S.view.r); return; }
@@ -3875,8 +3944,8 @@ function canvasOpen(opt){
      不進圖層、不進合成圖(flatten/縮圖/交件/存檔/草稿/雲端);圖片只存這台裝置 IndexedDB(MGPK.lref),key = 這件作品(irefKey)。 */
   function irefOk(){ return !!(PK && PK.lref && PK.lrefPick && window.indexedDB && window.URL); }
   function irefKey(){ return 'art|' + (A.uid || 'guest') + '|' + (opt.task ? 'task_' + dId : (opt.workId || 'sdraft')); }
-  function irefSet(b, n, on){ var u = URL.createObjectURL(b), im = new Image(); im.onload = function(){ if(S.closed){ URL.revokeObjectURL(u); return; } var c = mkC(), x = c.getContext('2d'), k = Math.min(W * 0.9 / im.naturalWidth, H * 0.9 / im.naturalHeight), w2 = im.naturalWidth * k, h2 = im.naturalHeight * k;
-      x.drawImage(im, (W - w2) / 2, (H - h2) / 2, w2, h2); URL.revokeObjectURL(u); S.iref = { c: c, a: (S.iref && S.iref.a) || 35, on: on !== false, n: n, b: b }; req(); if(S.popId === 'view') { popClose(); viewPop(); } }; im.src = u; }
+  function irefSet(b, n, on){ var u = URL.createObjectURL(b), im = new Image(); im.onload = function(){ if(S.closed){ URL.revokeObjectURL(u); return; } var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), q0 = document.createElement('canvas'), R0 = S.iref; q0.width = Math.max(1, Math.round(im.naturalWidth * k)); q0.height = Math.max(1, Math.round(im.naturalHeight * k)); q0.getContext('2d').drawImage(im, 0, 0, q0.width, q0.height); URL.revokeObjectURL(u);
+      S.iref = { c: mkC(), im: q0, zm: (R0 && R0.zm) || 100, a: (R0 && R0.a) || 35, on: on !== false, n: n, b: b }; irefDraw(); req(); refInline(); paintLayers(); if(S.popId === 'view') { popClose(); viewPop(); } }; im.src = u; }
   function irefImport(){ if(!irefOk()) return; PK.lrefPick(function(b, n){ PK.lrefWarn(toast, function(){ if(S.closed) return; irefSet(b, n, true); PK.lref.put(irefKey(), b, n); toast(T({ c: '📂 參考圖放好了!它只存在這台裝置,存檔不會帶走', p: '📂 已匯入參考圖(僅存於本裝置,不納入存檔)' })); }); }, function(){ toast('這個檔案打不開,換一張圖片試試'); }); }
   /* ★ v1.3.1 旋轉角度工具:正 = 順時針(螢幕 y 軸朝下);顯示時整理成 -180°~180° */
   function degOf(r){ var d = Math.round((r || 0) * 180 / Math.PI); d = ((d % 360) + 360) % 360; if(d > 180) d -= 360; return d; }
@@ -3892,7 +3961,8 @@ function canvasOpen(opt){
     step(); }
   /* 左上角角度標籤:每幀呼叫,只有角度變了才動 DOM */
   function rotBadge(){ var b = $('art-cv-rotb'), d = degOf(S.view.r), t; if(!b || S.rbD === d) return; S.rbD = d;
-    b.style.display = d === 0 ? 'none' : 'flex'; t = $('art-cv-rotbt'); if(t) t.textContent = '🔄 ' + degTxt(S.view.r);
+    var ra = $('art-cv-ra'); if(ra && document.activeElement !== ra) ra.value = d;
+    b.style.display = d === 0 || DK ? 'none' : 'flex'; t = $('art-cv-rotbt'); if(t) t.textContent = '🔄 ' + degTxt(S.view.r);
     var el = $('art-cv-rdeg'); if(el && !S.rotAnim){ el.textContent = '目前角度:' + degTxt(S.view.r); rinSync(); } }
   /* ★ v1.3.7 角度輸入框跟著目前角度(正在打字時不改) */
   function rinSync(){ var ri = $('art-cv-rin'); if(ri && document.activeElement !== ri) ri.value = degOf(S.view.r); }
@@ -4012,6 +4082,13 @@ function canvasOpen(opt){
 
   wrap.addEventListener('click', function(e){
     var t = upFind(e.target, 'data-c') || upFind(e.target, 'data-tool') || upFind(e.target, 'data-sw') || upFind(e.target, 'data-vis') || upFind(e.target, 'data-ren') || upFind(e.target, 'data-lmh') || upFind(e.target, 'data-lmpop') || upFind(e.target, 'data-lmr') || upFind(e.target, 'data-lmk') || upFind(e.target, 'data-lmc') || upFind(e.target, 'data-li') || upFind(e.target, 'data-stk'), a;
+    if((a = upFind(e.target, 'data-tb'))){ sfx('sfx-tap', 0.2); tabSet(a.getAttribute('data-tb')); return; }   /* ★ v1.4.48 */
+    if((a = upFind(e.target, 'data-pmode'))){ if((a.getAttribute('data-pmode') === 'pixel') !== !!S.px.on) pxToggle(); return; }
+    if((a = upFind(e.target, 'data-irl'))){ sfx('sfx-tap', 0.2); a = a.getAttribute('data-irl'); if(a === 'm'){ S.lmenu = S.lmenu === '_iref' ? 0 : '_iref'; paintLayers(); }
+      else if(a === 'z' || a === 'a'){ (function(k9){ PK.opPop({ label: k9 === 'z' ? '🔍 參考圖大小' : '🔅 參考圖透明度', min: k9 === 'z' ? 30 : 10, max: k9 === 'z' ? 250 : 100, find: function(){ return wrap.querySelector('input[data-irr="' + k9 + '"]'); } }); })(a); }
+      else if(a === 'r'){ irefSetK('z', 100); refInline(); paintLayers(); } else irefDo(a); return; }
+    if((a = upFind(e.target, 'data-lmdup')) || (a = upFind(e.target, 'data-lmdn'))){ S.li = +(a.getAttribute('data-lmdup') || a.getAttribute('data-lmdn')); S.lmenu = 0; if(a.getAttribute('data-lmdup') != null) layerDup(); else layerMerge(); paintLayers(); return; }
+    a = null;
     if(!t) return;
     if(t.getAttribute('data-ren') != null){ layerRename(+t.getAttribute('data-ren')); return; }
     if(t.getAttribute('data-lmpop') != null){ var pi = t.getAttribute('data-lmpop'); sfx('sfx-tap', 0.2); if(PK && PK.opPop) PK.opPop({ label: '🔅 圖層透明度', min: 10, max: 100, find: function(){ return wrap.querySelector('input[data-lmo="' + pi + '"]'); } }); return; }   /* ★ v1.3.4 放大透明度調節條 */
@@ -4062,13 +4139,13 @@ function canvasOpen(opt){
     else if(a === 'done'){ if(S.adj) adjEnd(true); if(S.strokes < 3 && !opt.layers){ toast('先畫一點東西再交件喔'); return; } if(opt.onSubmit) opt.onSubmit(analyzeImg(), cvObj); }
     else if(a === 'save'){ saveWork(); }
   });
-  wrap.addEventListener('input', function(e){ var li = e.target.getAttribute && e.target.getAttribute('data-lmo'), L, b; if(li == null || !(L = S.layers[+li])) return; L.a = clamp(+e.target.value, 10, 100) / 100; b = e.target.nextSibling; if(b) b.textContent = e.target.value + '%'; S.dirty++; cacheDirty(); req(); draftSoon(); });   /* ★ v1.2.0 圖層透明度 */
-  wrap.addEventListener('change', function(e){ if(e.target.getAttribute && e.target.getAttribute('data-lmo') != null) paintLayers();
+  wrap.addEventListener('input', function(e){ var ik = e.target.getAttribute && e.target.getAttribute('data-irr'); if(ik){ irefSetK(ik, +e.target.value); if(e.target.nextSibling) e.target.nextSibling.textContent = e.target.value + '%'; return; } var li = e.target.getAttribute && e.target.getAttribute('data-lmo'), L, b; if(li == null || !(L = S.layers[+li])) return; L.a = clamp(+e.target.value, 10, 100) / 100; b = e.target.nextSibling; if(b) b.textContent = e.target.value + '%'; S.dirty++; cacheDirty(); req(); draftSoon(); });   /* ★ v1.2.0 圖層透明度 */
+  wrap.addEventListener('change', function(e){ if(e.target.getAttribute && e.target.getAttribute('data-irr')) refInline(); if(e.target.getAttribute && e.target.getAttribute('data-lmo') != null) paintLayers();
     var bi = e.target.getAttribute && e.target.getAttribute('data-lbm'), bL; if(bi != null && (bL = S.layers[+bi])){ var nb = bmOk(e.target.value) ? e.target.value : 'source-over'; opPush({ t: 'prop', L: bL, from: { bm: bL.bm || 'source-over' }, to: { bm: nb } }); bL.bm = nb; S.dirty++; cacheDirty(); req(); paintLayers(); draftSoon(); toast('🎭 ' + PK.bmName(nb)); } });   /* ★ v1.3.0 混合模式 */
   $('art-cv-size').oninput = function(){ setSize(+this.value); };
   $('art-cv-op').oninput = function(){ setOp(+this.value); };
-  if(vLay){ PK.vsBind($('art-cv-vdock')); setInline(); }
-  if(irefOk()) PK.lref.get(irefKey(), function(rec){ if(rec && !S.closed && !S.iref){ irefSet(rec.b, rec.n, true); toast('📂 這台裝置上次匯入的參考圖「' + (rec.n || '') + '」也打開了(在 👁 檢視可以隱藏或拿掉)'); } });   /* ★ v1.627.0 */   /* ★ v1.627.0 直式滑桿、左欄筆刷設定 */
+  if(vLay){ PK.vsBind($('art-cv-vdock')); setInline(); gdInline(); refInline(); }
+  if(irefOk()) PK.lref.get(irefKey(), function(rec){ if(rec && !S.closed && !S.iref){ irefSet(rec.b, rec.n, true); toast('📂 這台裝置上次匯入的參考圖「' + (rec.n || '') + '」也打開了(在 🖼 參考 可以隱藏或拿掉)'); } });   /* ★ v1.627.0 */   /* ★ v1.627.0 直式滑桿、左欄筆刷設定 */
   if($('art-cv-mxr')){ $('art-cv-mxr').oninput = function(){ P.mixR = +this.value; $('art-cv-mxrv').textContent = P.mixR; prefSave(); }; $('art-cv-mxa').oninput = function(){ P.mixA = +this.value; $('art-cv-mxav').textContent = P.mixA; prefSave(); }; }   /* ★ v1.3.7 */
   function flatten(maxSide){ var s = Math.min(1, (maxSide || 99999) / Math.max(W, H)), c = document.createElement('canvas'), x, full; c.width = Math.round(W * s); c.height = Math.round(H * s); x = c.getContext('2d');
     full = composeAll(S.flC || (S.flC = mkC()));   /* ★ v1.3.0 跟畫面一樣含混合模式、剪切遮罩 */
@@ -4105,7 +4182,7 @@ function canvasOpen(opt){
     cloudWorkPut(rec);   /* ★ v1.1.0 第 3 項 */
     try{ dailyHit('paint', paintInfo(analyzeImg())); }catch(e){}   /* ★ v1.1.0 第 19 項:畫室作品類的每日挑戰 */
   }
-  function close(silent){ if(S.closed) return; if(S.adj) adjEnd(false); popClose(); if(S.float) floatCommit(); tolClose(); try{ if(S.cdrag) S.cdrag.destroy(); if(S.wheel) S.wheel.destroy(); }catch(_){} clearTimeout(dT); sDraftNow(); draftNow(); /* ★ v1.4.10 第 5 項:關卡草稿關畫布時也立刻存+送雲端 */ document.removeEventListener('visibilitychange', onHide); S.closed = true; (function(){ var u = S.undo.concat(S.redo), i; S.undo = []; S.redo = []; S.lastFill = null; for(i = 0; i < u.length; i++) opFree(u[i]); })();   /* ★ v1.3.9 離開畫布:復原紀錄的畫布立刻還記憶體 */ clearInterval(tmr); clearTimeout(plT); clearTimeout(S.lp); document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', onBlur); window.removeEventListener('pointermove',outsideHover,true); window.removeEventListener('pointerup',outsideUp,true); window.removeEventListener('pointercancel',outsideUp,true); if(wrap._mgPalm) wrap._mgPalm.destroy(); window.removeEventListener('resize', resizeSoon); window.removeEventListener('orientationchange', resizeSoon); try{ if(S.ro) S.ro.disconnect(); }catch(_ro){} if(wrap.parentNode) wrap.parentNode.removeChild(wrap); if(A.cv === cvObj) A.cv = null; if(A.on) music($('art-lv') ? 'lv' : 'hub'); if(!silent && opt.onClose) opt.onClose(); }
+  function close(silent){ if(S.closed) return; if(PK && PK.opPopClose) PK.opPopClose(); if(DK){ DK.off(); } if(S.adj) adjEnd(false); popClose(); if(S.float) floatCommit(); tolClose(); try{ if(S.cdrag) S.cdrag.destroy(); if(S.wheel) S.wheel.destroy(); }catch(_){} clearTimeout(dT); sDraftNow(); draftNow(); /* ★ v1.4.10 第 5 項:關卡草稿關畫布時也立刻存+送雲端 */ document.removeEventListener('visibilitychange', onHide); S.closed = true; (function(){ var u = S.undo.concat(S.redo), i; S.undo = []; S.redo = []; S.lastFill = null; for(i = 0; i < u.length; i++) opFree(u[i]); })();   /* ★ v1.3.9 離開畫布:復原紀錄的畫布立刻還記憶體 */ clearInterval(tmr); clearTimeout(plT); clearTimeout(S.lp); document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); window.removeEventListener('blur', onBlur); window.removeEventListener('pointermove',outsideHover,true); window.removeEventListener('pointerup',outsideUp,true); window.removeEventListener('pointercancel',outsideUp,true); if(wrap._mgPalm) wrap._mgPalm.destroy(); window.removeEventListener('resize', resizeSoon); window.removeEventListener('orientationchange', resizeSoon); try{ if(S.ro) S.ro.disconnect(); }catch(_ro){} if(wrap.parentNode) wrap.parentNode.removeChild(wrap); if(A.cv === cvObj) A.cv = null; if(A.on) music($('art-lv') ? 'lv' : 'hub'); if(!silent && opt.onClose) opt.onClose(); }
   /* ★ v1.4.10(2026-12-07・老師「創藝工坊全修」)第 4 項:過關/交件後把這題草稿丟掉(本機+雲端墓碑),之後關畫布也不再存回來 */
   function dropDraft(){ S.noDraft = true; S.dseq = (S.dseq | 0) + 1; clearTimeout(dT); if(opt.task && draftKey){ idbDel(draftKey); if(A.uid === cvUid) draftCloudDel('draft_' + dId); } }
   var cvObj = { close: close, flatten: flatten, dropDraft: dropDraft, demoOn: function(){ if(!hasDemo) return; S.demo.on = true; req(); toast(T({ c: '🖼 參考示範打開了,照著描吧!右上角可以調透明度', p: '已開啟參考示範' })); } };
@@ -4437,10 +4514,19 @@ function artTgPaint(){
     el.innerHTML = '🧑‍🏫 <b>美術老師的評分</b>' + h; el.style.display = '';
   }, function(){ var el = $('art-tgr'); if(el) el.style.display = 'none'; });
 }
+/* ★ v1.4.48(2026-12-25・老師「自由創作新增上限10張作品。玩家如滿了可以傳去美術工作坊」)
+   只擋「開新畫布」;已經超過 10 件的學生,原本的作品全部留著、照樣能打開修改,不刪任何東西。滿了 ⇒ 選一件搬去美術設計師(原本的搬移流程:先確認雲端存好才移走)。 */
+var WK_MAX = 10;
+function wkMine(list){ var a = [], i; for(i = 0; i < list.length; i++) if(list[i] && list[i].uid === A.uid && list[i].id) a.push(list[i]); return a; }
+function wkFull(list){ var a = wkMine(list), h, i;
+  h = '<h3>🎨 畫室滿了(' + a.length + ' / ' + WK_MAX + ' 件)</h3><p style="margin:.4vmin 0">' + esc(T({ c: '畫室最多放 ' + WK_MAX + ' 件作品。選一件傳去「美術設計師」,就能空出位置開新畫布;不要的作品也可以在畫室按 🗑 刪掉。', p: '畫室上限 ' + WK_MAX + ' 件。請選擇作品搬移至「美術設計師」,或於畫室刪除不需要的作品。' })) + '</p>'
+    + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(20vmin,1fr));gap:1.2vmin;max-height:46vh;overflow:auto">';
+  for(i = 0; i < a.length; i++) h += '<button type="button" class="abtn ghost" data-fw="' + esc(a[i].id) + '" style="display:flex;flex-direction:column;align-items:center;gap:.6vmin;padding:1vmin"><img src="' + a[i].thumb + '" alt="" style="width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:.8vmin"><span style="font-size:max(12px,1.9vmin)">' + esc(isDraftW(a[i]) ? draftNm(a[i]) : (a[i].title || '我的作品')) + '</span><span style="font-size:max(12px,1.9vmin);color:#1d5fa8">🚚 傳去美術設計師</span></button>';
+  modal(h + '</div>', [{ t: '回畫室', cls: 'ghost', cb: studioOpen }], { onOpen: function(m){ m.addEventListener('click', function(ev){ var t = upFind(ev.target, 'data-fw'), j; if(!t) return; ev.stopPropagation(); for(j = 0; j < a.length; j++) if(a[j].id === t.getAttribute('data-fw')){ wkToDsg(a[j], true); return; } }); } }); }
 function studioOpen2(sd, gwN){
   gwN = gwN | 0;
   idbList(A.uid + '|w', function(list){   /* ★ v1.4.10(2026-12-07・老師「創藝工坊全修」)第 11 項:手機直拿字太小 ⇒ 畫室字級加下限 max(12px,…);iPad 1.8vmin 以上本來就超過 12px,版面不變 */
-    var h = '<h3>🎨 我的畫室</h3><p style="margin:0;color:#6b6178;font-size:2.2vmin;font-size:max(12px,2.2vmin)">' + (A.guest ? '訪客的作品只存在這台平板。' : '作品和設定會自動和雲端同步 ☁(換平板、平板被清掉都在);只有你登入時看得到。') + '</p>', i, w;
+    var h = '<h3>🎨 我的畫室 <span style="font-size:.72em;color:' + (wkMine(list).length >= WK_MAX ? '#c0392b' : '#6b6178') + '">' + wkMine(list).length + ' / ' + WK_MAX + ' 件</span></h3><p style="margin:0;color:#6b6178;font-size:2.2vmin;font-size:max(12px,2.2vmin)">' + (A.guest ? '訪客的作品只存在這台平板。' : '作品和設定會自動和雲端同步 ☁(換平板、平板被清掉都在);只有你登入時看得到。') + '</p>', i, w;
     csNow();
     h += '<div style="display:flex;gap:1vmin;flex-wrap:wrap;margin-top:1vmin;align-items:center"><button class="abtn ghost" data-wall="1" style="font-size:2.2vmin;font-size:max(12px,2.2vmin)">🖼 作品牆</button>' + (A.guest ? '' : '<button class="abtn ghost" data-cloud="1" style="font-size:2.2vmin;font-size:max(12px,2.2vmin)">☁ 立即同步</button><span id="art-cs" style="font-size:2vmin;font-size:max(12px,2vmin);color:#6b6178">' + esc((A.cs && A.cs.status().msg) || '') + '</span>') + '</div>';   /* ★ v1.1.8 自動同步;按鈕 = 手動保險 */
     if(A.cs && !A.guest) setTimeout(function(){ if(A.cs) A.cs.sync(false); }, 300);
@@ -4477,7 +4563,7 @@ function studioOpen2(sd, gwN){
         if((id = t.getAttribute('data-dl'))){ for(j = 0; j < list.length; j++) if(list[j].id === id) rec = list[j]; if(rec && rec.uid === A.uid) wkDownload(rec); return; }   /* ★ v1.3.5 ⬇️ 下載圖片 */
         if(t.getAttribute('data-wall')){ wallList(); return; }
         if(t.getAttribute('data-cloud')){ modalClose(); cloudRestore(); return; }
-        if(t.getAttribute('data-new')){ modalClose(); sdGuard(ratioPick); return; }   /* ★ v1.4.10 第 1 項 */
+        if(t.getAttribute('data-new')){ if(wkMine(list).length >= WK_MAX){ wkFull(list); return; } modalClose(); sdGuard(ratioPick); return; }   /* ★ v1.4.10 第 1 項 */
         if((id = t.getAttribute('data-sub'))){ phase2('📤 投稿到創藝畫廊'); return; }
         if((id = t.getAttribute('data-del'))){ sfx('sfx2-a_trash', 0.5); /* ★ sfx2 (2026-12-10)作品集按 🗑 刪除改播 a_trash(原本只有點擊保底音) */ confirmBox('刪掉這件作品?(這台和雲端備份都會刪掉,不能復原)', function(ok){ if(ok){ cloudWorkDel(id); idbDel(A.uid + '|' + id, function(){ studioOpen(); }); } else studioOpen(); }); return; }
         id = t.getAttribute('data-open'); for(j = 0; j < list.length; j++) if(list[j].id === id) rec = list[j];
@@ -4643,7 +4729,7 @@ function dsgUpNow(rec, uid, cb){
     cs.sync(true, function(){ if(fin) return; setTimeout(function(){ verify(4); }, 500); }); });
 }
 function dsgCpGo(){ exitNow('minigame_index.html?mode=designer&from=art'); }
-function wkToDsg(rec){
+function wkToDsg(rec, mv){
   var uid = A.uid, du = A.guest ? 'guest' : A.uid, C = dsgCpConf(), nm = isDraftW(rec) ? draftNm(rec) : (rec.title || '我的作品');
   if(!rec || !rec.layers || !rec.layers.length){ toast('這件作品讀不出來,沒辦法複製'); return; }
   if(!A.guest && !ownerOk()){ toast('登入還在確認中,等一下再按'); return; }
@@ -4658,7 +4744,7 @@ function wkToDsg(rec){
       if(n >= C.MAX){ try{ db.close(); }catch(e3){}   /* 滿了:說清楚,不失敗、不覆蓋 */
         modal('<h3>🦸 美術設計師的作品滿了</h3><p>' + esc(T({ c: '美術設計師「編輯中」的作品最多 ' + C.MAX + ' 件,現在已經有 ' + n + ' 件,放不下了。', p: '美術設計師編輯中作品上限為 ' + C.MAX + ' 件,目前已有 ' + n + ' 件。' })) + '</p><p>' + esc(T({ c: '先到美術設計師把不要的作品刪掉(按作品右上角的 ✕),再回來按一次。這件作品還在畫室,沒有被動到。', p: '請先至美術設計師刪除不需要的作品後再複製;本作品未變動。' })) + '</p>',
           [{ t: '好', cls: 'ghost', cb: studioOpen }, { t: '🦸 去美術設計師整理', cb: dsgCpGo }]); return; }
-      var mode = 'copy', mm = null, RB = 'flex:1 1 0;min-width:24vmin;text-align:left;border-radius:1.4vmin;padding:1vmin 1.4vmin;cursor:pointer;font:inherit;color:#2b2335;';
+      var mode = mv ? 'move' : 'copy', mm = null, RB = 'flex:1 1 0;min-width:24vmin;text-align:left;border-radius:1.4vmin;padding:1vmin 1.4vmin;cursor:pointer;font:inherit;color:#2b2335;';
       h = '<h3>🦸 送到美術設計師</h3><div style="display:flex;gap:2vmin;align-items:center;flex-wrap:wrap"><img src="' + rec.thumb + '" alt="" style="width:20vmin;aspect-ratio:4/3;object-fit:contain;background:#fff;border:.3vmin solid #c9bfd6;border-radius:1vmin"><div style="flex:1;min-width:30vmin"><b>「' + esc(nm) + '」</b><br>'
         + esc(T({ c: '美術設計師會多出一件一樣的作品(每個圖層都留著),可以在那邊接著畫。', p: '將於「美術設計師」新增一件相同作品(保留各圖層),可繼續編輯。' })) + '</div></div>';
       h += '<p style="margin:1vmin 0 .4vmin;font-weight:900">' + esc(T({ c: '① 畫室這件要怎麼辦?', p: '① 畫室原作品' })) + '</p><div style="display:flex;gap:1.2vmin;flex-wrap:wrap">'

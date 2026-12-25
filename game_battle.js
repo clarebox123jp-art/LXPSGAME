@@ -36311,7 +36311,7 @@ function _wbContribUid(opts){
       // ★ 三段星級 BOSS 強化:查表(主線故事關、沒有王的小怪戰不套用)
       var T = null;
       try{
-        if(SB.tier && SB.tier.on && !(typeof _adventureStage !== 'undefined' && _adventureStage === 'mainstory')) T = SB.tier.tab[Math.floor(s + 1e-9)] || null;
+        if(SB.tier && SB.tier.on && !(typeof _adventureStage !== 'undefined' && _adventureStage === 'mainstory' && !W._lxpsMsTier)) T = SB.tier.tab[Math.floor(s + 1e-9)] || null;
       }catch(_eT){ T = null; }
       var eKE = (SB.tier && SB.tier.eliteK) || {}, eKM = (SB.tier && SB.tier.mobK) || {};
       // ★ 血量倒掛修正(老師 12-12「所有關卡 BOSS 和菁英血量都調整…都等比例調」;學生回報烈日雙子 1440 比同場菁英 1800 少)
