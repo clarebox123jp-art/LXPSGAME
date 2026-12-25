@@ -344,6 +344,7 @@
   function isGM(){ try{ return typeof W._isAdminUser === 'function' && !!W._isAdminUser(); }catch(_){ return false; } }
   function F(){ return W._lxpsFest || null; }
   function sfx(k, v){ try{ if(typeof playSfx === 'function') playSfx(k, v || 0.5); }catch(_){} }
+  function fsnd(k, rate){ try{ var f = F(); if(f && f.snd) f.snd(k, rate); }catch(_){} }   // 節慶音效表在 lxps_festival.js(檔案、音量都在那裡調)
   function bgm(id){ try{ if(typeof bgmFadeTo === 'function') bgmFadeTo(id, 700); }catch(_){} }
   function rnd(n){ return Math.floor(Math.random() * n); }
   function pickOne(a){ return a[rnd(a.length)]; }
@@ -569,7 +570,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       if(!sw0()) pend(owed());
     }finally{ _busy = false; }
     if(uid() !== u || !got.length) return;
-    if(S.ov) await dialog('補領獎勵', itemsHtml(got), ['收下']); else toast('補領聖誕關卡獎勵：' + got.map(function(x){ return ITEM_NAME[x[0]] + ' ×' + x[1]; }).join('、'), '#9fffc0', 5000);
+    fsnd('coin'); if(S.ov) await dialog('補領獎勵', itemsHtml(got), ['收下']); else toast('補領聖誕關卡獎勵：' + got.map(function(x){ return ITEM_NAME[x[0]] + ' ×' + x[1]; }).join('、'), '#9fffc0', 5000);
   }
 
   /* ═════════ 九、畫面底 ═════════ */
@@ -714,7 +715,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if(!S.trial && !liveOn()){ toast('聖誕活動關卡現在沒有開放'); syncBtn(); return; }
     if(!W._msExt || !W.FEST_XMAS_QUIZ){ toast('聖誕關卡還沒下載完，請稍後再試'); return; }
     openOv(); page('map', '<div class="top"><h1>聖誕老人消失的世界</h1></div><div class="map" style="display:flex;justify-content:center;font-size:28px;font-weight:900">雪橇準備中……</div>');
-    sfx('sfx-confirm2', .5); bgm(mapBgm());
+    sfx('sfx-confirm2', .5); try{ F().preSnd(); }catch(_){} bgm(mapBgm());
     var u = uid(), rd = await Promise.all([loadProg(), loadArt(), S.trial ? true : clockOk(1)]);
     if(!S.ov) return;
     if(uid() !== u){ closeOv(); return; }
@@ -795,6 +796,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if(n === 4){ R.miss += await packing(R); if(dead()) return; }
     R.sec = Math.round((Date.now() - R.t0) / 1000);
     R.star = R.miss <= 1 && R.fl >= 4 ? 3 : R.miss <= 4 ? 2 : 1;
+    for(var z = 0; z < R.star; z++) setTimeout(fsnd, 120 + z * 190, 'snow', .8 + z * .14);
     await dialog('願望都找到了！', '<p style="color:#e09a00;font-size:44px;line-height:1">' + '★'.repeat(R.star) + '</p><p>剩下 ' + R.fl + ' 片雪花　用時 ' + clock(R.sec) + '</p><p>' + (R.star === 3 ? '推理得太漂亮了！戰鬥開始時，全隊得到護盾和 1 點能量。' : R.star === 2 ? '做得很好！戰鬥開始時，多 1 點能量。' : '願望都送到了！戰鬥開始時，全隊得到小護盾。') + '</p>', ['繼續']);
     if(dead()) return;
     if(!skip){ await stScene(n, 'b', stageBgm(n)); if(dead()) return; }
@@ -914,7 +916,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if(a && !a.blur){ say(sayText(R, k, T, q, a)); return; }
     if(T.left <= 0){ sfx('sfx-cancel', .4); say('雪花用完了。答一題知識題，就能再得到一片！'); return; }
     T.left--; var by = T.liar ? rnd(3) : -1, v = T.liar && by === T.liar.liar ? !real : real;
-    T.ask[q] = { v:v, by:by }; sfx('sfx-confirm2', .4);
+    T.ask[q] = { v:v, by:by }; fsnd('ask', v ? 1.1 : .9);
     say(sayText(R, k, T, q, T.ask[q])); draw(R, k, T);
   }
   function sayText(R, k, T, q, a){ return (T.liar ? LIARS[a.by] + '傳話說：' : kidPrefix(R, k, a.v)) + (a.v ? ATTR[q].y : ATTR[q].n); }
@@ -923,7 +925,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     var ok = await askQuiz(R.n); if(S.run !== R || !S.ov) return;
     if(ok){
       T.left++;
-      var bl = T.clue.concat(Object.keys(T.ask).map(function(q){ return T.ask[q]; })).filter(function(c){ return c.blur; })[0], txt = '得到 1 片雪花！';
+      var bl = T.clue.concat(Object.keys(T.ask).map(function(q){ return T.ask[q]; })).filter(function(c){ return c.blur; })[0], txt = '得到 1 片雪花！'; fsnd('snow');
       if(bl){ bl.blur = false; txt += '模糊的線索也看清楚了！'; }
       var alive = T.C.set.filter(function(x){ return !T.off[x.id] && !T.out[x.id]; }), known = {}; T.clue.forEach(function(c){ known[c.k] = 1; });
       var cand = T.C.extra.concat(T.C.qs.filter(function(q){ return !T.ask[q]; })).filter(function(q){ return !known[q]; });
@@ -932,7 +934,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       say(txt);
     } else {
       var all = T.clue.concat(Object.keys(T.ask).map(function(q){ return T.ask[q]; })).filter(function(c){ return !c.blur; });
-      if(all.length){ pickOne(all).blur = true; say('哎呀，搗蛋小精靈把一條線索弄模糊了！答對下一題就能看清楚。'); } else say('沒關係，答案記起來，下一題再加油！');
+      if(all.length){ fsnd('blur'); pickOne(all).blur = true; say('哎呀，搗蛋小精靈把一條線索弄模糊了！答對下一題就能看清楚。'); } else say('沒關係，答案記起來，下一題再加油！');
     }
     draw(R, k, T);
   }
@@ -943,7 +945,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       if((await dialog('就是這個嗎？', giftPic(x, 'big') + '<p style="font-size:28px">' + x.n + '</p>', ['就是它！', '再想想'])) !== 0) return;
       if(S.run !== R) return;
       if(x === T.C.g){
-        sfx('sfx-medal-unlock', .6);
+        fsnd('wish');
         var kd = KIDS[R.n - 1][k];
         await dialog('猜對了！', '<div style="display:flex;gap:14px;align-items:center;justify-content:center">' + kidPic(R.n - 1, k) + giftPic(x, 'big') + '</div><p style="font-size:26px"><b>' + kd[0] + '</b>：' + kd[4] + '</p><p>「' + x.why + '」</p>', ['繼續'], function(d){ var b = d.querySelector('.big'); if(b) b.style.width = 'clamp(90px,20vh,170px)'; });
         T.res({ g:x, left:T.left, miss:T.miss }); return;
@@ -967,7 +969,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       $('[data-a=x]').onclick = quit;
       $$('[data-l]').forEach(function(b){ b.onclick = async function(){
         var i = +b.getAttribute('data-l');
-        if(i === Z.liar){ sfx('sfx-quiz-correct', .6); await dialog('找到了！', '<p>說反話的是<b>' + LIARS[i] + '</b>。</p><p>等一下這位說「是」，其實是「不是」；說「不是」，其實是「是」。</p>', ['記住了']); res(S.run === R); }
+        if(i === Z.liar){ fsnd('idea'); await dialog('找到了！', '<p>說反話的是<b>' + LIARS[i] + '</b>。</p><p>等一下這位說「是」，其實是「不是」；說「不是」，其實是「是」。</p>', ['記住了']); res(S.run === R); }
         else { T.miss++; if(T.left > 3) T.left--; b.disabled = true; sfx('sfx-quiz-wrong', .5);
           var bad = Z.says.map(function(s, j){ var truth = (s.who === i) === s.liar; return (j === i) === truth ? j : -1; }).filter(function(j){ return j >= 0; })[0];
           $('.hint').innerHTML = '如果' + LIARS[i] + '說反話，' + LIARS[bad] + '說的話就' + (bad === i ? '變成真的了' : '不對了') + '，所以不是' + LIARS[i] + '。'; }
@@ -985,7 +987,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if(!S.ov || !S.run) return miss;
     miss += await fill(top, '把步驟拖成正確的順序', shuf(c.s), c.s, true, g);
     if(!S.ov || !S.run) return miss;
-    sfx('sfx-powerup', .6);
+    fsnd('made');
     await dialog(g.n + '完成了！', giftPic(g, 'big') + '<p>花時間親手做的禮物，世界上只有這一個。</p>', ['送給' + KIDS[n - 1][k][0]]);
     return miss;
   }
@@ -1001,15 +1003,15 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
         $$('.chip').forEach(function(c, i){ c.classList.toggle('on', put.indexOf(i) >= 0); });
         $('[data-a=ok]').disabled = put.indexOf(-1) >= 0;
       }
-      function place(i, s){ var o = put.indexOf(i); if(o >= 0) put[o] = put[s]; put[s] = i; sfx('sfx-sel', .5); sync(); }
+      function place(i, s){ var o = put.indexOf(i); if(o >= 0) put[o] = put[s]; put[s] = i; fsnd('put', 1 + s * .08); sync(); }
       $$('.chip').forEach(function(c, i){ drag(c, function(){ var s = put.indexOf(-1); if(s >= 0) place(i, s); }, function(x, y){ var s = under(x, y, '.slot'); if(s) place(i, +s.getAttribute('data-s')); }); });
-      $$('.slot').forEach(function(s, i){ s.style.touchAction = 'none'; drag(s, function(){ if(put[i] >= 0){ put[i] = -1; sfx('sfx-cancel', .3); sync(); } }, function(x, y){ if(put[i] < 0) return; var t = under(x, y, '.slot'); if(t) place(put[i], +t.getAttribute('data-s')); else { put[i] = -1; sync(); } }); });
+      $$('.slot').forEach(function(s, i){ s.style.touchAction = 'none'; drag(s, function(){ if(put[i] >= 0){ put[i] = -1; fsnd('take'); sync(); } }, function(x, y){ if(put[i] < 0) return; var t = under(x, y, '.slot'); if(t) place(put[i], +t.getAttribute('data-s')); else { put[i] = -1; fsnd('take'); sync(); } }); });
       sync();
       $('[data-a=ok]').onclick = function(){
         var bad = put.map(function(p, i){ return ordered ? opts[p] !== want[i] : want.indexOf(opts[p]) < 0; });
         $$('.slot').forEach(function(s, i){ s.classList.add(bad[i] ? 'bad' : 'good'); });
-        if(bad.indexOf(true) < 0){ sfx('sfx-quiz-correct', .6); setTimeout(function(){ res(miss); }, 700); return; }
-        miss++; sfx('sfx-quiz-wrong', .5); $('.wk h3').textContent = ordered ? '紅色的步驟放錯位置了，再換換看' : '紅色的材料用不到，再換一個';
+        if(bad.indexOf(true) < 0){ fsnd('good'); setTimeout(function(){ res(miss); }, 700); return; }
+        miss++; fsnd('err'); $('.wk h3').textContent = ordered ? '紅色的步驟放錯位置了，再換換看' : '紅色的材料用不到，再換一個';
         setTimeout(function(){ if(!S.ov || !$('.slot')) return; bad.forEach(function(b, i){ if(b) put[i] = -1; }); sync(); }, 900);
       };
     });
@@ -1022,8 +1024,8 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     await new Promise(function(res){
       page('st3', top + '<div class="wk fxcard"><h3>' + kid + '：「' + r.s + '」<br>檢查每個地方，找出壞掉的部位</h3><div class="fix">' + giftPic(g, 'big') + '<div class="opt">' + parts.map(function(p, i){ return '<button data-p="' + i + '">檢查' + p[0] + '</button>'; }).join('') + '</div></div><div class="bs" style="margin:0"><button class="b g" data-a="fix" disabled>壞的是這裡</button></div></div>');
       var cur = -1;
-      $$('[data-p]').forEach(function(b){ b.onclick = function(){ cur = +b.getAttribute('data-p'); seen[cur] = 1; sfx('sfx-sel', .5); $$('[data-p]').forEach(function(x, i){ x.className = i === cur ? 'ok' : ''; if(seen[i]) x.innerHTML = '<b>' + parts[i][0] + '</b><br>' + parts[i][1]; }); $('[data-a=fix]').disabled = false; $('[data-a=fix]').textContent = '壞的是「' + parts[cur][0] + '」'; }; });
-      $('[data-a=fix]').onclick = function(){ if(parts[cur] === r.p[0]){ sfx('sfx-quiz-correct', .6); res(); } else { miss++; sfx('sfx-quiz-wrong', .5); $('.wk h3').textContent = parts[cur][0] + '看起來沒有問題。再檢查別的地方吧！'; } };
+      $$('[data-p]').forEach(function(b){ b.onclick = function(){ cur = +b.getAttribute('data-p'); seen[cur] = 1; fsnd('look', 1 + cur * .06); $$('[data-p]').forEach(function(x, i){ x.className = i === cur ? 'ok' : ''; if(seen[i]) x.innerHTML = '<b>' + parts[i][0] + '</b><br>' + parts[i][1]; }); $('[data-a=fix]').disabled = false; $('[data-a=fix]').textContent = '壞的是「' + parts[cur][0] + '」'; }; });
+      $('[data-a=fix]').onclick = function(){ if(parts[cur] === r.p[0]){ fsnd('idea'); res(); } else { miss++; fsnd('err'); $('.wk h3').textContent = parts[cur][0] + '看起來沒有問題。再檢查別的地方吧！'; } };
     });
     if(!S.ov || !S.run) return miss;
     await choose('要怎麼修「' + r.p[0][0] + '」呢？', r.f, r.w, function(){ miss++; }, '這樣反而會更糟，或是太浪費了。再想想！');
@@ -1032,7 +1034,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       page('st3', top + '<div class="wk fxcard"><h3>' + (g.id === 'lamp' || g.id === 'torch' ? '請大人一起修！' : '動手修理！') + '照順序點亮起來的地方</h3><div class="fix"><div class="big" style="width:min(48vh,360px)"></div></div></div>');
       var bx = $('.big'), pts = [[22, 24], [74, 20], [82, 66], [46, 84], [48, 48]], i = 0; bx.innerHTML = giftPic(g, 'big');
       bx.firstChild.style.cssText += ';width:100%;height:100%';
-      pts = shuf(pts); pts.forEach(function(p, j){ var d = el('<button class="dot" style="left:' + p[0] + '%;top:' + p[1] + '%">' + (j + 1) + '</button>'); bx.appendChild(d); d.onclick = function(){ if(j !== i) return; d.className = 'dot ok'; i++; sfx('sfx-confirm2', .4); if(i >= pts.length){ sfx('sfx-heal', .6); setTimeout(res, 500); } else lit(); }; });
+      pts = shuf(pts); pts.forEach(function(p, j){ var d = el('<button class="dot" style="left:' + p[0] + '%;top:' + p[1] + '%">' + (j + 1) + '</button>'); bx.appendChild(d); d.onclick = function(){ if(j !== i) return; d.className = 'dot ok'; i++; fsnd('fix', .92 + i * .05); if(i >= pts.length){ sfx('sfx-heal', .6); setTimeout(res, 500); } else lit(); }; });
       function lit(){ bx.querySelectorAll('.dot')[i].className = 'dot on'; } lit();
     });
     if(!S.ov || !S.run) return miss;
@@ -1043,8 +1045,8 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     var op = shuf([ok].concat(bad));
     return dialog(title, '<div class="opt c1">' + op.map(function(o, i){ return '<button data-o="' + i + '">' + o + '</button>'; }).join('') + '</div><div class="ft"></div>', null, function(d, done){
       Array.prototype.forEach.call(d.querySelectorAll('[data-o]'), function(b){ b.onclick = function(){
-        if(op[+b.getAttribute('data-o')] === ok){ b.className = 'ok'; sfx('sfx-quiz-correct', .6); Array.prototype.forEach.call(d.querySelectorAll('[data-o]'), function(x){ x.disabled = true; }); if(tip) d.querySelector('.ft').innerHTML = '<div class="why">' + tip + '</div>'; setTimeout(function(){ done(0); }, tip ? 2200 : 700); }
-        else { b.className = 'no'; b.disabled = true; onMiss(); sfx('sfx-quiz-wrong', .5); d.querySelector('.ft').innerHTML = '<div class="why">' + hint + '</div>'; }
+        if(op[+b.getAttribute('data-o')] === ok){ b.className = 'ok'; fsnd('good'); Array.prototype.forEach.call(d.querySelectorAll('[data-o]'), function(x){ x.disabled = true; }); if(tip) d.querySelector('.ft').innerHTML = '<div class="why">' + tip + '</div>'; setTimeout(function(){ done(0); }, tip ? 2200 : 700); }
+        else { b.className = 'no'; b.disabled = true; onMiss(); fsnd('err'); d.querySelector('.ft').innerHTML = '<div class="why">' + hint + '</div>'; }
       }; });
     });
   }
@@ -1093,9 +1095,9 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       W.addEventListener('resize', rs); size();
       ps.forEach(function(p){
         p.e = el('<div class="pc">' + giftPic(p.g, 'gp') + (p.f ? '<span class="mk">怕壓</span>' : '') + (p.d ? '<span class="mk w">怕潮</span>' : '') + '</div>');
-        drag(p.e, function(){ var w = p.w; p.w = p.h; p.h = w; if(p.x >= 0 && !packFit(ps, p, p.x, p.y)) p.x = -1; sfx('sfx-sel', .4); lay(); },
+        drag(p.e, function(){ var w = p.w; p.w = p.h; p.h = w; if(p.x >= 0 && !packFit(ps, p, p.x, p.y)) p.x = -1; fsnd('turn'); lay(); },
           function(x, y, lx, ly){ var b = bx.getBoundingClientRect(), gx = Math.round((lx - b.left - 8) / u), gy = Math.round((ly - b.top - 8) / u);
-            if(packFit(ps, p, gx, gy)){ p.x = gx; p.y = gy; sfx('sfx-confirm2', .4); } else { p.x = -1; sfx('sfx-cancel', .3); } lay(); });
+            if(packFit(ps, p, gx, gy)){ p.x = gx; p.y = gy; fsnd('put'); } else { p.x = -1; fsnd('take'); } lay(); });
       });
       function lay(){
         var bad = packBad(ps.filter(function(p){ return p.x >= 0; })), x = 6, y = 6, hh = 0, tw = tr.clientWidth, th = tr.clientHeight, out = ps.filter(function(p){ return p.x < 0; });
@@ -1109,7 +1111,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
         $('[data-a=ok]').disabled = out.length > 0;
       }
       lay(); R.pack = ps; R.lay = lay;
-      $('[data-a=ok]').onclick = function(){ var b = packBad(ps); if(!b.length){ sfx('sfx-quiz-correct', .6); res(); return; } miss++; sfx('sfx-quiz-wrong', .5); $('.let').innerHTML = b[0].d && b[0].y + b[0].h >= BH ? '「' + b[0].g.n + '」怕潮，不能貼著下面的雪。往上移一點吧！' : '「' + b[0].g.n + '」怕壓，上面不能放別的東西。'; };
+      $('[data-a=ok]').onclick = function(){ var b = packBad(ps); if(!b.length){ fsnd('pack'); res(); return; } miss++; fsnd('err'); $('.let').innerHTML = b[0].d && b[0].y + b[0].h >= BH ? '「' + b[0].g.n + '」怕潮，不能貼著下面的雪。往上移一點吧！' : '「' + b[0].g.n + '」怕壓，上面不能放別的東西。'; };
     });
     if(!S.ov || !S.run) return miss;
     var w = pickOne(WRAP); await choose(w.q, w.o, w.w, function(){ miss++; }, '這樣會多出好多垃圾。有沒有能再用一次的東西呢？', w.t);
@@ -1151,6 +1153,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     var R = S.run, s = STAGES[n - 1], e = ELF[s.elf], hard = false;
     page('st' + n, '');
     var again = S.trial || cleared(n), im = artUrl(e.img) || ((typeof HERO_IMGS !== 'undefined' && HERO_IMGS[s.elf]) || '');
+    fsnd(n === 5 ? 'king' : 'elf', n === 5 ? 1 : .9 + n * .06);
     var k = await dialog(s.elf + '出現了！', '<img src="' + im + '" alt="" style="height:clamp(100px,26vh,240px);max-width:90%;object-fit:contain"><p style="font-size:clamp(20px,2.8vh,25px)">' + e.how + '</p>' + (again ? '<p style="font-size:clamp(18px,2.5vh,22px)">挑戰難度是 ★' + Math.floor(starHard()) + '，和台灣第三關一樣強。請帶練好的隊伍！' + (cloud() && cloud().hard[n] ? '挑戰獎勵已經領過囉。' : '第一次挑戰成功可得知識幣 30000（每關只能領一次）。') + '</p>' : ''), again ? ['選隊伍（一般）', '選隊伍（挑戰）', '先離開'] : ['選隊伍', '先離開']);
     if(S.run !== R || !S.ov) return;
     if(k < 0 || k === (again ? 2 : 1)){ (S.pend = S.pend || {})[n] = R; bgm(mapBgm()); map(); return; }
@@ -1205,7 +1208,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     W.doHeal = function(t, amt){
       var r = dh.apply(this, arguments);
       try{ if(on() && t && t.side === 'p1' && amt > 0){ var B = S.B;
-        if(B.n === 3 && hasStatus(t, 'breakDef')){ clearStatus(t, ['breakDef']); log('🔧 [' + t.name + '] 修好了，破防解除！'); say2(t, '修好了！', '#9fffc0'); renderCard(t); }
+        if(B.n === 3 && hasStatus(t, 'breakDef')){ clearStatus(t, ['breakDef']); fsnd('fix'); log('🔧 [' + t.name + '] 修好了，破防解除！'); say2(t, '修好了！', '#9fffc0'); renderCard(t); }
         if(B.n === 4) mood();
       } }catch(_){}
       return r;
@@ -1231,10 +1234,10 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
   function onRound(){
     var B = S.B, b = boss(); if(!b) return;
     var live = (G.p1 || []).filter(function(h){ return h && h.curHp > 0; });
-    if(B.n === 1 && B.pocket < 3 && G.energy && G.energy.p1 > 0){ G.energy.p1--; B.pocket++; log('💰 [貪心精靈] 搶走了 1 點能量！（布袋裡有 ' + B.pocket + ' 點，打中他就會還回來）'); say2(b, '能量是我的！'); }
+    if(B.n === 1 && B.pocket < 3 && G.energy && G.energy.p1 > 0){ G.energy.p1--; B.pocket++; fsnd('steal'); log('💰 [貪心精靈] 搶走了 1 點能量！（布袋裡有 ' + B.pocket + ' 點，打中他就會還回來）'); say2(b, '能量是我的！'); }
     if(B.n === 4){
       if(B.weak > 0){ B.weak--; if(!B.weak) log('😮‍💨 [抱怨精靈] 又開始抱怨了……'); }
-      else if(B.tired < 3){ B.tired++; log('😮‍💨 [抱怨精靈] 嘆了好大一口氣！我方傷害 −' + B.tired * 8 + '%。'); say2(b, '唉——好無聊喔'); }
+      else if(B.tired < 3){ B.tired++; fsnd('sigh', 1.06 - B.tired * .06); log('😮‍💨 [抱怨精靈] 嘆了好大一口氣！我方傷害 −' + B.tired * 8 + '%。'); say2(b, '唉——好無聊喔'); }
     }
   }
   function forget(){                                            // 要等這一回合的狀態倒數跑完才加,不然一加上去就被扣掉
@@ -1248,16 +1251,16 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
   function dropCard(){
     var B = S.B, b = boss(); if(!b) return;
     give(); var idx = (G.inv || []).map(function(x, i){ return x ? i : -1; }).filter(function(i){ return i >= 0; });
-    if(idx.length){ var i = pickOne(idx); B.drop = G.inv[i]; G.inv[i] = null; renderItems(); log('🗑 [浪費精靈] 丟掉了 1 張物品卡！打中他就能撿回來。'); say2(b, '用不到，丟掉！'); }
+    if(idx.length){ var i = pickOne(idx); B.drop = G.inv[i]; G.inv[i] = null; renderItems(); fsnd('toss'); log('🗑 [浪費精靈] 丟掉了 1 張物品卡！打中他就能撿回來。'); say2(b, '用不到，丟掉！'); }
   }
   function onHit(b){
     var B = S.B;
-    if(B.n === 1 && B.pocket > 0){ var k = b.curHp > 0 ? 1 : B.pocket; B.pocket -= k; G.energy.p1 = Math.min(G.energyMax || 10, (G.energy.p1 || 0) + k); log('✨ 布袋掉出 ' + k + ' 點能量，還給我方！'); say2(b, '啊！我的能量！'); }
+    if(B.n === 1 && B.pocket > 0){ var k = b.curHp > 0 ? 1 : B.pocket; B.pocket -= k; G.energy.p1 = Math.min(G.energyMax || 10, (G.energy.p1 || 0) + k); log('✨ 布袋掉出 ' + k + ' 點能量，還給我方！'); fsnd('back'); say2(b, '啊！我的能量！'); }
     if(B.n === 2 && B.drop){ give(); say2(b, '卡片掉出來了！'); }
   }
-  function give(){ var B = S.B; if(!B.drop) return; var i = G.inv.indexOf(null); if(i < 0) i = G.inv.findIndex(function(x){ return !x; }); if(i >= 0){ G.inv[i] = B.drop; log('🎴 撿回剛才被丟掉的物品卡！'); renderItems(); } B.drop = null; }
-  function mood(){ var B = S.B, b = boss(); if(!b || B.weak > 0) return; B.mood++; if(B.mood >= 3){ B.mood = 0; B.weak = 2; B.tired = 0; log('😊 [抱怨精靈] 心情變好了！接下來 2 回合，他變弱了，大家也恢復精神！'); say2(b, '其實……還不錯嘛', '#ffb8d2'); } else if(!B.mt || Date.now() - B.mt > 900){ B.mt = Date.now(); log('🙂 [抱怨精靈] 心情好了一點（' + B.mood + '/3）'); } }
-  function recall(show){ var h = S.B.forgot; if(!h || h.curHp <= 0) return; S.B.forgot = null; clearStatus(h, ['stun']); renderCard(h); if(show){ log('💡 大家想起 [' + h.name + '] 了！可以行動了！'); say2(h, '我回來了！', '#9fffc0'); } }
+  function give(){ var B = S.B; if(!B.drop) return; var i = G.inv.indexOf(null); if(i < 0) i = G.inv.findIndex(function(x){ return !x; }); if(i >= 0){ G.inv[i] = B.drop; fsnd('pick'); log('🎴 撿回剛才被丟掉的物品卡！'); renderItems(); } B.drop = null; }
+  function mood(){ var B = S.B, b = boss(); if(!b || B.weak > 0) return; B.mood++; if(B.mood >= 3){ B.mood = 0; B.weak = 2; B.tired = 0; fsnd('happy'); log('😊 [抱怨精靈] 心情變好了！接下來 2 回合，他變弱了，大家也恢復精神！'); say2(b, '其實……還不錯嘛', '#ffb8d2'); } else if(!B.mt || Date.now() - B.mt > 900){ B.mt = Date.now(); fsnd('smile', .95 + B.mood * .08); log('🙂 [抱怨精靈] 心情好了一點（' + B.mood + '/3）'); } }
+  function recall(show){ var h = S.B.forgot; if(!h || h.curHp <= 0) return; S.B.forgot = null; clearStatus(h, ['stun']); renderCard(h); if(show){ fsnd('idea'); log('💡 大家想起 [' + h.name + '] 了！可以行動了！'); say2(h, '我回來了！', '#9fffc0'); } }
 
   /* ═════════ 十三、戰鬥結算 ═════════ */
   async function battleEnd(R, win, fail){
@@ -1268,10 +1271,11 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
     if(R.uid !== uid()){ W._msExt.clear(); await dialog('帳號已經切換', '<p>這一場不會記錄。</p>', ['知道了']); closeOv(); return; }
     S.run = R;
     if(!win){
-      sfx('sfx-cancel', .5);
+      fsnd('lose');
       var k = await dialog(fail ? '隊伍沒有準備好' : '這次沒能贏過' + s.elf, '<p>' + ELF[s.elf].how + '</p><p>輸了不會少任何東西。換個隊伍或再試一次吧！</p>', ['換隊伍再試', '先離開']);
       W._msExt.clear(); if(k === 0) prefight(n); else { (S.pend = S.pend || {})[n] = R; bgm(mapBgm()); map(); } return;
     }
+    fsnd('win');
     try{ W._msExt.clear(); }catch(_){}
     if(S.pend) delete S.pend[n];
     if(!R.skip){ await stScene(n, 'c', stageBgm(n)); if(!S.ov) return; } else await dialog(s.elf + '和你們和好了', '<p>「' + ELF[s.elf].sad + '」</p><p>大家給了他一個大大的擁抱。</p>', ['繼續']);

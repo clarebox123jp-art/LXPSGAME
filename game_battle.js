@@ -545,7 +545,9 @@ function _isPlayerHero(target){
     const _loadOne = (i) => {
       if(i >= _bgUrls.length) return;
       const img = new Image();
+      let _went = false;   /* ★ v5.886.0 每張只准接力一次:圖失敗時備用圖會再觸發一次 onload/onerror,沒擋會變兩條、四條……一路加倍 */
       img.onload = img.onerror = () => {
+        if(_went) return; _went = true;
         const _next = () => _loadOne(i + 1);
         if(window.requestIdleCallback) requestIdleCallback(_next, {timeout:2000});
         else setTimeout(_next, 200);
@@ -2084,6 +2086,9 @@ function sndDie(){ _snd2('x_kill'); }
    取代爆發開場的舊 sfx-burst(其他招式命中/特效裡的 sfx-burst 不動)。每次施放只響一次:
    execBurst/插隊爆發入口播 ⇒ 記下這位施放者;_runBurst 入口看到記號就跳過(消耗記號),沒記號(其他直接施放路徑)才補播。
    走 playSfx ⇒ 照舊遵守靜音、音效音量、龍王戰同步重播。 */
+/* 聖誕襪送卡、快遞員三個動作(老師 12-25 補音效) */
+window._LXPS_SFX2_VOL = { 'sfx-xm-out': .6 };   /* 錄音本身比較大聲的在這裡調小 */
+window._LXPS_SFX2_ID['sfx-xm-card'] = 'sfx2/mg_card.mp3'; window._LXPS_SFX2_ID['sfx-xm-work'] = 'sfx2/i_hammer.mp3'; window._LXPS_SFX2_ID['sfx-xm-in'] = 'sfx2/b_dodge.mp3'; window._LXPS_SFX2_ID['sfx-xm-out'] = 'sfx2/x_popup.mp3';
 window._LXPS_SFX2_ID['sfx-burst-start'] = 'sfx2/burst_start_43f0.mp3';
 window._lxpsBurstOpenSfx = (function(){
   var SRC = 'sfx2/burst_start_43f0.mp3', MARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
@@ -2114,7 +2119,7 @@ function playSfx(id, vol, fadeStartMs){
   if(_sfxMuted) return;
   try{ if(window._LXPS_CLICK_SFX[id] && !window._lxpsBtnSfxOn()) return; }catch(_){}   // ★ v5.390.0 按鈕點擊聲關閉時不播
   try{ var _syn = window._lxpsSynth; if(_syn && _syn.click[id] && _syn.play(_syn.click[id], Math.min(1, (vol || 0.7) / 0.5))) return; }catch(_){}   // ★ v5.577.0 按鈕點擊改程式合成(不讀 mp3)
-  try{ var _s2 = window._LXPS_SFX2_ID && window._LXPS_SFX2_ID[id]; if(_s2 && window._lxpsSfx2.play(_s2, 1, { fade: fadeStartMs })) return; }catch(_){}   // ★ sfx2 (2026-12-10) 原本沒有音檔的 id 改播老師選的錄音
+  try{ var _s2 = window._LXPS_SFX2_ID && window._LXPS_SFX2_ID[id]; if(_s2 && window._lxpsSfx2.play(_s2, (window._LXPS_SFX2_VOL || {})[id] || 1, { fade: fadeStartMs })) return; }catch(_){}   // ★ sfx2 (2026-12-10) 原本沒有音檔的 id 改播老師選的錄音
   let el=document.getElementById(id);
   /* ★ v5.492.0(老師 2026-11-30「每個特效都要有對應音效,先找現有的」)— 爆發 GIF 表裡有 9 個音效 id 從來沒有對應的 <audio>
      (sfx-fire/burn/shield/magic/bell/water/darkness/attack/sword-slash),以前一直靜音;改借最接近的現有音效。 */
@@ -60643,7 +60648,7 @@ function startTurn(){
           if(!k || k.type === 'equip') return;
           G.inv[i] = k; renderItems();
           log(`🧦 [${h.name}] 從聖誕襪裡拿到物品卡：${k.n}`);
-          try{ bannerFX(h, '🧦 ' + k.n + '！', '#ffe9a0', 1000); }catch(_){}
+          try{ bannerFX(h, '🧦 ' + k.n + '！', '#ffe9a0', 1000); playSfx('sfx-xm-card', 0.6); }catch(_){}
         });
       }catch(_xsE){ console.warn('[聖誕襪 物品卡]', _xsE); }
     }
@@ -101560,12 +101565,12 @@ window._FM_DEFS = {
     delete h._mzPort;
     if(!(h.curHp > 0)){ rc(h); return; }
     say('🏠 [' + h.name + '] ' + (why || '從煙囪裡跳了出來！'));
-    ban(h, '🎁 聖誕驚喜！', '#ffe9a0', 1100); fxOwnCard('xmas_chimney_out', h, CHIM_O, function(){ fxCard('tpl/T33', h, { k:1.2, ms:1000 }); });
+    ban(h, '🎁 聖誕驚喜！', '#ffe9a0', 1100); fxOwnCard('xmas_chimney_out', h, CHIM_O, function(){ fxCard('tpl/T33', h, { k:1.2, ms:1000 }); }); snd('sfx-xm-out', 0.6);
     var t = low(h.side);
     if(t){
       var c = cleanse(t, 1);
       say('🎁 [' + h.name + '] 把「聖誕驚喜」送給 [' + t.name + ']：回復 ' + p.amt + ' HP' + (c ? '、解除 1 個不利狀態' : ''));
-      fxCard('tpl/T31', t, { k:1.3, ms:1100 }); snd('sfx-heal', 0.7); heal(h, t, p.amt);
+      fxCard('tpl/T31', t, { k:1.3, ms:1100 }); setTimeout(function(){ snd('sfx-heal', 0.5); }, 350); heal(h, t, p.amt);
     }
     rc(h);
   }
@@ -101606,7 +101611,7 @@ window._FM_DEFS = {
       }
       if(got.length) say('🧦 聖誕襪裡面是：' + got.join('、'));
       if(over){ energy(side, over); say('🧦 物品欄放不下，' + over + ' 張改成能量 +' + over); }
-      snd('sfx-powerup', 0.6);
+      snd('sfx-xm-card', 0.6);
     } else if(card.xm === 'globe'){
       fxSide('tpl/T14', o, 1300); snd('sfx-fantasy', 0.8);
       seen(o).forEach(function(t){ hit(a, t, (card.xmSpv || 20) * C.GLOBE / 100, { isAoe:true, skillLabel:'雪花水晶球' }); if(t.curHp > 0){ addStatus(t, 'spddown', C.GLOBE_T); rc(t); } });
@@ -101660,7 +101665,7 @@ window._FM_DEFS = {
     if(fx.xm === 's1'){
       p = C.S1_HEAL + (cst(a, 's1') ? 15 : 0); k = skM(a, 's1');
       fxOwnCard('xmas_workshop', a, { k:1.25, dy:0.12, ms:1100, z:6, big:true });
-      fxSide('tpl/T25', side, 1300); snd('sfx-heal', 0.7);
+      fxSide('tpl/T25', side, 1300); snd('sfx-xm-work', 0.7); setTimeout(function(){ snd('sfx-heal', 0.5); }, 420);
       seen(side).forEach(function(t){ heal(a, t, n * p / 100 * k); });
       if(s.cards >= C.CARD_MAX){ say('🎄 [' + a.name + '] 聖誕工坊的材料用完了(每場最多 ' + C.CARD_MAX + ' 張)，這次只有補血。'); return; }
       var card = mkCard(a), inv = _invSideInv(side), slot = Array.isArray(inv) ? inv.findIndex(function(x){ return !x; }) : -1;
@@ -101677,7 +101682,7 @@ window._FM_DEFS = {
       p = C.S2_HEAL + (cst(a, 's2') ? 50 : 0);
       a._mzPort = { r:1e9, xm:1, b:bid(), amt:Math.max(1, Math.floor(n * p / 100 * skM(a, 's2'))) };
       say('🏠 [' + a.name + '] 一溜煙鑽進煙囪！誰都打不到他，下一次輪到他時會跳出來送驚喜');
-      ban(a, '🏠 躲進煙囪！', '#ffe9a0', 1100); snd('sfx-powerup', 0.6);
+      ban(a, '🏠 躲進煙囪！', '#ffe9a0', 1100); snd('sfx-xm-in', 0.6);
       fxOwnCard('xmas_chimney_in', a, CHIM_O, function(){ fxCard('tpl/T33', a, { k:1.15, ms:900 }); });
       if(fxOk()){ s.chimT = now + 1050; setTimeout(function(){ rc(a); }, 1080); }   // 動畫播完才換成靜態煙囪圖，不會同時出現兩個
       rc(a);

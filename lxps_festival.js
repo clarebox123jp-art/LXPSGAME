@@ -62,6 +62,55 @@
   function isToolTab(){ return /[?&]gmtool=1(?:&|#|$)/.test(String(W.location.search || '')); }
   function sfx(k, v){ try{ if(typeof playSfx === 'function') playSfx(k, v); }catch(_){} }
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  /* ★ 節慶音效表(老師 12-25:打勾要有音效、缺的從現有音效補、不要太重複、留意音量)。全部用遊戲現有的音檔。
+     每個檔案錄得大小差很多 ⇒ 各自配好倍率，聽起來都差不多大聲(約 -24 LUFS)。[檔案, 音量, 播放速度, 幾毫秒後淡出, 播不了時改用的舊音效] */
+  var SND = {
+    open:  ['風鈴聲.mp3', .2, 1, 1300, 'sfx-windchime'],          // 打開簽到
+    stamp: ['sfx2/mz_hblunt.mp3', 1, 1, 0, 'sfx-punch'],         // 印章蓋下去
+    tick:  ['sfx2/m3_clear.mp3', .7, 1, 0, 'sfx-equip'],           // 打勾亮起來
+    coin:  ['coin03.mp3', .42, 1, 0, 'sfx-coin'],                  // 禮物入袋
+    big:   ['升級.mp3', .2, 1, 0, 'sfx-level-up'],                 // 大禮
+    err:   ['sfx2/x_error.mp3', .7, 1, 0, 'sfx-cancel'],           // 沒成功
+    snow:  ['sfx2/hg_star.mp3', .75, 1.25, 0, 'sfx-recharge'],     // 得到雪花、一顆星亮起
+    ask:   ['sfx2/x_toast.mp3', .7, 1, 0, 'sfx-equip'],            // 問孩子一個問題
+    blur:  ['sfx2/mz_wind.mp3', .8, 1, 0, 'sfx-powerdown'],        // 線索被弄模糊
+    wish:  ['使用答題獎勵.mp3', .42, 1, 2000, 'sfx-reward-use'],   // 猜中願望
+    idea:  ['sfx2/b_idea.mp3', .95, 1, 0, 'sfx-quiz-correct'],     // 看出來了(說反話、壞掉的地方、想起夥伴)
+    good:  ['sfx2/m3_clear.mp3', .75, 1.12, 0, 'sfx-equip'],       // 小步驟做對
+    put:   ['sfx2/mz_hblunt.mp3', .85, 1.25, 0, 'sfx-equip'],      // 放進格子
+    take:  ['sfx2/mg_card.mp3', .6, .9, 0, 'sfx-cancel'],          // 拿出來、放不進去
+    turn:  ['sfx2/mz_roll.mp3', .55, 1.1, 0, 'sfx-equip'],         // 轉個方向
+    look:  ['sfx2/x_target.mp3', .6, 1, 0, 'sfx-equip'],           // 檢查一個地方
+    fix:   ['sfx2/i_hammer.mp3', .7, 1.1, 260, 'sfx-equip'],       // 修理
+    made:  ['sfx2/b_alch.mp3', .6, 1, 0, 'sfx-powerup'],           // 禮物完成
+    pack:  ['穿裝備.mp3', .32, 1, 0, 'sfx-equip'],                 // 箱子裝好
+    elf:   ['sfx2/mz_swap.mp3', .7, 1, 0, 'sfx-passive'],          // 精靈出現
+    king:  ['sfx2/mz_dark.mp3', .75, .85, 0, 'sfx-passive'],       // 精靈王出現
+    steal: ['sfx2/b_steal.mp3', .6, 1, 0, 'sfx-powerdown'],        // 能量被搶
+    back:  ['補充能量.mp3', .45, 1, 0, 'sfx-recharge'],            // 能量還回來
+    toss:  ['sfx2/a_trash.mp3', .7, 1, 0, 'sfx-powerdown'],        // 物品卡被丟
+    pick:  ['sfx2/mg_card.mp3', .75, 1.1, 0, 'sfx-deal'],          // 撿回物品卡
+    sigh:  ['sfx2/i_gust.mp3', .75, .9, 900, 'sfx-powerdown'],     // 抱怨嘆氣
+    smile: ['sfx2/x_toast.mp3', .7, 1.2, 0, 'sfx-recharge'],       // 心情好一點
+    happy: ['sfx2/b_wind.mp3', .5, 1.1, 1300, 'sfx-heal'],         // 心情變好了
+    win:   ['掌聲.mp3', .2, 1, 1900, 'sfx-applause'],              // 打贏
+    lose:  ['powerdown07.mp3', .28, .9, 0, 'sfx-powerdown']        // 沒打贏
+  };
+  function snd(k, rate){
+    try{
+      var x = SND[k], P = W._lxpsSfx2; if(!x) return;
+      var a = (typeof AC !== 'undefined') ? AC : null;
+      if(P && a && a.state !== 'closed'){
+        if(a.state !== 'running'){                                // 還沒點過畫面 ⇒ 聲音排著隊會在第一次點擊時一起爆出來，所以只等一下下
+          try{ a.resume(); }catch(_){}
+          setTimeout(function(){ if(a.state === 'running') P.play(x[0], x[1], { rate:x[2] * (rate || 1), fade:x[3] }); }, 120); return;
+        }
+        if(P.play(x[0], x[1], { rate:x[2] * (rate || 1), fade:x[3] })) return;
+      }
+      if(x[4]) sfx(x[4], .4);
+    }catch(_){}
+  }
+  function preSnd(ks){ try{ (ks || Object.keys(SND)).forEach(function(k){ if(SND[k]) W._lxpsSfx2.load(SND[k][0]); }); }catch(_){} }   // 先解碼好，第一聲才不會慢
   /* 節慶設定全校共用、不含個資 ⇒ 用原生 localStorage(不分帳號),訪客也讀得到上次的設定 */
   var _g = null, _s = null; try{ _g = Storage.prototype.getItem; _s = Storage.prototype.setItem; }catch(_){}
   function lsGet(k){ try{ return _g.call(W.localStorage, k); }catch(_){ return null; } }
@@ -345,6 +394,37 @@
     })().catch(function(e){ try{ console.warn('[節慶活動] 簽到例外', e); }catch(_){} return fail('net'); });
   }
 
+  /* ── 打勾動態(老師 12-25):印章落下 → 光圈、雪花四散 → 勾一筆畫出來 → 禮物跳一下;補領好幾天就一格接一格 ── */
+  var _tm = [];
+  function later(f, ms){ _tm.push(setTimeout(f, ms)); }
+  function calm(){ try{ return !!W._lxpsFxOff || W.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(_){ return false; } }
+  var FLAKE = '<svg viewBox="-12 -12 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">' + [0, 60, 120, 180, 240, 300].map(function(a){ return '<path transform="rotate(' + a + ')" d="M0 0V-10M0-5.6l-2.6-2.4M0-5.6l2.6-2.4"/>'; }).join('') + '</g></svg>';
+  var TWINK = '<svg viewBox="-12 -12 24 24"><path fill="currentColor" d="M0-11Q1.4-1.4 11 0 1.4 1.4 0 11-1.4 1.4-11 0-1.4-1.4 0-11Z"/></svg>';
+  function burst(o, cell, big){
+    if(calm() || document.hidden) return;
+    var fc = o.firstChild, st = cell.querySelector('.st'); if(!fc || !st) return;
+    var R0 = fc.getBoundingClientRect(), q = cell.getBoundingClientRect(), N = big ? 16 : 11, h = '<i class="ring"></i><i class="ring b"></i><i class="glow"></i>';
+    for(var i = 0; i < N; i++){
+      var a = (i / N) * 6.283 + Math.random() * .35, d = (big ? 1.9 : 1.45) * (0.75 + Math.random() * .6), z = i % 3 === 2 ? .3 : .4;
+      h += '<i class="pt" style="--x:' + (Math.cos(a) * d * 100 / z).toFixed(0) + '%;--y:' + ((Math.sin(a) * d + .35) * 100 / z).toFixed(0) + '%;--r:' + Math.round(Math.random() * 300 - 150) + 'deg;width:' + z * 100 + '%;height:' + z * 100 + '%;left:' + (50 - z * 50) + '%;top:' + (50 - z * 50) + '%;color:' + ['#ffffff', '#cfeeff', '#ffd75e'][i % 3] + '">' + (i % 3 === 2 ? TWINK : FLAKE) + '</i>';
+    }
+    /* 位置用百分比(大螢幕整窗放大時也對得準);放在視窗最上層，不會被格子的圓角裁掉 */
+    var b = document.createElement('div'), sr = st.getBoundingClientRect(); b.className = 'bst'; b.innerHTML = h;
+    b.style.cssText = 'left:' + ((sr.left + sr.width / 2 - R0.left) / R0.width * 100) + '%;top:' + ((sr.top + sr.height / 2 - R0.top) / R0.height * 100) + '%;width:' + (sr.width / R0.width * 100) + '%';
+    if(q.bottom < R0.top || q.top > R0.bottom) return;           // 捲到看不見的格子不播
+    fc.appendChild(b); later(function(){ b.remove(); }, 1300);
+  }
+  function stampAll(o, first){
+    var L = Array.prototype.slice.call(o.querySelectorAll('.c.new')), n = L.length, gap = n > 8 ? 170 : n > 3 ? 260 : 420, anyBig = false;
+    L.forEach(function(c, i){
+      var big = c.classList.contains('big') || c.getAttribute('data-d') === String(CELLS), t = first + i * gap; if(big) anyBig = true;
+      later(function(){ c.classList.add('go'); }, t);
+      later(function(){ c.classList.add('hit'); burst(o, c, big); snd('stamp', 1 + Math.min(i, 6) * .05); }, t + 210);
+      if(n <= 6 || i % 2 === 0) later(function(){ snd('tick', 1 + Math.min(i, 6) * .07); }, t + 330);
+    });
+    if(n) later(function(){ snd(anyBig ? 'big' : 'coin'); }, first + (n - 1) * gap + 640);
+  }
+
   /* ── 簽到視窗 ── */
   function css(){
     if(document.getElementById('lxps-fest-css')) return;
@@ -393,7 +473,14 @@
       '#lxps-fest-ov .c.got .i,#lxps-fest-ov .c.got .t{opacity:.5}',
       '#lxps-fest-ov .c .st{position:absolute;right:4px;top:4px;width:clamp(50px,8vh,68px);height:clamp(50px,8vh,68px);transform:rotate(-12deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}',
       '#lxps-fest-ov .c.new .i,#lxps-fest-ov .c.new .t{opacity:1}',
-      '#lxps-fest-ov .c.new .st{animation:lxfSt .55s cubic-bezier(.2,1.6,.4,1) .35s both}',
+      '#lxps-fest-ov .c.new .st{opacity:0}#lxps-fest-ov .c.new .st .ck{stroke-dasharray:1;stroke-dashoffset:1}',
+      '#lxps-fest-ov .c.new.go .st{opacity:1;animation:lxfSt .42s cubic-bezier(.5,0,.75,.6) both}#lxps-fest-ov .c.new.go .st .ck{animation:lxfCk .3s ease-out .3s both}',
+      '#lxps-fest-ov .c.new.hit{animation:lxfHit .34s ease-out}#lxps-fest-ov .c.new.now.hit{animation:lxfHit .34s ease-out,lxfNow 1.5s ease-in-out .34s infinite}#lxps-fest-ov .c.new.hit .i{animation:lxfPop .6s cubic-bezier(.3,1.5,.5,1) .16s both}',
+      '#lxps-fest-ov .bst{position:absolute;z-index:4;pointer-events:none;aspect-ratio:1/1;transform:translate(-50%,-50%)}#lxps-fest-ov .bst i{position:absolute;display:block;will-change:transform,opacity}#lxps-fest-ov .bst svg{display:block;width:100%;height:100%;overflow:visible}',
+      '#lxps-fest-ov .bst .ring{inset:0;border-radius:50%;box-shadow:0 0 0 3px rgba(255,236,170,.95),0 0 18px 6px rgba(255,200,90,.7),inset 0 0 14px 4px rgba(255,240,190,.7);animation:lxfRing .62s ease-out both}#lxps-fest-ov .bst .ring.b{animation:lxfRing .8s ease-out .1s both}',
+      '#lxps-fest-ov .bst .glow{inset:-60%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,220,.95),rgba(255,214,110,.5) 45%,rgba(255,214,110,0));animation:lxfGlow .5s ease-out both}',
+      '#lxps-fest-ov .bst .pt{filter:drop-shadow(0 0 3px rgba(20,60,120,.75));animation:lxfPt 1.1s cubic-bezier(.12,.7,.3,1) both}',
+      '@media (prefers-reduced-motion:reduce){#lxps-fest-ov .c.new.go .st,#lxps-fest-ov .c.new.hit,#lxps-fest-ov .c.new.hit .i,#lxps-fest-ov .c.new.go .st .ck{animation:none}#lxps-fest-ov .c.new.go .st .ck{stroke-dashoffset:0}}',
       '#lxps-fest-ov .c .w{position:absolute;left:4px;right:4px;bottom:4px;border-radius:10px;padding:3px 4px;background:rgba(20,60,110,.94);color:#fff;font-size:18px;font-weight:800;line-height:1.2}',
       '#lxps-fest-ov .ff{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 18px;padding:clamp(6px,1.2vh,12px) 16px clamp(8px,1.6vh,16px);background:linear-gradient(0deg,rgba(20,4,8,.88),rgba(20,4,8,.55))}',
       '#lxps-fest-ov .fm{flex:1 1 320px;font-size:clamp(18px,2.9vh,26px);font-weight:900;line-height:1.35;color:#fff6da;text-align:center;text-shadow:0 2px 4px rgba(0,0,0,.8)}',
@@ -412,7 +499,13 @@
       '@media (max-width:640px){#lxps-fest-ov .fg{grid-template-columns:repeat(3,minmax(0,1fr))}}',
       '@keyframes lxfIn{from{opacity:0}to{opacity:1}}',
       '@keyframes lxfNow{0%,100%{outline-color:#fff}50%{outline-color:#ffcf4a}}',
-      '@keyframes lxfSt{from{opacity:0;transform:rotate(18deg) scale(2.4)}to{opacity:1;transform:rotate(-12deg) scale(1)}}'
+      '@keyframes lxfSt{0%{opacity:0;transform:rotate(14deg) scale(2.7)}50%{opacity:1;transform:rotate(-12deg) scale(.88)}75%{transform:rotate(-12deg) scale(1.1)}100%{opacity:1;transform:rotate(-12deg) scale(1)}}',
+      '@keyframes lxfCk{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}',
+      '@keyframes lxfHit{0%{transform:none}30%{transform:scale(.955)}65%{transform:scale(1.03)}100%{transform:none}}',
+      '@keyframes lxfPop{0%{transform:none}45%{transform:scale(1.16)}100%{transform:none}}',
+      '@keyframes lxfRing{from{opacity:1;transform:scale(.55)}to{opacity:0;transform:scale(2.5)}}',
+      '@keyframes lxfGlow{from{opacity:.95;transform:scale(.4)}to{opacity:0;transform:scale(1.25)}}',
+      '@keyframes lxfPt{0%{opacity:0;transform:translate(0,0) scale(.3)}14%{opacity:1}62%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}}'
     ].join('\n');
     (document.head || document.documentElement).appendChild(st);
   }
@@ -429,15 +522,15 @@
     });
   }
   function itemText(items){ return (items || []).map(function(x){ return ((ITEM[x.id] || {}).name || x.name || x.id) + '×' + (+x.n).toLocaleString('en-US'); }).join('、'); }
-  var STAMP = '<svg class="st" viewBox="0 0 100 100" aria-label="已領"><circle cx="50" cy="50" r="44" fill="#fff8e8" fill-opacity=".9" stroke="#c51f36" stroke-width="7"/><circle cx="50" cy="50" r="35" fill="none" stroke="#c51f36" stroke-width="2.5"/><path d="M29 51l15 16 29-33" fill="none" stroke="#c51f36" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var STAMP = '<svg class="st" viewBox="0 0 100 100" aria-label="已領"><circle cx="50" cy="50" r="44" fill="#fff8e8" fill-opacity=".9" stroke="#c51f36" stroke-width="7"/><circle cx="50" cy="50" r="35" fill="none" stroke="#c51f36" stroke-width="2.5"/><path class="ck" pathLength="1" d="M29 51l15 16 29-33" fill="none" stroke="#c51f36" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var WHY = { soon:'準備中，之後自動補領', full:'背包滿了，用掉一些再領', wait:'下次登入自動補領', net:'下次登入自動補領' };
   var ERR = { net:'網路還沒確認成功，今天的簽到先保留。', clock:'還沒確認到正確時間，今天的簽到先保留。', save:'雲端存檔現在沒有成功，今天的簽到先保留。',
               wait:'存檔還在讀取中，請等一下再試。', closed:'活動目前沒有開放。', switched:'帳號已經切換，請重新打開。' };
-  function close(){ var o = document.getElementById('lxps-fest-ov'); if(o) o.remove(); }
+  function close(){ _tm.forEach(clearTimeout); _tm = []; var o = document.getElementById('lxps-fest-ov'); if(o) o.remove(); }
   /* v = { cur, best, got:{}, pend:{}, news:{格:1}, msg, sub, retry:bool, title } */
   function show(id, v){
     var f = F(id), c = v.cfg || cfg(id); if(!f || !c) return null;
-    css(); close();
+    css(); close(); preSnd(['open', 'stamp', 'tick', 'coin', 'big']); if(!v.mute) snd('open');
     var nowCell = v.cur > 0 && v.cur <= CELLS ? v.cur : 0, h = '', r = range(c, nowMs()), t = f.theme;
     for(var d = 1; d <= CELLS; d++){
       var its = c.rewards[d - 1].items, g = !!(v.got && v.got[d]), p = v.pend && v.pend[d];
@@ -470,10 +563,11 @@
     return o;
   }
   function showResult(out){
-    var id = out.id, c = out.cfg || cfg(id);
+    var id = out.id, c = out.cfg || cfg(id), again = !!document.getElementById('lxps-fest-ov');   // 玩家自己按開的 ⇒ 視窗已經在，開啟聲不響第二次
     if(out.err && !out.gotMap){
+      snd('err');
       var st = S.stat[out.uid] || {};
-      return show(id, { cur:st.cur || 0, got:st.got || {}, pend:{}, msg: ERR[out.err] || ERR.net, sub: out.err === 'closed' ? '' : '什麼都沒有扣，按「再試一次」就好。', retry: out.err !== 'closed' && out.err !== 'switched' });
+      return show(id, { cur:st.cur || 0, got:st.got || {}, pend:{}, msg: ERR[out.err] || ERR.net, sub: out.err === 'closed' ? '' : '什麼都沒有扣，按「再試一次」就好。', retry: out.err !== 'closed' && out.err !== 'switched', mute:true });
     }
     var news = {}, all = []; out.got.forEach(function(x){ news[x.d] = 1; all = all.concat(x.items); });
     var msg, sub = '', head = c.mode === 'total' ? '累積登入第 ' : '連續登入第 ';
@@ -487,19 +581,20 @@
       sub = (nx ? '再登入 ' + (nx - out.cur) + ' 天可以領：' + itemText(c.rewards[nx - 1].items) + '。' : '')
           + (c.mode === 'streak' ? '漏一天會從第 1 天重算，領過的禮物都還在。' : '漏一天也不會重算。');
     }
-    if(all.length) sfx('sfx-coin', 0.8);
-    return show(id, { cfg:c, cur:out.cur, got:out.gotMap, pend:out.pend, news:news, msg:msg, sub:sub });
+    var o = show(id, { cfg:c, cur:out.cur, got:out.gotMap, pend:out.pend, news:news, msg:msg, sub:sub, mute:again });
+    if(o && all.length) stampAll(o, again ? 150 : 480);
+    return o;
   }
   /* GM/後台預覽:不讀不寫任何人的資料、不發獎 */
   function preview(id, opt){
     opt = opt || {}; var f = F(id); if(!f) return;
-    var c = opt.cfg ? merge(f, opt.cfg) : cfg(id), day = Math.max(1, Math.min(CELLS, opt.day || 3)), got = {};
+    var c = opt.cfg ? merge(f, opt.cfg) : cfg(id), day = Math.max(1, Math.min(CELLS, opt.day || 3)), got = {}, again = !!document.getElementById('lxps-fest-ov');
     for(var i = 1; i <= day; i++) got[i] = 1;
     var nw = {}; nw[day] = 1;
-    var o = show(id, { cfg:c, cur:day, got:got, pend:{}, news:nw, msg:(c.mode === 'total' ? '累積' : '連續') + '登入第 ' + day + ' 天！獲得 ' + itemText(c.rewards[day - 1].items), sub:'GM 預覽：只看畫面，不會簽到，也不會發獎。',
+    var o = show(id, { cfg:c, cur:day, mute:again, got:got, pend:{}, news:nw, msg:(c.mode === 'total' ? '累積' : '連續') + '登入第 ' + day + ' 天！獲得 ' + itemText(c.rewards[day - 1].items), sub:'GM 預覽：只看畫面，不會簽到，也不會發獎。',
       pvDays: '<div class="fd">預覽：' + [1, 3, 7, 10, 17].map(function(n){ return '<button type="button" data-pv="' + n + '"' + (n === day ? ' class="on"' : '') + '>第 ' + n + ' 天</button>'; }).join('') + '</div>' });
     if(o) Array.prototype.forEach.call(o.querySelectorAll('[data-pv]'), function(b){ b.onclick = function(){ sfx('sfx-sel', 0.5); preview(id, { cfg:opt.cfg, day:+b.getAttribute('data-pv') }); }; });
-    if(o) o.style.zIndex = '2147483600';                       // 要蓋在 GM 後台上面
+    if(o){ o.style.zIndex = '2147483600'; stampAll(o, again ? 200 : 480); }                       // 要蓋在 GM 後台上面
     return o;
   }
   /* 玩家按入口鈕 */
@@ -604,7 +699,7 @@
     defaults: function(id){ var f = F(id); return f ? merge(f, null) : null; },
     clean: function(id, o){ var f = F(id); return f ? merge(f, o) : null; },
     range: function(id, ms){ var c = cfg(id); return c ? range(c, ms || nowMs()) : null; },
-    progress: progress, preview: preview, open: openBy, close: close, setCloud: setCloud, giveGift: giveGift,
-    _t: { S:S, checkin:checkin, range:range, merge:merge, mdOk:mdOk, ymdOk:ymdOk, openDateOk:function(o){ return openDateOk(merge(F(o.id), o)); }, idxYmd:idxYmd, tick:tick, showResult:showResult, idle:idle }
+    progress: progress, preview: preview, open: openBy, close: close, snd: snd, preSnd: preSnd, setCloud: setCloud, giveGift: giveGift,
+    _t: { S:S, SND:SND, checkin:checkin, range:range, merge:merge, mdOk:mdOk, ymdOk:ymdOk, openDateOk:function(o){ return openDateOk(merge(F(o.id), o)); }, idxYmd:idxYmd, tick:tick, showResult:showResult, idle:idle }
   };
 })();
