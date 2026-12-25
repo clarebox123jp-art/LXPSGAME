@@ -17525,6 +17525,7 @@ window._LXPS_STROW_MAX = 9;
       '.card-status2._lxps-strow{flex-wrap:nowrap!important;overflow:hidden;justify-content:center;align-items:stretch;gap:2px;cursor:pointer;min-height:14px;max-width:100%;}' +
       '.card-status2._lxps-strow>.stag{writing-mode:vertical-rl;text-orientation:upright;font-size:13px;line-height:1.05;letter-spacing:0;padding:4px 0;max-height:none;overflow:visible;white-space:nowrap;flex:1 1 0;min-width:18px;max-width:28px;box-sizing:border-box;text-align:center;border-radius:4px;}' +
       '.card-status2._lxps-strow>.stag i{display:none!important;}' +
+      '.card-status2._lxps-strow>.stag[data-leona-paid]{writing-mode:horizontal-tb;display:flex;flex-direction:column;justify-content:center;align-items:center;flex:0 0 auto;max-width:none;padding:0 5px;font-size:12px;line-height:1.1;}' +
       '.card-status2._lxps-strow>.stag._lxps-stmore{background:#333a55;color:#dfe6ff;border:1px solid #8899cc;}' +
       '#_lxps-stpop{position:fixed;inset:0;display:flex;align-items:safe center;justify-content:center;background:rgba(0,0,0,0.45);z-index:12150;}' +
       '#_lxps-stpop ._stp-card{box-sizing:border-box;width:min(94vw,calc(var(--su)*30));max-height:min(88dvh,88vh);overflow-y:auto;background:linear-gradient(160deg,rgba(18,22,40,0.98),rgba(10,12,24,0.98));border:2px solid rgba(160,180,255,0.6);border-radius:calc(var(--su)*0.8);padding:calc(var(--su)*0.7) calc(var(--su)*0.9);color:#eef;font-family:"M PLUS Rounded 1c","Nunito",sans-serif;box-shadow:0 0 30px rgba(120,140,255,0.35);}' +
@@ -17544,8 +17545,10 @@ window._lxpsStRowFit = function(el){
   var row = el && el.querySelector && el.querySelector('.card-status2._lxps-strow');
   if(!row) return;
   var tags = row.children, n = tags.length, max = window._LXPS_STROW_MAX || 10;
+  var paid = row.querySelector('[data-leona-paid]'); if(paid && paid !== tags[0]) row.insertBefore(paid, tags[0]);   // 排第一個,狀態很多時也不會被收進「更多」
   // 羈絆、量表等額外標籤也使用短名，原始數量與進度仍可點開查看。
   for(var k=0;k<n;k++){
+    if(tags[k].hasAttribute('data-leona-paid')) continue;   // 大小姐「花費金額」要看得到完整數字,不縮成兩個字
     var text=tags[k].textContent;
     if(!/^[一-鿿]{2}$/.test(text)) tags[k].textContent=_cardStateText('',text,'印記');
   }
@@ -19767,7 +19770,7 @@ function _showBurstGif(burstName){
     const img=document.createElement('img');
     // ★ v5540 — 不再加 cache-buster,讓瀏覽器吃快取以節省 iPad 記憶體
     _lxpsFxSetSrc(img, clipUrl, burstName);   /* ★ v5.492.0 重做的 WebP 優先,讀不到退回原 GIF(原:img.src = clipUrl) */
-    const _scale = (typeof data.scale === 'number' && data.scale > 0) ? data.scale : 1.6;
+    const _scale = (window.LXPS_FX && LXPS_FX.fsGold && LXPS_FX.fsGold[burstName]) ? 1.04 : ((typeof data.scale === 'number' && data.scale > 0) ? data.scale : 1.6);   /* ★ v5.888.0 挑回原 GIF 造型的爆發:整個主角都要看得到,不再放大到被切掉 */
     img.style.cssText=[
       'max-width:100%;max-height:100%;',
       'width:1920px;height:1080px;',
@@ -100584,10 +100587,17 @@ window._FM_DEFS = {
     _knowledgeCoins = b - n;
     try{ _logCoinTx(-n, '消費:蕾歐娜' + why); }catch(_){}
     try{ if(typeof _syncCoinsDisplay === 'function') _syncCoinsDisplay(); }catch(_){}
-    try{ G._leonaSpent = (G._leonaSpent || 0) + n; }catch(_){}
+    try{ G._leonaSpent = (G._leonaSpent || 0) + n; if(isL(a)){ a._leonaPaid = (a._leonaPaid || 0) + n; rc(a); } }catch(_){}
     return n;
   }
   L.pay = pay; L.payer = payer;
+  /* ★ 12-25 老師「大小姐身上有個專屬狀態『花費金額』用紅色負數，讓玩家知道這趟冒險花了多少錢」：我方的她才顯示(對手不花玩家的錢)；每場冒險開打重新從 0 算。卡片與狀態說明視窗共用同一個標籤。 */
+  var _ctLeo = W._cn2CardTags;
+  W._cn2CardTags = function(h){
+    var out = ''; try{ out = (typeof _ctLeo === 'function') ? (_ctLeo.apply(this, arguments) || '') : ''; }catch(_){}
+    try{ if(isL(h) && h.side === 'p1') out += '<span class="stag" data-leona-paid="1" title="這趟冒險花掉的知識幣" style="background:rgba(40,10,14,0.82);border:1px solid #ff8a7a;color:#ffe3b0;white-space:nowrap;">花費金額 <b style="color:#ff6b5e;font-weight:900;">' + (h._leonaPaid > 0 ? '-' : '') + Math.max(0, h._leonaPaid | 0).toLocaleString() + '</b></span>'; }catch(_){}
+    return out;
+  };
   function lvOf(a, slot, opts){
     var lv = null;
     if(slot === 'bu') return Math.max(0, Math.min(4, (opts && +opts.sevenLv) || 0));

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="mz_wip.js?v=T1218fh"></script><script src="courses.js?v=T1218fh"></script>
+<script src="mz_wip.js?v=T1218fi"></script><script src="courses.js?v=T1218fi"></script>
 <script>
 const drillKey=window!==parent&&location.hash.startsWith('#altar-')&&Object.hasOwn(window.MZPracticeCourses||{},location.hash.slice(7))?location.hash.slice(7):'';
 const drillCourse=drillKey&&MZPracticeCourses[drillKey]?.practice;
@@ -10,7 +10,7 @@ if(drillKey){
  const m=new Map;Object.defineProperty(window,k,{value:{get length(){return m.size},key(i){return [...m.keys()][i]??null},getItem(k){return m.get(k)??null},setItem(k,v){m.set(k,String(v))},removeItem(k){m.delete(k)},clear(){m.clear()}}})
  }
 }
-</script><script src="panel.js?v=T1218fh"></script>
+</script><script src="panel.js?v=T1218fi"></script>
 <meta charset="utf-8">
 <!-- ★ 版本關卡(老師 12-14:沒確認是最新版就不能玩;直接開這一頁也要擋) --><script src="../lxps_vergate.js?v=5844"></script><script data-vg-skip="1">try{ !drillKey && window.LXVG && LXVG.initPage('muzhaT'); }catch(e){}</script>
 <script src="../lxps_wait_hero.js?v=T1218dr"></script><!-- ★ T1218dr 老師 12-22 等待畫面換代表英雄走路小人 -->
@@ -20,9 +20,9 @@ if(drillKey){
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218fh"></script>
+<script src="../muzha-test/tea.js?v=T1218fi"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218ct"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218ef"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218ey"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fh';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fi';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -260,6 +260,7 @@ table.rw.hlpRw td:last-child{white-space:normal;text-align:left}table.rw.hlpRw t
 #sts button{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #6fe08a;background:rgba(10,20,30,.82);font-size:16px;line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.6)}
 #sts button.bad{border-color:#ff6a5a}#sts button.more{border-color:#cfd6e6;font-size:12px;font-weight:700}#sts button.on{box-shadow:0 0 0 2px #ffe066,0 1px 3px rgba(0,0,0,.6)}
 body.touch #sts button{width:34px;height:34px}@media (max-height:520px){#sts{top:38px!important}}
+#sts button.own{width:auto;padding:0 6px 0 3px;display:inline-flex;align-items:center;gap:3px;border-color:#ffd36a}#sts button.own img,#stsP .r i img{width:20px;height:20px;object-fit:contain;display:block}#sts button.own b{color:#ff6b5e;font-size:14px;font-weight:900;white-space:nowrap}#stsP .r em.pay{color:#ff6b5e;font-size:16px;font-weight:900}
 #stsP{position:fixed;z-index:46;display:none;width:min(280px,72vw);max-height:56vh;overflow:auto;scrollbar-width:none;background:rgba(14,20,36,.96);border:2px solid #f2b632;border-radius:12px;padding:6px 8px 8px;color:#fff;font:14px/1.45 'M PLUS Rounded 1c',Huninn,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55);pointer-events:auto}
 #stsP .hd{display:flex;align-items:center;justify-content:space-between;font-weight:800;color:#ffe066;margin-bottom:2px}#stsP .hd button{min-width:56px;height:36px;border-radius:9px;border:1px solid #f2b632;background:#2a3350;color:#fff;font-weight:700;cursor:pointer}
 #stsP .r{display:grid;grid-template-columns:26px 1fr auto;column-gap:6px;align-items:start;padding:5px 4px;border-radius:8px;border-top:1px solid rgba(255,255,255,.12)}#stsP .r.on{background:rgba(255,224,102,.16)}#stsP .r i{font-style:normal;font-size:18px;text-align:center}#stsP .r b{color:#9ff0b0}#stsP .r.bad b{color:#ffa79c}#stsP .r small{display:block;font-size:12.5px;opacity:.92}#stsP .r em{font-style:normal;font-size:12.5px;white-space:nowrap;color:#ffe9a8}
@@ -1272,8 +1273,8 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218fh"></script>
-<script src="../muzha-test/pack-start.js?v=T1218fh"></script>
+<script src="../muzha-test/pack-list.js?v=T1218fi"></script>
+<script src="../muzha-test/pack-start.js?v=T1218fi"></script>
 <div id="load">載入中…</div>
 <style>
 #terrain3{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#000}
@@ -1332,7 +1333,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <script src="mz_ready.js?v=v5.783.0"></script><script src="mz_ready_test.js?v=20261213a"></script>
 <script src="../muzha-test/dz3d.js?v=T1218ed"></script><script src="../muzha-test/grassStep.js?v=T1218dl"></script><!-- ★ T1218ch Codex 草葉互動 1.7 --><script src="../muzha-test/rl3d.js?v=T1218co"></script>
 <script src="../muzha-test/mz_gear_db.js?v=T1218ec"></script>
-<script src="../muzha-test/mz_wpn.js?v=T1218fh"></script>
+<script src="../muzha-test/mz_wpn.js?v=T1218fi"></script>
 <script src="../muzha-test/mz_bvdb.js?v=T1218eg"></script>
 <script src="../muzha-test/realms.js?v=T1218ey"></script>
 <script src="../muzha-test/scene9/surface.js?v=T1218ao"></script><script src="../muzha-test/scene9/waterline.js?v=T1218ed"></script><script src="../muzha-test/scene9/nature.js?v=T1218ao"></script><script src="../muzha-test/scene9/mz_scene9.js?v=T1218dv"></script><script src="../muzha-test/scene9/grove.js?v=T1218ey"></script><!-- ★ T1222 Codex grove 木柵九區風動分層 --><!-- ★ T1218ah Codex 場景第 9 批：風吹草葉／水流、腳底涉水、橋石 -->
@@ -1344,7 +1345,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <script src="../muzha-test/realm_mobs.js?v=T1218co"></script>
 <script src="../muzha-test/tw_encounters.js?v=T1218co"></script>
 <script src="../muzha-test/exam-review-1216.js?v=T1218dz"></script>
-<script src="../skill_fx.js?v=5887" defer></script><script src="../lxfs_refine.js?v=T1218ef" defer></script><script src="../muzha-test/fx1223_herofx.js?v=T1218ef" defer></script><script src="../muzha-test/fx1225_art.js?v=T1218fh" defer></script>
+<script src="../skill_fx.js?v=5888" defer></script><script src="../lxfs_refine.js?v=T1218ef" defer></script><script src="../muzha-test/fx1223_herofx.js?v=T1218ef" defer></script><script src="../muzha-test/fx1225_art.js?v=T1218fi" defer></script>
 <script>
 {
 'use strict';
@@ -1828,9 +1829,9 @@ function leoImU(k){const s=k.slice(8);if(window.MZ_WIP&&window.MZ_WIP.tmpArt('le
 const N4P={angking:{n:'天使王守護者',px:'angel'},dartman:{n:'飛鏢客',px:'assn'},luarmor:{n:'陸・戰甲型態',px:'samurai'},elfsup:{n:'輔助精靈',px:'priest'}},N4RE=/^h_(angking|dartman|luarmor|elfsup)_(.+)$/;
 /* ★ 12-24 聖誕快遞員：正式圖放 muzha-test/img/h_xmasboy_*.webp；測試(未開放)時暫用祭司的動作圖(玩家看不到，開關在 mz_wip.js) */
 function xmImU(k){return (window.MZ_WIP&&window.MZ_WIP.tmpArt('xmasboy'))?imU('h_priest_'+k.slice(10)):'../muzha-test/img/'+k+'.webp?v='+(k==='h_xmasboy_sit'?'1225s8':'1224xm')}
-const ACT192=/^h_(bunai|chef|cg|catchief|catbunny|capri|cancer|bullking|bomber|nico|blade|biyung|alchboy|alchem|ama|angel|aquar|archer|aries|aso|assn|astro|astron|athena|bajie|baleng|bard|bball|beauty|bluedragon|gemini|ghostfox|guanyu|guard|gunner|hacker|hadesch|hellg|hexdoll|holynec|hotgirl|idol|image|inventor|itteach|jiang|kinder|lava|lavas|leo|libra|liubei|lmage|locklord|lubu|magician|manga|match|mayaw|mazu|mech|medhorse|mermaid|mgirl|miko|milin|mjj|mona|monk|mooncap|mortal|nail|necro|nerd|nezha|odin|oniking|onmyo|paladin|pastry|pharaoh|phoenix|qiongqi|robo2|sword|tamamo|tangseng|taurus|tengu|thief|timemage|tmage|track|trex|tsuk|twin|ugod|vamp|viking|violin|virgo|voidgod|watan|wfox|windmage|wood|wspirit|wujing|wukong|xiaoli|xue|yangjian|youyou|zcg|zeus|zhangfei|zhaoyun|zhuge|zhuyue|zoo)_(atk|chant|hit|roll|win)$/;   /* ★ 12-25 Codex 1223 五動作 192 格高清圖 108 位(攻擊/詠唱/受傷/翻滾/勝利)，放 muzha-test/img，不再讀 ../muzha/img 的 96 格舊圖；還沒交新圖的英雄照舊 */
+const ACT192=/^h_(clown|chiyou|cleo|cloud|bunai|chef|cg|catchief|catbunny|capri|cancer|bullking|bomber|nico|blade|biyung|alchboy|alchem|ama|angel|aquar|archer|aries|aso|assn|astro|astron|athena|bajie|baleng|bard|bball|beauty|bluedragon|gemini|ghostfox|guanyu|guard|gunner|hacker|hadesch|hellg|hexdoll|holynec|hotgirl|idol|image|inventor|itteach|jiang|kinder|lava|lavas|leo|libra|liubei|lmage|locklord|lubu|magician|manga|match|mayaw|mazu|mech|medhorse|mermaid|mgirl|miko|milin|mjj|mona|monk|mooncap|mortal|nail|necro|nerd|nezha|odin|oniking|onmyo|paladin|pastry|pharaoh|phoenix|qiongqi|robo2|sword|tamamo|tangseng|taurus|tengu|thief|timemage|tmage|track|trex|tsuk|twin|ugod|vamp|viking|violin|virgo|voidgod|watan|wfox|windmage|wood|wspirit|wujing|wukong|xiaoli|xue|yangjian|youyou|zcg|zeus|zhangfei|zhaoyun|zhuge|zhuyue|zoo)_(atk|chant|hit|roll|win)$/;   /* ★ 12-25 Codex 1223 五動作 192 格高清圖 108 位(攻擊/詠唱/受傷/翻滾/勝利)，放 muzha-test/img，不再讀 ../muzha/img 的 96 格舊圖；還沒交新圖的英雄照舊 */
 function imU(k){if(k==='m_tree_sp')return '../muzha-test/img/m_tree_sp_hd.webp?v=1225';if(ACT192.test(k))return '../muzha-test/img/'+k+'.webp?v='+IMVM[k];if(k.slice(0,10)==='h_xmasboy_')return xmImU(k);if(k.slice(0,8)==='h_leona_')return leoImU(k);{const m=N4RE.exec(k);if(m)return (window.MZ_WIP&&window.MZ_WIP.tmpArt(m[1]))?imU('h_'+N4P[m[1]].px+'_'+m[2]):'../muzha-test/img/'+k+'.webp?v=1225n4'}if(/^h_[a-z0-9]+_win$/.test(k)&&!WIN_T.has(k))return '../muzha/img/'+k+'.webp';return (k==='wq_props'||forestSprite.test(k)||HI192.test(k)||/^pn_\d\d_walk$/.test(k)||k.startsWith('n_food_')?'../muzha-test/img/':'img/')+k+'.webp'+(IMVM[k]?'?v='+IMVM[k]:/^h_[a-z0-9]+_sit$/.test(k)?(/_(mona|solfall|sword|voidgod|hexdoll|locklord|mooncap|striker)_/.test(k)?'?v=1225s':'?v=1220s'):'')}   /* ★ 12-20 老師「坐姿已經有圖了要更新」：Codex sit1220 151 位 192 格坐姿圖(同檔名換圖，加 ?v 清舊快取) */
-for(const k of ACT192.source.slice(4).split(')')[0].split('|'))for(const m of ['atk','chant','hit','roll','win'])IMVM['h_'+k+'_'+m]=/^(bomber|nico|blade|biyung|bullking|cancer|capri|catbunny|catchief|cg|chef|bunai|wspirit|watan|wujing|angel|yangjian)$/.test(k)?'1225b':'1225a5';
+for(const k of ACT192.source.slice(4).split(')')[0].split('|'))for(const m of ['atk','chant','hit','roll','win'])IMVM['h_'+k+'_'+m]=/^(clown|chiyou|cleo|cloud|bomber|nico|blade|biyung|bullking|cancer|capri|catbunny|catchief|cg|chef|bunai|wspirit|watan|wujing|angel|yangjian)$/.test(k)?'1225b':'1225a5';
 const HLEFT=new Set(['angel','bball','catbunny','chiyou','dmage','hacker','itteach','kinder','lavas','match','mazu','miko','mortal','necro','odin','paladin','pastry','robo2','solfall','steam','strat','sword','tengu','timemage','vamp','violin','virgo','windmage','yangjian','zcg','zeus','zhaoyun','zhuge','zoo']);   /* ★ T1218al Codex 1219：有獨立左向圖(h_<k>_walk_left/run_left/jump_left，單列 384×96 已朝左)的英雄，朝左時直接用、不鏡射 */
 /* ★ T1218al Codex 1219 沙漠九區新場景圖 sc_desert0～8(+_fg)，1021×864 比照木柵；只在進沙漠時才載(muzha-test/img) */
 for(let i=0;i<9;i++)for(const s of ['','_fg'])IMVM['sc_desert'+i+s]='1220a';   /* ★ T1218at Codex desert_v2 新底圖；12-20 老師「壓小再推送」：重新壓縮(約 630→220KB)，換 ?v= 清舊快取 */
@@ -13582,17 +13583,19 @@ const STS_MAX=6,ST_BAD=new Set(['charm','breakBlock','weak']);
 const ST_UI={bloomCharm:['🌸','會攻擊同伴，也會被玩家普攻打傷。用淨化技能或淨化光芒解除。'],poison:['☠️','每秒扣一點血'],burn:['🔥','著火了，每秒扣血；碰到水會熄掉'],slow:['🐌','走路變慢'],freeze:['🧊','被冰住不能動；碰到火會融化'],wet:['💧','身體濕濕的：碰到冰會結凍'],blind:['🙈','看不清楚，攻擊容易打不中'],stun:['💫','頭暈暈的，暫時不能行動'],para:['⚡','麻掉了，暫時不能行動'],sleep:['💤','睡著了，暫時不能行動'],root:['🌿','被纏住，不能移動'],reverse:['🔄','方向顛倒：往左會變往右'],magic:['🎵','被魔音干擾'],confuse:['❓','狂亂：分不清方向'],vuln:['💔','受到的傷害變多'],nobuff:['🚫','暫時得不到有利狀態'],charm:['💗','被魅惑了'],breakBlock:['💦','盾被打破，暫時不能格擋'],weak:['😵','虛弱：攻擊和能力變弱'],
  regen:['💚','每秒慢慢回血'],shield:['🛡️','護盾先幫你擋傷害'],invinc:['✨','無敵：完全不會受傷'],haste:['💨','動作變快'],spdUp:['💨','動作變快'],start:['💨','起跑衝刺：動作變快'],n9haste:['💨','動作變快'],sgWind:['🍃','順風：移動速度 +20%'],dr:['🪨','受到的傷害變少'],atkup:['⚔️','攻擊力提高'],pure:['🤍','不會中不利狀態'],ctrlImmune:['🦾','不會被暈眩、冰凍這類控制'],deathless:['❤️‍🔥','血量不會掉到 0'],guard:['🧿','保命：擋下一次會倒下的傷害'],blkUp:['🔰','格擋更容易成功'],sureBlock:['🧱','一定格擋成功'],reflect:['🪞','把受到的傷害彈回去'],thorn:['🪞','把受到的傷害彈回去'],n9ref:['🪞','把受到的傷害彈回去'],evade:['🌀','比較容易閃過攻擊'],staFree:['🪶','做動作不花耐力'],staUp:['🍃','耐力回得比較快'],rest:['😮‍💨','調息中，正在恢復'],n9float:['🎈','漂浮在空中'],mzBless:['🌊','媽祖庇佑'],awaken:['😈','魔尊覺醒：能力大幅提升'],relay:['🏃','接力'],flash:['🔆','閃燃'],dribble:['🏀','運球中'],react:['⚡','反應變快']};
 const STS_NM={sgWind:'順風',n9haste:'加速',n9float:'漂浮',n9ref:'反彈',react:'快速反應'};
+/* ★ 12-25 老師「大小姐身上有個專屬狀態『花費金額』用紅色負數，讓玩家知道這趟冒險花了多少錢」：回傳這趟已花的知識幣；不是大小姐、訓練場／教學(不花錢)回 null。單人＝F.leoSp(含花錢擋傷害)、連線局＝自己錢包付的 leoMpW */
+function leoPaidN(h){return h&&h.k==='leona'&&S0&&!leoFree()?Math.max(0,((S0.mp?S0.leoMpW:S0.F&&S0.F.leoSp)|0)):null}
 function stsList(h){const r=[];if(!h||!h.st)return r;for(const k in h.st){const o=h.st[k];if(!o||!(STN[k]||STS_NM[k])||!(o.t>0))continue;const bad=DEBUFF.includes(k)||ST_BAD.has(k),u=ST_UI[k]||[bad?'⚠️':'⭐',bad?'不利狀態':'有利狀態'];r.push({k,bad,ic:u[0],fx:u[1]+(k==='shield'&&o.v>0?'（還能擋 '+Math.round(o.v)+'）':''),n:STN[k]||STS_NM[k],t:o.t})}
- r.sort((a,b)=>(a.bad-b.bad)||(a.k<b.k?-1:1));return r}
+ r.sort((a,b)=>(a.bad-b.bad)||(a.k<b.k?-1:1));const lp=leoPaidN(h);if(lp!=null)r.unshift({k:'leoPaid',own:1,bad:false,v:(lp?'-':'')+lp.toLocaleString(),ic:'<img src="'+(LEO_TMP?'../muzha-test/img/tea_ui_kc.webp':'../muzha-test/img/fx_leona_coin.webp?v=1223nh')+'" alt="">',n:'花費金額',fx:'大小姐這趟探險已經花掉的知識幣',t:1e9});return r}
 let STS_OPEN=null;
 function stsClose(){STS_OPEN=null;const p=$('stsP');if(p)p.style.display='none';const el=$('sts');if(el)el._sig=''}
 function stsUi(h){const el=$('sts');if(!el)return;if(window._mzStsOld){_hx(el,Object.keys(h.st).filter(k=>STN[k]).map(k=>'<span>'+STN[k]+' '+Math.ceil(h.st[k].t)+'秒</span>').join(''));return}
- const L0=stsList(h),sig=h.k+'|'+L0.map(x=>x.k).join()+'|'+(STS_OPEN||'');
+ const L0=stsList(h),sig=h.k+'|'+L0.map(x=>x.k+(x.v||'')).join()+'|'+(STS_OPEN||'');
  if(!el._bind){el._bind=1;el.addEventListener('pointerdown',ev=>{const b=ev.target.closest&&ev.target.closest('button');if(!b)return;ev.preventDefault();ev.stopPropagation();const k=b.dataset.k;if(STS_OPEN===k)stsClose();else{STS_OPEN=k;el._sig=''}});['mousedown','touchstart','click'].forEach(n=>el.addEventListener(n,ev=>ev.stopPropagation()))}
- if(el._sig!==sig){el._sig=sig;const sh=L0.slice(0,STS_MAX),mo=L0.length-sh.length;el.innerHTML=sh.map(x=>'<button type="button" class="'+(x.bad?'bad':'')+(STS_OPEN===x.k?' on':'')+'" data-k="'+x.k+'" aria-label="'+x.n+'" title="'+x.n+'">'+x.ic+'</button>').join('')+(mo>0?'<button type="button" class="more'+(STS_OPEN==='+'?' on':'')+'" data-k="+" aria-label="其他狀態">+'+mo+'</button>':'')}
+ if(el._sig!==sig){el._sig=sig;const sh=L0.slice(0,STS_MAX),mo=L0.length-sh.length;el.innerHTML=sh.map(x=>'<button type="button" class="'+(x.bad?'bad':x.own?'own':'')+(STS_OPEN===x.k?' on':'')+'" data-k="'+x.k+'" aria-label="'+x.n+(x.v?' '+x.v:'')+'" title="'+x.n+'">'+x.ic+(x.v?'<b>'+x.v+'</b>':'')+'</button>').join('')+(mo>0?'<button type="button" class="more'+(STS_OPEN==='+'?' on':'')+'" data-k="+" aria-label="其他狀態">+'+mo+'</button>':'')}
  if(!STS_OPEN)return;if(!L0.length){stsClose();return}
  let p=$('stsP');if(!p){p=document.createElement('div');p.id='stsP';document.body.appendChild(p);['pointerdown','mousedown','touchstart','click'].forEach(n=>p.addEventListener(n,ev=>{ev.stopPropagation();if(n==='pointerdown'&&ev.target.closest&&ev.target.closest('#stsPx')){ev.preventDefault();stsClose()}}))}
- const tx=t=>t>600||!isFinite(t)?'持續中':'剩 '+Math.ceil(t)+' 秒',html='<div class="hd"><span>'+h.d.n+' 的狀態</span><button type="button" id="stsPx">收起</button></div>'+L0.map(x=>'<div class="r'+(x.bad?' bad':'')+(STS_OPEN===x.k?' on':'')+'"><i>'+x.ic+'</i><div><b>'+x.n+'</b>'+(x.bad?'（不利）':'（有利）')+'<small>'+x.fx+'</small></div><em>'+tx(x.t)+'</em></div>').join('');
+ const tx=t=>t>600||!isFinite(t)?'持續中':'剩 '+Math.ceil(t)+' 秒',html='<div class="hd"><span>'+h.d.n+' 的狀態</span><button type="button" id="stsPx">收起</button></div>'+L0.map(x=>'<div class="r'+(x.bad?' bad':'')+(STS_OPEN===x.k?' on':'')+'"><i>'+x.ic+'</i><div><b>'+x.n+'</b>'+(x.own?'（專屬）':x.bad?'（不利）':'（有利）')+'<small>'+x.fx+'</small></div><em'+(x.own?' class="pay"':'')+'>'+(x.v||tx(x.t))+'</em></div>').join('');
  if(p._h!==html){p._h=html;p.innerHTML=html}
  if(p.style.display!=='block'||p._sg!==sig){p._sg=sig;p.style.display='block';const r=el.getBoundingClientRect(),w=p.offsetWidth;p.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left))+'px';p.style.top=Math.round(r.bottom+6)+'px';p.style.maxHeight=Math.max(90,innerHeight-r.bottom-14)+'px'}}
 function updateEnergy(bar,t){
@@ -20188,7 +20191,7 @@ if((GUEST||MZF_ON)&&MZTEST)window.__mzLab={gx:window.__mzGearApi,atBase,HD,HKEYS
 try{window.__mzDK8Eval=function(s){return eval(s)}}catch(e){}   /* ★ T1218dm 八龍王隱藏首領(muzha-test/dragon8.js)在主程式區塊內執行，沿用既有 BOSS 系統 */
 }
 </script>
-<script src="../muzha-test/dragon8.js?v=T1218fh"></script>
+<script src="../muzha-test/dragon8.js?v=T1218fi"></script>
 <div id="rotLock" aria-live="assertive"><div><div class="ph">📱</div><b>請把手機／平板轉成橫的</b><p>幻境迷宮只能橫著玩。轉成橫向後會自動繼續，遊戲先幫你暫停了。</p><small>轉不過來？請先關掉手機的「螢幕方向鎖定」。</small></div></div>
 <style>#rotLock{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#2c3e5c,#0c1220);color:#fff;text-align:center;font:600 18px/1.6 system-ui,sans-serif;padding:24px;touch-action:none}#rotLock.on{display:flex}#rotLock b{display:block;font-size:24px;margin:10px 0 6px}#rotLock p{margin:0 0 8px;font-weight:500}#rotLock small{opacity:.75;font-weight:400}#rotLock .ph{font-size:64px;display:inline-block;animation:rotPh 2s ease-in-out infinite}@keyframes rotPh{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}</style>
 <script>/* ★ 12-19 老師：手機和平板只能橫著玩(直的面板全部錯亂疊在一起，無法遊玩)。直向時整個蓋住＋暫停，轉回橫向自動繼續；Android 全螢幕時再試著鎖橫向 */
