@@ -54893,13 +54893,15 @@ function useBackpackItem(id){
 //   背包流程(選英雄→回呼)與圖鑑「重置」鈕(_lxpsCodexReset 確認後直接呼叫)共用同一份,扣藥水/退還/存檔/戳記完全一致。
 //   成功重置回傳 true;沒東西可重置、背包放不下等提早 return 都不扣藥水、回傳 undefined。
 window._lxpsHeroResetRun = window._lxpsHeroResetRun || {};
-window._lxpsHeroResetRun['stat_reset_book'] = async function(name){
+window._lxpsHeroResetRun['stat_reset_book'] = async function(name, opt){
+    const _free = !!(opt && opt.free);   // ★ v5.891.0 推薦素質更正的免費重置(不扣藥水,次數記在 resetLog_s)
+    if(_free && !window._lxpsFreeStatReset.can(name)) return;
     const invested = _heroStatInvested[name];
     if(!invested || Object.values(invested).every(v=>v===0)){
       _showInGameToast(`[${name}] 沒有投資任何素質點數。`, '#ff8844', 2000); return;
     }
     const total = Object.values(invested).reduce((a,b)=>a+b,0);
-    backpackRemove('stat_reset_book');
+    if(_free) window._lxpsFreeStatReset.markUsed(name); else backpackRemove('stat_reset_book');
     _heroStatInvested[name] = {hp:0,atk:0,sp:0,spd:0};
     _heroStatPoints[name] = (_heroStatPoints[name]||0) + total;
     try{ window._lxpsMarkHeroReset(name); }catch(_){}   // ★ v5.525.7 重置藥水戳記(合併時重置前的舊槽不再把等級撿回來)
@@ -54907,7 +54909,7 @@ window._lxpsHeroResetRun['stat_reset_book'] = async function(name){
     try{ if(window._pendingStatInvest) window._pendingStatInvest[name] = {hp:0,atk:0,sp:0,spd:0}; }catch(_){}
     try{ await gameCloudSave(); }catch(_){}
     _setNavDot('英雄', true);
-    _showInGameToast(`📕 [${name}] 素質點數重置！退還 ${total} 點`, '#ffaa88', 2500);
+    _showInGameToast(`📕 [${name}] 素質點數${_free ? '免費' : ''}重置！退還 ${total} 點`, '#ffaa88', 2500);
     _renderBackpackMain();
     return true;   // ★ 圖鑑重置鈕:回傳 true 代表真的有重置(提早 return 的情況都是沒扣藥水)
 };
@@ -55041,16 +55043,17 @@ window._lxpsCodexResetBtn = function(kind, name, unlocked, compact){   // compac
     const def = (typeof BACKPACK_ITEM_DEF !== 'undefined' && BACKPACK_ITEM_DEF[id]) || null;
     const iname = (def && def.name) || id;
     const have = (typeof backpackGet === 'function') ? (backpackGet(id) || 0) : 0;
-    const on = have > 0;
+    const free = kind === 'stat' && window._lxpsFreeStatReset.can(name);   // ★ v5.891.0 免費重置還沒用
+    const on = have > 0 || free;
     const esc = String(name).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
     return '<button type="button" class="_lxps-codex-reset" data-kind="' + kind + '" data-hero="' + esc + '"'
       + ' onclick="event.stopPropagation();window._lxpsCodexReset(this.getAttribute(\'data-kind\'),this.getAttribute(\'data-hero\'))"'
-      + ' title="' + (on ? ('使用「' + iname + '」重置(持有 ' + have + ')') : ('背包沒有「' + iname + '」')) + '"'
+      + ' title="' + (free ? '免費重置一次(不用藥水)' : on ? ('使用「' + iname + '」重置(持有 ' + have + ')') : ('背包沒有「' + iname + '」')) + '"'
       + ' style="display:inline-flex;align-items:center;gap:3px;flex-shrink:0;vertical-align:middle;' + (compact ? 'padding:1px 7px;font-size:13px;letter-spacing:0;' : 'margin-left:auto;padding:2px 10px;font-size:15px;letter-spacing:1px;') + 'font-weight:800;line-height:1.3;'
       + 'border-radius:999px;cursor:pointer;font-family:inherit;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;'
       + (on ? 'background:rgba(255,120,120,0.16);border:1.5px solid rgba(255,140,140,0.75);color:#ffb3b3;'
             : 'background:rgba(90,90,90,0.25);border:1.5px solid #666;color:#888;opacity:0.75;')
-      + '">' + (compact ? '重置' : '🔄 重置') + ((on && !compact) ? '<span style="font-size:12px;opacity:0.85;">×' + have + '</span>' : '') + '</button>';
+      + '">' + (free ? '免費重置' : compact ? '重置' : '🔄 重置') + ((on && !compact) ? '<span style="font-size:12px;opacity:0.85;">×' + have + '</span>' : '') + '</button>';
   }catch(_e){ return ''; }
 };
 // 確認前的「有沒有東西可以重置」檢查:只看狀態、提示文字與背包使用時相同;真正的扣藥水/退還仍由 _lxpsHeroResetRun 再檢查一次。
@@ -55099,6 +55102,7 @@ window._lxpsCodexReset = function(kind, name){
     const run = id && window._lxpsHeroResetRun && window._lxpsHeroResetRun[id];
     if(!run || !name) return;
     try{ playSfx('sfx-sel', 0.5); }catch(_){}
+    if(kind === 'stat' && window._lxpsFreeStatReset.can(name)){ window._lxpsFreeStatReset.popup(name); return; }   // ★ v5.891.0 有免費次數先用免費的
     const def = (typeof BACKPACK_ITEM_DEF !== 'undefined' && BACKPACK_ITEM_DEF[id]) || {};
     const iname = def.name || id, icon = def.icon || '🔄';
     const have = backpackGet(id) || 0;
@@ -55121,6 +55125,80 @@ window._lxpsCodexReset = function(kind, name){
     if(typeof _customConfirm === 'function') _customConfirm(msg, go);
     else Promise.resolve(window._lxpsConfirm ? window._lxpsConfirm(msg) : confirm(msg)).then(function(y){ if(y) go(); });
   }catch(e){ console.error('[圖鑑重置]', e); }
+};
+
+// ════════════════════════════════════════════════════════════════════
+// ★ v5.891.0(老師 12-26「誤推的玩家如果已經投資了,翻到圖鑑時自動彈出一次視窗告知應重置屬性,免費提供1次重置屬性(不可重複發放)」)
+//   對象:_LXPS_STAT_REC_HP 名單(以前誤推攻擊/特技)中,自己擁有、而且已經把點數投在攻擊或特技的英雄;每位英雄免費一次。
+//   紀錄:寫在重置戳記 resetLog_s 的 h 裡,鍵名加前綴(不會和英雄名相撞)⇒ 沿用既有的三槽合併(只增不減)與換帳號清空,
+//     和「點數歸零」在同一次存檔寫出去,換裝置、重新整理都不會再拿到一次。
+//     '#fsr:'  = 免費次數已用掉,或第一次翻到時沒有誤投(不符資格,之後也不再發)
+//     '#fsrs:' = 視窗已自動彈過一次;還沒用的免費次數留在「素質點數」旁的「免費重置」鈕
+window._lxpsFreeStatReset = {
+  _log: function(){ if(!window._heroResetLog || typeof window._heroResetLog !== 'object') window._heroResetLog = {}; return window._heroResetLog; },
+  _ready: function(name){   // 雲端進度載入完成、在名單內、是自己的英雄才判斷(避免讀到空資料就誤判成不符資格)
+    try{
+      if(!name || window._progressLoaded !== true) return false;
+      if((window._LXPS_STAT_REC_HP || []).indexOf(name) < 0) return false;
+      if(window._isBorrowedFriendName && window._isBorrowedFriendName(name) && window._friendHeroEditBlocked && window._friendHeroEditBlocked(name)) return false;
+      var own = (typeof advGetUnlockedHeroes === 'function') ? (advGetUnlockedHeroes() || []) : [];
+      if(own.indexOf(name) >= 0) return true;
+      return typeof ADV_HERO_POOL !== 'undefined' && Object.values(ADV_HERO_POOL).flat().indexOf(name) >= 0;
+    }catch(_){ return false; }
+  },
+  _wrong: function(name){ var v = (typeof _heroStatInvested !== 'undefined' && _heroStatInvested && _heroStatInvested[name]) || {}; return (+v.atk || 0) + (+v.sp || 0); },
+  can: function(name){ try{ return this._ready(name) && !(this._log()['#fsr:' + name] > 0) && this._wrong(name) > 0; }catch(_){ return false; } },
+  markUsed: function(name){ this._log()['#fsr:' + name] = Date.now(); },
+  onOpen: function(name){   // 翻到這位英雄的詳情頁時呼叫
+    try{
+      if(!this._ready(name) || this._log()['#fsr:' + name] > 0) return;
+      if(this._wrong(name) <= 0){ if(!(this._log()['#fsrs:' + name] > 0)) this.markUsed(name); return; }   // 沒有誤投 ⇒ 不發(跟著下一次存檔寫出)
+      if(this._log()['#fsrs:' + name] > 0) return;
+      var self = this;
+      setTimeout(function(){
+        try{
+          var ov = document.getElementById('hero-detail-overlay');
+          if(!ov || ov.style.display === 'none' || window._pgiLastCodexName !== name) return;   // 已經翻走,下次翻到再彈
+          if(self._log()['#fsrs:' + name] > 0 || !self.can(name)) return;
+          if(self.popup(name)){ self._log()['#fsrs:' + name] = Date.now(); try{ Promise.resolve(gameCloudSave()).catch(function(){}); }catch(_){} }
+        }catch(_){}
+      }, 350);
+    }catch(_){}
+  },
+  popup: function(name){
+    if(document.getElementById('lxps-fsr')) return false;
+    var self = this, v = _heroStatInvested[name] || {}, nm = { hp:'HP', atk:'攻擊', sp:'特技', spd:'速度' };
+    var total = ['hp','atk','sp','spd'].reduce(function(a,k){ return a + (+v[k] || 0); }, 0);
+    var now = ['hp','atk','sp','spd'].filter(function(k){ return +v[k] > 0; }).map(function(k){ return nm[k] + ' ' + v[k]; }).join('、');
+    var ov = document.createElement('div');
+    ov.id = 'lxps-fsr';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(4,8,20,.78);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow:auto;font-family:"M PLUS Rounded 1c","Nunito",sans-serif;';
+    var bt = 'flex:1 1 170px;min-height:52px;padding:10px 18px;font-size:21px;font-weight:900;border:0;border-radius:14px;color:#fff;cursor:pointer;font-family:inherit;touch-action:manipulation;';
+    ov.innerHTML = '<div style="background:linear-gradient(160deg,#1a2140,#0d1226);border:2px solid rgba(140,175,255,.55);border-radius:20px;padding:24px 26px;max-width:520px;width:100%;box-sizing:border-box;margin:auto;color:#fff;text-align:center;box-shadow:0 14px 50px rgba(0,0,0,.6);">'
+      + '<div style="font-size:26px;font-weight:900;color:#ffe08a;margin-bottom:10px;">推薦素質更正</div>'
+      + '<div style="font-size:19px;line-height:1.7;font-weight:700;">之前「' + name + '」的推薦標錯了。<br>攻擊和特技不會讓技能變強，<br>建議改投 <b style="color:#8dffb0;">HP（主要）</b>和<b style="color:#8dffb0;">速度</b>。</div>'
+      + '<div style="margin:14px 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:17px;line-height:1.6;">目前投資：' + now + '<br>送你 <b style="color:#ffe08a;">1 次免費重置</b>，退回全部 <b>' + total + '</b> 點，不用藥水。</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:12px;"><button type="button" data-a="go" style="' + bt + 'background:linear-gradient(180deg,#36b56b,#1f8a4c);">免費重置</button>'
+      + '<button type="button" data-a="no" style="' + bt + 'background:linear-gradient(180deg,#5a5f80,#3a3e5a);">先不要</button></div>'
+      + '<div style="margin-top:12px;font-size:15px;color:#b9c4e6;">先不要也沒關係，之後可以按素質點數旁的「免費重置」。</div></div>';
+    var busy = false;
+    ov.addEventListener('click', async function(e){
+      e.stopPropagation();
+      var a = e.target && e.target.getAttribute && e.target.getAttribute('data-a');
+      if(!a || busy) return;
+      busy = true; ov.remove();
+      if(a !== 'go'){ try{ playSfx('sfx-cancel', 0.5); }catch(_){} return; }
+      try{
+        if(await window._lxpsHeroResetRun['stat_reset_book'](name, { free:true })){ try{ playSfx('sfx-confirm', 0.6); }catch(_){} }
+      }catch(err){ console.error('[免費重置]', err); }
+      try{
+        var box = document.getElementById('hero-detail-content'), dv = document.getElementById('hero-detail-overlay');
+        if(box && dv && dv.style.display !== 'none' && window._pgiLastCodexName === name) _renderHeroDetail(name, box);
+      }catch(_){}
+    });
+    document.body.appendChild(ov);
+    return true;
+  }
 };
 
 // 英雄選擇彈窗 (背包用)
@@ -63902,6 +63980,7 @@ function _renderHeroDetail(name, box) {
       name = window._PROTAG_HERO_NAME;
     }
   }catch(_eHdAlias){}
+  try{ window._lxpsFreeStatReset.onOpen(name); }catch(_eFsr){}   // ★ v5.891.0 推薦素質更正:誤投的英雄翻到時彈一次免費重置
   try{ window._pgiLastCodexName = name; }catch(_ePgiN){}   // ★ v4.90.0 主角技能繼承:記住目前圖鑑英雄,關閉繼承面板後即時刷新
   let hd = typeof HERO_DB !== 'undefined' ? HERO_DB[name] : null;
   if(!hd) { box.innerHTML = '<div style="color:#888;font-size:32px;text-align:center;padding:60px;">英雄資料未收錄</div>'; return; }
@@ -65127,10 +65206,14 @@ window._eatCapsule = async function(name, stat){
 //      控場 → 速度(先出手先控);輸出 → 基礎速度 ≥ 基礎 HP/1.3 的一半就選速度,否則選 HP。
 //   結果依英雄名快取(資料在遊戲中不會變)。
 window._LXPS_STAT_REC = window._LXPS_STAT_REC || {};
+// ★ v5.891.0(老師 12-26「主遊戲的大小姐推薦素質竟然是特技」)技能、爆發、天賦的效果都不看攻擊/特技的英雄(花幣、道具、依HP的傷害、純輔助)
+//   ⇒ 不可退回比基礎配點，固定推薦 HP(主要)＋速度(次要)。新英雄若屬於這一類要加進來。
+window._LXPS_STAT_REC_HP = ['大小姐·蕾歐娜','煉金術師','占星師','炸彈客','軍師','程式設計師','御雲使‧沐雲雪','輔助精靈','偵探','煉丹小藥童','機關王雙人組','幼兒園小孩'];
 window._lxpsStatRec = function(name){
   try{
     if(!name) return null;
     if(window._LXPS_STAT_REC[name]) return window._LXPS_STAT_REC[name];
+    if(window._LXPS_STAT_REC_HP.indexOf(name) >= 0) return (window._LXPS_STAT_REC[name] = { pri:'hp', sec:'spd' });
     var b = (typeof HERO_DB !== 'undefined') ? HERO_DB[name] : null;
     if(!b) return null;
     var txt = '';
