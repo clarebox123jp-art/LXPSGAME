@@ -81,5 +81,19 @@ window._BURST_VOICE_DB = {
   "救醫馬": { burst:{ file:'voice/burst/sc11.mp3', ja:"", zh:"馬醫生來囉！救救昏倒夥！" } },
   "學霸(轉學生)": { burst:{ file:'voice/burst/sc12.mp3', ja:"", zh:"五分鐘前就解開了！壓力轉移！" } },
   "火爆女": { burst:{ file:'voice/burst/sc13.mp3', ja:"", zh:"再講我就爆炸了喔！三刀射擊！" } },
-  "科展小組": { burst:{ file:'voice/burst/sc14.mp3', ja:"", zh:"真知力行！團隊合作獎！" } }
+  "科展小組": { burst:{ file:'voice/burst/sc14.mp3', ja:"", zh:"真知力行！團隊合作獎！" } },
+  /* ★ v5.893.0 第 8 組後 3 位＋第 9 組生活職人 10 位(原版＋異性版各自配音)：老師 12-26 試聽定案 */
+  "吟遊詩人": { burst:{ file:'voice/burst/sr24.mp3', ja:"この歌を君に――ハテナキネムリ。", zh:"這首歌獻給你——無盡長眠。" } },
+  "警長": { burst:{ file:'voice/burst/sr25.mp3', ja:"ルールは私が決める！セイギセイサイ！", zh:"規矩由我說了算！正義制裁！" } },
+  "軍師": { burst:{ file:'voice/burst/sr26.mp3', ja:"", zh:"一切早已料到！逆轉神計！" } },
+  "偵探": { burst:{ file:'voice/burst/cj01.mp3', ja:"", zh:"謎題解開了！犯人就是——你！" }, alt:{ file:'voice/burst/cj01x.mp3', ja:"", zh:"謎題解開了！犯人就是——你！" } },
+  "偶像歌手": { burst:{ file:'voice/burst/cj02.mp3', ja:"", zh:"大家一起來！巔峰演唱會！" }, alt:{ file:'voice/burst/cj02x.mp3', ja:"", zh:"大家一起來！巔峰演唱會！" } },
+  "主廚": { burst:{ file:'voice/burst/cj03.mp3', ja:"", zh:"先過我這口鍋！滿漢全席！" }, alt:{ file:'voice/burst/cj03x.mp3', ja:"", zh:"先過我這口鍋！滿漢全席！" } },
+  "美容師": { burst:{ file:'voice/burst/cj04.mp3', ja:"", zh:"交給我！閃耀改造秀！" }, alt:{ file:'voice/burst/cj04x.mp3', ja:"", zh:"交給我！閃耀改造秀！" } },
+  "漫畫家": { burst:{ file:'voice/burst/cj05.mp3', ja:"", zh:"定格！完結篇，跨頁大格！" }, alt:{ file:'voice/burst/cj05x.mp3', ja:"", zh:"定格！完結篇，跨頁大格！" } },
+  "太空人": { burst:{ file:'voice/burst/cj06.mp3', ja:"", zh:"三、二、一！流星雨墜落！" }, alt:{ file:'voice/burst/cj06x.mp3', ja:"", zh:"三、二、一！流星雨墜落！" } },
+  "點心師傅": { burst:{ file:'voice/burst/cj07.mp3', ja:"", zh:"吃塊點心吧！夢幻甜點塔！" }, alt:{ file:'voice/burst/cj07x.mp3', ja:"", zh:"吃塊點心吧！夢幻甜點塔！" } },
+  "煉丹小藥童": { burst:{ file:'voice/burst/cj08.mp3', ja:"", zh:"火候剛好！神農百寶囊！" }, alt:{ file:'voice/burst/cj08x.mp3', ja:"", zh:"火候剛好！神農百寶囊！" } },
+  "魔法少女": { burst:{ file:'voice/burst/cj09.mp3', ja:"星の名のもとに！キセキ・ホシアカリホウ！", zh:"以星光之名！奇蹟・星光砲！" }, alt:{ file:'voice/burst/cj09x.mp3', ja:"星の名のもとに！キセキ・ホシアカリホウ！", zh:"以星光之名！奇蹟・星光砲！" } },
+  "鐵匠": { burst:{ file:'voice/burst/cj10.mp3', ja:"全力で打つ！ソウビハカイオウギ！", zh:"全力敲打！裝備破壞奧義！" }, alt:{ file:'voice/burst/cj10x.mp3', ja:"全力で打つ！ソウビハカイオウギ！", zh:"全力敲打！裝備破壞奧義！" } }
 };
