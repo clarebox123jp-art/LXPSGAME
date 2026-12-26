@@ -176,7 +176,7 @@ function enterVault(){const V=S0.dkv;if(!V||V.st<1)return;if(S0.bt)return toast(
 /* ★ 12-26 第三關熱帶叢林「四象神殿」：美洲豹、金剛鸚鵡、凱門鱷、大蛇四座圖騰照順序發光發聲，學生照順序敲響。
    共三回合(3、4、5 個)，每過一回合出現一個彩虹寶箱(總數和沙漠寶物庫一樣 3 個)。順序錯了會驚動守衛，打完可以重來；第二次錯神殿就沉睡，已經出現的寶箱留著。只有單人場(連線場沒有隱藏房)。 */
 const TOT=[{id:'jaguar',n:'美洲豹',c:'#ffc94a',f:262,p:[624,336]},{id:'macaw',n:'金剛鸚鵡',c:'#ff5c4d',f:523,p:[868,500]},{id:'caiman',n:'凱門鱷',c:'#3fe0d0',f:196,p:[624,692]},{id:'snake',n:'大蛇',c:'#c884ff',f:392,p:[380,500]}],
- TMC=[[300,390],[948,390],[624,600]],TML=[3,4,5];
+ TMC=[[250,440],[998,440],[800,704]],TML=[3,4,5];
 RD.temple=Object.assign({},RD.vault,{mimics:[],chests:TMC});
 function tmpSetup(R){TOT.forEach((t,i)=>{const p=W2(R,t.p);L.objs.push({k:'dk8t',ti:i,x:p.x,y:p.y})});const p=W2(R,[624,500]);L.objs.push({k:'dk8s',x:p.x,y:p.y});
  sfx('portal');banner('四象神殿','記住圖騰發光的順序，再照順序敲響它們！到中央的太陽石板開始。')}
