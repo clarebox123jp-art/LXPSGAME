@@ -11580,7 +11580,7 @@ function btCamGlide(){const B=S0&&S0.bt,g=B&&B.cg;if(!g)return null;const el=(pe
  const vw=VW/SC,vh=VH/SC,p=Math.min(1,el/BT_CAM_T),q=p*p*(3-2*p),bm=btMid(vw,vh),tx=(bm?bm.x:B.x)-vw/2,ty=(bm?bm.y:B.y)-vh/2;return {x:g.x+(tx-g.x)*q,y:g.y+(ty-g.y)*q,vw,vh,snap:1}}   /* 開場演出期間鏡頭停在戰區中心；演出結束(或沒有演出時滿 1 秒)才回到跟著主角 */
 function camPos(){
  /* ★ T1218en 老師 12-23「連線模式時，2P 3P 4P 的視野沒有跟著自己為中心移動」：加入者那台的戰鬥資料跟著隊長，鏡頭會被拉到怪群中間或隊長那邊；加入者一律以自己操作的角色為中心(緊急還原 window._mzCamOld=1) */
- const g2=!!(S0&&S0.mp===2&&!window._mzCamOld);let kz=kbCamFit();if(g2&&kz&&kz.vw&&Math.hypot(kz.x+kz.vw/2-S0.x,kz.y+kz.vh/2-S0.y)>Math.max(kz.vw,kz.vh)*.5)kz=null;const gz=kz||g2?null:btCamGlide()
+ const g2=!!(S0&&S0.mp===2&&!window._mzCamOld);let kz=kbCamFit()||(window.__mzTmpCam?window.__mzTmpCam():null);if(g2&&kz&&kz.vw&&Math.hypot(kz.x+kz.vw/2-S0.x,kz.y+kz.vh/2-S0.y)>Math.max(kz.vw,kz.vh)*.5)kz=null;const gz=kz||g2?null:btCamGlide()
  if(!INB()&&ZM<=.5){
   const vw=VW/SC,vh=VH/SC
   return {x:S0.x-vw/2,y:S0.y-30-vh/2,vw,vh,snap:true}
@@ -12497,8 +12497,24 @@ window.__mzDzSwayRec=dzSwayRec
 window.__mzDzSwayBase=(c,m,w,h)=>{if(!S9LIVE)return;const r=dzSwayRec(m.sc);if(!r)return;const X0=m.rx*CW*T,Y0=m.ry*CH*T,kx=r.A.w/w,ky=r.A.h/h
  const l=(cam.x-X0)*kx-30,t=(cam.y-Y0)*ky-30,R=l+VW/SC*kx+60,B=t+VH/SC*ky+60
  c.save();c.scale(1/kx,1/ky);try{MzDzSway.base(c,r,p=>p[4]<R&&p[4]+p[2]>l&&p[5]<B&&p[5]+p[3]>t)}finally{c.restore()}}
+/* ★ 12-26 第三關叢林的小動物(只是裝飾，不擋路不能打)：巨嘴鳥停在樹上、藍色大閃蝶在花叢間飛、金剛鸚鵡偶爾飛過天空。位置＝原圖 1248×1056 的像素。緊急關閉：window._mzJgAniOff=1 */
+const JGTU=[[60,100],[62,118],[1176,120],[962,118],[420,100],[168,100],[132,118],[958,108],[204,238]],JGIM={}
+function jgIm(n){let i=JGIM[n];if(!i){i=JGIM[n]=new Image();i.src='../muzha-test/img/'+n+'.webp'}return i.complete&&i.naturalWidth?i:null}
+function jgAniQueue(list,x0,y0,x1,y1){
+ if(TREE!=='jungle'||window._mzJgAniOff)return
+ const sp=(im,n,f,x,y,w,h,fl)=>{const W=im.naturalWidth/n;ctx.save();ctx.translate(x,y);if(fl)ctx.scale(-1,1);ctx.drawImage(im,f*W,0,W,im.naturalHeight,-w/2,-h,w,h);ctx.restore()}
+ const tu=jgIm('am_toucan'),mo=jgIm('am_morpho'),ma=jgIm('am_macaw')
+ for(let ry=Math.max(0,Math.floor(y0/CH));ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.max(0,Math.floor(x0/CW));rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){
+  const m=L.rooms[ry*RW+rx];if(!m||!m.sc||!/^jungle\d$/.test(m.sc))continue
+  const q=JGTU[+m.sc.slice(6)],X0=rx*CW*T,Y0=ry*CH*T,kx=CW*T/1248,ky=CH*T/1056,sd=rx*7.3+ry*3.1
+  if(tu&&q){const c=(time*.5+sd)%6,f=c<3.4?0:c<4?1:c<4.9?2:c<5.5?3:0,x=X0+q[0]*kx,y=Y0+q[1]*ky;list.push({tile:true,x,y:y+30,f:()=>sp(tu,4,f,x,y,34,34,q[0]>624)})}
+  if(mo)for(let j=0;j<2;j++){const t=time*.22+sd+j*3.7,cx=X0+CW*T*(j?.76:.24),cy=Y0+CH*T*(j?.68:.3),x=cx+Math.sin(t)*110+Math.sin(t*2.7)*26,y=cy+Math.cos(t*.83)*70+Math.sin(t*4.1)*12,f=[0,1,2,1][Math.floor(time*9+j*2)%4];list.push({tile:true,x,y:y+60,f:()=>sp(mo,4,f,x,y,17,17,Math.cos(t)<0)})}
+ }
+ if(ma){const P=23,n=Math.floor(time/P),t=time-n*P;if(n&&t<7){const l=n%2?1:-1,W=VW/SC,x=cam.x+W/2-l*(W/2+60)+l*(W+120)*t/7,y=cam.y+VH/SC*(.2+.12*(n%3))+Math.sin(t*1.6)*16,f=Math.floor(time*10)%6;list.push({tile:true,x,y:1e9,f:()=>sp(ma,6,f,x,y,50,50,l<0)})}}
+}
 function dzSwayQueue(list,x0,y0,x1,y1){
  if(!window.MzDzSway)return;MzDzSway.gc(!MZRICH.has(TREE));if(!dzSwayOk())return
+ try{jgAniQueue(list,x0,y0,x1,y1)}catch(e){window._mzJgAniOff=1}
  const feet=[];for(const a of groveFeet){const ox=GVX.get(a.o);GVX.set(a.o,a.x);feet.push({x:a.x,y:a.y,vx:ox===undefined?0:Math.sign(a.x-ox)})}
  for(let ry=Math.max(0,Math.floor(y0/CH));ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.max(0,Math.floor(x0/CW));rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){
   const m=L.rooms[ry*RW+rx];if(!m||!m.sc)continue;const r=dzSwayRec(m.sc);if(!r)continue
@@ -13923,7 +13939,6 @@ function returnTea(){
 let grovePage=1
 function groveSeed(k,id='dateGlow'){
  const jewel={
-  jungle:['#85ed86','#196746','M44 18Q103 48 75 90Q45 118 13 90Q-5 47 44 18Z','M45 95V40M45 75Q31 55 18 58M45 60Q60 39 70 43'],
   cave:['#a4ecff','#47338f','M44 14L78 46L65 92L39 105L10 77L17 37Z','M44 14L31 56L39 105M31 56L78 46M31 56L10 77'],
   volcano:['#ffc247','#b31b1c','M49 12Q41 40 69 50L71 32Q103 104 43 104Q-10 96 14 41L24 57Z','M46 50Q12 94 44 98Q73 93 46 50Z'],
   ocean:['#78fff5','#0658a8','M44 11Q100 66 71 94Q43 119 14 91Q-8 65 44 11Z','M20 68Q61 38 64 72Q63 92 40 89Q24 76 46 68'],
@@ -13934,7 +13949,7 @@ function groveSeed(k,id='dateGlow'){
   const [hi,lo,outline,sigil]=jewel
   return `<svg class="sdS" viewBox="0 0 90 112" aria-hidden="true"><defs><radialGradient id="${id}" cx=".32" cy=".25" r=".73"><stop stop-color="#fffbd4"/><stop offset=".35" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></radialGradient></defs><path d="${outline}" fill="url(#${id})" stroke="${lo}" stroke-width="4"/><path d="${sigil}" stroke="#fff4b2" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="43" rx="5" ry="9" fill="white" opacity=".7"/></svg>`
  }
- if(k!=='desert')return '<img class="sdS" src="img/plant_seed.webp" alt="">'
+ if(k!=='desert')return '<img class="sdS" src="img/'+(k==='jungle'?'seed_jungle':'plant_seed')+'.webp" alt="">'
  return `<svg class="sdS" viewBox="0 0 90 112" aria-hidden="true"><defs><radialGradient id="${id}" cx=".3" cy=".3" r=".72"><stop stop-color="#fff4a5"/><stop offset=".45" stop-color="#eda838"/><stop offset=".86" stop-color="#ad441d"/><stop offset="1" stop-color="#662c24"/></radialGradient></defs>
  <path d="M51 38Q34 20 50 4Q60 14 55 30Q64 7 88 10Q76 33 51 38" fill="#78c95c" stroke="#367449" stroke-width="3"/>
  <g transform="rotate(23 42 65)"><ellipse cx="42" cy="65" rx="30" ry="46" fill="url(#${id})" stroke="#7b421b" stroke-width="3"/>
@@ -14022,7 +14037,7 @@ try{const t=document.getElementById('evtTag');if(t)t.style.display='none'}catch(
  const seeds=RealmMobs.order.map(k=>{
    const pick=k==='bamboo'?forest:k,open=realmOpen(k,progress)
    const label=Realms.trees[k]?.zone||realmName(k)
-   const note=!RealmMobs.released(k)?'🔒 敬請期待':open?TREES[pick].n+'種子':'🔒 木柵通關解鎖'
+   const note=!RealmMobs.released(k)?'🔒 敬請期待':open?TREES[pick].n+'種子':'🔒 '+realmName(RealmMobs.order[RealmMobs.stage(k)-1])+'通關解鎖'
    return `<button class="grain" data-v="${pick}" aria-pressed="${key===pick}"${!open||lockd||planted.map?' disabled':''}>${groveSeed(pick,'seed-'+k)}<span>${label}<small>${note}</small></span></button>`
  }).join('')
  showModal(`<div class="grove" data-page="${page}">

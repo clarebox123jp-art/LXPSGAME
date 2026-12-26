@@ -131,6 +131,7 @@ function onNewRun(){if(OFF||!S0||S0.tut||TUTL||S0.mp||drillKey)return;const pend
  const k=pend&&KINGS[pend.k]?pend.k:TREE2K[S0.tree||TREE]||'cuiyu_grass_dragon';
  S0.dk={k,st:0,rm:[{kind:'dragon',id:k,col:rmCol('dragon')}],test:pend?1:0,go:pend?1:0,ret:null,br:0,tries:0};
  if((S0.tree||TREE)==='desert'&&!pend&&RW>1){S0.dk.rm.push({kind:'vault',id:'vault',col:rmCol('vault')});S0.dkv={st:0};desertMimic()}
+ if((S0.tree||TREE)==='jungle'&&!pend&&RW>1){S0.dk.rm.push({kind:'vault',id:'temple',col:rmCol('vault')});S0.dkv={st:0,tm:1,rd:0,miss:0,ph:'idle'}}   /* ★ 12-26 第三關：四象神殿 */
  for(const R of S0.dk.rm)carve(R);
  if(pend){try{toast('🧪 測試龍王戰：'+KINGS[k].n+'（Lv＝隊伍平均＋10；測試不發任何正式獎勵）',3600)}catch(e){}}}
 function desertMimic(){const cs=L.objs.filter(o=>o.k==='chest'&&!o.top&&!o.bossC);if(cs.some(o=>o.mimic))return;
@@ -148,8 +149,8 @@ function trigTick(){if(time<chkT)return;chkT=time+1;const D=S0.dk;if(!D||D.test|
  const clear=!liveMobs()&&!chestsLeft();
  if(D.st===0&&clear&&wqDone()){D.st=1;const p=gateSpot();const o={k:'dk8g',x:p.x,y:p.y};L.objs.push(o);D.gx=p.x;D.gy=p.y;try{bmOf(D.k);dimg('sc_'+D.k);dimg('icon_'+D.k)}catch(e){}
   const dn=dirName(p.x,p.y);msgQ('⚠ 大地震動','從〔'+dn+'〕傳來驚人的魔物咆嘯聲……',()=>{shake=Math.max(shake,16);hitStop=Math.max(hitStop,.2);advSfx('sfx-earthquake',.9);roarSnd(.9)})}
- const V=S0.dkv;if(V&&V.st===0&&!chestsLeft()&&(S0.F&&S0.F.mimic>=1)){V.st=1;const p=gateSpot();L.objs.push({k:'dk8v',x:p.x,y:p.y});V.gx=p.x;V.gy=p.y;dimg('vault_gate');dimg('sc_vault');
-  const dn=dirName(p.x,p.y);msgQ('⚙ 機關轉動','〔'+dn+'〕似乎有了變化……',()=>{shake=Math.max(shake,12);advSfx('sfx-earthquake',.8);advSfx('sfx-wb-burst-grass',.8,300)})}}
+ const V=S0.dkv;if(V&&V.st===0&&!chestsLeft()&&(V.tm||S0.F&&S0.F.mimic>=1)){V.st=1;const p=gateSpot();L.objs.push({k:'dk8v',x:p.x,y:p.y});V.gx=p.x;V.gy=p.y;if(V.tm){dimg('temple_gate');dimg('sc_temple');dimg('sc_temple_fg');TOT.forEach(t=>dimg('totem_'+t.id))}else{dimg('vault_gate');dimg('sc_vault')}
+  const dn=dirName(p.x,p.y);msgQ(V.tm?'🐆 圖騰甦醒':'⚙ 機關轉動',V.tm?'〔'+dn+'〕傳來四種動物的叫聲，藤蔓後面好像有一座神殿……':'〔'+dn+'〕似乎有了變化……',()=>{shake=Math.max(shake,12);advSfx('sfx-earthquake',.8);advSfx('sfx-wb-burst-grass',.8,300)})}}
 
 /* ---- 進房／離房 ---- */
 function enterDragon(o){const D=S0.dk;if(S0.bt)return toast('戰鬥中不能進去');if(D.st!==1)return;
@@ -163,15 +164,46 @@ function testExit(){try{releaseAll()}catch(e){}try{$('boss').style.display='none
  if(S0.mp){try{toast('🧪 測試龍王戰結束（測試入口不發正式獎勵）',4000);if(S0.mp===1)netMsg(['o','🧪 測試龍王戰結束（測試入口不發正式獎勵）',4000])}catch(e){}mzEndRun('end');return}
  showModal('<h2>🧪 測試龍王戰結束</h2><p class="cheer">這是測試入口，不會發放任何正式獎勵。</p><div class="row"><button class="mb pri" id="dk8Back">回到種子選單</button></div>',false);
  $('dk8Back').onclick=()=>{closeModal();try{mzxClean()}catch(e){}try{mzClearSave()}catch(e){}S0=null;try{whSettle()}catch(e){}TEA_NEXT=0;grovePage=3;title()}}
-function enterVault(){const V=S0.dkv;if(!V||V.st<1)return;if(S0.bt)return toast('戰鬥中不能進去');if(V.st>=3&&!L.objs.some(o=>o.dkV&&o.k==='chest'&&!o.gone&&(rmAt(o.x,o.y)||{}).kind==='vault'))return toast('寶物庫已經空了');
- V.ret={x:S0.x,y:S0.y};const R=rmBy('vault'),rd=RD.vault;teleTeam(W2(R,rd.entry));V.in=1;
+function enterVault(){const V=S0.dkv;if(!V||V.st<1)return;if(S0.bt)return toast('戰鬥中不能進去');if(V.st>=3&&!L.objs.some(o=>o.dkV&&o.k==='chest'&&!o.gone&&(rmAt(o.x,o.y)||{}).kind==='vault'))return toast(V.tm?'四象神殿已經沉睡了':'寶物庫已經空了');
+ V.ret={x:S0.x,y:S0.y};const R=rmBy('vault'),rd=RD[R.id];teleTeam(W2(R,rd.entry));V.in=1;
  if(!L.objs.some(q=>q.k==='dk8x'&&q.rm==='vault')){const p=W2(R,rd.exit);L.objs.push({k:'dk8x',rm:'vault',x:p.x,y:p.y-10})}
+ if(V.tm){if(V.st===1){V.st=2;tmpSetup(R)}else if(V.st===2)toast('踩上中央的太陽石板，就能再聽一次圖騰的順序',2400);return}
  if(V.st===1){V.st=2;V.end=time+60;const rc=rmRect(R);
   rd.chests.forEach(c=>{const p=W2(R,c);L.objs.push({k:'chest',rar:3,x:p.x,y:p.y,lock:0,dkV:1})});
   rd.mimics.forEach(c=>{const p=W2(R,c),e=mkMimic(p.x,p.y,'');e.dkV=1;e.dkR=rc;e.room=-9});
   sfx('portal');banner('沙漠寶物庫','3 隻寶箱怪會一直逃！60 秒後還沒打倒的會逃走，彩虹寶箱會留著。')}
  else if(V.end>time)toast('寶箱怪還剩 '+Math.ceil(V.end-time)+' 秒就要逃走了！',2000)}
-function vaultTick(){const V=S0.dkv;if(!V||V.st!==2)return;
+/* ★ 12-26 第三關熱帶叢林「四象神殿」：美洲豹、金剛鸚鵡、凱門鱷、大蛇四座圖騰照順序發光發聲，學生照順序敲響。
+   共三回合(3、4、5 個)，每過一回合出現一個彩虹寶箱(總數和沙漠寶物庫一樣 3 個)。順序錯了會驚動守衛，打完可以重來；第二次錯神殿就沉睡，已經出現的寶箱留著。只有單人場(連線場沒有隱藏房)。 */
+const TOT=[{id:'jaguar',n:'美洲豹',c:'#ffc94a',f:262,p:[624,336]},{id:'macaw',n:'金剛鸚鵡',c:'#ff5c4d',f:523,p:[868,500]},{id:'caiman',n:'凱門鱷',c:'#3fe0d0',f:196,p:[624,692]},{id:'snake',n:'大蛇',c:'#c884ff',f:392,p:[380,500]}],
+ TMC=[[300,390],[948,390],[624,600]],TML=[3,4,5];
+RD.temple=Object.assign({},RD.vault,{mimics:[],chests:TMC});
+function tmpSetup(R){TOT.forEach((t,i)=>{const p=W2(R,t.p);L.objs.push({k:'dk8t',ti:i,x:p.x,y:p.y})});const p=W2(R,[624,500]);L.objs.push({k:'dk8s',x:p.x,y:p.y});
+ sfx('portal');banner('四象神殿','記住圖騰發光的順序，再照順序敲響它們！到中央的太陽石板開始。')}
+function tmpLit(i,d){const V=S0.dkv,t=TOT[i];V.lit=i;V.litT=d||.55;chvTone(t.f,.5,.2,'triangle');chvTone(t.f*2,.35,.07,'sine',.03);const o=L.objs.find(q=>q.k==='dk8t'&&q.ti===i);if(o)fx({k:'ring',x:o.x,y:o.y-30,r:52,c:t.c})}
+function tmpShow(nw){const V=S0.dkv,n=TML[V.rd];if(nw||!V.seq||V.seq.length!==n){V.seq=[];for(let i=0;i<n;i++){let k;do{k=Math.floor(Math.random()*4)}while(i>1&&k===V.seq[i-1]&&k===V.seq[i-2]);V.seq.push(k)}}V.ph='show';V.i=0;V.w=1.2;V.lit=-1;sfx('portal')}
+function tmpStart(){const V=S0.dkv;if(!V||V.st!==2)return;if(S0.bt)return toast('先打退守衛！');if(V.ph==='show')return toast('仔細看圖騰發光的順序');tmpShow(V.ph==='idle')}
+function tmpHit(o){const V=S0.dkv;if(!V||V.st!==2)return toast('圖騰已經沉睡了');if(S0.bt)return toast('先打退守衛！');if(V.ph==='show')return toast('等圖騰全部亮完，再照順序敲');if(V.ph!=='in')return toast('先到中央的太陽石板開始');
+ tmpLit(o.ti,.4);const ok=V.seq[V.i]===o.ti;if(ok){V.i++;if(V.i>=V.seq.length){V.ph='win';V.w=.7}return}
+ V.miss++;V.ph='bad';V.w=.8;advSfx('sfx-quiz-wrong',.7);shake=Math.max(shake,8);toast('順序錯了！這一個應該是「'+TOT[V.seq[V.i]].n+'」',2600)}
+function tmpWave(){const V=S0.dkv,R=rmBy('vault'),pool=['rm_armyant','rm_poisonfrog','rm_stranglevine'].filter(k=>MD[k]);let mx=0;try{if(!L._lo)mzLoCalc();mx=Math.max(0,...L.rooms.map(m=>m.lo|0))}catch(_){}const v0=S0.vLo;S0.vLo=mx;let a=null;
+ try{[[440,400],[808,400],[624,440]].forEach((c,j)=>{const p=W2(R,c),m=spawnEnemy(pool[j%pool.length],p.x,p.y,0,-9);m.dkV=1;m.tmG=1;m.awake=1;m.room=-9;a=a||m;fx({k:'poof',x:p.x,y:p.y-20,c:'#9dff8a'})})}finally{S0.vLo=v0}
+ if(a){startBattle(a,1);V.ph='mob'}else V.ph='idle'}
+function tmpTick(dt){const V=S0.dkv;if(!V||!V.tm)return;if(V.litT>0){V.litT-=dt;if(V.litT<=0)V.lit=-1}if(V.st!==2)return;
+ if(V.ph==='show'){if(S0.bt)return;V.w-=dt;if(V.w<=0){if(V.i<V.seq.length){tmpLit(V.seq[V.i++]);V.w=.8}else{V.ph='in';V.i=0;toast('換你了！照順序敲響圖騰',1600)}}}
+ else if(V.ph==='win'){V.w-=dt;if(V.w<=0){const R=rmBy('vault'),p=W2(R,TMC[V.rd]);L.objs.push({k:'chest',rar:3,x:p.x,y:p.y,lock:0,dkV:1});fx({k:'ring',x:p.x,y:p.y-16,r:70,c:'#ffe27a'});advSfx('sfx-quiz-correct',.7);V.rd++;V.ph='idle';V.seq=null;
+   if(V.rd>=TML.length){V.st=3;TOT.forEach((t,i)=>chvTone(t.f*2,.9,.09,'triangle',i*.12));banner('圖騰認可了你！','三個彩虹寶箱都出現了')}else toast('✨ 答對了！彩虹寶箱出現。回中央石板開始第 '+(V.rd+1)+' 回合',3200)}}
+ else if(V.ph==='bad'){V.w-=dt;if(V.w<=0){if(V.miss>=2){V.st=3;V.ph='idle';toast('四象神殿沉睡了……'+(V.rd?'已經出現的寶箱還在':'下次再來挑戰吧'),3400)}else{toast('神殿守衛被驚動了！打退牠們，可以再試一次',2600);tmpWave()}}}
+ else if(V.ph==='mob'&&!S0.bt&&!S0.ens.some(e=>e.tmG&&e.hp>0&&!e.hidden)){V.ph='idle';V.seq=null;toast('守衛退下了。回中央石板再挑戰一次',2800)}
+ else if(V.ph==='mob'&&!S0.bt){V.w2=(V.w2||0)+dt;if(V.w2>6){V.w2=0;const a=S0.ens.find(e=>e.tmG&&e.hp>0);if(a&&rmAt(S0.x,S0.y)&&rmAt(S0.x,S0.y).kind==='vault')startBattle(a,1)}}}
+/* 示範順序與敲圖騰時鏡頭拉遠，四座圖騰一定同時看得到；結束就回到原本大小 */
+let TCAM=0;window.__mzTmpCam=()=>{const V=S0&&S0.dkv,on=!!(V&&V.tm&&V.st===2&&(V.ph==='show'||V.ph==='in'||V.ph==='win')&&!S0.bt&&inVault(S0.y)&&(rmAt(S0.x,S0.y)||{}).kind==='vault'),S1=SC0*ZM;if(!on){if(TCAM){TCAM=0;SC=S1}return null}
+ const c=W2(rmBy('vault'),[624,470]);TCAM=1;SC=Math.min(S1,VW*.72/350,VH*.72/290);return {x:c.x-VW/SC/2,y:c.y-VH*.47/SC,vw:VW/SC,vh:VH/SC}}
+function tmpDraw(o){const g=ctx,V=S0.dkv||{},S=window.SC23;if(o.k==='dk8s'){const on=V.st===2&&(V.ph==='idle'||V.ph==='in'),pu=.5+.5*Math.sin(time*3);if(S){S.glow(g,o.x,o.y,52,26,'#ffd76a',on?.35+.25*pu:.12,true);S.ring(g,o.x,o.y,40+3*pu,(40+3*pu)*.5,'#ffe9a8',on?.7:.25,true);if(on&&V.ph==='idle')S.beam(g,o.x,o.y+2,30,70,'#ffe9a8',.25+.15*pu)}
+  if(V.st===2){g.save();g.font='bold 13px '+FNT;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle='#ffe9a8';txSF(V.ph==='in'?'敲響 '+V.i+'／'+V.seq.length:V.ph==='show'?'仔細看 '+(V.seq?V.seq.length:'')+' 個':'第 '+Math.min(3,V.rd+1)+'／3 回合',o.x,o.y-14);g.restore()}return}
+ const t=TOT[o.ti],im=dimg('totem_'+t.id),on=V.lit===o.ti,w=88,sz=im?im.naturalHeight:240;shadow(o.x,o.y,30);if(on&&S)S.glow(g,o.x,o.y-40,70,64,t.c,.75,true);if(im)g.drawImage(im,on?sz:0,0,sz,sz,o.x-w/2,o.y+5-w,w,w);if(on&&S)S.ring(g,o.x,o.y,40,18,t.c,.9,true);
+ g.save();g.font='bold 12px '+FNT;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle=on?t.c:'#fff';txSF(t.n,o.x,o.y+20);g.restore()}
+function vaultTick(){const V=S0.dkv;if(!V||V.tm||V.st!==2)return;
  if(time>=V.end){V.st=3;let n=0;S0.ens.forEach(e=>{if(e.dkV&&e.hp>0){e.hp=0;e.hidden=1;n++;fx({k:'poof',x:e.x,y:e.y-20,c:'#ffd54a'})}});if(n)toast('時間到！'+n+' 隻寶箱怪逃走了…彩虹寶箱還在',2600)}
  let el=document.getElementById('dk8Tm');const show=V.st===2&&rmAt(S0.x,S0.y)&&rmAt(S0.x,S0.y).kind==='vault';
  if(show){if(!el){el=document.createElement('div');el.id='dk8Tm';el.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:20;pointer-events:none;background:rgba(0,0,0,.6);color:#ffe27a;border-radius:10px;padding:4px 14px;font:800 18px system-ui,sans-serif';document.body.appendChild(el)}el.style.display='block';el.textContent='⏳ 寶箱怪逃走倒數 '+Math.max(0,Math.ceil(V.end-time))+' 秒'}else if(el)el.style.display='none'}
@@ -390,9 +422,11 @@ function drawParts(e){if(!e.dkP||e.dkHide||!S0.bt)return;ovl(()=>{ctx.save();ctx
   const A=e.dkA;if(A&&A.grab&&A.ph==='hold'){const p=partPos(e,{k:'rarm'});ctx.globalAlpha=1;ctx.font='bold 14px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#ffe27a';txSF('打右腕救人 '+(A.hits|0)+'/20',p.x,p.y-26)}
   if(A&&A.bar){const p=Math.min(1,A.t/5),bw=120,by=e.y-e.d.h-34;ctx.globalAlpha=1;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(e.x-bw/2-2,by-2,bw+4,8);ctx.fillStyle='#ffec87';ctx.fillRect(e.x-bw/2,by,bw*p,4);ctx.font='bold 13px '+FNT;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';txSF(KINGS[e.ty].title,e.x,by-5)}
   ctx.restore()})}
+/* ★ 12-26 房間左右和上緣慢慢淡出，寬螢幕看到邊界時不再是一條直線切斷 */
+const SFT={};function softRoom(n){const im=dimg(n);if(!im)return null;if(SFT[n])return SFT[n];try{const c=document.createElement('canvas'),w=c.width=im.naturalWidth,h=c.height=im.naturalHeight,g=c.getContext('2d'),q=70;g.drawImage(im,0,0);g.globalCompositeOperation='destination-out';for(const [x0,y0,x1,y1,x,y,W,H] of [[0,0,q,0,0,0,q,h],[w,0,w-q,0,w-q,0,q,h],[0,0,0,q,0,0,w,q]]){const d=g.createLinearGradient(x0,y0,x1,y1);d.addColorStop(0,'rgba(0,0,0,1)');d.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=d;g.fillRect(x,y,W,H)}for(const k in SFT)if(Object.keys(SFT).length>3)delete SFT[k];return SFT[n]=c}catch(e){return im}}
 function drawRooms(fg){if(!S0||!S0.dk||!inVault(S0.y))return;const vw=VW/SC,vh=VH/SC;for(const R of rms()){const x0=R.col*CW*T,y0=MH*T;if(x0>cam.x+vw+20||x0+CW*T<cam.x-20)continue;
-  const nm=(R.kind==='vault'?'sc_vault':'sc_'+R.id)+(fg?'_fg':''),im=dimg(nm);if(im)ctx.drawImage(im,x0,y0,CW*T,CH*T)}}
-function drawObj8(o){const g=ctx;if(o.k==='dk8v'){const im=dimg('vault_gate');if(im){const w=150,h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,o.x-w/2,o.y+10-h,w,h)}return}
+  const nm='sc_'+R.id+(fg?'_fg':''),im=softRoom(nm);if(im)ctx.drawImage(im,x0,y0,CW*T,CH*T)}}
+function drawObj8(o){const g=ctx;if(o.k==='dk8t'||o.k==='dk8s')return tmpDraw(o);if(o.k==='dk8v'){const im=dimg(S0.dkv&&S0.dkv.tm?'temple_gate':'vault_gate');if(im){const w=150,h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,o.x-w/2,o.y+10-h,w,h)}return}
  if(o.k==='dk8g'){const D=S0.dk,K=KINGS[D.k];shadow(o.x,o.y,30);try{window.dragonFX(ctx,{x:o.x,y:o.y,scale:.42,face:1,p:.5,t:time,action:'portal',color:K.c,tx:0,ty:-10,layer:1,low:true})}catch(e){}
   g.save();g.font='bold 13px '+FNT;g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle=K.c;txSF('🐉 龍王的巢穴',o.x,o.y-78);g.restore();return}
  if(o.k==='dk8x'){g.save();const S=window.SC23,pu=.5+.5*Math.sin(time*3);   /* ★ 12-23 平塗橢圓改成柔光圈＋光環＋短光柱 */
@@ -419,8 +453,8 @@ function drawObj8(o){const g=ctx;if(o.k==='dk8v'){const im=dimg('vault_gate');if
 {const f=drawCanopies;drawCanopies=function(a,b,c,d){const r=f(a,b,c,d);try{drawRooms(1)}catch(e){}return r}}
 {const f=drawPlayer;drawPlayer=function(){if(S0&&S0.dkHideMe)return;return f.apply(this,arguments)}}
 {const f=drawObj;drawObj=function(o){if(o&&/^dk8/.test(o.k||''))return drawObj8(o);return f(o)}}
-{const f=actLabel;actLabel=function(o){if(o&&o.k==='dk8g')return '進入龍王的巢穴';if(o&&o.k==='dk8v')return S0.dkv&&S0.dkv.st>=3&&!L.objs.some(q=>q.dkV&&q.k==='chest'&&!q.gone&&(rmAt(q.x,q.y)||{}).kind==='vault')?'寶物庫已空':'進入沙漠寶物庫';if(o&&o.k==='dk8x')return S0.bt?'戰鬥中':'離開';return f(o)}}
-{const f=interact;interact=function(){const o=near;if(o&&/^dk8/.test(o.k||'')){if(paused)return;if(o.k==='dk8g')return enterDragon(o);if(o.k==='dk8v')return enterVault();if(o.k==='dk8x')return leaveRoom(o.rm);return}return f()}}
+{const f=actLabel;actLabel=function(o){if(o&&o.k==='dk8g')return '進入龍王的巢穴';if(o&&o.k==='dk8v')return S0.dkv&&S0.dkv.st>=3&&!L.objs.some(q=>q.dkV&&q.k==='chest'&&!q.gone&&(rmAt(q.x,q.y)||{}).kind==='vault')?(S0.dkv.tm?'神殿已沉睡':'寶物庫已空'):S0.dkv&&S0.dkv.tm?'進入四象神殿':'進入沙漠寶物庫';if(o&&o.k==='dk8t')return '敲響'+TOT[o.ti].n+'圖騰';if(o&&o.k==='dk8s')return S0.dkv&&S0.dkv.st===2?(S0.dkv.ph==='in'?'再看一次順序':'開始第 '+(S0.dkv.rd+1)+' 回合'):'太陽石板';if(o&&o.k==='dk8x')return S0.bt?'戰鬥中':'離開';return f(o)}}
+{const f=interact;interact=function(){const o=near;if(o&&/^dk8/.test(o.k||'')){if(paused)return;if(o.k==='dk8g')return enterDragon(o);if(o.k==='dk8v')return enterVault();if(o.k==='dk8t')return tmpHit(o);if(o.k==='dk8s')return tmpStart();if(o.k==='dk8x')return leaveRoom(o.rm);return}return f()}}
 {const f=folAI;folAI=function(h){if(h&&(h.dkGrab||h.dkLost))return;return f.apply(this,arguments)}}
 {const f=gainSeed;gainSeed=function(){if(S0&&S0.dk&&S0.dk.test)return;return f.apply(this,arguments)}}
 {const f=lvGain;lvGain=function(e){if(S0&&S0.dk&&S0.dk.test)return;return f(e)}}
@@ -431,7 +465,7 @@ function drawObj8(o){const g=ctx;if(o.k==='dk8v'){const im=dimg('vault_gate');if
 {const f=update;update=function(dt){f(dt);if(!S0||!S0.dk)return;try{
   if(S0.dkWipe){S0.dkWipe=0;wipeDo()}
   const D=S0.dk;if(D.go&&!paused&&!S0.bt){const m=$('modal');if(!m||m.style.display!=='flex'){D.go=0;D.st=1;enterDragon()}}
-  cd3Tick(dt);if(S0.bt)actTick(dt);quizGuard(dt);trigTick();msgTick();orbTick(dt);portalTick(dt);lostTick();reinfTick();vaultTick();
+  cd3Tick(dt);if(S0.bt)actTick(dt);quizGuard(dt);trigTick();msgTick();orbTick(dt);portalTick(dt);lostTick();reinfTick();vaultTick();if(!paused)tmpTick(dt);
  }catch(e){console.error('[dk8]',e)}}}
 {const f=title;title=function(){const r=f.apply(this,arguments);try{addTestBtn()}catch(e){}return r}}
 function addTestBtn(){if(OFF)return;const tS=$('tS');if(!tS||tS.hidden||$('dk8T'))return;const b=document.createElement('button');b.id='dk8T';b.textContent='🐉 測試龍王戰';tS.parentNode.insertBefore(b,tS);

@@ -220,6 +220,7 @@ body.portrait #rot{display:flex}
     var BGS=[];
     for(var i=1;i<=8;i++)BGS.push({src:'../muzha/img/sc_s0'+i+'.webp',y:i===6?'22%':'50%',k:'forest'});
     for(i=0;i<9;i++)BGS.push({src:'img/sc_desert'+i+'.webp?v=1220a',y:'50%',k:'desert'});
+    for(i=0;i<9;i++)BGS.push({src:'img/sc_jungle'+i+'.webp',y:'50%',k:'forest'});
     var bg=BGS[Math.floor(Math.random()*BGS.length)];
     land.style.backgroundImage='url("'+bg.src+'")';land.style.backgroundPosition='50% '+bg.y;
     var reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),W=0,H=0,P=[],raf=0,last=0,t0=performance.now();
