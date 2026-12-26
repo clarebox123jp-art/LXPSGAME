@@ -148,7 +148,7 @@ var _blob = {}, _wait = {}, _bad = {};
 function fileUrl(p){ return FX.base + p.split('/').map(encodeURIComponent).join('/') + '.webp'; }
 /* ★ 12-25 新版手繪圖(Codex 12-23 主遊戲特效請求,已驗收):呼叫端照舊用原本的名字(tpl/T01、hit/H_ice…),只有「實際下載的檔」換成新檔名。
    學生裝置會永久快取舊圖,所以一律新檔名、舊檔保留(幻境迷宮自己讀 fx/tpl/T01 等舊檔,不受影響);新檔讀不到就退回舊檔一次。
-   H_dark／H_fire／H_wind 的新版退件,維持原圖。 */
+   H_fire 的新版退件,維持原圖。 */
 var V2 = {
   /* ★ v5.888.0 老師 12-25「比較 gif 和新特效,挑比較好看、符合角色的」:下面改用原 GIF 重新放大修邊的 _g 版(原本的補影格版有綠邊、殘影) */
   'rm/三道地裂':'rm/三道地裂_g',  'rm/俠盜飛梭':'rm/俠盜飛梭_g',  'rm/元素智慧1':'rm/元素智慧1_g',
@@ -164,6 +164,7 @@ var V2 = {
   'rm/紫光籠罩吸收':'rm/紫光籠罩吸收_g',  'rm/舞動音符':'rm/舞動音符_g',  'rm/花草搖曳':'rm/花草搖曳_g',
   'rm/鬼王饗宴':'rm/鬼王饗宴_g',  'rm/鮮血契約':'rm/鮮血契約_g',  'rm/龍捲風':'rm/龍捲風_g', 'rm/輻射核砲':'rm/輻射核砲_g', 'rm/真神滷肉飯':'rm/真神滷肉飯_g',
   /* GPT 舊特效重畫第一批 */ 'burst/B37_enemy_one':'burst/B37_enemy_one_v2', 'tpl/T28':'tpl/T28_v2', 'tpl/T23':'tpl/T23_v2', 'tpl/T34':'tpl/T34_v2', 'tpl/T24':'tpl/T24_v2', 'tpl/T26':'tpl/T26_v2', 'tpl/T17':'tpl/T17_v2', 'tpl/T31':'tpl/T31_v2', 'tpl/T07':'tpl/T07_v2', 'tpl/T33':'tpl/T33_v2', 'tpl/T03':'tpl/T03_v2', 'tpl/T19':'tpl/T19_v2', 'tpl/T30':'tpl/T30_v2', 'tpl/T04':'tpl/T04_v2', 'tpl/T02':'tpl/T02_v2',
+  /* ★ v5.896.0 GPT 舊特效重畫第二批(12-27 審過 11 支) */ 'tpl/T05':'tpl/T05_v2', 'tpl/T09':'tpl/T09_v2', 'tpl/T12':'tpl/T12_v2', 'tpl/T13':'tpl/T13_v2', 'tpl/T20':'tpl/T20_v2', 'tpl/T22':'tpl/T22_v2', 'hit/H_dark':'hit/H_dark_v2', 'hit/H_wind':'hit/H_wind_v2', 'hit/H_slash':'hit/H_slash_v2', 'hit/P_burst':'hit/P_burst_v2', 'hit/R_ring':'hit/R_ring_v2',
  'tpl/T01':'tpl/T01_v2', 'tpl/T11':'tpl/T11_v2', 'tpl/T15':'tpl/T15_v2', 'tpl/T21':'tpl/T21_v2',
   'hit/H_earth':'hit/H_earth_v2', 'hit/H_grass':'hit/H_grass_v2', 'hit/H_ice':'hit/H_ice_v2', 'hit/H_light':'hit/H_light_v2',
   'hit/H_thunder':'hit/H_thunder_v2', 'hit/H_water':'hit/H_water_v2', 'hit/H_spark':'hit/H_spark_v2',
@@ -172,6 +173,8 @@ D.TPL.T35 = D.TPL.T36 = [1, 1600]; (FX.extraPre = FX.extraPre || {})['藝天使�
 /* ★ 12-25 老師「荒島、迷宮、主遊戲都通用新版視覺特效」:這張表是三個遊戲共用的新版名單(迷宮直接讀 FX.V2;小遊戲因為要能獨立執行,MG_LXFX.V2 放同一份,改這裡要一起改)。
    Codex 交新圖 → 審過 → 只要在表裡加一行「'rm/名稱':'rm/名稱_v2'」就會換。 */
 FX.V2 = V2;
+/* ★ v5.896.0 老師 12-27「像素版用在迷宮和荒島,主遊戲維持精細版」:像素版放 fx/px/。迷宮讀這張表(優先於 V2);荒島在 minigame_index.html 的 MG_LXFX_V2 放同一份,改這裡要一起改。 */
+FX.PX = { 'tpl/T02':'px/tpl/T02', 'tpl/T03':'px/tpl/T03', 'tpl/T04':'px/tpl/T04', 'tpl/T05':'px/tpl/T05', 'tpl/T07':'px/tpl/T07', 'tpl/T09':'px/tpl/T09', 'tpl/T12':'px/tpl/T12', 'tpl/T13':'px/tpl/T13', 'tpl/T17':'px/tpl/T17', 'tpl/T19':'px/tpl/T19', 'tpl/T20':'px/tpl/T20', 'tpl/T22':'px/tpl/T22', 'tpl/T23':'px/tpl/T23', 'tpl/T24':'px/tpl/T24', 'tpl/T26':'px/tpl/T26', 'tpl/T28':'px/tpl/T28', 'tpl/T30':'px/tpl/T30', 'tpl/T31':'px/tpl/T31', 'tpl/T33':'px/tpl/T33', 'tpl/T34':'px/tpl/T34', 'burst/B37_enemy_one':'px/burst/B37_enemy_one' };
 function grab(p){ return fetch(fileUrl(p), { credentials:'omit' }).then(function(r){ return (r && r.ok) ? r.blob() : null; }).then(function(b){ return b && b.size > 0 ? b : null; }, function(){ return null; }); }
 function load(p, cb){
   if(_blob[p]){ cb(_blob[p]); return; }

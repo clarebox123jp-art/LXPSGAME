@@ -22,7 +22,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218fj"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218fj"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218fj"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218fn"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fn';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fo';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1273,7 +1273,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218fn"></script>
+<script src="../muzha-test/pack-list.js?v=T1218fo"></script>
 <script src="../muzha-test/pack-start.js?v=T1218fj"></script>
 <div id="load">載入中…</div>
 <style>
@@ -1345,7 +1345,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <script src="../muzha-test/realm_mobs.js?v=T1218fl"></script>
 <script src="../muzha-test/tw_encounters.js?v=T1218co"></script>
 <script src="../muzha-test/exam-review-1216.js?v=T1218dz"></script>
-<script src="../skill_fx.js?v=5888" defer></script><script src="../lxfs_refine.js?v=T1218ef" defer></script><script src="../muzha-test/fx1223_herofx.js?v=T1218ef" defer></script><script src="../muzha-test/fx1225_art.js?v=T1218fl" defer></script>
+<script src="../skill_fx.js?v=5896" defer></script><script src="../lxfs_refine.js?v=T1218ef" defer></script><script src="../muzha-test/fx1223_herofx.js?v=T1218ef" defer></script><script src="../muzha-test/fx1225_art.js?v=T1218fl" defer></script>
 <script>
 {
 'use strict';
@@ -4466,7 +4466,7 @@ let SKH_T=0;function skHitSnd(o){try{const h=hero();if(!h||!sndOn)return;const n
 const FXB={};const FXB_MZ={'tpl/T21_v2':'../muzha-test/img/fx_T21_v2.webp?v=1'};   /* ★ 12-23 幻境自己的重製動畫(封印圈去掉白色交叉線)，不放進主遊戲的 fx/ */
 /* ★ 12-25 老師「荒島、迷宮、主遊戲都通用新版視覺特效」：新版名單直接讀 skill_fx.js 的 LXPS_FX.V2，讀不到新圖才退回原圖一次 */
 function fxGrab(p){return fetch(FXB_MZ[p]||'../fx/'+p.split('/').map(encodeURIComponent).join('/')+'.webp').then(r=>r.ok?r.blob():null).catch(()=>null)}
-function fxBlob(p){if(!FXB[p]){const V=window.LXPS_FX&&LXPS_FX.V2,n=V&&V[p];FXB[p]=n?fxGrab(n).then(b=>b||fxGrab(p)):fxGrab(p)}return FXB[p]}
+function fxBlob(p){if(!FXB[p]){const F=window.LXPS_FX,n=F&&(F.PX&&F.PX[p]||F.V2&&F.V2[p]);FXB[p]=n?fxGrab(n).then(b=>b||fxGrab(p)):fxGrab(p)}return FXB[p]}
 const WFX=[];
 // 每次施放各自記錄實際目標。延遲攻擊與飛行物用弱參照關聯，不寫進連線或存檔資料。
 /* 單次技能平衡。每兩格是「範圍內敵數、威力百分比」，中間線性內插。
@@ -4881,8 +4881,8 @@ const singleBurst={B01:'T23',B02:'T24',B03:'T24',B04:'T01',B05:'T17',B10:'T11',B
 /* ★ 12-19 老師「占星師這招(命運塔羅牌的星光傳送陣 T33)特效要改成放在角色圖層下方」：
    原本技能動畫是蓋在整個畫面上方的圖層，一定壓住角色。地面型的改成先轉成靜態影格表(fx/tpl/T33_ground.webp，7 欄×4 列、每格 256)，
    在地面層(角色之前)一格一格畫，傳送陣中心對準施法者腳下。以後其他招也要放腳下，在 GFXG 補一筆：[影格表, 欄數, 格數, 每格大小, 圓心高度比例] */
-const GFXG={'tpl/T33':['tpl/T33_ground',7,28,256,.83]},GFXI={};
-function gfxAdd(path,t,ally,c,ms,w){const G=GFXG[path];let im=GFXI[G[0]];if(!im){im=GFXI[G[0]]=new Image();im.src='../fx/'+G[0]+'.webp?v=T1218ba'}(S0.gfx=S0.gfx||[]).push({G,im,t,ally,c,t0:time,ms:ms||1200,w})}
+const GFXG={'tpl/T33':['px/tpl/T33_ground',7,28,256,.74]},GFXI={};
+function gfxAdd(path,t,ally,c,ms,w){const G=GFXG[path];let im=GFXI[G[0]];if(!im){im=GFXI[G[0]]=new Image();im.src='../fx/'+G[0]+'.webp?v=T1218fo'}(S0.gfx=S0.gfx||[]).push({G,im,t,ally,c,t0:time,ms:ms||1200,w})}
 window.__mzGfxTest=(ms)=>gfxAdd('tpl/T33',hero(),true,{game:S0,room:L,battle:S0.bt||null},ms||4000,240);   /* 測試用：在自己腳下放一次傳送陣 */
 function gfxDrawG(){const L0=S0&&S0.gfx;if(!L0||!L0.length)return;for(let i=L0.length-1;i>=0;i--){const o=L0[i],e=(time-o.t0)*1000;if(e>=o.ms||!castHere(o.c)){L0.splice(i,1);continue}
   const {G,im,t,ally}=o;if(!im.naturalWidth)continue;const p=ally?(t===hero()?S0:t.ps):t;if(!p)continue;const f=Math.min(G[2]-1,Math.floor(e/o.ms*G[2])),S=G[3],w=o.w,gy=p.y-(p.gh||0)*12
