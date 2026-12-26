@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>老師台</title>
+<!-- ★ 2026-12-26(老師「創藝工坊的老師台統一放在 GM 登入後的首頁右上角(不用進創藝工坊),裡面分三大類:繳交作業、已通過投稿、未審核投稿。其他地方的老師台不再顯示」)
+     主遊戲首頁右上角「🧑‍🏫 老師台」用全螢幕內嵌這一頁(index.html _lxpsTeacherDesk)。
+     本頁只管登入接手＋分頁列;內容仍由 minigame_art.js(ARTW.desk)與 minigame_designer.js(DSGW.desk)畫,功能不重寫兩份。
+     開啟時網址一定要帶 ?v=(小遊戲快取程式對「本資料夾、沒帶 v= 的換頁」會拿小遊戲首頁來回)。 -->
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(160deg,#2b2335,#3d2f57 60%,#1f3a4f);font-family:"PingFang TC","Microsoft JhengHei",sans-serif;color:#fff}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+#td-top{position:fixed;left:0;right:0;top:0;z-index:9000;background:#241c33;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));box-shadow:0 3px 12px rgba(0,0,0,.45)}
+#td-main,#td-sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#td-main h1{margin:0 6px 0 0;font-size:22px;white-space:nowrap}
+#td-main button{border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:14px;min-height:48px;padding:6px 18px;font-size:20px;font-weight:900;white-space:nowrap}
+#td-main button.on{background:linear-gradient(#ffd45a,#ff9f2a);border-color:#ffe6a0;color:#4a2a00}
+#td-main .sp{flex:1}#td-main #td-x{background:#a33a4a;border-color:#e08a96}
+#td-sub{margin-top:8px}
+#td-sub button{border:0;border-radius:11px;min-height:42px;padding:5px 14px;font-size:17px;font-weight:900;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap}
+#td-sub button.on{background:#fff;color:#3d2f57}
+.td-n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:11px;background:#e03a55;color:#fff;font-size:15px;line-height:22px;text-align:center;box-sizing:border-box}
+#td-msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;font-weight:900;line-height:1.7;padding:20px;white-space:pre-line}
+#td-toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9950;max-width:90vw;background:rgba(20,14,30,.94);border:2px solid #ffd45a;border-radius:14px;padding:10px 20px;font-size:18px;font-weight:900;display:none}
+/* 內容面板:借用兩邊原本的視窗樣式,改成鋪滿分頁列下方 */
+#dsg-root{top:var(--tdh,120px) !important;z-index:100 !important}
+#art-modal.tdpanel,#dsg-modal.tdpanel{top:var(--tdh,120px);z-index:200;background:none;padding:12px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));align-items:stretch;justify-content:center;box-sizing:border-box}
+#art-modal.tdpanel .acard,#dsg-modal.tdpanel .box{width:100% !important;max-width:1500px;max-height:none;height:100%;box-sizing:border-box;box-shadow:none}
+.tdpanel .btns:empty{display:none}
+.dsg-sbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+#dsg-modal .dsg-sbar input{flex:1 1 200px;max-width:380px;margin:0;width:auto;font:inherit;font-size:17px;padding:8px 12px;border:2px solid #8a7aa0;border-radius:12px;box-sizing:border-box}
+#dsg-modal .dsg-sbar .dsg-b{min-height:42px;font-size:17px}
+.dsg-gc .im[data-a]{cursor:zoom-in}
+#dsg-modal .dsg-gm input[type=text],#dsg-modal .dsg-gm select,#dsg-modal .dsg-gm textarea{border:2px solid #8a7aa0;border-radius:9px;background:#fff;color:#2b2335;padding:4px 8px;box-sizing:border-box}
+#dsg-modal .dsg-gl{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+#dsg-modal .dsg-gc{font-size:16px;line-height:1.5;overflow-wrap:anywhere}#dsg-modal .dsg-gc .im{height:210px}
+#dsg-modal .dsg-gc .dsg-b{font-size:16px;min-height:42px;padding:6px 12px}
+.dsg-rw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px;font-size:17px;border-bottom:1px dashed #ddd}
+.dsg-rw>input{width:26px;height:26px;margin:0}.dsg-rw .wt{font-size:13px;background:#ffd23a;color:#3a1600;border-radius:9px;padding:1px 8px;font-weight:900}
+.dsg-rw .in input,.dsg-rw .in select{font:inherit;padding:5px 8px;border:2px solid #8a7aa0;border-radius:9px;box-sizing:border-box}.dsg-rw .in input[type=number]{width:110px}.dsg-rw .in input[type=text]{width:min(320px,70vw)}
+.dsg-rwd textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;margin-top:8px;padding:8px;border:2px solid #8a7aa0;border-radius:10px}
+#dsg-rwm{font-size:17px}
+#dsg-modal:not(.tdpanel) .box{padding-bottom:0}#dsg-modal:not(.tdpanel) .box .btns{position:sticky;bottom:0;background:#fff;padding:10px 0 14px;margin-bottom:0;z-index:2}
+@media (max-width:760px){#td-main h1{width:auto;font-size:19px}#td-main button{font-size:17px;padding:4px 12px;min-height:44px}}
+@media (orientation:portrait) and (max-width:760px){#td-main h1{flex:1 0 calc(100% - 130px)}#td-main .sp{display:none}#td-main #td-x{order:1}#td-main [data-c]{order:2;flex:1 1 44%}#td-sub{flex-wrap:nowrap;overflow-x:auto}#td-sub button{flex:0 0 auto;font-size:15px;padding:4px 11px}}
+@media (orientation:landscape) and (max-height:520px){#td-top{padding-top:calc(5px + env(safe-area-inset-top));padding-bottom:5px}#td-main,#td-sub{gap:6px}#td-main h1{font-size:16px}#td-main button{min-height:40px;font-size:15px;padding:2px 11px}#td-sub{margin-top:5px;flex-wrap:nowrap;overflow-x:auto}#td-sub button{min-height:40px;font-size:15px;padding:2px 11px;flex:0 0 auto}
+ #art-modal.tdpanel,#dsg-modal.tdpanel{padding-top:6px;padding-bottom:6px}}
+/* 手機(橫、直):原本照畫面比例縮的字和按鈕太小 ⇒ 老師台一律給下限 */
+@media (max-width:760px),(max-height:520px){
+ #art-modal .acard,#art-modal .acard .scard,#art-modal .acard .nm,#art-modal .acard .wrow{font-size:16px !important}
+ #art-modal .acard .asub,#art-modal .acard .wcard,#art-modal .acard .mcard{font-size:14px !important}
+ #art-modal .acard .lvcard{flex-wrap:wrap}#art-modal .acard .lvcard .nm{flex:1 1 200px}
+ #art-modal .mini,#art-modal .abtn{font-size:15px !important;min-height:40px;padding:5px 12px}
+ #art-modal .acard select,#art-modal .acard input[type=text]{font-size:16px !important;min-height:38px}
+ #art-modal .acard .btns{gap:8px}
+ #dsg-modal .box,#dsg-modal .box label,#dsg-modal .box p,#dsg-modal .box .dsg-sec,#dsg-modal .box td,#dsg-modal .box th,#dsg-modal .box div{font-size:15px !important}
+ #dsg-modal .box small{font-size:13px !important}#dsg-modal .box h3,#art-modal .acard h3{font-size:19px !important}
+ #dsg-modal .box input,#dsg-modal .box select,#dsg-modal .box textarea{font-size:16px !important}
+ #dsg-modal .dsg-b,#dsg-root .dsg-b{font-size:15px !important;min-height:40px;padding:5px 12px}
+ #dsg-modal .dsg-gc .im{height:150px}
+ #dsg-hub{padding:10px !important}#dsg-hub h1{font-size:19px !important}#dsg-hub .dsg-card,#dsg-hub .dsg-dr,#dsg-hub .dsg-dr div{font-size:14px !important}#dsg-hub select{font-size:16px !important;min-height:38px}
+ #dsg-modal [data-pc]{width:90px !important}#dsg-modal [data-ps]{width:70px !important}#dsg-modal [data-q]{width:60px !important}#dsg-modal #dsg-roy{width:56px !important}
+}
+</style>
+</head>
+<body>
+<div id="td-top"><div id="td-main"><h1>🧑‍🏫 老師台</h1></div><div id="td-sub"></div></div>
+<div id="td-msg">正在打開老師台…</div>
+<div id="td-toast"></div>
+<script>
+'use strict';
+(function(){
+var V = (/[?&]v=([\w.-]+)/.exec(location.search) || [])[1] || String(Date.now());
+var FB_CFG = {
+  apiKey: "AIzaSyDTsWozvDMoJyDhPmiYi1QZ31rlyy7fxZc",
+  authDomain: "lxpsgame.firebaseapp.com",
+  projectId: "lxpsgame",
+  storageBucket: "lxpsgame.firebasestorage.app",
+  messagingSenderId: "887017862215",
+  appId: "1:887017862215:web:7f6248ec2e5684cf63ed62"
+};
+var FB_BASE = 'https://www.gstatic.com/firebasejs/10.12.0/', me = null, fbo = null, started = false;
+function $(i){ return document.getElementById(i); }
+function msg(t){ $('td-msg').textContent = t || ''; $('td-msg').style.display = t ? '' : 'none'; }
+function host(){ try{ return window.parent !== window ? window.parent : null; }catch(e){ return null; } }
+function close(){ var h = host(); if(h && h._lxpsTeacherDeskClose) h._lxpsTeacherDeskClose(); else location.href = '../'; }
+var tt = 0;
+function toast(m){ var t = $('td-toast'); t.textContent = String(m || '').replace(/<[^>]*>/g, ''); t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(function(){ t.style.display = 'none'; }, 3600); }
+window.MG_ART_BRIDGE = { user: function(){ return me; }, fbNow: function(){ return fbo; }, fbBase: function(){ return FB_BASE; }, toast: toast,
+  sfx: function(id, v){ var h = host(); try{ if(id && h && h.playSfx && h.document.getElementById(id)) h.playSfx(id, v); }catch(e){} }, bgm: function(){}, bgmStop: function(){}, loading: function(){}, login: function(){}, handoff: function(){}, veilOff: function(){} };
+/* 三大類＋其他工具。a = 創藝工坊那邊畫、d = 美術設計師那邊畫 */
+var CAT = [
+  { k: 'hw',   n: '📥 繳交作業',   t: [['d', 'inbox', '📥 交給老師的作品'], ['a', 'list', '📋 作業與活動'], ['a', 'new', '➕ 開新作業／活動']] },
+  { k: 'live', n: '✅ 已通過投稿', t: [['d', 'live', '✅ 通過名單・發獎勵'], ['d', 'shop', '🛒 商品與價格']] },
+  { k: 'pend', n: '⏳ 未審核投稿', t: [['d', 'pend', '⏳ 等待審核'], ['d', 'flag', '🚩 智慧審核沒過'], ['d', 'back', '↩ 已退件']] },
+  { k: 'more', n: '⚙ 其他工具',   t: [['a', 'wish', '🌠 3D 許願單'], ['d', 'set', '🎨 設計師設定'], ['a', 'set', '🏘 班級榜設定'], ['a', 'bak', '🗓 每日備份・找回作品']] }
+];
+var cat = null, cur = null, cnt = {};
+function paint(){
+  var h = '<h1>🧑‍🏫 老師台</h1>', i, c, t;
+  for(i = 0; i < CAT.length; i++){ c = CAT[i]; h += '<button data-c="' + c.k + '"' + (cat === c ? ' class="on"' : '') + '>' + c.n + (c.k === 'pend' && cnt.pend ? '<span class="td-n">' + cnt.pend + '</span>' : '') + '</button>'; }
+  $('td-main').innerHTML = h + '<span class="sp"></span><button id="td-x">✕ 關閉</button>';
+  h = ''; if(cat) for(i = 0; i < cat.t.length; i++){ t = cat.t[i]; h += '<button data-t="' + i + '"' + (cur === t ? ' class="on"' : '') + '>' + t[2] + (t[0] === 'd' && cnt[t[1]] && t[1] !== 'live' && t[1] !== 'back' ? '<span class="td-n">' + cnt[t[1]] + '</span>' : '') + '</button>'; }
+  $('td-sub').innerHTML = h; fit();
+}
+function fit(){ document.documentElement.style.setProperty('--tdh', $('td-top').offsetHeight + 'px'); }
+function go(c, t){ cat = c; cur = t; paint();
+  if(t[0] === 'a'){ window.DSGW.deskOff(); window.ARTW.desk(t[1]); } else { window.ARTW.deskOff(); window.DSGW.desk(t[1]); } }
+/* 內容自己換分頁時(例如「到活動列表」)同步亮起的分頁;count = 待審件數 */
+window.TDESK = {
+  mark: function(w, k){ var i, j; if(cur && cur[0] === w && cur[1] === k) return; for(i = 0; i < CAT.length; i++) for(j = 0; j < CAT[i].t.length; j++) if(CAT[i].t[j][0] === w && CAT[i].t[j][1] === k){ cat = CAT[i]; cur = CAT[i].t[j]; paint(); return; } },
+  count: function(o){ var k, ch = false; for(k in o) if(cnt[k] !== o[k]){ cnt[k] = o[k]; ch = true; } if(ch) paint(); }
+};
+$('td-top').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('button') : null, k, i; if(!b) return;
+  if(b.id === 'td-x'){ close(); return; }
+  if(!started) return;
+  if((k = b.getAttribute('data-c'))){ for(i = 0; i < CAT.length; i++) if(CAT[i].k === k) go(CAT[i], CAT[i].t[0]); }
+  else if((k = b.getAttribute('data-t'))) go(cat, cat.t[+k]);
+});
+window.addEventListener('resize', fit);
+document.addEventListener('keydown', function(e){ if(e.key !== 'Escape') return; var m = document.querySelector('#art-modal:not(.tdpanel),#dsg-modal:not(.tdpanel)'); if(!m){ close(); return; } var g = m.querySelector('.btns .ghost'); if(g) g.click(); });
+/* 小視窗按「取消／關閉」後沒有自己回到清單的 ⇒ 自動把目前分頁畫回來 */
+setInterval(function(){ if(!started || !cur || cur[1] === 'inbox') return; if($('art-modal') || $('dsg-modal') || $('dsg-busy')){ gone = 0; return; } if(++gone >= 2){ gone = 0; go(cat, cur); } }, 400);
+var gone = 0;
+function js(u){ return new Promise(function(ok, no){ var s = document.createElement('script'); s.src = u; s.async = false; s.onload = ok; s.onerror = function(){ no(new Error('載不到 ' + u.split('?')[0])); }; document.head.appendChild(s); }); }
+function start(){
+  if(started) return; started = true; msg('');
+  var w = (/[?&]tab=(\w+)/.exec(location.search) || [])[1] || 'hw', i, c = CAT[0];
+  for(i = 0; i < CAT.length; i++) if(CAT[i].k === w) c = CAT[i];
+  go(c, c.t[0]);
+  /* 待審、智慧審核沒過的件數(分頁上的紅色數字) */
+  [['pend', 'designSubmit', 'pend'], ['flag', 'designFlags', 'flag']].forEach(function(q){ fbo.db.collection(q[1]).where('st', '==', q[2]).get().then(function(s){ var o = {}; o[q[0]] = s.size; window.TDESK.count(o); }, function(){}); });
+}
+paint(); $('td-sub').innerHTML = ''; fit();
+js(FB_BASE + 'firebase-app-compat.js').then(function(){ return Promise.all([js(FB_BASE + 'firebase-auth-compat.js'), js(FB_BASE + 'firebase-firestore-compat.js')]); }).then(function(){
+  return Promise.all(['minigame_art_db.js', 'minigame_designer_db.js', 'minigame_csync_days.js', 'minigame_paintkit.js'].map(function(f){ return js(f + '?v=' + V); })); }).then(function(){
+  return Promise.all([js('minigame_art.js?v=' + V), js('minigame_designer.js?v=' + V)]); }).then(function(){
+  var app = window.firebase.initializeApp(FB_CFG);   /* 和主遊戲、小遊戲同一個 app 名稱 ⇒ 共用同一份登入 */
+  fbo = { app: app, auth: window.firebase.auth(app), db: window.firebase.firestore(app) };
+  fbo.auth.onAuthStateChanged(function(u){
+    if(started && (!u || !me || u.uid !== me.uid)){ close(); return; }   /* 開著時登出或換帳號 ⇒ 直接關掉 */
+    me = u;
+    if(u && window.ART_DB.GM_EMAILS.indexOf(String(u.email || '').toLowerCase()) >= 0) start();
+    else msg(u ? '老師台只有 GM 帳號可以使用。' : '請先在首頁登入 GM 帳號,再打開老師台。');
+  });
+})['catch'](function(e){ msg('老師台打不開(' + (e && e.message || '') + ')\n請檢查網路後,關閉再重新打開。'); });
+})();
+</script>
+</body>
+</html>

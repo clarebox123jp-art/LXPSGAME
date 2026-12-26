@@ -11438,7 +11438,7 @@
     { k:'pol',    ic:'🚨', nm:'資料警報', sec:'_admin-polalert-section',  col:'#ff8a8a' },   // ★ v5.726.0 最優先(置頂)
     { k:'rescue', ic:'🛟', nm:'救援申請', sec:'_admin-rescue-req-section', col:'#8fe3b4' },
     { k:'bug',    ic:'🐛', nm:'錯誤回報', sec:'_admin-bug-section',        col:'#ffd27a' },
-    { k:'dsg',    ic:'🎨', nm:'作品繳交', sec:'_admin-dsgsub-section',     col:'#f0b8ff' }
+    { k:'dsg',    ic:'🎨', nm:'作品繳交', sec:'_teacher-desk',             col:'#f0b8ff' }
   ];
   function _gmnCount(k){ return k === 'pol' ? (window._lxpsPolOpenCount || 0) : (k === 'rescue' ? (window._lxpsRescuePendingCount || 0) : (k === 'bug' ? (window._lxpsBugUnhandledCount || 0) : (window._lxpsDsgPendCount || 0))); }
   function _gmnEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
@@ -11458,6 +11458,7 @@
     try{ var d = new Date(+t), p = function(n){ return (n < 10 ? '0' : '') + n; }; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }catch(_){ return ''; }
   }
   window._lxpsGmNoteOpen = function(sec){
+    if(sec === '_teacher-desk'){ if(typeof window._lxpsTeacherDesk === 'function') window._lxpsTeacherDesk('pend'); return; }   // ★ v5.892.0 投稿改到首頁老師台
     try{ if(typeof window._showAdminStatsPanel === 'function') window._showAdminStatsPanel(); }catch(_){}
     var _tries = 0;
     var _iv = setInterval(function(){
@@ -11541,7 +11542,7 @@
         });
         if(its.length && _gmnCount(T1.k) > its.length) body += '<div style="color:#9ab;font-size:0.85em;padding-top:4px;">…還有 ' + (_gmnCount(T1.k) - its.length) + ' 筆</div>';
         body += '</div>';
-        var foot = '<div style="padding:8px 10px;"><button type="button" data-gmn-act="open" style="width:100%;min-height:42px;border-radius:9px;border:2px solid ' + T1.col + ';background:rgba(255,255,255,0.1);color:#fff;font-family:inherit;font-size:1em;font-weight:900;cursor:pointer;">打開後台處理「' + T1.nm + '」 ▶</button></div>';
+        var foot = '<div style="padding:8px 10px;"><button type="button" data-gmn-act="open" style="width:100%;min-height:42px;border-radius:9px;border:2px solid ' + T1.col + ';background:rgba(255,255,255,0.1);color:#fff;font-family:inherit;font-size:1em;font-weight:900;cursor:pointer;">' + (T1.k === 'dsg' ? '打開老師台審核' : '打開後台處理') + '「' + T1.nm + '」 ▶</button></div>';
         _b.innerHTML = head + tabs + body + foot;
       }
       if(newTab){

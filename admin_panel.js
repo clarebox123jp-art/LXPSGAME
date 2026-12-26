@@ -1893,25 +1893,6 @@ async function _showAdminStatsPanelImpl(){
         <div id="_admin-mp-result" style="margin-top:8px;font-size:13px;color:#cfe4ff;"></div>
       </div>
 
-      <div id="_admin-dsgsub-section" style="background:rgba(48,24,72,0.6);border:2px solid rgba(220,160,255,0.65);border-radius:10px;padding:16px;margin-bottom:14px;">
-        <div style="font-size:18px;font-weight:700;color:#f3d6ff;margin-bottom:8px;">🎨 美術設計師投稿區</div>
-        <div style="font-size:14px;color:#ddd;margin-bottom:10px;line-height:1.6;">
-          學生在<b>遊戲美術設計師</b>按「📤 確認繳交」後會出現在這裡(同時右下角跳出「🎨 收到設計師投稿」提醒並有音效)。<br>
-          ・每件可以 <b>⬇️ 下載圖片</b>、<b>↩ 寫修改建議並退回</b>(學生改好可再交,算同一件)、<b>🎁 從學生希望的獎勵中勾選發送</b>。<br>
-          ・UR/SSR/至寶自選卷與知識幣送到大對抗「🎁 GM獎勵」收件區;荒島貝幣與稀有材料寄到<b>荒島信箱</b>(要先發布新版 Firestore 規則,荒島要 v1.448.0 以上才收得到)。<br>
-          ・「通過上架成商品」仍在小遊戲設計師工作室的 🧑‍🏫 老師台操作。
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
-          <button class="_dsgsub-f" data-f="pend" style="padding:8px 14px;font-size:14px;font-weight:800;border-radius:7px;cursor:pointer;font-family:inherit;border:2px solid #f0b8ff;background:rgba(200,120,255,0.35);color:#fff;">⏳ 待審</button>
-          <button class="_dsgsub-f" data-f="back" style="padding:8px 14px;font-size:14px;font-weight:800;border-radius:7px;cursor:pointer;font-family:inherit;border:2px solid #b89ad0;background:rgba(0,0,0,0.3);color:#fff;">↩ 退件中</button>
-          <button class="_dsgsub-f" data-f="live" style="padding:8px 14px;font-size:14px;font-weight:800;border-radius:7px;cursor:pointer;font-family:inherit;border:2px solid #b89ad0;background:rgba(0,0,0,0.3);color:#fff;">🛒 已上架</button>
-          <button class="_dsgsub-f" data-f="all" style="padding:8px 14px;font-size:14px;font-weight:800;border-radius:7px;cursor:pointer;font-family:inherit;border:2px solid #b89ad0;background:rgba(0,0,0,0.3);color:#fff;">📋 全部</button>
-          <button id="_admin-dsgsub-reload" style="padding:8px 14px;font-size:14px;font-weight:800;border-radius:7px;cursor:pointer;font-family:inherit;border:2px solid #9fd4ff;background:rgba(90,170,240,0.25);color:#e6f4ff;">🔄 重新讀取</button>
-        </div>
-        <div id="_admin-dsgsub-status" style="font-size:13px;color:#e6c2ff;margin-bottom:8px;"></div>
-        <div id="_admin-dsgsub-list"></div>
-      </div>
-
       <div id="_admin-acctlog-section"style="background:rgba(18,34,52,0.6);border:2px solid rgba(120,200,255,0.6);border-radius:10px;padding:16px;margin-bottom:14px;">
         <div style="font-size:18px;font-weight:700;color:#bfe6ff;margin-bottom:8px;">🪪 帳號永久紀錄(首次登入・年級升級・帳號繼承轉移)</div>
         <div style="font-size:14px;color:#ccc;margin-bottom:10px;line-height:1.6;">
@@ -5671,7 +5652,6 @@ async function _showAdminStatsPanelImpl(){
       { sec: '_admin-dsgacc-section',           label: '✏️ 遊戲美術設計師 開放設定', hint: '只有GM/開放給登入學生;同頁顯示智慧審核金鑰與創藝工坊狀態(gameConfig/designerAccess,v5.435.0)' },
       // ★ v5.353.0 — 帳號永久紀錄查詢/補建、小遊戲排行榜姓名更新(依目前名冊)
       { sec: '_admin-modeplay-section',         label: '📊 四種模式遊玩人次',      hint: '故事冒險/迷你遊戲/荒島求生/創藝工坊的累積人次與比例、今天人次(每人每天每模式 1 次;訪客與 GM 不算)' },   // ★ v5.374.0
-      { sec: '_admin-dsgsub-section',           label: '🎨 美術設計師投稿區',      hint: '學生遊戲美術設計師投稿:基本資料、下載圖片、寫建議退回、從學生希望的獎勵勾選發送(v5.425.0)' },
       { sec: '_admin-acctlog-section',          label: '🪪 帳號永久紀錄',          hint: '查任一帳號的首次登入、升年級/換班/畢業、帳號繼承轉移紀錄(只能新增、不能改刪);一次性補建舊帳號' },
       { sec: '_admin-rankname-section',         label: '🔁 排行榜姓名更新',        hint: '小遊戲排行榜裡存下的舊班級座號名字,一鍵改成目前名冊的班級座號(分數名次不動)' },
       { sec: '_admin-stagegate-section',        label: '🔧 關卡閘門(維修模式)',    hint: '把任一關卡切成維修中,學生點擊只看到「敬請期待」;GM 不受限(gameConfig/stageGates)' },
@@ -5805,7 +5785,7 @@ async function _showAdminStatsPanelImpl(){
       { label:'🐉 世界 BOSS',      secs:['_admin-wbboss-section','_admin-wblb-section','_admin-ticket-section'] },
       { label:'⚔ 鬥技場',         secs:['_admin-arena-preset-section','_admin-arena-battles-section'] },
       { label:'📊 統計報表',       secs:['_admin-modeplay-section','_admin-herouse-section','_admin-memberstat-section','_admin-quizacc-section'] },
-      { label:'🎨 內容與創作',     secs:['_admin-dsgsub-section','_admin-dynavatar-section','_admin-dynhero-section'] },
+      { label:'🎨 內容與創作',     secs:['_admin-dynavatar-section','_admin-dynhero-section'] },
       { label:'🧪 GM 自己的測試工具', secs:['_admin-selfedit-section'] },
     ];
 
@@ -9662,7 +9642,7 @@ async function _showAdminStatsPanelImpl(){
         mGm.checked = !open; mLogin.checked = open;
         const lines = [];
         lines.push(!d ? '☁ 雲端尚無設定 → 目前只有 GM 進得去。' : ('目前:' + (open ? '🔓 開放給登入學生' : '🔒 只有 GM') + '。最後更新:' + (d.updatedAt ? new Date(d.updatedAt).toLocaleString() : '(無)') + ' by ' + (d.updatedBy || '(無)')));
-        lines.push(v === undefined ? '🔑 智慧審核金鑰:讀不到' : ((v && v.key) ? '🔑 智慧審核金鑰:已設定' : '🔑 智慧審核金鑰:<b>尚未設定</b> → 學生繳交的作品全部會進「🚩 未通過」清單,要老師在設計師工作室老師台逐件當面確認放行。'));
+        lines.push(v === undefined ? '🔑 智慧審核金鑰:讀不到' : ((v && v.key) ? '🔑 智慧審核金鑰:已設定' : '🔑 智慧審核金鑰:<b>尚未設定</b> → 學生繳交的作品全部會進「🚩 未通過」清單,要老師在首頁老師台「未審核投稿」逐件當面確認放行。'));
         lines.push(a === undefined ? '🎨 創藝工坊:讀不到' : ('🎨 創藝工坊:' + (!(a && a.open === true) ? '<b>只有 GM</b>(學生進不了工坊,也就到不了設計師入口)' : (a.guest === true ? '開放給所有人' : '開放給登入學生'))));
         stEl.style.color = open ? '#d6ffe0' : '#ffcc88';
         stEl.innerHTML = lines.join('<br>');
@@ -9750,7 +9730,7 @@ async function _showAdminStatsPanelImpl(){
   // ════════════════════════════════════════════════════════════════
   (function _initDsgSubSection(){
     const listEl = document.getElementById('_admin-dsgsub-list'), stEl = document.getElementById('_admin-dsgsub-status'), reB = document.getElementById('_admin-dsgsub-reload');
-    if(!listEl) return;
+    if(!listEl) return;   // ★ v5.892.0 投稿區已搬到首頁右上角「🧑‍🏫 老師台」(minigame/teacher_desk.html),這裡不再有畫面 ⇒ 以下不會執行
     const WISH = { ur:{ e:'👑', n:'UR 自選' }, ssr:{ e:'🌟', n:'SSR 自選' }, tre:{ e:'💠', n:'至寶自選' }, coin:{ e:'💰', n:'知識幣' }, shell:{ e:'🐚', n:'荒島貝幣' }, mat:{ e:'💎', n:'荒島稀有材料' }, oth:{ e:'✏️', n:'其他' } };
     window._DSGSUB_WISH = WISH;
     const MATS = [['crystal','💎 水晶'],['relic','🏺 遺物'],['core_ember','🔴 火精核心'],['core_spark','🔵 雷精核心'],['core_beetle','⚫ 鐵甲蟲殼'],['herb_essence','🧪 草藥精華'],
