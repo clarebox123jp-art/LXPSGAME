@@ -3413,9 +3413,15 @@
       return { playerMedals: out, playerMedals_s: JSON.stringify(out), ids: changed };
     }catch(e){ return null; }
   };
+  /* ★ v5.890.0(老師 12-26「防線不要擋GM的」)— GM 自己的帳號改自己的存檔(知識幣、背包、英雄變少)不當成「資料倒退」擋下。
+       只放行「存檔變少」這一類;換帳號、存檔主人不符、別的分頁比較新、雲端沒讀到,這幾道照舊(那是防 GM 和學生的資料互相混到)。 */
+  window._lxpsGmSelf = function(uid){
+    try{ return !!(uid && uid === window._gUserId && typeof window._isAdminUser === 'function' && window._isAdminUser() === true); }catch(_){ return false; }
+  };
   window._lxpsRegressBlocked = function(existing, writeData, uid, where){
     try{
       if(!uid || uid !== window._gUserId) return false;
+      if(window._lxpsGmSelf(uid)) return false;   // ★ v5.890.0 GM 自己的存檔不擋
       if(window._lxpsStaleGuardOff) return false;
       if(!existing || !writeData || typeof existing !== 'object') return false;
       if(window._mySessionId && existing._saveSid && existing._saveSid === window._mySessionId) return false;   // 雲端那份就是本頁寫的 ⇒ 之後的減少都是本頁自己的
@@ -3947,7 +3953,7 @@
             const _reverseBreakout = (_dTotalLv >= 15) && (_dUnlocked <= -3);   // 本地明顯更豐富 → 放行
             const _hardRegression  = (_dUnlocked <= -5) || (_dMaxLv <= -5);
             const _heroDoubleRegression = (_dUnlocked <= -2) && (_dMaxLv <= -3);  // ★ 對齊 _fbSaveLive:雙重倒退也擋
-            if((_hardRegression || _heroDoubleRegression) && !_reverseBreakout && !_adminForce){
+            if((_hardRegression || _heroDoubleRegression) && !_reverseBreakout && !_adminForce && !window._lxpsGmSelf(uid)){   // ★ v5.890.0 GM 自己的存檔不擋
               console.error('🛡️ [_fbSave v3.13.88 主文件守門] 拒絕寫入主文件 — 偵測到大幅倒退(疑似預設池/別帳號殘留/LV1 覆蓋):',
                 { unlocked: _newS.unlockedCount + ' vs ' + _exS.unlockedCount,
                   maxLv:    _newS.maxHeroLv     + ' vs ' + _exS.maxHeroLv,
@@ -6694,8 +6700,8 @@
             console.warn('🛡️ [_fbSaveLive v3.5.72] 偵測到「反向破口」— 本地 totalLv 顯著高於雲端,'
               + '判定雲端是別帳號殘留,放行本地寫入',
               { diff: _diff, new: _newSummary, existing: _existingSummary });
-          } else if(_hardRegression || _heroDoubleRegression){
-            if(_diff.unlockedDelta <= -5)    _rejectReasons.push('解鎖英雄倒退 ' + Math.abs(_diff.unlockedDelta) + ' 隻');
+          } else if((_hardRegression || _heroDoubleRegression) && !window._lxpsGmSelf(uid)){   // ★ v5.890.0 GM 自己的存檔不擋
+            if(_diff.unlockedDelta <= -5)   _rejectReasons.push('解鎖英雄倒退 ' + Math.abs(_diff.unlockedDelta) + ' 隻');
             if(_diff.maxLvDelta    <= -5)    _rejectReasons.push('最高等級倒退 ' + Math.abs(_diff.maxLvDelta) + ' 級');
             // ★ v3.6.1 — 「總等級倒退」push 已移除(鐵律 1.66:衍生指標不參與守門)
             // ★ v3.5.46 — 知識幣倒退不再列入拒絕原因
@@ -6940,6 +6946,7 @@
       var cList = _lxpsArrFromSlot(cand, 'unlockedHeroes').filter(Boolean);
       var eList = _lxpsArrFromSlot(existing, 'unlockedHeroes').filter(Boolean);
       if(!cList.length) return { ok:false, why:'candidate_empty' };
+      if(window._lxpsGmSelf(uid)) return { ok:true, why:'gm_self', missing:[] };   // ★ v5.890.0 GM 自己的備份槽跟著更新(不然下次登入又被舊備份加回來)
       var cSet = {}; cList.forEach(function(n){ cSet[n] = 1; });
       var missing = eList.filter(function(n){ return !cSet[n]; });
       var bad = missing.filter(function(n){

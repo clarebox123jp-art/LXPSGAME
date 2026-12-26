@@ -420,6 +420,7 @@
       var big = c.classList.contains('big') || c.getAttribute('data-d') === String(CELLS), t = first + i * gap; if(big) anyBig = true;
       later(function(){ c.classList.add('go'); }, t);
       later(function(){ c.classList.add('hit'); burst(o, c, big); snd('stamp', 1 + Math.min(i, 6) * .05); }, t + 210);
+      later(function(){ c.classList.remove('new', 'go', 'hit'); }, t + 2000);   // 蓋完章 ⇒ 跟其他領過的一樣變淡
       if(n <= 6 || i % 2 === 0) later(function(){ snd('tick', 1 + Math.min(i, 6) * .07); }, t + 330);
     });
     if(n) later(function(){ snd(anyBig ? 'big' : 'coin'); }, first + (n - 1) * gap + 640);
@@ -452,8 +453,7 @@
       '#lxps-fest-ov .c.pic.big .i{justify-content:flex-start;padding-left:18%;background:radial-gradient(closest-side at 29% 50%,rgba(255,246,205,.92),rgba(255,236,170,.45) 55%,rgba(255,236,170,0))}',
       '#lxps-fest-ov .c.pic .i.two img{height:clamp(46px,7.6vh,74px)}',
       '#lxps-fest-ov .c.pic .t{width:100%;padding:3px 4px 5px;background:linear-gradient(180deg,rgba(255,250,236,.94),#fbe6b4);border-top:2px solid #e0ad4a}',
-      '#lxps-fest-ov .c.pic.got .cb{opacity:.6}#lxps-fest-ov .c.pic.got .t{opacity:1}#lxps-fest-ov .c.pic.got .i{opacity:.75}#lxps-fest-ov .c.pic.new .cb,#lxps-fest-ov .c.pic.new .i{opacity:1}',
-      '#lxps-fest-ov .c.pic .st{z-index:2}#lxps-fest-ov .c.pic .w{position:absolute;z-index:2}',
+            '#lxps-fest-ov .c.pic .st{z-index:2}#lxps-fest-ov .c.pic .w{position:absolute;z-index:2}',
       '#lxps-fest-ov .sd{position:absolute;z-index:2;pointer-events:none;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6));top:6px;height:clamp(74px,12.5vh,112px);width:auto}',
       '#lxps-fest-ov .sd.l{left:14px}#lxps-fest-ov .sd.r{right:78px}',
       '@media (min-width:1260px) and (min-height:720px) and (min-aspect-ratio:3/2){#lxps-fest-ov .has-sd .fb{padding-left:calc(13.5% + 8px);padding-right:calc(13.5% + 8px)}#lxps-fest-ov .sd{top:auto;bottom:clamp(74px,11vh,112px);height:auto;width:15.5%;max-height:62vh;object-position:50% 100%}#lxps-fest-ov .sd.l{left:0}#lxps-fest-ov .sd.r{right:4px;width:13.6%}}',
@@ -469,10 +469,12 @@
       '#lxps-fest-ov .c .t{font-size:18px;font-weight:900;line-height:1.2}',
       '#lxps-fest-ov .c.big .t{font-size:clamp(20px,2.8vh,24px)}',
       '#lxps-fest-ov .c.now{outline:5px solid #fff;outline-offset:1px;animation:lxfNow 1.5s ease-in-out infinite}',
-      '#lxps-fest-ov .c.got{filter:saturate(.75)}',
-      '#lxps-fest-ov .c.got .i,#lxps-fest-ov .c.got .t{opacity:.5}',
+      /* ★ v5.890.0(老師 12-26「聖誕登入領過的格子變淡」)領過的整格變淡,紅色打勾章維持清楚;今天剛領的先亮著蓋章,蓋完再變淡 */
+      '#lxps-fest-ov .c,#lxps-fest-ov .c .cb,#lxps-fest-ov .c .i,#lxps-fest-ov .c .t,#lxps-fest-ov .c .d{transition:opacity .6s ease,background-color .6s ease,border-color .6s ease,box-shadow .6s ease}',
+      '#lxps-fest-ov .c.got:not(.new){background:#efe5d6;border-color:#d8c8ae;box-shadow:none}',
+      '#lxps-fest-ov .c.got:not(.new) .cb{opacity:.24}#lxps-fest-ov .c.got:not(.new) .i{opacity:.38}#lxps-fest-ov .c.got:not(.new) .t,#lxps-fest-ov .c.got:not(.new) .d{opacity:.6}',
       '#lxps-fest-ov .c .st{position:absolute;right:4px;top:4px;width:clamp(50px,8vh,68px);height:clamp(50px,8vh,68px);transform:rotate(-12deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}',
-      '#lxps-fest-ov .c.new .i,#lxps-fest-ov .c.new .t{opacity:1}',
+      
       '#lxps-fest-ov .c.new .st{opacity:0}#lxps-fest-ov .c.new .st .ck{stroke-dasharray:1;stroke-dashoffset:1}',
       '#lxps-fest-ov .c.new.go .st{opacity:1;animation:lxfSt .42s cubic-bezier(.5,0,.75,.6) both}#lxps-fest-ov .c.new.go .st .ck{animation:lxfCk .3s ease-out .3s both}',
       '#lxps-fest-ov .c.new.hit{animation:lxfHit .34s ease-out}#lxps-fest-ov .c.new.now.hit{animation:lxfHit .34s ease-out,lxfNow 1.5s ease-in-out .34s infinite}#lxps-fest-ov .c.new.hit .i{animation:lxfPop .6s cubic-bezier(.3,1.5,.5,1) .16s both}',
