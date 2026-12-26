@@ -58,7 +58,7 @@ function install(D,BU,URL,HD,SN){if(!D||window._mzArt25Off)return 0;let n=0;cons
  if(SN){for(const e of EL9)if(e!=='dark'&&SN.T23)SN['T23_'+e]=SN.T23;if(SN.T21)SN.T21_v3=SN.T21;if(SN.T30)SN.T30_v2=SN.T30}   /* 音效照原模板 */
  return n}
 /* ---- 敵方彈道專屬圖：[圖, 格數] ---- */
-const EPJ={fairy:['epj_petal',4],harpy:['epj_feather',4],rm_scorpion:['epj_sting',2],rm_cobra:['epj_venom',4],rm_mummy:['epj_bandage',4]},EPE={ice:['epj_ice',4],dark:['epj_dark',4],earth:['epj_rock',4]};
+const EPJ={fairy:['epj_petal',4],harpy:['epj_feather',4],rm_scorpion:['epj_sting',2],rm_cobra:['epj_venom',4],rm_mummy:['epj_bandage',4],rm_poisonfrog:['epj_frogbubble',4],rm_stranglevine:['epj_vinethorn',4],rm_armyant:['epj_antjaw',4]},EPE={ice:['epj_ice',4],dark:['epj_dark',4],earth:['epj_rock',4]};
 function epj(c,p,t,w){const d=EPJ[p.ek]||EPE[p.eel];if(!d)return false;return icon(c,d[0],d[1],Math.floor(t*10+p.x*.02&1023)%d[1],p.x,p.y,w*1.35*(d[0]==='epj_bandage'?1.3:1),Math.atan2(p.vy,p.vx))}
 /* ---- 龍王吐息(嘴→目標，圖由左往右噴)與日輪神罰光柱 ---- */
 const BR={grass:'森',fire:'火',water:'水',wind:'風',earth:'土',light:'光',dark:'暗',omni:'星'},BRF={森:'grass',火:'fire',水:'water',風:'wind',土:'earth',光:'light',暗:'dark',星:'star'};

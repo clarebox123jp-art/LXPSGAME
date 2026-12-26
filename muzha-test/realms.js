@@ -239,7 +239,7 @@ window.Realms=(()=>{
   return cv
  }
  function ocPiece(f,fg,m,ox,oy,w,h){   // 一塊景物(圖面原尺寸)，剪好羽化後記住
-  const sw=m.sc.startsWith('desert')&&window.__mzDzSwayRec?window.__mzDzSwayRec(m.sc):null,mk=m.rx+','+m.ry+(sw?'~':'');if(f.c&&f.cs===fg&&f.cm===m&&f.ck===mk){const i=ocL.indexOf(f);if(i>=0&&i<ocL.length-1){ocL.splice(i,1);ocL.push(f)}return f.c}
+  const sw=/^(desert|jungle)/.test(m.sc)&&window.__mzDzSwayRec?window.__mzDzSwayRec(m.sc):null,mk=m.rx+','+m.ry+(sw?'~':'');if(f.c&&f.cs===fg&&f.cm===m&&f.ck===mk){const i=ocL.indexOf(f);if(i>=0&&i<ocL.length-1){ocL.splice(i,1);ocL.push(f)}return f.c}
   const W=fg.naturalWidth,H=fg.naturalHeight;if(!W)return null
   const x=Math.max(0,Math.floor(f.l*W/100)-1),y=Math.max(0,Math.floor(f.u*H/100)-1);let r=0,b=0;for(let j=0;j<f.a.length;j+=2){r=Math.max(r,f.a[j]);b=Math.max(b,f.a[j+1])}
   const cv=document.createElement('canvas');cv.width=Math.max(1,Math.min(W,Math.ceil(r*W/100)+1)-x);cv.height=Math.max(1,Math.min(H,Math.ceil(b*H/100)+1)-y)
@@ -452,7 +452,11 @@ const atlas=new Image(),props=new Image()
  const timbers=new Map()
  // ★ T1218at Codex desert_v2 像素卡通橋(start/boards/post/end 四片)；新沙漠圖只在區域邊緣門口畫一段接橋，區內不再畫舊木棧道
  // ★ T1218at Codex 1219c 日輪石橋與棕櫚門(desert_bridge_v3)：照地圖 3/4 透視整張畫，ns＝上下通行、ew＝左右通行，不旋轉；原畫一大格 96px，畫時乘 T/96
+ const RICH=new Set(['desert','jungle'])
  const dzB3={}
+ /* ★ 12-26 第三關叢林的牆、路障、門放 img/jungle_fx/ */
+ const jgImg={}
+ function wallImg(k,n){if(k==='desert')return dzB3Img(n.startsWith('gate')?n:'dz_'+n);let im=jgImg[n];if(!im){im=jgImg[n]=new Image();im.src='../muzha-test/img/jungle_fx/'+(n.startsWith('gate')?n:'jg_'+n)+'.webp?v=1226'}return im.complete&&im.naturalWidth?im:null}
  function dzB3Img(n){let im=dzB3[n];if(!im){im=dzB3[n]=new Image();im.src='../muzha-test/img/desert_fx/'+n+'.webp?v=1219c'}return im.complete&&im.naturalWidth?im:null}
  // ns：(X,Y)＝北端邊界中心；ew：(X,Y)＝西端邊界中心；N＝大格數
  function dzBridge3(c,T,ns,X,Y,N){
@@ -465,7 +469,7 @@ const atlas=new Image(),props=new Image()
   put(hd,a[0]);for(let k=0;k<N-1;k++)put(md,a[1]);put(tl,a[2]);return true
  }
  // 鎖住的出口(柵門格)：vert＝門直放(左右通行 ew)，否則橫放(上下通行 ns)；一格一張，可並排
- function dzGate(c,T,vert,x,y){const im=dzB3Img(vert?'gate_ew_closed':'gate_ns_closed');if(!im)return false;const s=T/96
+ function dzGate(c,T,vert,x,y,k='desert'){const im=wallImg(k,vert?'gate_ew_closed':'gate_ns_closed');if(!im)return false;const s=T/96
   if(vert)c.drawImage(im,(x+.5)*T-10*s,y*T,20*s,96*s);else c.drawImage(im,x*T,(y+.5)*T+12*s-31*s,96*s,31*s);return true}
  function desertDeck(c,T,link){
   const [x,y,u,v]=link,len=Math.hypot(u-x,v-y)*T,key=T+':'+len.toFixed(2)
@@ -535,7 +539,7 @@ const atlas=new Image(),props=new Image()
    else if(index&&im.naturalWidth)cell(c,im,index-1,0,0,w+1,h+1)
    else if(index===0&&!nw&&altar(k).naturalWidth)cell(c,altar(k),0,0,0,w+1,h+1)
    else cell(c,atlas,t.id,0,0,w+1,h+1)
-   if(art&&k==='desert'&&window.__mzDzSwayBase)window.__mzDzSwayBase(c,m,w+1,h+1)   /* ★ T1218fj 沙漠草木隨風搖曳(scene9/dzsway.js) */
+   if(art&&RICH.has(k)&&window.__mzDzSwayBase)window.__mzDzSwayBase(c,m,w+1,h+1)   /* ★ T1218fj 沙漠草木隨風搖曳(scene9/dzsway.js) */
    if(!art)for(const dim of [0,1]){
     const grad=c.createLinearGradient(0,0,dim?0:w,dim?h:0)
     for(const a of [0,.075,.925,1])grad.addColorStop(a,a===0||a===1?'#0b0a1aca':'#0b0a1a00')
@@ -594,12 +598,12 @@ const atlas=new Image(),props=new Image()
     改成沿著擋住的邊界畫沙岩矮牆＋立柱(從 Codex 日輪石橋 desert_bridge_v3 的欄杆、橋基、橋柱取出，同一套畫風、同一個比例 96px/格)，門口(石橋)留缺口。
     邊界兩側本來就是畫出來的岩壁/建築(遮罩不可走)的那幾段不畫牆。牆和立柱跟角色一起照腳底深度排序(站在牆後會被牆擋住腳)。 */
  const dzWallC=new WeakMap()
- function dzWalls(l,T,RW,RH){
+ function dzWalls(l,T,RW,RH,k='desert'){
   let W=dzWallC.get(l);if(W)return W
-  W={h:[],v:[],p:[]};dzWallC.set(l,W)
-  const rm=(i,j)=>{if(i<0||j<0||i>=RW||j>=RH)return null;const m=l.rooms[j*RW+i];return m&&m.sc&&m.rx===i&&m.ry===j&&dzRoom('desert',m)?m:null}
+  W={h:[],v:[],p:[],b:[]};const J=k!=='desert',DN=J?T*.98:T*1.2,EA=J?T*.78:T*.92,EB=J?T*.86:T*1.2;dzWallC.set(l,W)
+  const rm=(i,j)=>{if(i<0||j<0||i>=RW||j>=RH)return null;const m=l.rooms[j*RW+i];return m&&m.sc&&m.rx===i&&m.ry===j&&dzRoom(k,m)?m:null}
   // 這一小段邊界內側(往房間裡 0.8 格)是不是整片畫出來的阻擋物
-  const solidSide=(m,side,c)=>{if(!m)return true;const a=dzBase(+m.sc.slice(6));let n=0,z=0
+  const solidSide=(m,side,c)=>{if(!m)return true;const a=dzBase(+m.sc.slice(k.length),k);let n=0,z=0
    const u0=Math.floor(c*DZW/26),u1=Math.floor((c+1)*DZW/26),v0=Math.floor(c*DZH/22),v1=Math.floor((c+1)*DZH/22)
    const [x0,x1,y0,y1]=side===0?[u0,u1,0,16]:side===2?[u0,u1,DZH-16,DZH]:side===3?[0,16,v0,v1]:[DZW-16,DZW,v0,v1]
    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){n++;const q=a[y*DZW+x];if(q===0||q===3)z++}
@@ -614,7 +618,9 @@ const atlas=new Image(),props=new Image()
    for(let c=0;c<26;c++)free[c]=!(solidSide(A,2,c)&&solidSide(B,0,c))
    for(const [s,e] of runs(26,free)){
     let a=X+s*h-(s>0?T*.3:0),b=X+e*h+(e<26?T*.3:0)
-    const segs=door?[[a,Math.min(b,X+6.5*T-T*1.2)],[Math.max(a,X+6.5*T+T*1.2),b]]:[[a,b]]
+    const bk=J&&!door&&free[12]&&free[13]&&s<=12&&e>=14   /* 圖上有路、卻沒有鄰區：路中間放看得見的路障 */
+    if(bk&&!W.b.some(q=>q[0]===0&&q[1]===X+6.5*T&&q[2]===Y))W.b.push([0,X+6.5*T,Y])
+    const dn=bk?T*1.3:DN,segs=door||bk?[[a,Math.min(b,X+6.5*T-dn)],[Math.max(a,X+6.5*T+dn),b]]:[[a,b]]
     for(const [p,q] of segs){if(q-p<T*.2)continue;W.h.push([p,q,Y]);post(p,Y+T*.46);post(q,Y+T*.46)
      const n=Math.floor((q-p)/(T*3.2));for(let r=1;r<=n;r++)post(p+(q-p)*r/(n+1),Y+T*.46)}
    }
@@ -626,16 +632,18 @@ const atlas=new Image(),props=new Image()
    for(let c=0;c<22;c++)free[c]=!(solidSide(A,1,c)&&solidSide(B,3,c))
    for(const [s,e] of runs(22,free)){
     let a=Y+s*h-(s>0?T*.3:0),b=Y+e*h+(e<22?T*.3:0)
-    const segs=door?[[a,Math.min(b,Y+5.5*T-T*.92)],[Math.max(a,Y+5.5*T+T*1.2),b]]   /* 左右向的橋：北段收在上欄杆、南段從橋基下緣開始 */:[[a,b]]
+    const bk=J&&!door&&free[10]&&free[11]&&s<=10&&e>=12
+    if(bk&&!W.b.some(q=>q[0]===1&&q[1]===X&&q[2]===Y+5.5*T))W.b.push([1,X,Y+5.5*T])
+    const segs=door||bk?[[a,Math.min(b,Y+5.5*T-(bk?T*.7:EA))],[Math.max(a,Y+5.5*T+(bk?T*.7:EB)),b]]   /* 左右向的橋：北段收在上欄杆、南段從橋基下緣開始 */:[[a,b]]
     for(const [p,q] of segs){if(q-p<T*.2)continue;W.v.push([X,p,q]);post(X,p+T*.46);post(X,q+T*.46)
      const n=Math.floor((q-p)/(T*3.2));for(let r=1;r<=n;r++)post(X,p+(q-p)*r/(n+1)+T*.46)}
    }
   }
   W.p=[...posts.values()];return W
  }
- function dzWallPush(list,c,l,T,WW,x0,y0,x1,y1){
-  const ph=dzB3Img('dz_wall_h'),pv=dzB3Img('dz_wall_v'),pp=dzB3Img('dz_wall_post');if(!ph||!pv||!pp)return
-  const RW=WW/13,RH=Math.ceil(l.rooms.length/RW),W=dzWalls(l,T,RW,RH),s=T/96
+ function dzWallPush(list,c,l,T,WW,x0,y0,x1,y1,k='desert'){
+  const ph=wallImg(k,'wall_h'),pv=wallImg(k,'wall_v'),pp=wallImg(k,'wall_post');if(!ph||!pv||!pp)return
+  const RW=WW/13,RH=Math.ceil(l.rooms.length/RW),W=dzWalls(l,T,RW,RH,k),s=T/96
   const L=(x0-2)*T,R=(x1+3)*T,U=(y0-2)*T,D=(y1+3)*T
   for(const [p,q,Y] of W.h){if(q<L||p>R||Y<U||Y>D)continue
    list.push({x:(p+q)/2,y:Y+T*.46,f:()=>{for(let x=p;x<q;x+=96*s){const w=Math.min(96*s,q-x);c.drawImage(ph,0,0,w/s,76,x,Y+T*.46-76*s,w+.5,76*s)}}})}
@@ -643,9 +651,13 @@ const atlas=new Image(),props=new Image()
    list.push({x:X,y:p+T*.2,f:()=>{for(let y=p;y<q;y+=96*s){const hh=Math.min(96*s,q-y);c.drawImage(pv,0,0,62,hh/s,X-27.5*s,y,62*s,hh+.5)}}})}
   for(const [x,y] of W.p){if(x<L||x>R||y<U||y>D)continue
    list.push({x,y:y+.5,f:()=>c.drawImage(pp,x-24.5*s,y-102*s,49*s,102*s)})}
+  for(const [ew,x,y] of W.b){if(x<L-T||x>R+T||y<U||y>D+T)continue
+   const im=wallImg(k,ew?'block_ew':'block_ns');if(!im)continue
+   if(ew)list.push({x,y:y+T*.7,f:()=>c.drawImage(im,x-75*s,y+T*.95-260*s,150*s,260*s)})
+   else list.push({x,y:y+T*.48,f:()=>c.drawImage(im,x-144*s,y+T*.56-150*s,288*s,150*s)})}
  }
  function push(list,c,k,l,{T,WW,WH,W},x0,y0,x1,y1,hero){
-  if(k==='desert'&&D3()&&dzArt(k,1))try{dzWallPush(list,c,l,T,WW,x0,y0,x1,y1)}catch(e){}
+  if(RICH.has(k)&&D3k(k)&&dzArt(k,1))try{dzWallPush(list,c,l,T,WW,x0,y0,x1,y1,k)}catch(e){}
   for(const obj of list){
    if(!obj.actor)continue
    const m=l.rooms[Math.floor(obj.y/(11*T))*(WW/13)+Math.floor(obj.x/(13*T))]

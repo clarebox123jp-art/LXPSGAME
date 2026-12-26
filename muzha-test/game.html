@@ -1843,6 +1843,7 @@ const DZ_MOB=['scorpion','scarab','cobra','mummy','pharaoh','queen','armyant','b
 const DZB={scorpion:111,scarab:100,cobra:106,mummy:110,pharaoh:93,queen:112,armyant:110,boarking:113,caiman:72,poisonfrog:97,stranglevine:104,thunderbird:105,basilisk:109,batqueen:99,cavespider:107,golem:107,gorgonqueen:114,shadow:117,ashcrow:112,ember:110,lavacolossus:107,magmabeetle:99,salamander:106,ventember:114,crabking:107,giantsquid:95,jelly:109,lionfish:116,moray:111,puffer:114,frostwolf:106,icewisp:117,mammothking:109,snowball:98,walrus:95,yuki:113,abyssshadow:107,bull:111,clockwork:105,guardian:107,harpy:121,wraith:115};   /* 第三～八關用第 1 格寬高取大的(凱門鱷這類扁長的怪才不會被放太大) */function dzM(ty){return typeof ty==='string'&&ty.startsWith('rm_')&&DZ_MOB.includes(ty.slice(3))}function mspH(ty,h){const b=dzM(ty)&&DZB[ty.slice(3)];return b?h*112/b:h*1.12}   /* ★ 12-20 mob192：沙漠 6 隻戰鬥改用動作表(以前被立繪蓋掉，走路/攻擊/受擊/暈眩/倒下都同一張圖)；DZB＝走路第 1 格身高(128 座標)，畫成和原立繪同樣高，體型不變 */
 const FM192=['bamboo','bat','crab','fairy','goblin','hornet','mimic','mole','sapling','shroom','slime','stag','vine'];for(const m of FM192)IMVM['m_'+m+'_sp']='1220m';   /* ★ 12-20 Codex mob192：森林 13 隻小怪換 192 格新動作表(放 muzha-test/img，不動主遊戲 muzha/img 舊圖；腳底＝原 124×1.5，畫面大小照舊 128 座標換算不變大)；?v= 清舊快取 */
 /* ★ T1218ci 叢林/洞窟/火山/海底/冰原/古堡 六關 Codex *_v2 新場景圖 sc_<關>0～8(+_fg)，1248×1056(壓縮比照沙漠)；只在進那一關時才載(muzha-test/img)。緊急退回舊圖：window._mzRlOld=1 */
+const MZRICH=new Set(['desert','jungle']);   /* ★ 12-26 第三關：水域可走進去、畫得出來的邊界圍牆、專屬門與寬門口，和沙漠同一套 */
 const RL6=['jungle','cave','volcano','ocean','glacier','castle'];for(const k of RL6)for(let i=0;i<9;i++)for(const s of ['','_fg'])IMVM['sc_'+k+i+s]='1220r6';
 function rlLoad(k){if(!RL6.includes(k)||!window.MZ_RL3D?.[k])return;for(let i=0;i<9;i++)for(const s of ['','_fg']){const id='sc_'+k+i+s;if(IMG[id])continue;const im=new Image();im.decoding='async';im.src=imU(id);IMG[id]=im}}
 window.__mzRealmArt=(k,i,fg)=>{if(window._mzRlOld||!RL6.includes(k)||!window.MZ_RL3D?.[k])return null;if(!IMG['sc_'+k+'0'])rlLoad(k);return oImg('sc_'+k+i+(fg?'_fg':''))}
@@ -3479,7 +3480,7 @@ function mobHitFx(e){const el=e&&e.d&&typeof e.d.el==='string'?e.d.el:null,x=S0.
 function guardFx20(pf){fx({k:'gd20',x:S0.x+(S0.face||1)*12,y:S0.y-30-(S0.z||0),pf:pf?1:0,life:pf?.5:.34})}
 function kit20Draw(f){const A=window.Area1220;if(!A||!A.ui)return;const p=f.t/(f.life||.5);if(!(p>=0&&p<1))return;if(f.k==='ui20')A.ui(ctx,f.sh,f.x,f.y,p,f.s);else if(f.k==='gd20')A.guard(ctx,f.x,f.y,p,f.pf,MZQ>0);else A.dust(ctx,f.x,f.y,p,f.c,f.sm)}
 /* 敵方彈道：依怪的種類／屬性貼現成彈道圖(必要時預先染色一次)；花瓣、毒針、繃帶還沒有專屬圖，先用最接近的(已列入給 Codex 的美術請求) */
-const EPJ={fairy:['leaf','#ff86c8',.785,1],harpy:['feather',null,-2.356,1.15],rm_scorpion:['arrow','#b98cff',0,1.25],rm_cobra:['water','#a6e04a',0,1],rm_mummy:['plasma','#b07cff',0,1]},
+const EPJ={fairy:['leaf','#ff86c8',.785,1],harpy:['feather',null,-2.356,1.15],rm_scorpion:['arrow','#b98cff',0,1.25],rm_cobra:['water','#a6e04a',0,1],rm_mummy:['plasma','#b07cff',0,1],rm_poisonfrog:['water','#a6e04a',0,1.1],rm_stranglevine:['leaf',null,.785,1.1],rm_armyant:['arrow','#ff9a5a',0,1.1]},
  EPJ_EL={fire:['fire'],water:['water'],grass:['leaf',null,.785],wind:['wind'],thunder:['bolt',null,.6],light:['holy'],dark:['plasma','#b07cff'],ice:['water','#bfeaff'],earth:['cannon','#c79a52']},EPJ_C={};let EPJ_F=null;
 function ePjSpr(name,tint){const key=name+(tint||'');let s=EPJ_C[key];if(s)return s;let im;if(name==='feather'){if(!EPJ_F){EPJ_F=new Image();EPJ_F.src='img/ic_feather.webp'}im=EPJ_F.complete&&EPJ_F.naturalWidth?EPJ_F:null}else im=pjImg(name);if(!im)return null;if(!tint)return EPJ_C[key]=im;
  try{const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;const q=cv.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='color';q.fillStyle=tint;q.fillRect(0,0,cv.width,cv.height);q.globalCompositeOperation='destination-in';q.drawImage(im,0,0);return EPJ_C[key]=cv}catch(err){return EPJ_C[key]=im}}
@@ -4330,14 +4331,14 @@ if(realmAudio){
 }
 Object.assign(BGMF,twThemes,{twA:'台灣BOSS.m4a',twB:'台灣BOSS戰鬥BGM2.m4a'})
 /* ★ 老師 12-23「沙漠關的小怪戰鬥音樂要用埃及小怪戰的那些」：主遊戲埃及關小怪戰同兩首(埃及小怪戰BGM01/02，每場輪流，同主遊戲 EGYPT_BATTLE_BGM_LIST)；寶箱怪的曲子照舊。★ 老師 12-23「都要」：沙漠精英怪戰也用這兩首；沙漠 BOSS 戰改用主遊戲的法老王 BOSS 戰曲(realm_audio.js) */
-Object.assign(BGMF,{egm1:'埃及小怪戰BGM01.m4a',egm2:'埃及小怪戰BGM02.m4a'})
+Object.assign(BGMF,{egm1:'埃及小怪戰BGM01.m4a',egm2:'埃及小怪戰BGM02.m4a',jgm1:'南中BOSS戰BGM.m4a'})
 function twMusic(es){
  const boss=es.find(e=>e.hp>0&&!e.hidden&&MD[e.ty]?.tw)
  if(boss&&MD[boss.ty].realm)return realmAudio?.bossTheme(boss.ty,MD[boss.ty].realm)||'boss'
  if(boss)return twThemes[boss.ty]?boss.ty:(+boss.ty.slice(2)%2?'twA':'twB')
 }
 function bgmWant(){if(!S0)return 'scene';if(S0.dead)return 'lose';if(S0.won)return 'win';const B=S0.bt;
- if(B){if(B!==bgmBtRef){bgmBtRef=B;const es=B.ens||[];let k;if(B.boss)k='boss';else if(es.some(e=>e.vault||e.ty==='mimic'))k='chest';else if(es.some(e=>e.el))k=TREE==='desert'?'egm'+(1+bgmBtN%2):'arena';else k=TREE==='desert'?'egm'+(1+bgmBtN%2):'b'+(1+bgmBtN%5);bgmBtN++;bgmBtKey=k}
+ if(B){if(B!==bgmBtRef){bgmBtRef=B;const es=B.ens||[];let k;if(B.boss)k='boss';else if(es.some(e=>e.vault||e.ty==='mimic'))k='chest';else if(es.some(e=>e.el))k=TREE==='desert'?'egm'+(1+bgmBtN%2):TREE==='jungle'?'jgm1':'arena';else k=TREE==='desert'?'egm'+(1+bgmBtN%2):TREE==='jungle'?'jgm1':'b'+(1+bgmBtN%5);bgmBtN++;bgmBtKey=k}
   const live=B.ens||[],realm=realmProfile()
   {const dk=live.find(e=>e.hp>0&&/_dragon$/.test(e.ty||'')&&BGMF[e.ty]);if(dk)return dk.ty}   /* ★ 12-22 八龍王戰：用主遊戲龍王戰同一首 */
   if(realm&&B.boss)return realmAudio.bossTheme(live.find(e=>e.boss)?.ty||S0.boss?.ty||S0.bossK,realm.key)
@@ -4976,6 +4977,7 @@ function darkDraw(k){if(!L||!L.dark||window._mzDarkOff)return;const W=cv.width,H
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(DKC,0,0,W,H);ctx.restore()}
 /* ★ T1218ah Codex 場景第 9 批(scene9/*.js)：場景圖來源、腳底水界、橋石側壁。3D 模式全部照舊不套用。 */
 function s9Src(key){
+ if(key.startsWith('jungle'))return ()=>{const n=window.__mzRealmArt('jungle',+key.slice(6));return n?{img:n,sx:0,sy:0,sw:n.naturalWidth,sh:n.naturalHeight}:null}
  if(key.startsWith('desert'))return ()=>{{const n=window.__mzDesertArt(+key.slice(6));if(n)return {img:n,sx:0,sy:0,sw:n.naturalWidth,sh:n.naturalHeight}}const i=+key.slice(6),im=i?Realms.load('desert'):Realms.altar('desert');if(!im||!im.complete||!im.naturalWidth)return null;const a=im.naturalWidth/4,b=im.naturalHeight/2,c=i?i-1:0;return {img:im,sx:c%4*a+6,sy:(c>>2)*b+6,sw:a-12,sh:b-12}}
  return ()=>{const im=oImg('sc_'+key);return im?{img:im,sx:0,sy:0,sw:im.naturalWidth,sh:im.naturalHeight}:null}
 }
@@ -5001,10 +5003,10 @@ function s9Wall(nx,ny){   /* 從水裡走向橋側／石頭側壁、高度不夠
 function s9Player(m){if(!S0)return undefined;const u=(S0.x-m.rx*CW*T)/(CW*T),v=(S0.y-4-m.ry*CH*T)/(CH*T);if(u<0||v<0||u>=1||v>=1)return undefined;return {u,v,air:S0.air>0,fly:S0.fly>0,z:S0.z||0}}
 let S9LIVE=0
 function s9Frame(key,m,gb){if(!S9LIVE||v3active||!window.MzScene9)return null;MzScene9.config({q:MZQ,rm:MZ_RM});return MzScene9.frame(key,gb?()=>({img:gb,sx:0,sy:0,sw:gb.naturalWidth,sh:gb.naturalHeight}):s9Src(key),time,s9Player(m),gb?{nw:1}:undefined)}   /* ★ T1222 gb＝風動分層補好的底圖：草木改由 grove 畫，nature.js 只留水流(不再整片像素平移) */
-window.__mzRealmCell=(k,i,m)=>k==='desert'&&m?s9Frame('desert'+i,m,dzSwayRec(m.sc)?window.__mzDesertArt(i):null):null
+window.__mzRealmCell=(k,i,m)=>MZRICH.has(k)&&m?s9Frame(k+i,m,dzSwayRec(m.sc)?sceneArt(k+i):null):null
 /* ★ 老師 12-23「沙漠關的綠洲、水池等區域也要像貓空關一樣能走進去」：沙漠九區圖的水池在可走遮罩裡標成 2(淺水)。
    dzWet＝腳底那一點離岸幾個遮罩點(0＝不在水裡、null＝這間沒有遮罩)；水深、水花、腳步聲、減速、澆熄燃燒都看它 */
-function dzWet(x,y){if(TREE!=='desert'||!L||!Realms.dzWater)return null;try{const m=roomOf(x,y);if(!m||!m.sc)return null;return Realms.dzWater(TREE,m,x,y,T)}catch(e){return null}}
+function dzWet(x,y){if(!MZRICH.has(TREE)||!L||!Realms.dzWater)return null;try{const m=roomOf(x,y);if(!m||!m.sc)return null;return Realms.dzWater(TREE,m,x,y,T)}catch(e){return null}}
 function waterDepth(x,y){
  if(!v3active){const dw=dzWet(x,y-4);if(dw!==null)return dw?Math.min(.24,.04+dw*.027):0}   /* 沙漠新圖：只認遮罩上的水(舊圖的水界輪廓對不上新圖) */
  const u=x/T,v=(y-4)/T,i=Math.floor(u),j=Math.floor(v)
@@ -8205,7 +8207,7 @@ function bossSqz(dx,dy){const b=S0.boss;if(!b||b.hp<=0||(!dx&&!dy)){S0.bqT=0;ret
 function hBlock(x,y){if(overCard(x,y))return false;const tx=Math.floor(x/T),ty=Math.floor((y-4)/T);if(tx<0||ty<0||tx>=WW||ty>=WH)return true;const i=ty*WW+tx,h=L.e[i];if(h<=S0.gh)return false;if(h>S0.gh+1)return true;if(L.t[i]===STR&&S0.air<=0)return false;return !(S0.air>0&&S0.z>9)}
 /* ★ T1218al 隱形 3D：怪物/寶箱/商店/傳送門若落在沙漠遮罩不可走處，挪到最近可走點 */
 function mzDzSnap(Lv){try{if(!Realms.trees[TREE]||!Realms.maskSnap)return;const ob=new Set(Lv.objs||[]);[...(Lv.objs||[]),...(Lv.ens||[])].forEach(o=>{if(o.x==null)return;const m=roomOf(o.x,o.y-4);if(!m||!m.sc)return;const q=Realms.maskSnap(TREE,m,o.x,o.y,T,ob.has(o)?1:0);   /* ★ 12-23 寶箱、石碑、傳送陣這些東西不擺在水池裡(怪可以站水裡) */if(q){o.x=q[0];o.y=q[1];if(o.home){o.home.x=q[0];o.home.y=q[1]}}})}catch(e){}}
-function blockedP(x,y,air){if(Realms.trees[TREE]){const m=roomOf(x,y-4),mb=Realms.maskBlocked(TREE,m,x,y,T,air);if(mb!==null)return mb||[[-11,-9],[11,-9],[-11,0],[11,0]].some(([a,b])=>{const lx=Math.floor((x+a)/T)-m.rx*CW,ly=Math.floor((y+b)/T)-m.ry*CH;const px=x+a-m.rx*CW*T,py=y+b-m.ry*CH*T,e=T*.3;if(TREE==='desert'&&(ly<=0||ly>=CH-1)&&Math.abs(px-6.5*T)<T*.86&&!solid(getT(m.rx*CW+6,m.ry*CH+(ly<=0?0:CH-1)),air,0))return false;   /* ★ 12-23 沙漠上下向的門口放寬到石橋橋面寬(原本只有中間半格多能過，站在橋面兩側會被看不見的牆擋住) */const ex=TREE==='desert'?T*.14:e;   /* 沙漠左右邊界的擋住範圍收到跟畫出來的石牆一樣寬 */return (px<ex||py<e||px>CW*T-ex||py>CH*T-e)&&(lx<=0||ly<=0||lx>=CW-1||ly>=CH-1)&&solid(groundTile(x+a,y+b),air,0)});   /* ★ T1218al 隱形 3D：沙漠九區照可走遮罩逐點判定，只有房間最外圈 0.3 格照門的格子(關門擋住) */
+function blockedP(x,y,air){if(Realms.trees[TREE]){const m=roomOf(x,y-4),mb=Realms.maskBlocked(TREE,m,x,y,T,air);if(mb!==null)return mb||[[-11,-9],[11,-9],[-11,0],[11,0]].some(([a,b])=>{const lx=Math.floor((x+a)/T)-m.rx*CW,ly=Math.floor((y+b)/T)-m.ry*CH;const px=x+a-m.rx*CW*T,py=y+b-m.ry*CH*T,e=T*.3;if(MZRICH.has(TREE)&&(ly<=0||ly>=CH-1)&&Math.abs(px-6.5*T)<T*.86&&!solid(getT(m.rx*CW+6,m.ry*CH+(ly<=0?0:CH-1)),air,0))return false;   /* ★ 12-23 沙漠上下向的門口放寬到石橋橋面寬(原本只有中間半格多能過，站在橋面兩側會被看不見的牆擋住) */const ex=MZRICH.has(TREE)?T*.14:e;   /* 沙漠左右邊界的擋住範圍收到跟畫出來的石牆一樣寬 */return (px<ex||py<e||px>CW*T-ex||py>CH*T-e)&&(lx<=0||ly<=0||lx>=CW-1||ly>=CH-1)&&solid(groundTile(x+a,y+b),air,0)});   /* ★ T1218al 隱形 3D：沙漠九區照可走遮罩逐點判定，只有房間最外圈 0.3 格照門的格子(關門擋住) */
  if(Realms.bridgeBlocked(TREE,m,x,y,T))return true}return [[-11,-9],[11,-9],[-11,0],[11,0]].some(([a,b])=>solid(groundTile(x+a,y+b),air,0))}
 function blockedE(x,y,fly,r){r=r||12;return [[-r,-8],[r,-8],[-r,0],[r,0]].some(([a,b])=>solid(tAt(x+a,y+b),0,fly))}
 /* ===== 輸入 ===== */
@@ -11526,7 +11528,7 @@ function weakDraw(o,x,y){if(window.MZART&&MZART.img('o_weakstele_v2')){const pu=
  const pu=.5+.5*Math.sin(time*3),K=WK23_K;ctx.globalAlpha=1;if(!o.done){SC23.ring(ctx,x,y+2,(42+3*pu)*K,(42+3*pu)*.4*K,'#4cffc2',.5+.3*pu,true);SC23.beam(ctx,x-2,y,30,110,'#7fffd4',.26+.14*pu)}
  ctx.drawImage(o.done?WK23D:WK23,x-75*K,y-140*K,150*K,170*K);if(!o.done)SC23.glow(ctx,x-3,y-53*K,22,22,'#4cffc2',.2+.25*pu,true)}
 /* 壓力板：石板依關卡配色(沙漠染成砂岩色)；沒踩＝柔邊光環慢慢呼吸、踩著＝亮光＋短光柱、已打開＝綠色柔光 */
-function drawPlate(o){const im0=oImg('o_plate'),dz=TREE==='desert',im=im0&&dz?oTint(im0,'sepia(.76) saturate(1.6) brightness(1.18)'):im0;const x=o.x,y=o.y-8,c=o.done?'#7dff7a':dz?'#ffc45a':'#ffe066',pu=.5+.5*Math.sin(time*(o.on?6:2.4)),pn='o_plate_'+(dz?'desert':'forest')+'_v2',p2=window.MZART&&MZART.img(pn);ctx.save();
+function drawPlate(o){const im0=oImg('o_plate'),dz=TREE==='desert',jg=TREE==='jungle',im=im0&&dz?oTint(im0,'sepia(.76) saturate(1.6) brightness(1.18)'):im0;const x=o.x,y=o.y-8,c=o.done?'#7dff7a':dz?'#ffc45a':'#ffe066',pu=.5+.5*Math.sin(time*(o.on?6:2.4)),pn='o_plate_'+(dz?'desert':jg&&MZART?.img('o_plate_jungle_v2')?'jungle':'forest')+'_v2',p2=window.MZART&&MZART.img(pn);ctx.save();
  if(o.done)scGlow(x,y,44,25,c,.5);else if(o.on){scGlow(x,y,48,28,c,.6+.3*pu,true);scRing(x,y,40,23,c,.7+.3*pu)}else scRing(x,y,37+2*pu,(37+2*pu)*.58,c,.3+.3*pu);
  if(p2)MZART.prop(ctx,pn,2,o.on||o.done?1:0,x,y+21,56);else if(im){ctx.drawImage(mzPix(im,54,34),x-27,y-17+(o.on&&!o.done?1.5:0),54,34)}
  if(o.on&&!o.done&&window.SC23)SC23.beam(ctx,x,y+2,40,50,c,.3+.2*pu);if(o.done)scGlow(x,y,24,13,c,.3,true);
@@ -11636,7 +11638,7 @@ function mzBrkGen(L){const r=rngF((L.seed|0)+3131),t=L.t,b=[];(L.natG||[]).forEa
   const n=Math.min(cand.length,3+Math.floor(r()*2));   /* ★ v5.719.0 老師 12-11：每房 6~9 → 3~4，10 分鐘玩得完 */for(let k=0;k<n*4&&used.length<n;k++){const c=cand[Math.floor(r()*cand.length)];if(used.some(u=>Math.abs(u[0]-c[0])+Math.abs(u[1]-c[1])<3))continue;used.push(c);
    const kk=natPick(r,BRK_SC),z=BRK_K[kk][0];b.push({k:kk,x:(ox+c[0]+.3+r()*.4)*T,y:(oy+c[1]+.55+r()*.35)*T,s:T*(z==='b'?1+r()*.3:z==='m'?.62+r()*.2:.42+r()*.18),f:r()<.5,ph:r()*6})}});
  b.forEach((q,i)=>{const z=BRK_K[q.k]||['s','p'];q.id=i;q.z=z[0];q.mt=z[1]});L.brk=b.filter(q=>!!HARV[q.k]||!b.some(h=>HARV[h.k]&&Math.hypot(h.x-q.x,h.y-q.y)<64))
- if(TREE==='desert'&&Realms.maskSnap)L.brk.forEach(q=>{try{const m=roomOf(q.x,q.y-4);if(!m||!m.sc)return;const p=Realms.maskSnap(TREE,m,q.x,q.y,T,1);if(p){q.x=p[0];q.y=p[1]}}catch(e){}})   /* ★ 12-23 沙漠採集點/小花石照可走遮罩挪位：不放在水池裡，也不放在岩石裡(原本照舊格子擺，會擺進走不到的地方) */
+ if(MZRICH.has(TREE)&&Realms.maskSnap)L.brk.forEach(q=>{try{const m=roomOf(q.x,q.y-4);if(!m||!m.sc)return;const p=Realms.maskSnap(TREE,m,q.x,q.y,T,1);if(p){q.x=p[0];q.y=p[1]}}catch(e){}})   /* ★ 12-23 沙漠採集點/小花石照可走遮罩挪位：不放在水池裡，也不放在岩石裡(原本照舊格子擺，會擺進走不到的地方) */
  assignFoods(L.brk,L.seed)
 }
 // 每七個採集點各有一種食材。獨立亂數流不改舊地圖位置或物件編號。
@@ -11714,6 +11716,7 @@ function stepColor(x,y){
   const i=+m.sc.slice(TREE.length)
   if(!i)return null
   if(TREE==='desert'&&window.__mzDesertArt?.(i,false))c=Realms.dzGrassGrid(i)?.[idx]?[135,157,69]:null
+  else if(TREE==='jungle')c=Realms.dryStep?.(TREE,m,x,y,T)&&Realms.dzGrassGrid(i,TREE)?.[idx]?[112,150,48]:null
   else c=Realms.grassGrid(TREE,i)?.[idx]
  }else c=grassG(m.sc)?.[idx]
  if(!c)return null
@@ -12488,14 +12491,14 @@ function groveCovers(x,y){const m=roomOf(x,y);if(!m?.sc)return false;const q=dzS
 /* ★ T1218fj 老師 12-25「比照木柵森林關，也進行沙漠關的草木等可隨風搖曳的物件動態」(scene9/dzsway.js)：
    底圖畫好後就地貼上會搖的草木(接縫、外圍變暗照舊蓋在上面)；角色站在後面時，再用原本景物遮擋的濃度半透明蓋一次。
    只在 2D、非減少動態、畫質非最省時開；緊急關閉：window._mzDzSwayOff=1 */
-const dzSwayOk=()=>!!window.MzDzSway&&TREE==='desert'&&!v3active&&!MZ_RM&&MZQ<2&&!OP_FXOFF&&!window._mzFxOff&&!window._mzDzSwayOff&&!window._mzDzOld
-function dzSwayRec(sc){return sc&&sc.startsWith('desert')&&dzSwayOk()?MzDzSway.get(sc):null}
+const dzSwayOk=()=>!!window.MzDzSway&&MZRICH.has(TREE)&&!v3active&&!MZ_RM&&MZQ<2&&!OP_FXOFF&&!window._mzFxOff&&!window._mzDzSwayOff&&!window._mzDzOld
+function dzSwayRec(sc){return sc&&/^(desert|jungle)/.test(sc)&&dzSwayOk()?MzDzSway.get(sc):null}
 window.__mzDzSwayRec=dzSwayRec
 window.__mzDzSwayBase=(c,m,w,h)=>{if(!S9LIVE)return;const r=dzSwayRec(m.sc);if(!r)return;const X0=m.rx*CW*T,Y0=m.ry*CH*T,kx=r.A.w/w,ky=r.A.h/h
  const l=(cam.x-X0)*kx-30,t=(cam.y-Y0)*ky-30,R=l+VW/SC*kx+60,B=t+VH/SC*ky+60
  c.save();c.scale(1/kx,1/ky);try{MzDzSway.base(c,r,p=>p[4]<R&&p[4]+p[2]>l&&p[5]<B&&p[5]+p[3]>t)}finally{c.restore()}}
 function dzSwayQueue(list,x0,y0,x1,y1){
- if(!window.MzDzSway)return;MzDzSway.gc(TREE!=='desert');if(!dzSwayOk())return
+ if(!window.MzDzSway)return;MzDzSway.gc(!MZRICH.has(TREE));if(!dzSwayOk())return
  const feet=[];for(const a of groveFeet){const ox=GVX.get(a.o);GVX.set(a.o,a.x);feet.push({x:a.x,y:a.y,vx:ox===undefined?0:Math.sign(a.x-ox)})}
  for(let ry=Math.max(0,Math.floor(y0/CH));ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.max(0,Math.floor(x0/CW));rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){
   const m=L.rooms[ry*RW+rx];if(!m||!m.sc)continue;const r=dzSwayRec(m.sc);if(!r)continue
@@ -12828,7 +12831,7 @@ function draw(){twHud();TXC_MISS=0;if(paused&&!INB())shake=0;const c=camPos();co
  }const k=DPR*SC;if(!bounds3)ctx.setTransform(k,0,0,k,(-cam.x+sx)*k,(-cam.y+sy)*k);
  let x0=Math.max(0,Math.floor(cam.x/T)),y0=Math.max(0,Math.floor(cam.y/T)),x1=Math.min(WW-1,Math.ceil((cam.x+c.vw)/T)),y1=Math.min(WH-1,Math.ceil((cam.y+c.vh)/T));if(bounds3){x0=Math.max(0,Math.floor(bounds3[0]/T));y0=Math.max(0,Math.floor(bounds3[1]/T));x1=Math.min(WW-1,Math.ceil(bounds3[2]/T));y1=Math.min(WH-1,Math.ceil(bounds3[3]/T))}
 if(!bounds3){S9LIVE=1;try{if(Realms.trees[TREE]){Realms.render(ctx,TREE,L,{T,CW,CH,WW,WH,W,S,D},x0,y0,x1,y1);if(rlNewArt())drawSeams(x0,y0,x1,y1)}else{drawScenes(x0,y0,x1,y1);drawSeams(x0,y0,x1,y1)}}finally{S9LIVE=0}}
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=L.t[y*WW+x];if(bounds3&&t!==SP&&t!==GT&&t!==BG&&t!==CR&&t!==M)continue;const hh=L.e[y*WW+x],sm=scOf(x,y);if(!sm&&t===W)continue;   /* ★ 12-20 老師「迷宮地圖最底部的重複草叢貼圖都要換成地圖邊緣羽化變暗」：地圖最下面那條(舊寶物庫列 y>=MH，全是牆)不再鋪草叢牆貼圖，留黑＋上面房間的羽化邊 */if(sm&&t!==SP&&t!==GT&&t!==BG&&t!==CR&&t!==M)continue;if(sm&&t===GT&&TREE==='desert'&&window.__mzDesertArt(1)&&Realms.dzGate(ctx,T,getT(x,y-1)===GT||getT(x,y+1)===GT||(getT(x-1,y)!==GT&&getT(x+1,y)!==GT&&(x%CW===0||x%CW===CW-1)),x,y))continue;   /* ★ T1218at 沙漠鎖住的出口改畫 Codex 棕櫚門(不疊共用灰柵) */const ti=sm?tileImg(t,x,y):null;ctx.drawImage(sm?(ti&&ti._t||ti):hh&&t!==STR&&t!==W?tileC['hi'+Math.min(2,hh)]:tileImg(t,x,y),x*T,y*T,T+.5,T+.5);if(t===SP&&spikeWarn()){scGlow(x*T+T/2,y*T+T/2,T*.8,T*.8,'#ffc800',.35+.3*Math.sin(time*20))}   /* ★ 12-23 整格平塗黃方塊改柔光閃爍 */}
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=L.t[y*WW+x];if(bounds3&&t!==SP&&t!==GT&&t!==BG&&t!==CR&&t!==M)continue;const hh=L.e[y*WW+x],sm=scOf(x,y);if(!sm&&t===W)continue;   /* ★ 12-20 老師「迷宮地圖最底部的重複草叢貼圖都要換成地圖邊緣羽化變暗」：地圖最下面那條(舊寶物庫列 y>=MH，全是牆)不再鋪草叢牆貼圖，留黑＋上面房間的羽化邊 */if(sm&&t!==SP&&t!==GT&&t!==BG&&t!==CR&&t!==M)continue;if(sm&&t===GT&&MZRICH.has(TREE)&&rlNewArt()&&Realms.dzGate(ctx,T,getT(x,y-1)===GT||getT(x,y+1)===GT||(getT(x-1,y)!==GT&&getT(x+1,y)!==GT&&(x%CW===0||x%CW===CW-1)),x,y,TREE))continue;   /* ★ T1218at 沙漠鎖住的出口改畫 Codex 棕櫚門(不疊共用灰柵) */const ti=sm?tileImg(t,x,y):null;ctx.drawImage(sm?(ti&&ti._t||ti):hh&&t!==STR&&t!==W?tileC['hi'+Math.min(2,hh)]:tileImg(t,x,y),x*T,y*T,T+.5,T+.5);if(t===SP&&spikeWarn()){scGlow(x*T+T/2,y*T+T/2,T*.8,T*.8,'#ffc800',.35+.3*Math.sin(time*20))}   /* ★ 12-23 整格平塗黃方塊改柔光閃爍 */}
  if(!bounds3){drawCliffs(x0,y0,x1,y1);drawNatGround(x0,y0,x1,y1)}brkGround(x0,y0,x1,y1);mzWater(x0,y0,x1,y1);if(!bounds3)drawWake2();if(!bounds3&&(!Realms.trees[TREE]||rlNewArt()))mzFeather(x0,y0,x1,y1);mzWind(c);drawBossDoors(bounds3?null:0);L.objs.forEach(o=>{if(o.k==='plate')drawPlate(o)});if(S0&&((S0.tut&&S0.tut.orbs)||(S0.orbS&&S0.orbS.orbs.length)))drawOrbs();drawBtRing(c);
  // 預警
  if(drillKey){altarZoneG();altarWall()}if(drillCourse)labField();if(OP_TELE)S0.tele.forEach(o=>drawTele(o,false));twFxFins();rangePreview();spellColumns();drawChantG();try{gfxDrawG()}catch(_){}try{sigDrawG()}catch(_){}   /* ★ v5.728.0 設定可關警戒區域 */
@@ -13097,12 +13100,12 @@ function drawRuneDoors(only){if(!L||!L.objs)return;const im=oImg('o_bossdoor');i
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;ds.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});const cx=(x0+x1+1)/2*T,by=(y1+1)*T,ar=im.width/im.height||1,gw=(x1-x0+1)*T,gh=(y1-y0+1)*T;let h=Math.max(gh+30,gw/ar*1.05),w=h*ar;if(w<gw*1.1){w=gw*1.1;h=w/ar}
  {let rc=im._mzRune;if(!rc){rc=document.createElement('canvas');rc.width=im.width;rc.height=im.height;const g=rc.getContext('2d');g.filter='hue-rotate(220deg) saturate(1.3)';g.drawImage(im,0,0);if(im.width)im._mzRune=rc}ctx.drawImage(rc,cx-w/2,by-h+8,w,h)}scGlow(cx,by-h*.45,w*.44,h*.42,'#c07cff',.4+.2*Math.sin(time*3),true)})}
 /* ★ 12-25 沙漠用沙漠的 BOSS 門；開門播「關→半開→全開→門框」四格再淡掉(原本是瞬間消失) */
-const bdOpen=()=>TREE==='desert'?'o_bossdoor_desert_open_v2':/^(bamboo|banyan)$/.test(TREE)?'o_bossdoor_open_v2':'';   /* 其他幻境沒有專屬開門圖，維持原本的門直接消失 */
+const bdOpen=()=>MZRICH.has(TREE)?'o_bossdoor_'+TREE+'_open_v2':/^(bamboo|banyan)$/.test(TREE)?'o_bossdoor_open_v2':'';   /* 其他幻境沒有專屬開門圖，維持原本的門直接消失 */
 function bossDoorAnim(){const R=L.boss._dr;if(!R||!window.MZART)return;if(L.boss._dt==null)L.boss._dt=time;const u=(time-L.boss._dt)/1.3;if(!(u>=0&&u<1)){L.boss._dr=null;return}const im=bdOpen()&&MZART.img(bdOpen());if(!im)return;ctx.save();ctx.globalAlpha=u>.75?(1-u)*4:1;for(const [x,y,w,h] of R)MZART.cell(ctx,im,4,300,300,Math.min(3,Math.floor(u*5)),x,y,w,h);ctx.restore()}
 /* ★ 老師 12-25「BOSS 房門和可以打開的字不要被遮擋」：門原本畫在地面層，兩邊的牆柱會蓋上來 ⇒ 平面畫面改放進前後排序清單(排在門旁牆柱之後、站在門前的人之前)，提示字放最上層。
    直的門(好幾格高)排在最上面那格，站在門旁邊的人不會被門蓋住 */
 const doorY=(y0,y1)=>y1>y0?y0*T+2:(y1+1)*T+.5;
-function drawBossDoors(list){if(list===0)return;const put=(x,y,f)=>list?list.push({x,y,f}):f(),top=f=>list?ovl(f):f();if(!L||!L.boss)return;if(list){const R=L.objs.filter(o=>o.k==='rune'&&!o.done&&o.doors&&o.doors.length);R.forEach(o=>{let a=1e9,b=-1;o.doors.forEach(([x,y])=>{a=Math.min(a,y);b=Math.max(b,y)});list.push({x:o.doors[0][0]*T,y:doorY(a,b),f:()=>drawRuneDoors(o)})})}else drawRuneDoors();if(S0.bossOpen){const R=L.boss._dr;if(R&&R.length)put(R[0][0],R[0][4],bossDoorAnim);return}const im=(TREE==='desert'&&window.MZART&&MZART.img('o_bossdoor_desert_v2'))||oImg('o_bossdoor');if(!im)return;const imO=TREE!=='desert'&&bdOpen()&&window.MZART?MZART.img(bdOpen()):null;if(TREE==='desert'&&window.MZART)MZART.img(bdOpen());L.boss._dr=[];L.boss._dt=null;const ds=L.boss.doors.filter(([x,y])=>getT(x,y)===BG);if(!ds.length)return;
+function drawBossDoors(list){if(list===0)return;const put=(x,y,f)=>list?list.push({x,y,f}):f(),top=f=>list?ovl(f):f();if(!L||!L.boss)return;if(list){const R=L.objs.filter(o=>o.k==='rune'&&!o.done&&o.doors&&o.doors.length);R.forEach(o=>{let a=1e9,b=-1;o.doors.forEach(([x,y])=>{a=Math.min(a,y);b=Math.max(b,y)});list.push({x:o.doors[0][0]*T,y:doorY(a,b),f:()=>drawRuneDoors(o)})})}else drawRuneDoors();if(S0.bossOpen){const R=L.boss._dr;if(R&&R.length)put(R[0][0],R[0][4],bossDoorAnim);return}const im=(MZRICH.has(TREE)&&window.MZART&&MZART.img('o_bossdoor_'+TREE+'_v2'))||oImg('o_bossdoor');if(!im)return;const imO=!MZRICH.has(TREE)&&bdOpen()&&window.MZART?MZART.img(bdOpen()):null;if(MZRICH.has(TREE)&&window.MZART)MZART.img(bdOpen());L.boss._dr=[];L.boss._dt=null;const ds=L.boss.doors.filter(([x,y])=>getT(x,y)===BG);if(!ds.length)return;
  /* ★ 12-22 效能：BOSS 門的相連格子分組原本每格重算(格子多時是平方次)，改成門格子沒變就沿用上次結果 */
  const gk=ds.join('|');let groups=L.boss._gk===gk?L.boss._gr:null;if(!groups){groups=[];const seen=new Set();ds.forEach(d=>{const k=d+'';if(seen.has(k))return;const g=[d];seen.add(k);for(let i=0;i<g.length;i++){const [a,b]=g[i];ds.forEach(e=>{const k2=e+'';if(!seen.has(k2)&&Math.abs(e[0]-a)+Math.abs(e[1]-b)===1){seen.add(k2);g.push(e)}})}groups.push(g)});L.boss._gk=gk;L.boss._gr=groups}
  groups.forEach(g=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;g.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
@@ -13246,7 +13249,7 @@ function mspFrame(e0,e){const M=Object.assign({},MSPF_D,MSPF[e.ty]||{});
 function drawMDie(f){const bm=bmOf(f.ty);if(bm){const p=f.t/f.life,i=Math.min(5,Math.floor(f.t/.12));ctx.save();ctx.globalAlpha=p<.7?1:Math.max(0,1-(p-.7)/.3);shadow(f.x,f.y,f.boss?62:18);ctx.translate(f.x,f.y);if(f.face*(MSP_NAT[f.ty]||1)<0)ctx.scale(-1,1);bmDraw(bm,f.ty,[11,i],f.dh/1.12);ctx.restore();return}const im=mspOf(f.ty);if(!im)return;const M=Object.assign({},MSPF_D,MSPF[f.ty]||{});const p=f.t/f.life;
  const i=Math.min(M.down.length-1,Math.floor(f.t/.16));ctx.save();ctx.globalAlpha=p<.7?1:Math.max(0,1-(p-.7)/.3);shadow(f.x,f.y,f.boss?62:18);ctx.translate(f.x,f.y);if(f.face*(MSP_NAT[f.ty]||1)<0)ctx.scale(-1,1);mspDraw(im,M.down[i],mspH(f.ty,f.dh/1.12));ctx.restore()}
 function offTickE(e0){if(e0.hop>0)e0.hop-=1/60;if(mspOf(e0.ty))mspFrame(e0,e0)}   /* 畫面外怪物：只做 drawEnemy 裡會改到的計時，不畫 */
-function drawEnemy(e0){drawEnemy0(e0);if((e0.kbT||LOCK===e0)&&e0.hp>0&&!e0.hidden&&!e0.hidden2)ovl(()=>kbCard(e0));if(L&&(L.wade||TREE==='desert')&&e0.hp>0&&!e0.hidden&&!e0.hidden2&&!e0.boss&&!skyUp(e0)&&!(e0.jz>0)&&wadeAt(e0.x,e0.y))wadeFx(e0.x,e0.y-(e0.gh||0)*12)}
+function drawEnemy(e0){drawEnemy0(e0);if((e0.kbT||LOCK===e0)&&e0.hp>0&&!e0.hidden&&!e0.hidden2)ovl(()=>kbCard(e0));if(L&&(L.wade||MZRICH.has(TREE))&&e0.hp>0&&!e0.hidden&&!e0.hidden2&&!e0.boss&&!skyUp(e0)&&!(e0.jz>0)&&wadeAt(e0.x,e0.y))wadeFx(e0.x,e0.y-(e0.gh||0)*12)}
 /* ★ 老師 12-12「迷宮中的場景遮蔽不可遮蔽HP條」：血條、精英字、寶箱怪倒數、頭上狀態小圖示不再跟著角色一起被樹葉/牆上緣/樹冠蓋住——
    畫角色時先把這些「記下來」(ovl)，等前景(牆上緣樹葉、竹林樹葉、樹冠)全部畫完再一次畫上去。角色本體照樣會被前景遮住，立體感不變。傷害數字、對話泡泡本來就畫在最上層。 */
 let OVQ=null;function ovl(f){if(OVQ)OVQ.push(f);else f()}

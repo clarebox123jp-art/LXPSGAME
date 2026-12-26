@@ -77,7 +77,7 @@ window.RealmMobs=(()=>{
   return Math.max(0,Math.min(10,Math.round(10*((start-boss+total)/2-1)/(total-2))))
  }
  // 種子編號與歷史進度保持原順序。下一批只調整已開放的關數。
- const releasedCount=2   // ★ T1218ap 沙漠暫不開放；12-20 老師「接上並準備開放」：新圖＋怪物動作表接好，重開沙漠(改回 1 即關閉)
+ const releasedCount=3   // ★ T1218ap 沙漠暫不開放；12-20 老師「接上並準備開放」：新圖＋怪物動作表接好，重開沙漠(改回 1 即關閉)
  function released(k){const i=stage(k);return i>=0&&i<releasedCount}
  function unlocked(k,cleared){return released(k)&&stage(k)<=cleared}
  function advance(cleared,k){return released(k)&&stage(k)===cleared?cleared+1:cleared}
