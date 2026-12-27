@@ -3531,8 +3531,8 @@ function stDur(ent,ty,rounds,isP){if(CTRL.includes(ty)){let d=rounds*CTRL_R;if(i
    燃燒：持續 10 秒，每 1 秒扣固定傷害(施放者特技 30%)，會延燒到貼著的鄰近魔物。
    中毒：持續 50 秒，每 2.5 秒扣最大血量 2.5%(BOSS 0.5%)。
    出血：持續 20 秒，每次受到傷害額外扣最大血量 1.5%(BOSS 0.3%)，扣 20 次或時間到解除。 */
-/* ★ T1218gc 老師 12-27「照建議」：迷宮專用燃燒倍率(施放者)。陰陽師、炎火超少女點的燃燒減半；諸葛亮放的燃燒不吃詠唱與招式倍率(原本爆發詠唱放大 3 倍的燃燒會被之後的補燃一直沿用；其他英雄照舊) */
-const BURN_ADJ={onmyo:.5,flamegirl:.5},BURN_FLAT={zhuge:1};
+/* ★ T1218gc 老師 12-27「照建議」：迷宮專用燃燒倍率(施放者)。陰陽師點的燃燒 65%(老師 12-27 指定)、炎火超少女減半；諸葛亮放的燃燒不吃詠唱與招式倍率(原本爆發詠唱放大 3 倍的燃燒會被之後的補燃一直沿用；其他英雄照舊) */
+const BURN_ADJ={onmyo:.65,flamegirl:.5},BURN_FLAT={zhuge:1};
 function burnBy(){return (currentCastFx&&currentCastFx.h)||hero()}function burnFlat(){const b=burnBy();return !!(b&&BURN_FLAT[b.k])}
 function dotNew(ent,ty,extra){if(!ent||ent.hp<=0)return false;const h=hero(),ob=ent.st[ty],on=ob&&ob.t>0;let o;
  if(ty==='burn'){const per=extra&&extra.spread&&extra.per>0?extra.per:Math.max(1,(h?.d?.sp||0)*.3*SKM*(burnFlat()?1:(CH_MUL||1)*(currentCastFx?mzCastPower():1))*(BURN_ADJ[(burnBy()||{}).k]||1));o={t:10,max:10,tick:on?ob.tick:1,iv:1,per:Math.max(per,on?ob.per:0),n:on?Math.min(3,(ob.n||1)+1):1,fixedDot:1}}
