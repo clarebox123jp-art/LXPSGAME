@@ -22,7 +22,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218fj"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218fj"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218fj"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218fn"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218gb';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218gc';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1273,7 +1273,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218gb"></script>
+<script src="../muzha-test/pack-list.js?v=T1218gc"></script>
 <script src="../muzha-test/pack-start.js?v=T1218fj"></script>
 <div id="load">載入中…</div>
 <style>
@@ -2847,7 +2847,7 @@ function aidIntercept(h,a){
 }
 /* ★ T1218fw 老師 12-27「偏弱的可輸出型要改強」：電腦隊友原本固定先放技能 1，便宜的輔助招一直放、能量永遠存不到會打傷害的那一招(暗法師 240 秒只宣告 1 次、武鬥家一拳都沒出)。
    FOL_PREF＝這幾位先存能量放主力招，放完才穿插另一招(兩招輪流)；FOL_MUTE_OK＝被歸在治療但這幾招是打傷害的，全隊血量健康時電腦隊友也照放。只影響電腦隊友，自己操作不變。 */
-const FOL_PREF={dmage:'s1',monk:'s2',striker:'s2',ama:'s2'},FOL_MUTE_OK={ama:{s2:1,bu:1},necro:{bu:1}};
+const FOL_PREF={dmage:'s1',monk:'s2',striker:'s2',ama:'s2',catchief:'s1',robo2:'s2',strong:'s1',mona:'s2',detainer:'s2',lava:'s1',viking:'s1',itteach:'s2'},FOL_MUTE_OK={ama:{s2:1,bu:1},necro:{bu:1},mermaid:{s1:1,s2:1,bu:1},shuten:{s1:1,s2:1,bu:1},vamp:{s1:1,s2:1,bu:1}};   /* ★ T1218gc 老師 12-27「照建議」：8 位電腦隊友先放主力招(原本便宜那招一直搶先，主力招放不出來)；美人魚・角角、酒吞童子、吸血鬼兩招都是攻擊招，隊伍血量 50% 以上也照常出招 */
 function folSkill(h,tg,d){if(kbFollower())tg=null; /* 保留自動治療，避免範圍技和爆發波及其他選項。 */if(!AUTO||!OP_FOL||tutSolo()||S0.chant||S0.atkT>0||time<(h.skN||0)||h.st.rest)return;h.skN=time+.6;
  const low=S0.team.some(t=>t.alive&&t.hp<t.mh*.6);
  /* ★ 12-20 老師「治療職業的技能和爆發，只在任意隊友 HP 50% 以下才使用」：治療職業(有補血技能或標成治療)的電腦隊友，全隊都在 50% 以上就不放技能也不放爆發(只普攻) */
@@ -3531,8 +3531,11 @@ function stDur(ent,ty,rounds,isP){if(CTRL.includes(ty)){let d=rounds*CTRL_R;if(i
    燃燒：持續 10 秒，每 1 秒扣固定傷害(施放者特技 30%)，會延燒到貼著的鄰近魔物。
    中毒：持續 50 秒，每 2.5 秒扣最大血量 2.5%(BOSS 0.5%)。
    出血：持續 20 秒，每次受到傷害額外扣最大血量 1.5%(BOSS 0.3%)，扣 20 次或時間到解除。 */
+/* ★ T1218gc 老師 12-27「照建議」：迷宮專用燃燒倍率(施放者)。陰陽師、炎火超少女點的燃燒減半；諸葛亮放的燃燒不吃詠唱與招式倍率(原本爆發詠唱放大 3 倍的燃燒會被之後的補燃一直沿用；其他英雄照舊) */
+const BURN_ADJ={onmyo:.5,flamegirl:.5},BURN_FLAT={zhuge:1};
+function burnBy(){return (currentCastFx&&currentCastFx.h)||hero()}function burnFlat(){const b=burnBy();return !!(b&&BURN_FLAT[b.k])}
 function dotNew(ent,ty,extra){if(!ent||ent.hp<=0)return false;const h=hero(),ob=ent.st[ty],on=ob&&ob.t>0;let o;
- if(ty==='burn'){const per=extra&&extra.spread&&extra.per>0?extra.per:Math.max(1,(h?.d?.sp||0)*.3*SKM*(CH_MUL||1)*(currentCastFx?mzCastPower():1));o={t:10,max:10,tick:on?ob.tick:1,iv:1,per:Math.max(per,on?ob.per:0),n:on?Math.min(3,(ob.n||1)+1):1,fixedDot:1}}
+ if(ty==='burn'){const per=extra&&extra.spread&&extra.per>0?extra.per:Math.max(1,(h?.d?.sp||0)*.3*SKM*(burnFlat()?1:(CH_MUL||1)*(currentCastFx?mzCastPower():1))*(BURN_ADJ[(burnBy()||{}).k]||1));o={t:10,max:10,tick:on?ob.tick:1,iv:1,per:Math.max(per,on?ob.per:0),n:on?Math.min(3,(ob.n||1)+1):1,fixedDot:1}}
  else if(ty==='poison')o={t:50,max:50,tick:on?ob.tick:2.5,iv:2.5,per:Math.max(1,ent.mh*(ent.boss?.005:.025))};
  else o={t:20,max:20,n:20,pct:ent.boss?.003:.015};   /* ★ 12-27 老師裁定：出血減半(3%→1.5%、BOSS 0.6%→0.3%) */
  o.meritSource=S0.ai;ent.st[ty]=o;if(!on&&S0.ens.includes(ent))mzMerit(3,1);if(currentCastFx&&S0.ens.includes(ent))castTarget(ent,false);if(ty==='burn'&&ent.ty&&!(extra&&extra.quiet))mobSay(ent,'burn',.5);return true}
@@ -3554,7 +3557,7 @@ function addSt(ent,ty,rounds,isP,extra){
  if(!isP&&(ty==='burn'||ty==='poison'||ty==='bleed'))return dotNew(ent,ty,extra);   /* ★ 12-20 老師重新定義燃燒／中毒／出血(打魔物) */
  const d=stDur(ent,ty,rounds,isP)*abRes(ent,ty)*skDurM();const o=Object.assign({t:d,max:d},extra||{});
  if(ty==='poison'||ty==='burn'){o.tick=2;o.per=extra&&extra.per||Math.max(1,ent.mh*.04/5);if(!isP&&!ent.boss){const hh=hero();o.per=Math.max(o.per,Math.max(hh?.d?.atk||0,hh?.d?.sp||0)*.5)}}   /* ★ 12-20 老師「燃燒中毒出血依建議改」：小怪、菁英每跳至少有施放者攻擊/特技的一半(原本只扣 0.8% 血，幾乎沒用) */
- if(currentCastFx&&!isP&&(ty==='burn'||ty==='poison'))o.per*=mzCastPower();if(ty==='burn'){const ob=ent.st.burn;o.base=Math.max(o.per,ob&&ob.t>0?ob.base||ob.per:0);o.n=ob&&ob.t>0?Math.min(3,(ob.n||1)+1):1;o.per=o.base*(1+.5*(o.n-1));if(ob&&ob.t>0)o.tick=ob.tick}   /* ★ 元素第一批：燃燒疊 3 層，每層傷害 +50%、身上火焰變多 */
+ if(currentCastFx&&!isP&&(ty==='burn'||ty==='poison')&&!(ty==='burn'&&burnFlat()))o.per*=mzCastPower();if(ty==='burn'){const ob=ent.st.burn;o.base=Math.max(o.per,ob&&ob.t>0?ob.base||ob.per:0);o.n=ob&&ob.t>0?Math.min(3,(ob.n||1)+1):1;o.per=o.base*(1+.5*(o.n-1));if(ob&&ob.t>0)o.tick=ob.tick}   /* ★ 元素第一批：燃燒疊 3 層，每層傷害 +50%、身上火焰變多 */
  if(ty==='regen'){o.tick=2;o.per=(extra&&extra.per||12*4/5)*(isP?mzCastPower():1)*HADJ}
  if(CH_MUL>1&&o.per&&(ty==='poison'||ty==='burn'||ty==='regen'))o.per*=CH_MUL;   /* ★ 12-11 詠唱加成也算進燃燒／中毒／持續回血 */
  if(!isP&&ent.boss&&o.per&&(ty==='poison'||ty==='burn'))o.per*=.25;   /* ★ 12-20 同上：對 BOSS 的燃燒、中毒、出血只算 1/4(原本照 BOSS 最大血量扣、又不受 BOSS 上限，一招可扣 16～32%) */
@@ -4046,6 +4049,7 @@ function hadjOf(s){const h=hero(),sk=h&&h.d&&h.d[s];return sk&&HEAL_ADJ[sk.n]||1
 const DMG_ADJ={"cg.bu":0.32,"twin.bu":0.36,"mjj.s1":0.33,"fmage.s2":0.38,"fmage.bu":0.27,"ugod.bu":0.49,"mazu.bu":0.23,"zcg.bu":0.37,"tsuk.s2":0.5,"tsuk.bu":0.38,"ama.bu":0.43,"onmyo.s1":0.35,"onmyo.s2":0.26,"onmyo.bu":0.11,"tamamo.bu":0.31,"vamp.s2":2.86,"tmage.s1":0.4,"dmage.bu":0.29,"catchief.bu":0.33,"itteach.bu":0.5,"milin.s1":3,"milin.s2":2.5,"hotgirl.bu":0.42,"windmage.bu":2.7,"zhuge.bu":0.34,"yangjian.bu":0.35,"zhaoyun.s2":0.44,"astron.s1":0.44,"bullking.s2":0.36,"chiyou.bu":0.47,"mooncap.bu":2,"crimson.s2":2.5,"mooncap.s1":0.7,"dragcall.s1":0.8,"flamegirl.s2":0.85,"zcg.s1":0.8,"wujing.s1":1.4,"wujing.s2":1.4,"hacker.bu":2.2};   /* ★ 12-27 職業平衡：mooncap.bu 3→2 與 mooncap.s1 以後共 7 項，依全英雄同等級實測調整 */
 /* ★ T1218fw 老師 12-27「偏弱的可輸出型要改強」：另外一行加，避免和別的平衡調整改到同一行。足球隊員的決殺射門原本沒乘迷宮技能倍率(只有別人同級爆發的 1/5) */
 Object.assign(DMG_ADJ,{"striker.bu":5,"necro.bu":2.5});
+DMG_ADJ["flamegirl.s2"]=.425;DMG_ADJ["catchief.s1"]=(DMG_ADJ["catchief.s1"]||1)*.8;   /* ★ T1218gc 老師 12-27「照建議」：炎火超少女 怒火連環拳再減半(0.85→0.425)；貓人族長改成先放雷精靈風暴後偏高，這招調到 8 成 */
 let DADJ=1;
 function dadjOf(s){const h=hero();return h&&DMG_ADJ[h.k+"."+s]||1}
 function dadjWrap(slot,f){return function(...a){const m=dadjOf(slot||a[0]);if(m===1||DADJ===m)return f.apply(this,a);const prev=DADJ,n0=S0.sched.length,p0=(S0.pets||[]).length;DADJ=m;try{return f.apply(this,a)}finally{DADJ=prev;for(let i=n0;i<S0.sched.length;i++){const j=S0.sched[i],g=j.f;j.f=function(){const p=DADJ;DADJ=m;try{return g.apply(this,arguments)}finally{DADJ=p}}}(S0.pets||[]).slice(p0).forEach(p=>p.dadj=m)}}}
