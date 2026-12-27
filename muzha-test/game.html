@@ -3526,11 +3526,11 @@ function stDur(ent,ty,rounds,isP){if(CTRL.includes(ty)){let d=rounds*CTRL_R;if(i
 /* ★ 12-20 老師重新定義(魔物身上)：
    燃燒：持續 10 秒，每 1 秒扣固定傷害(施放者特技 30%)，會延燒到貼著的鄰近魔物。
    中毒：持續 50 秒，每 2.5 秒扣最大血量 2.5%(BOSS 0.5%)。
-   出血：持續 20 秒，每次受到傷害額外扣最大血量 3%(BOSS 0.6%)，扣 20 次或時間到解除。 */
+   出血：持續 20 秒，每次受到傷害額外扣最大血量 1.5%(BOSS 0.3%)，扣 20 次或時間到解除。 */
 function dotNew(ent,ty,extra){if(!ent||ent.hp<=0)return false;const h=hero(),ob=ent.st[ty],on=ob&&ob.t>0;let o;
  if(ty==='burn'){const per=extra&&extra.spread&&extra.per>0?extra.per:Math.max(1,(h?.d?.sp||0)*.3*SKM*(CH_MUL||1)*(currentCastFx?mzCastPower():1));o={t:10,max:10,tick:on?ob.tick:1,iv:1,per:Math.max(per,on?ob.per:0),n:on?Math.min(3,(ob.n||1)+1):1,fixedDot:1}}
  else if(ty==='poison')o={t:50,max:50,tick:on?ob.tick:2.5,iv:2.5,per:Math.max(1,ent.mh*(ent.boss?.005:.025))};
- else o={t:20,max:20,n:20,pct:ent.boss?.006:.03};
+ else o={t:20,max:20,n:20,pct:ent.boss?.003:.015};   /* ★ 12-27 老師裁定：出血減半(3%→1.5%、BOSS 0.6%→0.3%) */
  o.meritSource=S0.ai;ent.st[ty]=o;if(!on&&S0.ens.includes(ent))mzMerit(3,1);if(currentCastFx&&S0.ens.includes(ent))castTarget(ent,false);if(ty==='burn'&&ent.ty&&!(extra&&extra.quiet))mobSay(ent,'burn',.5);return true}
 function addSt(ent,ty,rounds,isP,extra){
  if(!ent||(ent.hp!==undefined&&ent.hp<=0))return false;if(ent.catNap2&&ent.napping&&DEBUFF.includes(ty)){addTxt(ent.x,ent.y-(ent.d?ent.d.h:60)-20,'睡覺中：免疫','#bde');return false}if(!isP&&skyUp(ent)&&!curE&&DEBUFF.includes(ty)&&hero().d.cls==='m')return false;if(ent.mimV&&ty!=='invinc'&&!isP){if(ent.beg)return false;if(Math.random()<(ent.mimT?.3:MIM_EV)){mimMiss(ent);return false}}
@@ -16264,7 +16264,7 @@ HD.mgirl.tal='魔法少女的堅持：詠唱魔法時不會被打斷，但詠唱
 /* ★ 12-20 審查：技能／攻擊排進去的延遲傷害都記下是誰放的(sk)，換人後照樣由原本那位英雄打出 */
 {const tagS=f=>function(...a){const n0=S0?S0.sched.length:0;try{return f.apply(this,a)}finally{if(S0)for(let j=n0;j<S0.sched.length;j++){const q=S0.sched[j];if(q.act===undefined)q.act=S0.ai;q.sk=1}}};
  useSkill=tagS(useSkill);useBurst=tagS(useBurst);doAttack=tagS(doAttack);heavyAtk=tagS(heavyAtk);doCast=tagS(doCast)}
-/* ★ 12-20 出血：每次受到傷害(持續傷害不算)額外扣最大血量 3%(BOSS 0.6%)，扣 20 次解除 */
+/* ★ 12-20 出血：每次受到傷害(持續傷害不算)額外扣最大血量 1.5%(BOSS 0.3%)，扣 20 次解除 */
 {const _d=dmgEnemy;dmgEnemy=function(e,amt,o){const r=_d(e,amt,o);try{const b=e&&e.st&&e.st.bleed;if(b&&b.t>0&&r>0&&!(o&&o.dot)&&e.hp>0){b.n--;if(b.n<=0)delete e.st.bleed;_d(e,e.mh*b.pct,{dot:1,fixed:1,meritSource:b.meritSource});if(Math.random()<.35)addTxt(e.x+(Math.random()*16-8),e.y-(e.d?.h||50)-14,'🩸','#e03a3a')}}catch(_){}return r}}
 /* 魔法少女：詠唱 +50% 時間、不會被打斷 */
 {const _k=chantK;chantK=function(h){return _k(h)*(h&&h.k==='mgirl'?1.5:1)}}
