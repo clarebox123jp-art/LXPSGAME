@@ -37,20 +37,22 @@ function pub(){try{return !!(account()&&parent.__mzPubAcct)}catch(_){return fals
 let greeted=false
 /* ★ 老師 12-25「我登入帳號的暱稱沒有繼承到我主遊戲的」：公開版登入帳號時，直接沿用主遊戲的暱稱(蓋掉以前在這裡自己取的)，存進帳號迷宮紀錄(mzt_name)，斷線也看得到。
    只收詞庫裡的稱呼(含限定稱號)；主遊戲的名字是真名或沒取過 ⇒ 不用、不顯示、不存，照舊在這裡自己選。只讀主遊戲，不會改到主遊戲。 */
-let mainNm=''
+let mainNm='',mainAc=null,mainRe=0
+/* ★ T1218gf 帳號紀錄比暱稱晚讀到時，舊稱呼會蓋回來 ⇒ 讀到主遊戲暱稱後一律以它為準，並補寫進帳號紀錄 */
+function mainKeep(a){mainAc=a;let i=0;const go=()=>{if(account()!==a||!a.valid())return;try{if(localStorage.getItem(KEY)!==mainNm)localStorage.setItem(KEY,mainNm)}catch(_){}if(++i<6)setTimeout(go,1500)};go()}
 function mainPull(){
  if(!pub())return
  const a=account();if(typeof a.mainWait!=='function')return
  a.mainWait().then(()=>{
   if(account()!==a||!a.valid())return
-  const r=a.mainOwn(),n=String(r&&r.name||'').replace(/^\d{4,5}\s*/,'').replace(/\s*[(（].*$/,'').replace(/\s*#\d+$/,'').trim()
+  const r=a.mainOwn();if(r&&r.st==='err'&&!mainRe&&a.mainRetry){mainRe=1;setTimeout(()=>{a.mainRetry();mainPull()},4000);return}
+  const n=String(r&&r.name||'').replace(/^\d{4,5}\s*/,'').replace(/\s*[(（].*$/,'').replace(/\s*#\d+$/,'').trim()
   if(!ok(n))return
-  mainNm=n
-  try{if(localStorage.getItem(KEY)!==n)localStorage.setItem(KEY,n)}catch(_){}
+  mainNm=n;mainKeep(a)
   try{window.dispatchEvent(new Event('mzname'))}catch(_){}
  }).catch(()=>{})
 }
-function get(){var m=main();if(m||account()&&!pub())return m;try{var v=localStorage.getItem(KEY)||'';return ok(v)?v:''}catch(e){return ''}}
+function get(){var m=main();if(mainNm&&pub()&&account()===mainAc)return mainNm;if(m||account()&&!pub())return m;try{var v=localStorage.getItem(KEY)||'';return ok(v)?v:''}catch(e){return ''}}
 function set(a,n){if(account()&&!pub()||ADJ.indexOf(a)<0||NOUN.indexOf(n)<0)return false;try{localStorage.setItem(KEY,a+n)}catch(e){}try{window.dispatchEvent(new Event('mzname'))}catch(e){}return true}
 /* ★ 12-23 老師「iPad 進茶館第一次問暱稱，按確認無效」根因：從主遊戲登入進來改稱呼時，這裡呼叫主遊戲的 _mzSaveNickname，
    但主遊戲沒有這個函式 ⇒ 每次都失敗，只在上面換一行小字，看起來就像按了沒反應。
@@ -200,6 +202,6 @@ function ask(cb,o){o=o||{};
  function finish(nm){if(!d.isConnected)return;greeted=true;/* ★ T1218m 老師 12-18「一直被問玩家暱稱」：從主遊戲進來，打過招呼記在帳號迷宮存檔；借用帳號模式本來不用的 mzt_name 欄(舊版也認得，不會讀檔失敗)，下次不再跳 */try{if(account()&&!pub()&&!ok(localStorage.getItem(KEY)))localStorage.setItem(KEY,'#greeted')}catch(_){}d.remove();if(cb)cb(nm)}
 }
 function need(cb){var g=get();if(g){if(cb)cb(g);return}ask(cb)}
-mainPull();
+mainPull();try{if(parent!==window)parent.addEventListener('mz-account-ready',()=>{if(!mainNm)mainPull()})}catch(_){}
 window.__mzName={ADJ:ADJ,NOUN:NOUN,get:get,set:set,ok:ok,enc:enc,dec:dec,ask:ask,need:need,linked:function(){var a=account();try{if(a&&parent.__mzPubAcct)return false}catch(_){}return !!a},   /* ★ T1218dw 公開版自己登入的帳號紀錄不算「主遊戲連結」(登入／登出鈕要照常顯示) */welcome:function(){if(!session()||greeted)return false;try{var v=localStorage.getItem(KEY);if(v==='#greeted'||ok(v))return false}catch(_){}return true},fixed:function(){return pub()?!!mainNm:account()?!session():!!main()},code:function(){return enc(get())},setFull:function(s){var p=split(s);return !!p&&set(ADJ[p[0]],NOUN[p[1]])},ANON:ANON};
 })();

@@ -279,7 +279,7 @@ var CSS_DONE=false;function css(){if(CSS_DONE)return;CSS_DONE=true;var dx=docume
  document.head.appendChild(s)}
 function show(k,rar,done){
  var A=window.__mzLab||{},HD=A.HD||{},d=HD[k];if(!d){if(done)done();return}
- var nm=(window.MZ_NAME&&window.MZ_NAME[k])||d.n,pic='';try{pic=A.heroPic(k)||''}catch(e){}
+ var nm=(window.MZ_NAME&&window.MZ_NAME[k])||d.n,pic='';try{var LP=window.__mzLabPics||{},lp=LP[nm]||LP[d.n];pic=lp?'../'+encodeURIComponent(lp):A.heroPic(k)||''}catch(e){}   /* ★ T1218gf 和圖鑑同一套立繪、同一支影片 */
  var walk='';try{walk=A.imU('h_'+k+'_walk')}catch(e){walk='../muzha-test/img/h_'+k+'_walk.webp'}
  var wasP=false;try{wasP=A.paused;A.paused=true}catch(e){}
  var ov=null,ended=false;
@@ -292,8 +292,8 @@ function show(k,rar,done){
   stage((pic?'<img class="usArt" src="'+pic+'" alt="'+esc(nm)+'">':'<div class="usArt" style="width:240px;height:240px;background:url('+walk+') 0 0/960px 720px no-repeat'+(window.hsSty?window.hsSty(k):'')+'"></div>')+'<div class="usTag"><span class="r">'+esc(rar||'')+'</span><b>'+esc(d.n)+'</b><small>🎉 解鎖成功！加入你的英雄隊伍</small></div><button class="usSkip" type="button">下一步 ▶</button>');
   try{playSfx('sfx-level-up',.7)}catch(e){}
   var t=setTimeout(burst,3200);ov.querySelector('.usSkip').onclick=function(e){e.stopPropagation();clearTimeout(t);burst()}}
- var bDone=false;function burst(){if(bDone)return;bDone=true;var f=BV[nm]||BV[d.n]||(d.n+'動畫.mp4'),bn=(d.bu&&d.bu.n)||'爆發';
-  if(f){var u='../'+encodeURIComponent(f)+'?v='+BV_VER;var st=stage('<div class="usBn">💥 爆發「'+esc(bn)+'」</div><video playsinline autoplay preload="auto" src="'+u+'"></video><button class="usSkip" type="button">跳過 ⏭</button>'),v=st.querySelector('video'),go=false,nx=function(){if(go)return;go=true;try{v.pause()}catch(e){}panel()};
+ var bDone=false;function burst(){if(bDone)return;bDone=true;var MB=window.MZ_BVDB||{},mu=MB[nm]||MB[d.n]||'',f=mu||BV[nm]||BV[d.n]||(d.n+'動畫.mp4'),bn=(d.bu&&d.bu.n)||'爆發';
+  if(f){var u=mu||'../'+encodeURIComponent(f)+'?v='+BV_VER;var st=stage('<div class="usBn">💥 爆發「'+esc(bn)+'」</div><video playsinline autoplay preload="auto" src="'+u+'"></video><button class="usSkip" type="button">跳過 ⏭</button>'),v=st.querySelector('video'),go=false,nx=function(){if(go)return;go=true;try{v.pause()}catch(e){}panel()};
    v.muted=A.sndOn===false;v.onended=nx;v.onerror=function(){burstPic()};var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(function(){})});setTimeout(nx,6500);st.querySelector('.usSkip').onclick=function(e){e.stopPropagation();nx()}}
   else burstPic()}
  var bpDone=false;function burstPic(){if(bpDone)return;bpDone=true;var u='';try{u=A.burstSrc?A.burstSrc(k):''}catch(e){}if(!u)u=pic;var st=stage('<div class="usBn">💥 爆發「'+esc((d.bu&&d.bu.n)||'')+'」</div>'+(u?'<img class="usBi" src="'+u+'" alt="">':'')+'<button class="usSkip" type="button">跳過 ⏭</button>'),t=setTimeout(panel,2600);st.querySelector('.usSkip').onclick=function(e){e.stopPropagation();clearTimeout(t);panel()}}

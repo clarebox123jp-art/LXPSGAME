@@ -141,7 +141,7 @@ var NM=null;/* ★ 12-20 老師「英雄圖鑑的立繪新增動畫播放的功�
 function bvOf(k){try{if(!NM)picOf(k);var B=window.MZ_BVDB||{};return B[NM[k]]||B[HD[k].n]||''}catch(e){return ''}}
 /* ★ 12-25 老師「欣賞動畫大小姐沒有聲音」：主遊戲的爆發語音、補播音效、字幕另外放在 burst_voice_db.js，迷宮原本只播影片 ⇒ 這裡一起播(時間表同主遊戲：lead＝語音先行毫秒、at＝影片開始後第幾毫秒補播音效) */
 var bvAu=[],bvTm=[];
-function bvVoice(k){var B=window._BURST_VOICE_DB||{},n=NM&&NM[k],x=(n&&B[n])||B[HD[k].n];return x&&x.burst||null}
+function bvVoice(k){var B=window._BURST_VOICE_DB||{},n=NM&&NM[k],x=(n&&B[n])||B[HD[k].n];var si=window.MZ_BVSKIN&&(window.MZ_BVSKIN[n]||window.MZ_BVSKIN[HD[k].n]);return x&&(si&&x.skins&&x.skins[si]||x.burst)||null}
 (function(){if(window._BURST_VOICE_DB||D.getElementById('lxBvDb'))return;var s=D.createElement('script');s.id='lxBvDb';s.src='../burst_voice_db.js?v='+(window.MZ_TEST_VER||'');D.head.appendChild(s)})();
 function bvHush(){bvTm.forEach(clearTimeout);bvTm=[];bvAu.forEach(function(a){try{a.pause();a.removeAttribute('src');a.load()}catch(e){}});bvAu=[]}
 function bvStop(){bvHush();var o=$('lxBv');if(!o)return;var v=o.querySelector('video');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}o.remove()}

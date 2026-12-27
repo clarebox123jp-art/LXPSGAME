@@ -183,13 +183,16 @@
     if(d){if(Array.isArray(d.unlockedHeroes))list=d.unlockedHeroes;else if(typeof d.unlockedHeroes_s==='string'){try{const x=JSON.parse(d.unlockedHeroes_s);if(Array.isArray(x))list=x}catch(_){}}}
     list=list.filter(n=>typeof n==='string'&&n).slice(0,2000)
     /* ★ 老師 12-25「登入帳號的暱稱沒有繼承主遊戲」：同一份主檔順便讀 displayName(只讀；是不是詞庫裡的稱呼由 mz_name.js 判斷，不是就不用、不顯示) */
-    const name=d&&typeof d.displayName==='string'?d.displayName.slice(0,60):''
+    /* ★ T1218gf 老師 12-28「直接點開放測試版，茶館的暱稱沒有同步主遊戲」：主遊戲顯示的是「這台裝置上取的暱稱」優先、雲端名字其次，這裡照同樣順序 */
+    let name='';try{name=localStorage.getItem('lxps_nickname_'+who)||''}catch(_){}
+    if(!name&&d&&typeof d.displayName==='string')name=d.displayName
+    name=String(name).slice(0,60)
     mainSt={st:'ok',has:list.length>0,list,name}
-    try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),has:mainSt.has,list}))}catch(_){}
+    try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),has:mainSt.has,list,name}))}catch(_){}
    }catch(e){
     if(who!==uid)return mainOwn()
     let c=null;try{c=JSON.parse(localStorage.getItem(ck)||'null')}catch(_){}
-    if(c&&Array.isArray(c.list))mainSt={st:'ok',has:!!c.has,list:c.list.filter(n=>typeof n==='string'),cached:true}
+    if(c&&Array.isArray(c.list))mainSt={st:'ok',has:!!c.has,list:c.list.filter(n=>typeof n==='string'),name:typeof c.name==='string'?c.name:'',cached:true}
     else if(mainSt.st!=='ok')mainSt={st:'err'}
    }
    return mainOwn()
