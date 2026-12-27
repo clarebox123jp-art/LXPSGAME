@@ -1990,6 +1990,48 @@ window._lxpsBtnSfxPaint = function(b){
    ⑤window._lxpsSfx2.fire(id):第二代合成音效 lxsfx2.js(LXSFX2.fire)走同一條主音量;沒載到 lxsfx2.js ⇒ 回 false。
    【緊急關閉】localStorage.lxps_sfx2 = 'off' ⇒ 全部回 false,退回原本的音效。 */
 window._lxpsSfx2 = (function(){
+// 爆發、頭目錄音共用單一播放通道（保留原檔聲道）。同音去重，舊音淡出後才放新音。
+const voice53 = {
+  serial:0, key:'', at:0, active:null,
+  cancel(key){
+    if(key && this.key!==key)return;
+    ++this.serial; this.key='';
+    const old=this.active;
+    if(!old)return;
+    const t=old.src.context.currentTime;
+    old.gain.gain.cancelScheduledValues(t);
+    old.gain.gain.setValueAtTime(old.gain.gain.value,t);
+    old.gain.gain.linearRampToValueAtTime(0,t+.012);
+    try{old.src.stop(t+.012)}catch(_){}
+    this.active=null;
+  },
+  async play(key,ctx,dest,load,level){
+    const now=performance.now();
+    if(key===this.key && now-this.at<300)return;
+    const token=++this.serial;
+    this.key=key;this.at=now;
+    try{
+      if(ctx.state==='suspended')await ctx.resume();
+      const buffer=await load();
+      if(!buffer || token!==this.serial || !level())return;
+      const t=ctx.currentTime, old=this.active;
+      const src=ctx.createBufferSource(), gain=ctx.createGain();
+      if(old){
+        old.gain.gain.cancelScheduledValues(t);
+        old.gain.gain.setValueAtTime(old.gain.gain.value,t);
+        old.gain.gain.linearRampToValueAtTime(0,t+.012);
+        try{old.src.stop(t+.012)}catch(_){}
+      }
+      src.buffer=buffer;
+      gain.gain.value=(key.includes('burst') ? .53 : .60)*level();
+      src.connect(gain);gain.connect(dest);
+      this.active={src,gain};
+      src.onended=()=>{if(this.active?.src===src)this.active=null;src.disconnect();gain.disconnect()};
+      src.start(t+(old ? .013 : 0));
+    }catch(err){if(token===this.serial)this.key='';console.warn('技能音效',key,err)}
+  }
+};
+
   var BUF = {}, LOADING = {}, FAIL = {}, LAST = {}, OFF = false, BUS = null;
   /* 遊戲原有的大音檔在試聽頁是先統一響度再播的 ⇒ 這裡補同樣的倍率,讓遊戲裡聽起來跟老師試聽時一樣 */
   var GAIN = { '圖鑑翻頁.mp3': 0.92, 'minigame/audio/小怪出現.mp3': 0.56, '怒雷狂襲音效.m4a': 0.48 };
@@ -2043,6 +2085,10 @@ window._lxpsSfx2 = (function(){
       if(OFF || !a || !src || FAIL[src]) return false;
       window._lxpsSfxStamp = Date.now();   // 點擊保底音:這下點擊已經有音效
       if(muted()) return true;
+      if(src.startsWith('sfx2/tw53/')){
+        voice53.play(src,a,_getMasterGain(),()=>new Promise(resolve=>load(src,resolve)),()=>muted()?0:umul());
+        return true;
+      }
       var tn = Date.now(), k = src + '|' + ((opt && opt.rate) || 1);
       if(LAST[k] && tn - LAST[k] < 60) return true;   // 0.06 秒內同一聲只響一次(連續多段命中不疊成爆音)
       LAST[k] = tn;
@@ -2067,7 +2113,7 @@ window._lxpsSfx2 = (function(){
       return window.LXSFX2.fire(a, BUS, id) > 0;
     }catch(_e){ return false; }
   }
-  return { play: play, fire: fire, load: load, has: function(src){ return !!BUF[src]; } };
+  return { stop53:()=>voice53.cancel(), play: play, fire: fire, load: load, has: function(src){ return !!BUF[src]; } };
 })();
 /* 戰鬥技能音效小工具:sfx2/<id>.mp3 錄音、LXSFX2 合成;回 false ⇒ 照舊播原本的 beep 合成 */
 function _snd2(id){ try{ return !!(window._lxpsSfx2 && window._lxpsSfx2.play('sfx2/' + id + '.mp3')); }catch(_){ return false; } }
@@ -76879,6 +76925,7 @@ function ctrlToggleBgm(){
 }
 function ctrlToggleSfx(){
   _sfxMuted=!_sfxMuted;
+  if(_sfxMuted)window._lxpsSfx2.stop53();
   const btn=document.getElementById('ctrl-sfx');
   btn.childNodes[0].textContent=_sfxMuted?'🔈':'🔊';
   btn.querySelector('.ctrl-tip').textContent=_sfxMuted?'音效音量（已靜音）':'音效音量';   // ★ v5.37.0 — 文案對齊音量面板
@@ -77021,6 +77068,7 @@ function _ctrlVolInput(kind, val){
     }catch(_eBv){}
   } else {
     window._sfxUserVol = pct / 100;
+    if(!pct && window._lxpsSfx2)window._lxpsSfx2.stop53();
     var wantMuteS = (pct <= 0);
     if(wantMuteS !== _sfxMuted){
       try{ ctrlToggleSfx(); }catch(_eTs){ console.warn('[音量面板 SFX 切換]', _eTs); }

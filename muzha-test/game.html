@@ -22,7 +22,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218fj"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218fj"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218fj"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218fn"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fy';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fz';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1273,7 +1273,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218fy"></script>
+<script src="../muzha-test/pack-list.js?v=T1218fz"></script>
 <script src="../muzha-test/pack-start.js?v=T1218fj"></script>
 <div id="load">載入中…</div>
 <style>
@@ -4141,7 +4141,7 @@ function mzSetOther(k,v){
  }
  if(k==='sAmb'||k==='sTele'){if(k==='sAmb'){OP_AMB=+!!v;if(!OP_AMB)ambMute()}else OP_TELE=+!!v;saveOpt();return}
  const cv=x=>Math.max(0,Math.min(1,(+x||0)/100));if(k==='lite'){v=v==='on'||v==='off'?v:'auto';MZPrefs.set('lite',v);mzLiteApply(v);return}
- if(k==='snd')sndOn=!!v;else if(k==='bgmVol')OP_BGMV=cv(v);else if(k==='sfxVol')OP_SFXV=cv(v);else if(k==='voiceOff')OP_VOFF=!!v;else if(k==='fxOff')OP_FXOFF=!!v;else if(k==='sMsg')OP_MSG=v?1:0;else if(k==='sDmg')OP_DMG=v?1:0;else if(k==='sHeal')OP_HEAL=v?1:0;else return;if(!sndOn||!OP_SFXV)ambMute();mzVolApply();saveOpt()}
+ if(k==='snd'){sndOn=!!v;if(!sndOn)voice53.cancel()}else if(k==='bgmVol')OP_BGMV=cv(v);else if(k==='sfxVol')OP_SFXV=cv(v);else if(k==='voiceOff')OP_VOFF=!!v;else if(k==='fxOff')OP_FXOFF=!!v;else if(k==='sMsg')OP_MSG=v?1:0;else if(k==='sDmg')OP_DMG=v?1:0;else if(k==='sHeal')OP_HEAL=v?1:0;else return;if(!sndOn||!OP_SFXV)ambMute();mzVolApply();saveOpt()}
 /* ★ 12-20 老師「用搖桿按暫停直接開啟暫停設定選單」：設定視窗第一個分頁放暫停選單(探險中)或茶館選單(茶館裡)，opt.start＝打開時停在哪一頁(搖桿選單鍵＝停在暫停／茶館頁) */
 /* ★ 12-20 老師「英雄整備新增到暫停的選單分頁，並且是第一頁」：迷宮中＝四位隊員各一顆(打開隊伍詳情：能力、配點、裝備)；茶館＝目前隊伍各一顆(打開圖鑑整備) */
 function mzSetPrep(){if(drillKey)return null;const tea=ctlTea(),fr=k=>{try{return ptsFree(k)|0}catch(e){return 0}},nm=k=>(HD[k]&&HD[k].n)||k;
@@ -4309,10 +4309,56 @@ function shotOutput(a){
  bus.curve=curve;bus.connect(a.destination);shotBus=bus
  return bus
 }
+// 爆發、頭目錄音共用單一播放通道（保留原檔聲道）。同音去重，舊音淡出後才放新音。
+const voice53 = {
+  serial:0, key:'', at:0, active:null,
+  cancel(key){
+    if(key && this.key!==key)return;
+    ++this.serial; this.key='';
+    const old=this.active;
+    if(!old)return;
+    const t=old.src.context.currentTime;
+    old.gain.gain.cancelScheduledValues(t);
+    old.gain.gain.setValueAtTime(old.gain.gain.value,t);
+    old.gain.gain.linearRampToValueAtTime(0,t+.012);
+    try{old.src.stop(t+.012)}catch(_){}
+    this.active=null;
+  },
+  async play(key,ctx,dest,load,level){
+    const now=performance.now();
+    if(key===this.key && now-this.at<300)return;
+    const token=++this.serial;
+    this.key=key;this.at=now;
+    try{
+      if(ctx.state==='suspended')await ctx.resume();
+      const buffer=await load();
+      if(!buffer || token!==this.serial || !level())return;
+      const t=ctx.currentTime, old=this.active;
+      const src=ctx.createBufferSource(), gain=ctx.createGain();
+      if(old){
+        old.gain.gain.cancelScheduledValues(t);
+        old.gain.gain.setValueAtTime(old.gain.gain.value,t);
+        old.gain.gain.linearRampToValueAtTime(0,t+.012);
+        try{old.src.stop(t+.012)}catch(_){}
+      }
+      src.buffer=buffer;
+      gain.gain.value=(key.includes('burst') ? .53 : .60)*level();
+      src.connect(gain);gain.connect(dest);
+      this.active={src,gain};
+      src.onended=()=>{if(this.active?.src===src)this.active=null;src.disconnect();gain.disconnect()};
+      src.start(t+(old ? .013 : 0));
+    }catch(err){if(token===this.serial)this.key='';console.warn('技能音效',key,err)}
+  }
+};
 function advSfx(id,vol,delay,fade,fallback){
  if(!sndOn)return false;
  const f=FXD.SF[id]||FXD.SF[SFX_ALIAS[id]];
  if(!f){if(fallback)actionCue(fallback);return false}
+ if(f.startsWith('sfx2/tw53/')){
+   const a=acx();
+   voice53.play(f,a,mzAOut(a,false),()=>advBuf('../'+f),()=>sndOn && OP_SFXV>0?1:0);
+   return true;
+ }
  if(!sndSlot())return false;
  const n=performance.now();if(!delay&&ADVLAST[id]&&n-ADVLAST[id]<55)return true;ADVLAST[id]=n;
  advBuf('../'+f).then(b=>{if(!b||!sndOn){if(!b&&fallback)actionCue(fallback,true);return}const a=acx(),s=a.createBufferSource(),g=a.createGain(),t=a.currentTime+(delay||0)/1000;s.buffer=b;g.gain.value=(vol==null?1:vol)*.85*(performance.now()<VDUCK?.55:1);s.connect(g);g.connect(id==='sfx-gunshot'||id==='sfx-gunshot-big'?shotOutput(a):a.destination);s.start(t);
