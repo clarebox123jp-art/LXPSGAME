@@ -2902,6 +2902,7 @@ function _showVictoryBurstGif(){
    對照表有這招(skill_fx.js D.SK)⇒ 原 case 照跑(音效、橫幅字照出),但它的粒子/光束/閃光暫停,改播 WebP 模板;
    對照表沒有、動畫關閉、WebP 不支援 ⇒ 完全走原本的 case(零改動)。 */
 function playSkillFX(skillName,actor,targets){
+  try{ window.LXPS_SUM && LXPS_SUM.cast(skillName, actor, targets); }catch(_eSum){}   /* ★ v5.897.0 召喚技能:召喚物出場 */
   var _fx = window.LXPS_FX;
   var _use = false;
   try{ _use = !!(_fx && _fx.hasSkill && _fx.hasSkill(skillName, actor)); }catch(_){ _use = false; }
@@ -21728,7 +21729,7 @@ window._playBurstVideo = _playBurstVideo;
 
 function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
   try{ window._lxpsBurstOpenSfx(h, true); }catch(_eBsO){}   /* ★ 12-22 爆發開場音效:入口已播過就跳過,直接施放路徑在這裡補播 */
-  try{ if(window.LXPS_FX && LXPS_FX.burstRun) LXPS_FX.burstRun(h, bd, side); }catch(_eFxR){}   /* ★ v5.492.0 爆發 WebP 記下施放者,接著記錄被打中的人(播放位置用) */
+  try{ if(window.LXPS_FX && LXPS_FX.burstRun) LXPS_FX.burstRun(h, bd, side); }catch(_eFxR){}   try{ window.LXPS_SUM && LXPS_SUM.cast(bd && bd.n, h, []); }catch(_eSum){}   /* ★ v5.492.0 爆發 WebP 記下施放者,接著記錄被打中的人(播放位置用) */
   // ════════════════════════════════════════════════════════════════
   // ★ v4.52.0 — 幽魂暗狐「換魂」期間:自動改為施展對手的極限爆發(整場限 1 次)
   //   ⚠ 為何掛在 _runBurst 入口而非 execBurst:execBurst 內有多個 _runBurst 呼叫點
@@ -31622,7 +31623,7 @@ window._cstS2RoundStart = function(){
             var d = _cstS2Sp(x, 0.30);
             act.forEach(function(){
               var f = _cstS1Pick(_cstS1Alive(_cstS1Opp(x.side))); if(!f) return;
-              log('✨ [' + x.name + '] 命星:泉靈常駐!水精靈對 [' + f.name + '] 發射水彈(特技 30% 水屬性)');
+              log('✨ [' + x.name + '] 命星:泉靈常駐!水精靈對 [' + f.name + '] 發射水彈(特技 30% 水屬性)'); try{ window.LXPS_SUM && LXPS_SUM.act(x, 'water_drop', f); }catch(_eSum){}
               doDmg(f, d, { actor:x, isSkill:true, elem:'water', element:'water', _cstReact:1 });
               try{ renderCard(f); }catch(_){}
             });
@@ -34409,7 +34410,7 @@ window._cstKgB2Guard = function(t, opts){   // 回傳 true = 小鬼擋下這次�
     var e = window._cstFcD.on('kgImp', t.side); if(!e || !(e.cnt > 0)) return false;
     var low = _cstS2Low(t.side, null); if(low !== t) return false;
     e.cnt--; G._cstFcD = G._cstFcD.filter(function(x){ return x !== e || e.cnt > 0; });
-    log('✨ [超鬼神王] 命星:吐出小鬼!小鬼衝到 [' + t.name + '] 身前,替他擋下了 [' + at.name + '] 的攻擊!');
+    log('✨ [超鬼神王] 命星:吐出小鬼!小鬼衝到 [' + t.name + '] 身前,替他擋下了 [' + at.name + '] 的攻擊!'); try{ window.LXPS_SUM && LXPS_SUM.pop('imp', t); }catch(_eSum){}
     try{ bannerFX(t, '👺 小鬼擋刀!', '#cc0044', 800); renderBfield(); }catch(_){}
     return true;
   }catch(_){ return false; }
@@ -39669,7 +39670,7 @@ function doDmg(target, rawDmg, opts={}){
           const _wfHeal = Math.max(1, Math.floor(_spv * ((function(){ try{ return window._cstHasN(target,'t1','水狐') ? 0.85 : 0.60; }catch(_eCstWfT1){ return 0.60; } })())));   // ✨ 命星 水狐 t1:60%→85%
           log(`💧 [水狐] 天賦:水之眷顧!召喚水精靈為 [${_lowestAlly.name}] 治療 ${_wfHeal} HP!`);
           try{ window._cstWfT2Spirit(target); }catch(_eCstWfT2){}   // ✨ v5.265.0 命星 水狐 t2「泉靈常駐星」
-          try{ bannerFX(target, '💧 水之眷顧!', '#44aaff', 900); }catch(_){}
+          try{ bannerFX(target, '💧 水之眷顧!', '#44aaff', 900); }catch(_){} try{ window.LXPS_SUM && LXPS_SUM.cast('水之眷顧', target, [_lowestAlly]); }catch(_eSum){}
           try{ playSfx('sfx-heal', 0.8); }catch(_){}
           // 延遲一點讓本次傷害動畫先播完
           setTimeout(()=>{
@@ -44127,7 +44128,7 @@ if(a && a.side!==target.side && old>0 && target.curHp<old && target.curHp>0 && !
             doHeal(target, _healAmt, {actor:_zhuqueMaster, isHeal:true, _zhuqueHealed:true});
             // ✨ 命星 陰陽師 s1:被朱雀治療的友方解除 1 個不利狀態
             try{ if(_cstZhuF !== 1 && target.curHp > 0 && typeof _clearOneBadStatus === 'function'){ const _cstZhuCl = _clearOneBadStatus(target); if(_cstZhuCl) log('✨ [' + _zhuqueMaster.name + '] 命星:朱雀暖羽,解除 [' + target.name + '] 的 [' + statusName(_cstZhuCl) + ']'); } }catch(_eCstZh2){}
-            try{ bannerFX(_zhuqueMaster, '🐦‍🔥 朱雀治療!', '#ff6644', 900); }catch(_){} // ★ v3.16.60 召喚物笑果標籤(主人卡牌)
+            try{ bannerFX(_zhuqueMaster, '🐦‍🔥 朱雀治療!', '#ff6644', 900); }catch(_){} try{ window.LXPS_SUM && LXPS_SUM.act(_zhuqueMaster, 'zhuque', target); }catch(_eSum){} // ★ v3.16.60 召喚物笑果標籤(主人卡牌)
           }catch(_eZh){ console.warn('[朱雀治療] 失敗', _eZh); }
         }
       }
@@ -44165,7 +44166,7 @@ if(a && a.side!==target.side && old>0 && target.curHp<old && target.curHp>0 && !
                 if(!_qlMaster || (_qlMaster.curHp||0) <= 0) return;
                 if(!_qlMaster._shikigamiQinglong || (_qlMaster._shikigamiQinglong.hp||0) <= 0) return;
                 log(`🐉 青龍式神觸發!追加 [${_qlTarget.name}] ${_qlDmg} 傷害(特技×${Math.round(_qlMult*100)}%)`);
-                try{ bannerFX(_qlMaster, '🐉 青龍助攻!', '#44aaee', 900); }catch(_){} // 召喚物笑果標籤(主人卡牌)
+                try{ bannerFX(_qlMaster, '🐉 青龍助攻!', '#44aaee', 900); }catch(_){} try{ window.LXPS_SUM && LXPS_SUM.act(_qlMaster, 'qinglong', _qlTarget); }catch(_eSum){} // 召喚物笑果標籤(主人卡牌)
                 doDmg(_qlTarget, _qlDmg, {actor:_qlMaster, isSkill:true, _qinglongFollowup:true, _shikigamiAbsorbed:true, ...(_cstQlS2R ? {_cstReact:1} : {})});   // ★ v5.262.0 命星 陰陽師 s2:命星觸發的那次追擊標 _cstReact(未點亮時物件內容不變)
                 // 注意:加 _shikigamiAbsorbed 防止這筆追擊又被陰陽師自己的式神再代承(保險)
               }catch(_eQlD){ console.warn('[青龍追擊·延後] 失敗', _eQlD); }
@@ -46285,7 +46286,7 @@ function execAtk(actor, target, dmg, opts={}){
         const _live = _catFoes(); if(!_live.length) return;
         const _tt = (target && target.curHp>0) ? target : _live[Math.floor(Math.random()*_live.length)];
         const _cd = Math.max(1, Math.floor(window._lxpsSpv(actor) * (_cstCat3 ? 0.75 : 0.60)));   // ★ v5.90.0 修正:execAtk 讀不到 spv → 貓人族長小精靈追擊從未生效(舊行:spv(actor))
-        try{ bannerFX(actor, `${_cfg.emo} 精靈追擊!`, '#8cbeff', 700); }catch(_){}
+        try{ bannerFX(actor, `${_cfg.emo} 精靈追擊!`, '#8cbeff', 700); }catch(_){} try{ window.LXPS_SUM && LXPS_SUM.act(actor, _sp.el + '_fairy', _tt); }catch(_eSum){}
         doDmg(_tt, _cd, { actor:actor, noHidden:true, _catPursuit:true, element:_cfg.el, elem:_cfg.el });
         if(_tt.curHp>0){ try{ addStatus(_tt, _cfg.st, (_cstCat3 && _cfg.st !== 'para' && !_cstS1Boss(_tt)) ? 3 : 2); }catch(_){} }   // ✨ 命星 t2:麻痺仍 2 回合;BOSS 不延長
         try{ renderCard(_tt); }catch(_){}
@@ -53687,7 +53688,7 @@ function execSkill(a, sk, cost, stype){
     const _counterMult = 0.75 + _skLv * 0.05;  // Lv0=75%, Lv10=125% (顯示 120%)
     const _fallbackHits = _skLv >= 9 ? 3 : 1;  // MAX 保底 3 次
     const _spv = spv(a);
-    log(`🧹 [${a.name}] 女僕們的整潔活動!召喚女僕同伴打掃戰場!`);
+    log(`🧹 [${a.name}] 女僕們的整潔活動!召喚女僕同伴打掃戰場!`); try{ window.LXPS_SUM && LXPS_SUM.cast(n, a, []); }catch(_eSum){}
     try{ bannerFX(a, '🧹 整潔活動', '#ffccff', 1100); }catch(_){}
     try{ playSfx('sfx-gentle', 0.9); playSfx('sfx-fantasy', 0.6); }catch(_){}
     // 1) 解除全體友方不利狀態 + 計數
@@ -56351,7 +56352,7 @@ if(a.name==='吸血鬼' && !hasStatus(a,'confused') && a.curHp>0){
 
   // ====== 阿蘇火山龍王(5 年 3 班 柯靖為設計,80 號英雄)======
   // ★ v3.14.18 — S1「龍神分身術」:全體友方特技 100%×(1+lv*0.05) 治療 + 無敵 1 回合(immune 同時擋傷害與不利)
-  else if(n==='龍神分身術'){
+  else if(n==='龍神分身術'){ try{ window.LXPS_SUM && LXPS_SUM.cast(n, a, []); }catch(_eSum){}
     const _asS1Lv = (a._skLv && typeof a._skLv.s1 === 'number') ? a._skLv.s1 : 0;
     const _asHeal = Math.max(1, Math.floor(spv(a) * ((function(){ try{ return window._cstHasN(a,'s1','阿蘇火山龍王') ? 1.3 : 1.0; }catch(_eCstAsS1){ return 1.0; } })()) * (1 + _asS1Lv * 0.05)));   // ✨ 命星 阿蘇火山龍王 s1:治療 100%→130%(保留等級成長)
     const _asAllies = G[a.side].filter(h => h && h.curHp > 0);
@@ -59133,6 +59134,7 @@ function _heLinDragonBarrage(owner){
     const _tD = _foesD[Math.floor(Math.random() * _foesD.length)];
     let _cstDmgD = _dmgD; try{ if(window._cstHasN(owner,'t1','喚龍使‧蜜鶴林') && (_tD.status || []).some(function(s){ return s && s.type === 'seal' && s._cstNiLin; })){ _cstDmgD = Math.max(1, Math.floor(_dmgD * 1.25)); log('✨ [' + owner.name + '] 命星:龍怒鱗光![' + _tD.name + '] 被逆鱗封印中,龍息傷害 +25%!'); } }catch(_eCstMlT1d){ _cstDmgD = _dmgD; }
     doDmg(_tD, _cstDmgD, { actor: owner, isSkill: false, elem: 'water', noCounter: true, _dragonHit: true });
+    if(!_i) try{ window.LXPS_SUM && LXPS_SUM.act(owner, owner._dragonSupreme ? 'supreme_sky_dragon' : 'sky_dragon', _tD); }catch(_eSum){}
     // ★ v3.15.42 — 天青龍造成傷害時播放「水龍攻擊.gif」動畫(疊在受擊卡片上)
     try{ if(typeof _skillGifOnCard === 'function') _skillGifOnCard(_tD, './%E6%B0%B4%E9%BE%8D%E6%94%BB%E6%93%8A.gif', { cls:'_dragon-barrage-gif', dur:1000, opacity:0.95, blend:'screen' }); }catch(_){}
     try{ renderCard(_tD); }catch(_){}
@@ -66629,6 +66631,7 @@ function _realAiAct(a){
 })();
 // ★★★ v5.295.0 七位新 SSR 獨特機制 END ★★★
 function aiUseSkill(a,sk,cost,pref){
+  try{ window.LXPS_SUM && sk && LXPS_SUM.cast(sk.n, a, []); }catch(_eSum){}   /* ★ v5.897.0 召喚物出場:電腦／自動戰鬥的施放路徑 */
   if(sk && !sk.p && _monaLocked(a,sk.n,sk)){
     _restEffects(a); a.acted=true; updateUI(); _pSetTimeout(startTurn,500); return;
   }
@@ -69462,7 +69465,7 @@ function aiUseSkill(a,sk,cost,pref){
     const _counterMult = 0.75 + _skLv * 0.05;
     const _fallbackHits = _skLv >= 9 ? 3 : 1;
     const _spv = spv(a);
-    log(`🧹 [${a.name}] 女僕們的整潔活動!召喚女僕同伴打掃戰場!`);
+    log(`🧹 [${a.name}] 女僕們的整潔活動!召喚女僕同伴打掃戰場!`); try{ window.LXPS_SUM && LXPS_SUM.cast(n, a, []); }catch(_eSum){}
     try{ bannerFX(a, '🧹 整潔活動', '#ffccff', 1100); }catch(_){}
     try{ playSfx('sfx-gentle', 0.9); playSfx('sfx-fantasy', 0.6); }catch(_){}
     const _allies = G[a.side];
@@ -71797,7 +71800,7 @@ function aiUseSkill(a,sk,cost,pref){
   }
 
   // ── 阿蘇火山龍王 S1:龍神分身術(AI:全體特技100%治療+無敵1回合;鐵律 1.128 與 execSkill 同步) ──
-  else if(n==='龍神分身術'){
+  else if(n==='龍神分身術'){ try{ window.LXPS_SUM && LXPS_SUM.cast(n, a, []); }catch(_eSum){}
     const _asS1Lv = (a._skLv && typeof a._skLv.s1 === 'number') ? a._skLv.s1 : 0;
     const _asHeal = Math.max(1, Math.floor(spv(a) * ((function(){ try{ return window._cstHasN(a,'s1','阿蘇火山龍王') ? 1.3 : 1.0; }catch(_eCstAsS1){ return 1.0; } })()) * (1 + _asS1Lv * 0.05)));   // ✨ 命星 阿蘇火山龍王 s1:治療 100%→130%(保留等級成長)
     const _asAllies = G[a.side].filter(h => h && h.curHp > 0);
@@ -99369,7 +99372,7 @@ window._FM_DEFS = {
               var tg = [];
               L.forEach(function(c){ var t = _rnd(_alive(G[opp])); if(!t) return; tg.push(t); _hit(h, t, Math.max(1, (C.shadow?_spv(h):_atkv(h)) * c.pct / 100), C.e, { skillLabel:c.small ? C.small : C.name, _cn2xClone:1 }); });
               _say(C.icon + ' [' + h.name + '] 的 ' + L.length + ' 隻分身一起撲向對手!');
-              V.play(C.hitVfx, h, tg.slice(0, 1));
+              V.play(C.hitVfx, h, tg.slice(0, 1)); tg.forEach(function(t, i){ try{ window.LXPS_SUM && LXPS_SUM.act(h, '*', t); }catch(_eSum){} });
               L.forEach(function(c){ c.left--; });
               var keep = L.filter(function(c){ return c.left > 0; });
               if(keep.length < L.length) _say(C.icon + ' [' + h.name + '] 有 ' + (L.length - keep.length) + ' 隻分身時間到,消失了。');
@@ -101087,7 +101090,7 @@ window._FM_DEFS = {
     say('👥 [' + a.name + '] 的 ' + s.clones + ' 個複製人跟著補刀!每刀 攻擊 ' + p + '%');
     for(var i = 0; i < s.clones; i++){
       var tg = (t && t.curHp > 0) ? t : rnd(alive(opp(a.side))); if(!tg) break;
-      fxCard('hit/H_earth', tg, { k:1.15, ms:480, light:true });
+      fxCard('hit/H_earth', tg, { k:1.15, ms:480, light:true }); try{ window.LXPS_SUM && LXPS_SUM.act(a, '*', tg); }catch(_eSum){}
       hit(a, tg, atk(a) * p / 100, { isSkill:true, elem:'earth', skillLabel:label || '複製人補刀' });
     }
   }

@@ -1413,7 +1413,7 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   if(S.tl!=null)sec('k','k'+Math.ceil(S.tl/5)*5,8000);
   {const e=S.boss,W=e&&e.hp>0&&e.twTrial&&e.state==='wind'&&e.nid?[e.nid,Math.ceil((e.wt||0)*10),Math.ceil((e.wtMax||0)*10),e.twPressed?1:0,e.twFirst?1:0,e.twHits|0,Math.round(e.twX||0),Math.round(e.twY||0)].join(','):'';sec('W','W'+W,2000)}   /* ★ 12-20 台灣王指令挑戰給隊友 */
   var B=S.bt;sec('b',B&&B.rc?'b'+[B.rc.x0,B.rc.y0,B.rc.x1,B.rc.y1,B.boss?1:0,Math.round((B.gp||B).x),Math.round((B.gp||B).y)].join(','):'b',2000);
-  var rel={},ro=[],dy=[];S.ens.forEach(function(e){if(e.hp<=0||e.hidden||e.hidden2)return;var inB=B&&B.ens.indexOf(e)>=0,nr=inB;if(!nr)for(i=0;i<ps.length;i++)if(ps[i]&&Math.abs(ps[i].x-e.x)<760&&Math.abs(ps[i].y-e.y)<560){nr=true;break}if(!nr)return;
+  var rel={},ro=[],dy=[];S.ens.forEach(function(e){if(e.hp<=0||(e.hidden||e.hidden2)&&!e.dk8)return;var inB=B&&B.ens.indexOf(e)>=0,nr=inB;if(!nr)for(i=0;i<ps.length;i++)if(ps[i]&&Math.abs(ps[i].x-e.x)<760&&Math.abs(ps[i].y-e.y)<560){nr=true;break}if(!nr)return;
     if(!e.nid)e.nid=++nidSeq;rel[e.nid]=e;ro.push([e.nid,e.ty,e.el?1:0,e.mh,e.lv||1,e.afx||'',e.room|0,e.oi===undefined?'':e.oi].join(','));
     var ds=[e.nid,Math.round(e.x),Math.round(e.y),Math.max(1,Math.round(e.hp)),Math.max(0,EST.indexOf(e.state)),e.face>0?1:0,Object.keys(e.st||{}).join('.'),e.ty==='mimic'?(e.beg?'B':e.mimV?'M':Number.isFinite(e.flee)&&e.flee<1e8?Math.ceil(e.flee):'V')+(e.mimV?','+(e.mimBonus||0):''):e.skyLeft>0||e.skyHits||e.skyPhase||e.skyCd>0||e.st?.stun?.fall?[Math.ceil((e.skyLeft||0)*2),e.skyHits||0,e.skyPhase||0,e.st?.stun?.fall?Math.ceil(e.st.stun.t*10):0,Math.ceil(e.skyCd||0),e.skyCasts||0,e.state==='wind'&&e.skyLeft>0?(e.castN==='落雷'?1:e.castN==='雲露回春'?2:0):0,Math.ceil((e.wt||0)*10),Math.ceil((e.wtMax||0)*10)].join('.'):''].join(','),el=eLast[e.nid]||(eLast[e.nid]={s:'',at:0});
     /* 戰鬥中的怪有變就送；沒在戰鬥的怪(附近閒晃的)一秒送一次就好 */
@@ -1430,6 +1430,7 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   fieldSync(now,sec)
   var rs=ro.join(';');sec('r','r'+rs,2000);
   if(dy.length)out.push('e'+dy.join(';'));
+  {const dk=G.eng.dkNet?.();if(dk)sec('q','q'+dk,3000)}   /* ★ 12-27 龍王戰：招式、部位、追蹤彈、漩渦、隱藏房機關 */
   teles=teles.filter(function(z){return now-z.at<700});if(teles.length)out.push('z'+teles.map(function(z){z.s=1;return JSON.stringify(prim(z.o,{i:z.id}))}).join('\t'));
   /* 怪物的飛行道具：只在「發射那一刻」記下起點和速度，之後每台自己讓它飛 */
   /* ★ 12-14：英雄射出去的也送(以前只送怪物的，隊友畫面看不到自己和別人射出去的子彈，只看得到傷害數字)。隊友那台只畫不算傷害。 */
@@ -1449,7 +1450,7 @@ function sendWorld(){var S=G.S;if(!S||wPending)return;var now=performance.now(),
   /* ★ 12-14 連線偶發不同步(掉落物隊友沒看到、彈道)的根因：這一包超過 2900 字時，以前是直接從尾巴切掉——
      飛行道具(j)、掉落物(i)、地形(g)剛好排在後面，就被切掉了，而且還被記成「已經送過」，要等下一次變化或 3 秒後才補。
      現在改成整段取捨：照重要順序挑(結束＞飛行道具＞預警＞掉落物＞怪物動態＞怪物名單＞地形＞幻境幣)，裝不下的整段留到下一包，並記成「還沒送」。 */
-  var PR={L:-1,x:0,J:.1,Y:.2,K:.4,F:4.5,j:1,z:2,i:3,e:4,r:5,g:6,m:7},ord=out.slice().sort(function(a,b){return (PR[a.charAt(0)]===undefined?9:PR[a.charAt(0)])-(PR[b.charAt(0)]===undefined?9:PR[b.charAt(0)])}),len=0,ok={};
+  var PR={L:-1,x:0,J:.1,Y:.2,K:.4,q:1.5,F:4.5,j:1,z:2,i:3,e:4,r:5,g:6,m:7},ord=out.slice().sort(function(a,b){return (PR[a.charAt(0)]===undefined?9:PR[a.charAt(0)])-(PR[b.charAt(0)]===undefined?9:PR[b.charAt(0)])}),len=0,ok={};
   ord.forEach(function(s,i){if(i===0||len+s.length+1<=2900){ok[s.charAt(0)]=1;len+=s.length+1}else{var k=s.charAt(0);delete secLast[k];delete secAt[k];if(k==='e')eLast={};wInfo.cut=(wInfo.cut||0)+1}});
   out=out.filter(function(s){return ok[s.charAt(0)]});if(ok.j)projQ.forEach(function(z){z.n=(z.n|0)+1});
   var d=out.join('\n');if(d.length>2900)d=d.slice(0,2900);
@@ -1479,6 +1480,7 @@ function onWorld(w){var S=G.S;if(!w||!S||!Number.isFinite(w.t)||w.t<=wSeenT||w.t
      try{if(k==='Y')readPanel(JSON.parse(v));else if(k==='K')readBattle(JSON.parse(v));else readField(v)}catch(e){console.warn('同步內容無法讀取',k,e)}return
     }
     if(k==='T'){try{const L=JSON.parse(v);if(Array.isArray(L)){const mx=L.reduce((m,a)=>Math.max(m,+a[0]||0),0);if(msgSeen<0)msgSeen=mx;else{L.forEach(a=>{if(+a[0]>msgSeen&&Array.isArray(a))try{G.eng.msgShow?.(a.slice(1))}catch(e){}});msgSeen=Math.max(msgSeen,mx)}}}catch(e){}return}
+    if(k==='q'){try{G.eng.dkSet?.(JSON.parse(v))}catch(e){}return}
     if(k==='s'){const a=v?v.split(',').map(Number):null;G.eng.starSet?.(a&&a.every(Number.isFinite)?a:null);return}
     if(k==='P'){const [n,i]=v.split(',').map(Number);if(n>kpSeen){const first=kpSeen<0;kpSeen=n;if(!first||n===1)G.eng.kpowNet?.(i)}return}
     if(k==='m'){mApply(v);return}

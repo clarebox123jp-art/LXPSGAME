@@ -2105,3 +2105,187 @@ FX.fsPlay = function(id, host){
   }catch(e){ try{ console.warn('[全螢幕爆發特效]', e); }catch(_){} return null; }
 };
 })();
+
+/* ════════ ★ v5.897.0 召喚物出場(老師 12-27「召喚技能要有出現召喚物，跟迷宮一樣」)════════
+   圖＝迷宮同一套 Codex 手繪四方向走路圖(muzha-test/img/summons/sum_*_walk.webp，4 欄走路 × 4 列 前/後/左/右)。
+   ①在場的召喚物(看英雄身上原本的欄位,不新增任何戰鬥狀態)：站在主人卡片肖像下緣兩側,原地走動;剛召喚時先在卡片中央放大登場再走到定位;
+     血量變少會抖一下;離場淡出。電腦對手、連線同步過來的英雄一樣會顯示。
+   ②一次性的召喚技能／爆發：LXPS_SUM.cast(招式名, 施放者, 目標)；③在場召喚物出手：LXPS_SUM.act(主人, 召喚物, 目標)。
+   只負責畫面,不算傷害、不影響節奏;讀不到圖就什麼都不顯示。動畫關閉時只留靜止的在場召喚物。 */
+(function(){
+'use strict';
+var ROOT = 'muzha-test/img/summons/sum_', VER = '?v=1225', SUM = window.LXPS_SUM = {};
+var IM = {}, ST = {}, L = null;
+function ready(id){ var o = IM[id]; if(!o){ o = IM[id] = { ok:false }; var im = new Image(); im.onload = function(){ o.ok = true; }; im.onerror = function(){ o.bad = true; }; im.src = ROOT + id + '_walk.webp' + VER; } return o.ok; }
+function fxOn(){ try{ return !!(window.LXPS_FX && LXPS_FX.on && LXPS_FX.on()); }catch(e){ return true; } }
+function css(){
+  if(document.getElementById('lxsum-css')) return;
+  var s = document.createElement('style'); s.id = 'lxsum-css';
+  s.textContent = '#lxsum{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:20}'
+    + '.lxsum{position:absolute;pointer-events:none;background-size:400% 400%;background-repeat:no-repeat;will-change:transform}'
+    + '.lxsum-w{animation:lxsumW .8s steps(4) infinite}.lxsum-f{animation-duration:.42s}'
+    + '@keyframes lxsumW{from{background-position-x:0}to{background-position-x:133.333%}}'
+    + '.lxsum-self .tob-wk{position:absolute;left:0;bottom:0;width:100%;height:100%;background-repeat:no-repeat;pointer-events:none;opacity:.85;filter:saturate(.8) brightness(1.18) drop-shadow(0 0 5px #bfe8ff)}.lxsum-self .tob-wk-s{background-size:400% 300%}.lxsum-self .tob-wk-go{animation:lxTobWalk .72s steps(4) infinite}.lxsum-self .tob-wk-c{background-size:contain;background-position:center bottom}.lxsum-self .tob-wk-p{border-radius:50%;background-size:cover;background-position:center 18%}';
+  document.head.appendChild(s);
+}
+function layer(){ var f = document.getElementById('field'); if(!f) return null; if(L && L.parentNode === f) return L; css(); L = document.createElement('div'); L.id = 'lxsum'; f.appendChild(L); ST = {}; return L; }
+function card(h){ return (h && h.side !== undefined) ? document.getElementById('card-' + h.side + '-' + h.pos) : null; }
+/* 卡片肖像框(#field 內的座標) */
+function box(h){
+  var f = document.getElementById('field'), c = card(h); if(!f || !c) return null;
+  var e = c.querySelector('.card-illus-space') || c, RB = window._lxpsRect || function(x){ return x.getBoundingClientRect(); };
+  var a = RB(f), b = e.getBoundingClientRect(); if(!(b.width > 0) || !(a.width > 0)) return null;
+  var k = a.width / (f.offsetWidth || a.width);
+  return { x:(b.left - a.left) / k, y:(b.top - a.top) / k, w:b.width / k, h:b.height / k };
+}
+function mk(id, S, row, h){
+  var e = document.createElement('div'); e.style.width = e.style.height = S + 'px';
+  if(id === '@self'){
+    e.className = 'lxsum lxsum-self';
+    var t = ''; try{ t = (h && window._lxTobWalk) ? window._lxTobWalk(h, fxOn()) : ''; }catch(x){}
+    if(!t) return null; e.innerHTML = t;
+  } else {
+    if(!ready(id)) return null;
+    e.className = 'lxsum' + (fxOn() ? ' lxsum-w' : '');
+    e.style.backgroundImage = 'url("' + ROOT + id + '_walk.webp' + VER + '")'; face(e, row || 0);
+  }
+  return e;
+}
+function face(e, r){ e.style.backgroundPositionY = (r * 100 / 3) + '%'; }
+function dirRow(dx, dy){ return Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx < 0 ? 2 : 3) : (dy < 0 ? 1 : 0); }
+
+/* ── ① 在場 ── */
+var EL = { fire:'fire_fairy', ice:'ice_fairy', thunder:'thunder_fairy' };
+function held(h){
+  var o = [], q, i, L2;
+  if(!h || !(h.curHp > 0)) return o;
+  if(h._dragonActive && (h._dragonHp || 0) > 0) o.push({ k:'dragon', id:h._dragonSupreme ? 'supreme_sky_dragon' : 'sky_dragon', hp:h._dragonHp, z:1.35 });
+  if(h._moonActive && (h._moonHp || 0) > 0) o.push({ k:'moon', id:'moon_guard', hp:h._moonHp, z:1.1 });
+  if((q = h._shikigamiZhuque) && q.hp > 0) o.push({ k:'zq', id:'zhuque', hp:q.hp });
+  if((q = h._shikigamiQinglong) && q.hp > 0) o.push({ k:'ql', id:'qinglong', hp:q.hp });
+  if((q = h._shikigamiXuanwuBaihu) && q.hp > 0){ o.push({ k:'xw', id:'xuanwu', hp:q.hp }); o.push({ k:'bh', id:'baihu', hp:q.hp }); }
+  if(Array.isArray(h._catSprites)) for(i = 0; i < h._catSprites.length; i++){ q = h._catSprites[i]; if(q && q.hp > 0 && EL[q.el]) o.push({ k:'cat_' + q.el, id:EL[q.el], hp:q.hp }); }
+  try{ L2 = window._CN2X && window._CN2X.state ? window._CN2X.state.clones(h) : []; for(i = 0; i < L2.length && i < 4; i++) o.push({ k:'cl' + i, id:h._cn2x && h._cn2x.clone && h._cn2x.clone.shadow ? 'shadow_clone' : (h.name === '史萊姆人' ? 'slime_clone' : '@self'), hp:L2[i].hp, z:L2[i].small ? .72 : 1.1 }); }catch(e){}
+  try{ L2 = (h._n4 && h._n4.clones) || 0; for(i = 0; i < L2 && i < 4; i++) o.push({ k:'n4' + i, id:'@self', hp:1, z:1.25 }); }catch(e){}
+  try{ if(h._cstWkMk && Array.isArray(h._cstWkMk.L) && (h.buffs || []).concat(h.status || []).some(function(b){ return b && b.type === '_cstWkMonkey'; })) for(i = 0; i < h._cstWkMk.L.length && i < 2; i++) o.push({ k:'wk' + i, id:'@self', hp:1, z:1.15 }); }catch(e){}
+  try{ if(h._cstWfSp && Array.isArray(h._cstWfSp.L)) for(i = 0; i < h._cstWfSp.L.length && i < 2; i++) o.push({ k:'wf' + i, id:'water_drop', hp:1, z:.85 }); }catch(e){}
+  return o.slice(0, 5);
+}
+/* 站位：肖像下緣左右兩側,中間留給英雄,最高不超過肖像的一半(不擋臉) */
+var SLOT = { 1:[.84], 2:[.16, .84], 3:[.14, .86, .62], 4:[.13, .87, .37, .63], 5:[.11, .89, .31, .69, .5] };
+function put(o, x, y, S){ o.x = x; o.y = y; o.S = S; o.el.style.left = (x - S / 2) + 'px'; o.el.style.top = (y - S * .94) + 'px'; }
+function anim(e, kf, ms, ease){ try{ return e.animate(kf, { duration:ms, easing:ease || 'ease-out' }); }catch(x){ return null; } }
+function fade(o){ var e = o.el; if(!e) return; if(o.busy > Date.now()){ var w = o.busy - Date.now(); o.busy = 0; setTimeout(fade, w, o); return; } var a = fxOn() ? anim(e, [{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(-14px) scale(.7)' }], 360) : null; var rm = function(){ if(e.parentNode) e.parentNode.removeChild(e); }; if(a){ a.onfinish = rm; setTimeout(rm, 700); } else rm(); }
+function enter(o, b){   /* 剛召喚：先在卡片正中央放大登場,再縮小走到定位 */
+  if(!fxOn()) return;
+  var K = Math.min(2.3, b.w * .92 / o.S), dx = b.x + b.w / 2 - o.x, dy = b.y + b.h * .92 - o.y;
+  o.el.style.transformOrigin = '50% 94%'; o.busy = Date.now() + 1500; o.el.style.zIndex = 3;
+  anim(o.el, [{ opacity:0, transform:'translate(' + dx + 'px,' + (dy + 20) + 'px) scale(' + K * .4 + ')', offset:0 }, { opacity:1, transform:'translate(' + dx + 'px,' + dy + 'px) scale(' + K * 1.08 + ')', offset:.2 }, { opacity:1, transform:'translate(' + dx + 'px,' + dy + 'px) scale(' + K + ')', offset:.68 }, { opacity:1, transform:'none', offset:1 }], 1450, 'ease-in-out');
+  setTimeout(function(){ o.el.style.zIndex = ''; }, 1460);
+  try{ if(LXPS_FX.pointFx){ var c = cardOf(o.h); if(c) LXPS_FX.pointFx('hit/R_ring', c.x, c.y, c.w * 1.1, { ms:700, light:true }); } }catch(e){}
+}
+function cardOf(h){ try{ return cardRect(h); }catch(e){ return null; } }
+function tick(){
+  var a; try{ a = (typeof G !== 'undefined' && G) ? (G.p1 || []).concat(G.p2 || []) : []; }catch(e){ a = []; }
+  var seen = {}, any = false, i, j;
+  for(i = 0; i < a.length; i++){
+    var h = a[i]; if(!h) continue;
+    var hs = held(h); if(!hs.length) continue;
+    var b = null, base = h.side + '-' + h.pos + '|' + h.name + '|', xs = SLOT[hs.length] || SLOT[5];
+    for(j = 0; j < hs.length; j++){
+      var s = hs[j], key = base + s.k, o = ST[key];
+      if(o && o.id !== s.id){ fade(o); delete ST[key]; o = null; }
+      if(!b){ if(!layer()) return; b = box(h); if(!b) break; }
+      var S = Math.min(b.w * (hs.length > 3 ? .29 : hs.length > 2 ? .31 : .38) * (s.z || 1), b.h * .56), x = b.x + b.w * xs[j], y = b.y + b.h + 2;
+      x = Math.max(b.x + S * .36, Math.min(b.x + b.w - S * .36, x));
+      if(!o){
+        var el = mk(s.id, S, 0, h); seen[key] = 1; any = true; if(!el) continue;
+        o = ST[key] = { el:el, id:s.id, hp:s.hp, h:h }; put(o, x, y, S);
+        L.appendChild(el); if(!SUM._quiet) enter(o, b);
+      }
+      seen[key] = 1; any = true; o.h = h;
+      if(Math.abs(o.x - x) > 1 || Math.abs(o.y - y) > 1 || Math.abs(o.S - S) > 1){ o.el.style.width = o.el.style.height = S + 'px'; put(o, x, y, S); }
+      if(s.hp < o.hp && fxOn() && !(o.busy > Date.now())) anim(o.el, [{ transform:'none' }, { transform:'translateX(-7px)' }, { transform:'translateX(7px)' }, { transform:'translateX(-4px)' }, { transform:'none' }], 320);
+      o.hp = s.hp;
+    }
+  }
+  for(var k in ST) if(!seen[k]){ fade(ST[k]); delete ST[k]; }
+  clearTimeout(tick._t); tick._t = setTimeout(tick, any ? 220 : 500);
+}
+tick._t = setTimeout(tick, 1500);
+SUM.tick = tick; SUM.held = held; SUM.state = function(){ return ST; };
+
+/* ── ③ 在場召喚物出手：從站位衝向目標再回來(目標是隊友＝飛過去照顧) ── */
+SUM.act = function(h, id, ts){
+  try{
+    if(!fxOn() || !h) return; ts = [].concat(ts || []).filter(Boolean); if(!ts.length) return;
+    var base = h.side + '-' + h.pos + '|' + h.name + '|', o = null;
+    for(var k in ST) if(k.indexOf(base) === 0 && (ST[k].id === id || (id === '*' && !(ST[k].busy > Date.now())))){ o = ST[k]; break; }
+    if(!o || o.busy > Date.now()){ if(id !== '*') one(id, h, ts[0], {}); return; }
+    var b = box(ts[0]); if(!b) return;
+    var dx = b.x + b.w / 2 - o.x, dy = b.y + b.h * .95 - o.y, e = o.el;
+    o.busy = Date.now() + 820; if(id !== '@self') face(e, dirRow(dx, dy)); e.classList.add('lxsum-f'); e.style.zIndex = 3; e.style.transformOrigin = '50% 94%';
+    anim(e, [{ transform:'none', offset:0 }, { transform:'translate(' + dx * .97 + 'px,' + dy * .97 + 'px) scale(1.5)', offset:.42 }, { transform:'translate(' + dx + 'px,' + dy + 'px) scale(1.7)', offset:.55 }, { transform:'none', offset:1 }], 800, 'ease-in-out');
+    setTimeout(function(){ face(e, 0); e.classList.remove('lxsum-f'); e.style.zIndex = ''; }, 810);
+  }catch(x){}
+};
+
+/* ── ② 一次性召喚 ── */
+var live = 0;
+/* 一隻召喚物：在施放者身前冒出來 → 衝到目標身上 → 淡出。o.wide=整排橫掃 o.k=大小(卡寬倍) o.at=直接出現在目標身上 */
+function one(id, a, t, o){
+  if(live > 11 || !layer()) return; o = o || {};
+  var A = box(a), B = t ? box(t) : null; if(!A && !B) return; if(!A) A = B; if(!B) B = A;
+  var S = Math.min(300, A.w * (o.k || .62)), e = mk(id, S, 0, a); if(!e) return;
+  var x0, y0, x1, y1;
+  if(o.wide){ var R = side(t.side, S); if(!R) return; x0 = o.rev ? R.r : R.l; x1 = o.rev ? R.l : R.r; y0 = y1 = R.y + (o.dy || 0); }
+  else if(o.at){ x0 = x1 = B.x + B.w * (o.fx == null ? .5 : o.fx); y0 = y1 = B.y + B.h; }
+  else { x0 = A.x + A.w * (o.fx == null ? .5 : o.fx); y0 = A.y + A.h; x1 = B.x + B.w / 2; y1 = B.y + B.h * .97; if(A === B) y1 = y0; }
+  var dx = x1 - x0, dy = y1 - y0, T = o.ms || 1150;
+  e.style.left = (x0 - S / 2) + 'px'; e.style.top = (y0 - S * .94) + 'px'; e.style.zIndex = 5; e.style.transformOrigin = '50% 94%'; e.classList.add('lxsum-f');
+  if(id !== '@self') face(e, (dx || dy) ? dirRow(dx, dy) : 0);
+  L.appendChild(e); live++;
+  var kf = o.wide
+    ? [{ opacity:0, transform:'translate(0,0) scale(.8)' }, { opacity:1, transform:'translate(' + dx * .12 + 'px,-10px) scale(1)', offset:.14 }, { opacity:1, transform:'translate(' + dx * .5 + 'px,12px) scale(1.12)', offset:.5 }, { opacity:1, transform:'translate(' + dx * .88 + 'px,-10px) scale(1)', offset:.86 }, { opacity:0, transform:'translate(' + dx + 'px,0) scale(.8)' }]
+    : o.at || !(dx || dy)
+    ? [{ opacity:0, transform:'translateY(26px) scale(.3)' }, { opacity:1, transform:'translateY(-12px) scale(1.12)', offset:.22 }, { opacity:1, transform:'none', offset:.34 }, { opacity:1, transform:'translateY(-8px)', offset:.55 }, { opacity:1, transform:'none', offset:.78 }, { opacity:0, transform:'translateY(-26px) scale(.85)' }]
+    : [{ opacity:0, transform:'translateY(18px) scale(.3)' }, { opacity:1, transform:'translateY(-8px) scale(1.1)', offset:.2 }, { opacity:1, transform:'none', offset:.36 }, { opacity:1, transform:'translate(' + dx + 'px,' + dy + 'px) scale(1.22)', offset:.66 }, { opacity:1, transform:'translate(' + dx * .97 + 'px,' + (dy * .97 - 8) + 'px) scale(1.05)', offset:.8 }, { opacity:0, transform:'translate(' + dx * .95 + 'px,' + dy * .95 + 'px) scale(.8)' }];
+  var an = anim(e, kf, T, o.wide ? 'linear' : 'ease-in-out'), done = false, end = function(){ if(done) return; done = true; live--; if(e.parentNode) e.parentNode.removeChild(e); };
+  if(an) an.onfinish = end; setTimeout(end, T + 300);
+}
+function side(sd, S){ var l = 1e9, r = -1e9, y = 0, i, b; for(i = 0; i < 6; i++){ b = box({ side:sd, pos:i }); if(!b) continue; l = Math.min(l, b.x); r = Math.max(r, b.x + b.w); y = b.y + b.h; } if(r < l) return null; return { l:l - S * .3, r:r + S * .3, y:y }; }
+function alive(sd){ try{ return (G[sd] || []).filter(function(x){ return x && x.curHp > 0; }); }catch(e){ return []; } }
+function low(L2){ return L2.slice().sort(function(p, q){ return p.curHp / p.hp - q.curHp / q.hp; })[0]; }
+function seq(n, gap, f){ for(var i = 0; i < n; i++) setTimeout(f, i * gap, i); }
+var pick = function(E, i){ return E[i % E.length]; };
+var CAST = {
+  '召喚蝙蝠群':function(a, E){ seq(5, 170, function(i){ one('bats', a, pick(E, i), { k:.6, fx:.2 + (i * .3) % .7 }); }); },
+  '蛟龍出海':function(a, E){ seq(2, 480, function(i){ one('water_dragon', a, E[0], { wide:1, rev:i, k:1.25, ms:1300 }); }); },
+  '水精靈合奏':function(a, E, A){ var t = low(A) || a; one('water_fairy', a, t, { fx:.2, k:.55 }); setTimeout(one, 220, 'water_fairy', a, pick(E, 0), { fx:.8, k:.55 }); setTimeout(one, 440, 'water_fairy', a, t, { fx:.5, k:.55 }); },
+  '水之眷顧':function(a, E, A, T){ one('water_drop', a, T[0] || a, { k:.5 }); },
+  '動物召喚':function(a, E){ one('dog', a, low(E), { k:.7 }); },
+  '動物大軍':function(a, E, A){ A.forEach(function(h, i){ setTimeout(one, i * 140, i % 2 ? 'lion' : 'dog', a, h, { at:1, k:.75, ms:1600 }); }); },
+  '女僕們的整潔活動':function(a, E, A){ A.forEach(function(h, i){ setTimeout(one, i * 140, 'maid', a, h, { at:1, k:.75, ms:1500 }); }); },
+  '龍神分身術':function(a, E, A){ A.forEach(function(h, i){ setTimeout(one, i * 140, 'fire_dragonling', a, h, { at:1, k:.8, ms:1500 }); }); },
+  '亡靈怨念一擊':function(a, E){ seq(Math.min(6, Math.max(3, E.length)), 150, function(i){ one('wraith', a, pick(E, i), { k:.7, fx:.2 + (i * .3) % .7 }); }); },
+  '召喚上古四凶獸':function(a, E){ ['taotie', 'taowu', 'hundun', 'qiongqi'].forEach(function(id, i){ setTimeout(one, i * 230, id, a, pick(E, i), { k:1, ms:1400, fx:.15 + i * .23 }); }); },
+  '萬流歸宗·神龍降臨':function(a, E){ one('water_king', a, E[Math.floor(E.length / 2)] || E[0], { at:1, k:1.6, ms:2000 }); },
+  '上級元素精靈‧引爆':function(a, E){ var s = held(a).filter(function(x){ return /_fairy$/.test(x.id); }); s.forEach(function(x, i){ setTimeout(one, i * 160, x.id, a, pick(E, i), { k:.95, ms:1300, fx:.2 + i * .3 }); }); },
+  '雷精靈風暴':function(a, E){ SUM.act(a, 'thunder_fairy', E[0]); },
+  '冰精靈守護':function(a, E, A){ SUM.act(a, 'ice_fairy', low(A) || a); }
+};
+SUM.names = CAST;
+SUM.pop = function(id, t){ if(fxOn()) one(id, t, t, { at:1, k:.7, ms:1200 }); };   /* 在某人身前冒出來一下(小鬼擋刀) */
+var _last = {};
+SUM.cast = function(name, a, ts){
+  try{
+    var f = CAST[name]; if(!f || !a || !fxOn()) return;
+    var now = Date.now(), k = name + a.side + a.pos; if(_last[k] && now - _last[k] < 700) return; _last[k] = now;
+    var E = alive(a.side === 'p1' ? 'p2' : 'p1'), T = [].concat(ts || []).filter(Boolean), te = T.filter(function(x){ return x.side !== a.side; });
+    if(!E.length && !te.length) return; f(a, te.length ? te : E, alive(a.side), T);
+  }catch(e){}
+};
+/* 有誰上場就先把他的召喚物圖抓好 */
+var PRE = { '喚龍使‧蜜鶴林':['sky_dragon', 'supreme_sky_dragon'], '月讀大神':['moon_guard'], '陰陽師':['zhuque', 'qinglong', 'xuanwu', 'baihu'], '貓人族長':['fire_fairy', 'ice_fairy', 'thunder_fairy'], '史萊姆人':['slime_clone'], '水狐':['water_fairy', 'water_drop', 'water_dragon', 'water_king'], '吸血鬼':['bats'], '動物學家':['dog', 'lion'], '米鈴':['maid'], '死靈法師':['wraith'], '窮奇':['taotie', 'taowu', 'hundun', 'qiongqi'] };
+setInterval(function(){ try{ if(typeof G === 'undefined' || !G) return; (G.p1 || []).concat(G.p2 || []).forEach(function(h){ if(!h || h._sumPre) return; Object.defineProperty(h, '_sumPre', { value:1, enumerable:false }); (PRE[h.name] || []).forEach(ready); if(h.name === '超鬼神王') ready('imp'); if([h.s1, h.s2].some(function(s){ return s && s.n === '龍神分身術'; })) ready('fire_dragonling'); if(h.name.indexOf('鎖') >= 0 || (window._CN2X && h._cn2x && h._cn2x.clone && h._cn2x.clone.shadow)) ready('shadow_clone'); }); }catch(e){} }, 2000);
+})();

@@ -11,7 +11,7 @@ window.RealmWeather=(()=>{
  }
  let session=null,view=null
  function current(s){
-  if(!s||s.tut||s.dead||s.ended||s.won||!hazards[s.tree]){session=null;view=null;return null}
+  if(!s||s.tut||s.dead||s.ended||s.won||!hazards[s.tree]||window.__dk8In?.()){session=null;view=null;return null}
   if(session!==s||view.key!==s.tree){
    session=s
    view={key:s.tree,tracks:[],slow:0,blind:0,freeze:0,status:'',hint:'',now:0}
