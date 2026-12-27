@@ -15954,7 +15954,7 @@ const LX={
  dFog:{prep(h,e){S0.sgZones=(S0.sgZones||[]).filter(z=>z.k!=='fog');e.sgBlind=0},tick:(w,h,e)=>!!lxNew(w,'fog')&&e.sgBlind>time&&e.sgBlindP===.5},
  dProphecy:{keepHp:1,prep(h,e){S0.ens.forEach((x,i)=>x.sgProph=i?0:1);e.hp=Math.min(e.hp,Math.max(1,Math.round(naAtk(h)*.6)));S0.team.slice(1).forEach(t=>t.en=1)},tick:(w)=>w.foes[0].hp>0&&w.foes[0].t.hp<=0&&S0.team[1].en>=w.team[1].en+2-1e-6},
  dOrbit:{prep(h){h.sgPl=5;h.sgPlT=time+99},charge(h){h.sgPl=5;h.sgPlT=time+99},tick(w,h){return h.sgPl===0&&h.sgPlT>w.start+5.5&&S0.ens.some((x,i)=>x.hp<w.foes[i].hp)}},   /* 蓄力放開前補滿 5 顆；齊射後行星歸零＝成功 */
- dRift:{prep(h,e){e.sgVoid=0;e.sgHole=0;delete e.st.stun},tick:(w,h,e)=>e.sgHole>time&&lxSt(e,'stun')},
+ dRift:{prep(h,e){e.sgVoid=0;e.sgHole=0;e.sgRiftT=0;delete e.st.stun;delete e.st.ctrlImmune},tick:(w,h,e)=>e.sgHole>time&&lxSt(e,'stun')},
  dPass:{prep(h){h.sgPassN=0;S0.team.forEach(t=>t.sgPass=0)},tick:(w,h)=>h.sgPassN===1&&S0.team.some(t=>t!==h&&t.sgPass>time)},
  dDoll:{prep(h){h.sgHex=0;S0.ens.forEach(x=>x.sgBound=0)},tick:(w)=>S0.ens.some(x=>x.sgBound>time)},
  dShadow:{prep(h){h.sgShadow=null},tick(w,h){const s=h.sgShadow;if(s&&s.t>time){w.sh=s;w.st=0}if(w.sh&&!h.sgShadow&&!w.st)w.st=time;return !!w.st&&time-w.st>=.08&&dist(S0.x,S0.y,w.sh.x,w.sh.y)<=3}},
@@ -16830,8 +16830,9 @@ SG.solfall={fight(h){h.sgPl=0;h.sgPlT=time+6},tick(h,dt){if(!S0.bt||!h.alive)ret
   h.sgPlH=(h.sgPlH||0)-dt;if(h.sgPlH<=0&&h.sgPl){h.sgPlH=1;const p=pos(h);if(p)for(const e of foes(p.x,p.y,1.8*TL))dmgEnemy(e,h.d.sp*.2*h.sgPl/2,{normal:1})}},
  heavy(h){if((h.sgPl||0)<5)return;h.sgPl=0;h.sgPlT=time+6;const L2=near1(8*TL);if(!L2.length)return;for(let i=0;i<5;i++){const e=L2[i%L2.length];orb(S0.x,S0.y,e.x,e.y,'#ffb14a');S0.sched.push({t:.3+i*.08,f:()=>{if(e.hp>0)dmgEnemy(e,h.d.sp*.9,{normal:1,heavy:1})}})}say(S0.x,S0.y-140,'🪐 行星齊射！','#ffb14a')},
  draw(h){const n=h.sgPl||0;if(!n||!S0.bt)return;const p=pos(h);if(!p)return;if(SGF.ok()&&pjImg('sun')&&pjImg('water')&&pjImg('holy')&&pjImg('star')&&pjImg('moon')){const N=['sun','water','holy','star','moon'],G=['#ffb14a','#7fc8ff','#fff2a8','#e7d18a','#d9d2ff'];for(let i=0;i<n;i++){const a=time*1.6+i*Math.PI*2/n,x=p.x+Math.cos(a)*1.6*TL,y=p.y-26+Math.sin(a)*.9*TL;if(MZQ<2)SGF.glow(x,y,13,G[i],.7);if(!(window.MZART&&MZART.icon(ctx,'sg_planets',5,i,x,y,24)))SGF.pj(N[i],x,y,15)}return}const c=c2(0,.95);const C=['#ffb14a','#7fc8ff','#ff7a5a','#e7d18a','#9fe39a'];for(let i=0;i<n;i++){const a=time*1.6+i*Math.PI*2/n;c.fillStyle=C[i];c.beginPath();c.arc(p.x+Math.cos(a)*1.6*TL,p.y-26+Math.sin(a)*.9*TL,6,0,7);c.fill()}c.restore()}};
-/* 墮落戰神・虛空：打同一個敵人累積虛空印記，3 個時打開裂縫把牠吸進去 3 秒(BOSS 改成受傷 +20%) */
-SG.voidgod={dmg(h,e,amt,o){if(h!==H()||!o.normal||o.dot)return 1;e.sgVoid=(e.sgVoid||0)+1;if(e.sgVoid>=3){e.sgVoid=0;if(e.boss){e.sgMark=time+6;say(e.x,e.y-eH(e)-20,'🌀 虛空裂縫：受傷增加','#9a7cff')}else{stun(e,3);e.sgHole=time+3;say(e.x,e.y-eH(e)-20,'🌀 被吸進虛空裂縫！','#9a7cff')}}return 1},
+/* 墮落戰神・虛空：打同一個敵人累積虛空印記，3 個時打開裂縫把牠吸進去 3 秒(BOSS 改成受傷 +15%)
+   ★ 12-27 老師裁定：同一隻小怪每 10 秒最多 1 次(原本暈眩沒醒又接上，小怪整場不能動)；控制免疫中不累積，真的暈到才顯示裂縫 */
+SG.voidgod={dmg(h,e,amt,o){if(h!==H()||!o.normal||o.dot)return 1;if(!e.boss&&(e.sgRiftT>time||e.st.ctrlImmune))return 1;e.sgVoid=(e.sgVoid||0)+1;if(e.sgVoid>=3){if(e.boss){e.sgVoid=0;e.sgMark=time+6;say(e.x,e.y-eH(e)-20,'🌀 虛空裂縫：受傷增加','#9a7cff')}else if(stun(e,3)){e.sgVoid=0;e.sgRiftT=time+10;e.sgHole=time+3;say(e.x,e.y-eH(e)-20,'🌀 被吸進虛空裂縫！','#9a7cff')}}return 1},
  draw(){for(const e of S0.ens||[]){if(!(e.sgHole>time)||e.hp<=0)continue;if(SGF.pool(e.x,e.y+2,36,16,'#3a1c6a','#9a7cff',.85)){if(MZQ<2)SGF.stamp('dark',e.x+Math.sin(time*2)*12,e.y-4-((time*14)%16),9,0,.8);continue}const c=c2(0,.6);c.fillStyle='#2a1450';c.beginPath();c.ellipse(e.x,e.y+2,34,14,0,0,7);c.fill();c.strokeStyle='#9a7cff';c.lineWidth=2;c.stroke();c.restore()}}};
 /* 死神：重擊一刀收割血量低於 20% 的小怪；BOSS 改成追加 2 倍傷害 */
 SG.reaper={heavy(h){let n=0;for(const e of foes(S0.x,S0.y,2.5*TL)){if(e.boss){dmgEnemy(e,naAtk(h)*2,{normal:1,heavy:1});continue}if(e.hp<=e.mh*.2){dmgEnemy(e,e.hp+1,{fixed:1,sgRaw:1});n++}}if(n)say(S0.x,S0.y-140,'💀 死亡收割 ×'+n,'#c9c9ff')}};
@@ -16887,7 +16888,7 @@ const INFO_B2=window.MZ_SG_INFO2={};Object.assign(INFO_B2,{
  cleo:['控制','眼鏡蛇侍從：中毒＋魅惑','重擊放出 2 條眼鏡蛇，各追咬一名敵人：中毒＋魅惑 3 秒(BOSS 只中毒)。','按重擊'],
  mona:['輔助','水晶球預言：找出最危險的敵人','每場戰鬥開始，預言最危險的敵人(頭上紫水晶)；打倒牠時全隊能量 +2。','不用按，優先打有水晶的敵人'],
  solfall:['遠程輸出','行星環繞：行星越轉越多','戰鬥中每 6 秒多一顆行星繞著身體轉(最多 5 顆)，碰到的敵人受傷；滿 5 顆按重擊把行星全部射出。','滿 5 顆按重擊'],
- voidgod:['近戰輸出','虛空裂縫：連打同一隻敵人','普攻打同一個敵人累積虛空印記，3 個時腳下打開裂縫把牠吸進去 3 秒(BOSS 改成受傷 +20%)。','一直打同一隻'],
+ voidgod:['近戰輸出','虛空裂縫：連打同一隻敵人','普攻打同一個敵人累積虛空印記，3 個時腳下打開裂縫把牠吸進去 3 秒，同一隻每 10 秒最多 1 次(BOSS 改成受傷 +15%)。','一直打同一隻'],
  reaper:['近戰輸出','死亡鐮刀收割：一刀收割殘血小怪','重擊會直接收割 2.5 格內血量低於 20% 的小怪；BOSS 改成追加 2 倍傷害。','殘血時按重擊'],
  wukong:['近戰輸出','毫毛分身：讓敵人看花了眼','重擊吹毫毛變出分身 6 秒，附近的敵人有 40% 打不中。唐三藏唸緊箍咒時，悟空下一擊 ×2。','按重擊'],
  bajie:['坦克','大吃一頓：肚皮彈開敵人','重擊用肚皮把周圍 2 格的敵人彈開，同時回 5% 血。','按重擊'],
