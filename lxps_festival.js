@@ -58,7 +58,6 @@
   /* ── 共用小工具 ── */
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
   function uidNow(){ return W._gUserId || ''; }
-  function isGM(){ try{ return typeof W._isAdminUser === 'function' && !!W._isAdminUser(); }catch(_){ return false; } }
   function isToolTab(){ return /[?&]gmtool=1(?:&|#|$)/.test(String(W.location.search || '')); }
   function sfx(k, v){ try{ if(typeof playSfx === 'function') playSfx(k, v); }catch(_){} }
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
@@ -602,7 +601,7 @@
   /* 玩家按入口鈕 */
   function openBy(id){
     var uid = uidNow();
-    if(isGM()) return preview(id);
+    if(isToolTab()) return preview(id);                         // ★ v5.900.0(老師 12-27)GM 也照常簽到領獎;只有後台專用分頁(?gmtool=1)仍是預覽
     if(!uid || S.busy) return;
     S.busy = true;
     show(id, { cur:(S.stat[uid] || {}).cur || 0, got:(S.stat[uid] || {}).got || {}, pend:{}, msg:'簽到確認中…' });
@@ -623,7 +622,7 @@
       }
       if(b.dataset.f !== f.id){ b.dataset.f = f.id; b.innerHTML = icon(cfg(f.id).rewards[9].items[0].id) + '<span>' + esc(f.title.replace('每日登入', '登入禮')) + '</span><i class="n"></i>'; upgrade(b); }
       b.style.display = 'flex';
-      var st = S.stat[uid], done = isGM() || !!(st && st.today === idxYmd(dayIdx(nowMs())));
+      var st = S.stat[uid], done = isToolTab() || !!(st && st.today === idxYmd(dayIdx(nowMs())));
       b.querySelector('.n').style.display = done ? 'none' : 'block';
     }catch(_){}
   }
@@ -658,7 +657,7 @@
   function tick(){
     try{
       var uid = uidNow();
-      if(!uid || S.busy || S.wait || isGM() || isToolTab() || W._lxpsFestNoAuto === true){ _ok = 0; return; }
+      if(!uid || S.busy || S.wait || isToolTab() || W._lxpsFestNoAuto === true){ _ok = 0; return; }
       var id = autoTarget(); if(!id){ _ok = 0; return; }
       var v = ver(id); if(lsGet(dk(uid)) === v && S.stat[uid]) return;
       var tr = S.tried[uid] || (S.tried[uid] = { v:'', n:0, at:0 });
