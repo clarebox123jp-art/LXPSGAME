@@ -22,7 +22,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218fj"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218fj"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218fj"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218fn"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fs';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ft';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1273,7 +1273,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218fs"></script>
+<script src="../muzha-test/pack-list.js?v=T1218ft"></script>
 <script src="../muzha-test/pack-start.js?v=T1218fj"></script>
 <div id="load">載入中…</div>
 <style>
@@ -4888,7 +4888,27 @@ window.__mzGfxTest=(ms)=>gfxAdd('tpl/T33',hero(),true,{game:S0,room:L,battle:S0.
 function gfxDrawG(){const L0=S0&&S0.gfx;if(!L0||!L0.length)return;for(let i=L0.length-1;i>=0;i--){const o=L0[i],e=(time-o.t0)*1000;if(e>=o.ms||!castHere(o.c)){L0.splice(i,1);continue}
   const {G,im,t,ally}=o;if(!im.naturalWidth)continue;const p=ally?(t===hero()?S0:t.ps):t;if(!p)continue;const f=Math.min(G[2]-1,Math.floor(e/o.ms*G[2])),S=G[3],w=o.w,gy=p.y-(p.gh||0)*12
   ctx.save();if(e>o.ms-200)ctx.globalAlpha=(o.ms-e)/200;ctx.drawImage(im,(f%G[1])*S,Math.floor(f/G[1])*S,S,S,p.x-w/2,gy-w*G[4],w,w);ctx.restore()}}
+/* ★ T1218ft 老師 12-27「主遊戲搬過來那種全體技能四個複製並排的特效要拆開，特效要對準目標的位置來擺放」
+   下面這 12 支爆發圖是「一張橫圖(768×384)裡畫了共用的開場(藥壺、蛋糕、龍捲風、彩虹…)＋四份並排的效果」，原本整張縮小貼在每個目標身上(每人身上一排四個)。
+   改成：開場整張只播一次(我方的放在施放者腳下、敵方的放在第一個被打到的目標腳下)，播到四份並排出現前收掉；
+   之後每個目標身上各播一份單體動畫，跟著目標走。[開場毫秒(0=沒有開場), 單體模板, 對象(a=只給真的受益的隊友)] */
+const splitBurst={'burst/B07_enemy_all':[0,'T01'],'burst/B08_enemy_all':[850,'T21'],'burst/B11_ally_all':[0,'T30'],'burst/B17_ally_all':[650,'T26'],'burst/B17_enemy_all':[900,'T23'],
+ 'burst/B20_ally_all':[900,'T26','a'],'burst/B22_ally_all':[1100,'T24'],'burst/B24_ally_all':[900,'T24'],'burst/B27_enemy_all':[900,'T07'],'burst/B28_enemy_all':[700,'T01'],
+ 'burst/B28_ally_all':[1100,'T28'],'burst/B34_enemy_all':[1150,'T11'],'burst/B37_ally_all':[900,'T31']}
+const SPLIT_W=300,SPLIT_BOT=.17;   /* 開場整張的顯示寬度；圖裡的地面線在圖中心下方 17% 寬 → 對齊腳底 */
+function castSplit(c,path,side,w){
+ const [T,tp,only]=splitBurst[path],tms=FXT?.D.TPL[tp]?.[1]||1100
+ if(!castHere(c)||!sndFx())return
+ const after=()=>castPart(c,'tpl/'+tp,tms,only||side,Math.min(w,185))
+ if(!T){after();return}
+ let done=0
+ const scene=t=>{if(done||!t)return;done=1;wfxAt(path,0,0,SPLIT_W,T,0,{t,ally:S0.team.includes(t),c,group:{count:0},flt:'',bot:SPLIT_BOT,fade:T-160})}
+ if(side==='e'){c.parts.push({side:'e',show:scene});c.foes.forEach(scene)}
+ else scene(c.h&&c.h.alive&&!c.h.port?c.h:S0.team.find(t=>t.alive&&!t.port))
+ setTimeout(after,Math.max(0,T-220))
+}
 function castPart(c,path,ms,side,w){
+ if(splitBurst[path]){castSplit(c,path,side,w);return}
  const tpl=path.startsWith('tpl/')?path.slice(4):(/_all(?:_|$)/.test(path)&&!path.includes('B03_enemy')?singleBurst[path.slice(6,9)]:null)
  if(tpl){
   const single=FXT?.D.TPL[tpl]?.[0]===2?'T'+String(Number(tpl.slice(1))-1).padStart(2,'0'):tpl
@@ -4929,7 +4949,7 @@ function wfxPos(o){
   const p=ally?(t===hero()?S0:t.ps):t;
   if(!p){o.im.style.visibility='hidden';return}
   o.im.style.visibility='';o.x=p.x;o.y=p.y;
-  lift=(p.gh||0)*12+(ally?(WFX_BOT[o.p]?WFX_BOT[o.p]*o.w:42)+floatHeight(p.z||0,p.fly,S0.team.indexOf(t)):skyHeight(t)+(t.jz||0)+t.d.h*(t.el?1.2:1)*(t.scl||1)*.5);
+  const bot=o.target.bot;lift=(p.gh||0)*12+(ally?(bot?bot*o.w:WFX_BOT[o.p]?WFX_BOT[o.p]*o.w:42)+floatHeight(p.z||0,p.fly,S0.team.indexOf(t)):skyHeight(t)+(t.jz||0)+(bot?bot*o.w:t.d.h*(t.el?1.2:1)*(t.scl||1)*.5));
  }
  const [x,y]=screen3(o.x,o.y);
  wfxMove(o,x*SC,(y-lift)*SC);
@@ -4947,6 +4967,7 @@ function wfxAt(p,x,y,w,ms,scr,target){
   group.count++;
   const im=new Image();im.style.left=im.style.top='0';if(target&&target.flt)im.style.filter=target.flt;im.src=group.url;im.style.width=(scr?w:w*SC)+'px';
   const o={im,x,y,scr,target,group,p,w};WFX.push(o);wfxPos(o);$('wfx').appendChild(im);
+  if(target&&target.fade){im.style.transition='opacity .16s linear';setTimeout(()=>{im.style.opacity='0'},target.fade)}
   setTimeout(()=>{im.remove();if(!--group.count){URL.revokeObjectURL(group.url);group.url=null}
    const i=WFX.indexOf(o);if(i>=0)WFX.splice(i,1)},(ms||1200)+120)
  })
