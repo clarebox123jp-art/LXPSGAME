@@ -333,7 +333,10 @@ FX.skill = function(name, a, targets, _rec){
         var list = [], j;
         if(ps === 'e1'){ list = en.length ? [en[0]] : team(opp).slice(0, 1); }
         else if(ps === 'eh'){ list = en.length ? en : team(opp).slice(0, 1); }
-        else if(ps === 'a1'){ list = al.length ? [al[0]] : [a]; }
+        else if(ps === 'a1'){   /* ★ v5.902.0 老師 12-27「治療特效要放在被治療的目標身上」:一次幫兩位隊友的招兩位都播;沒帶對象的治療招改播在血最少的隊友身上(原本播在施放者身上) */
+          list = al.length ? al : [a];
+          if(!al.length && (tp === 'T24' || tp === 'T31')){ var lo = null, lr = 9; (tp === 'T31' && typeof G !== 'undefined' && G && G[a.side] ? G[a.side] : team(a.side)).forEach(function(q){ if(!q) return; var hr = Math.max(0, q.curHp || 0) / Math.max(1, q.hp || 1); if(hr < lr){ lr = hr; lo = q; } }); if(lo) list = [lo]; }
+        }
         else if(ps === 's'){ list = [a]; }
         else if(ps === 'ez' || ps === 'az'){
           var sd = ps === 'ez' ? opp : a.side;
