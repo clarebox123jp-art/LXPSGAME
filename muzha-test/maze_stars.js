@@ -41,10 +41,13 @@ window.MazeStars=(()=>{
  book:'M0 -7Q-7 -12 -14 -10V10Q-6 8 0 13Q6 8 14 10V-10Q7 -12 0 -7V13M4 -3L10 -5M-10 -5L-4 -3'}
  const amt=(k,v)=>(k==='roll'?' −':' +')+Number(v.toFixed(2))+(k==='seconds'?' 秒':k==='energy'||k==='spd'?' 點':'%')
  const desc=(k,v)=>stats[k]+amt(k,v)
- function read(a){
+ /* ★ T1218gh 老師 12-28「天賦星盤用公開測試版沒有儲存，每次都要重新點」：lim＝最多算幾點(算加成時用目前的星點數)。
+    以前打開星盤也用這個上限，但重新開遊戲時星點數還沒算好(0) ⇒ 存好的星全被濾掉、看起來沒存，再點一顆就把舊的蓋掉。打開星盤改成不設上限，存檔裡有的全部讀出來 */
+ function read(a,lim){
+   if(lim==null)lim=quota
    const picked=[]
    if(Array.isArray(a))for(const id of a){
-     if(picked.length>=quota)break
+     if(picked.length>=lim)break
      if(rank(picked,id)<maxLevel&&Number.isInteger(id)&&nodes[id]&&(id===0||picked.includes(nodes[id].parent)))picked.push(id)
    }
    return picked
@@ -99,7 +102,7 @@ window.MazeStars=(()=>{
  }
  function open(w,save,modal,close,sfx){
    const snd=(n,v)=>{try{if(sfx)sfx(n,v);else if(window.advSfx)window.advSfx(n,v)}catch(e){}}
-   let set=read(w.talentStars),focus=0,confirming=false,zoom=1
+   refreshQ(1);let set=read(w.talentStars,1/0),focus=0,confirming=false,zoom=1
    const style=`<style>
    #mbox.mzStars{box-sizing:border-box;width:calc(98vw / var(--uk,1))!important;height:calc(96vh / var(--uk,1))!important;height:calc(96dvh / var(--uk,1))!important;max-width:calc(1560px / var(--uk,1))!important;max-height:calc(98vh / var(--uk,1))!important;overflow:hidden!important;padding:0!important;border:1px solid #b99961!important;border-radius:20px;background:linear-gradient(110deg,#051526,#183f46,#071927)!important;text-align:left;color:#f6efdc;text-shadow:none;font:600 calc(clamp(15px,2.1vmin,25px) / var(--uk,1))/1.45 system-ui,sans-serif;display:flex;flex-direction:column}
    .mzStars *{box-sizing:border-box}
@@ -184,12 +187,14 @@ window.MazeStars=(()=>{
      })
      const hint=on?'已滿級':!ready(focus)?'先點亮「'+nodes[a.parent].name+'」':set.length>=quota?'星點已用完：任何英雄升到 5、10、15…級，就多 1 點':lv?'升至 '+(lv+1)+' 級 · 1 星點':'點亮 · 1 星點'
      const totals=Object.entries(sum(set)).filter(([k])=>k!=='compass').map(([k,v])=>'<div class="stRow">'+stats[k]+'<b>'+amt(k,v)+'</b></div>').join('')
-     $('stSide').innerHTML='<div class="stInfo"><strong style="color:'+colors[a.cat]+'">'+a.name+'</strong><div class="stRank"><b>'+ '✦'.repeat(lv)+'</b>'+'✧'.repeat(maxLevel-lv)+'　'+lv+'/5</div><div>'+desc(a.type,a.val*lv)+(on?'':' →'+amt(a.type,a.val*(lv+1)))+'</div>'+(notes[a.type]?'<div class="stNote">'+notes[a.type]+'</div>':'')+'<div class="stNote">'+(focus===0?'中央基本屬性':nodes[a.parent].name+' → '+a.name)+'</div><button class="stGold" id="stTake" '+(on||!ready(focus)||set.length===quota?'disabled':'')+'>'+hint+'</button></div><footer>共用加成<button id="stReset" '+(!set.length?'disabled':'')+'>免費重置</button></footer>'+(confirming?'<div class="stInfo">退還全部 '+set.length+' 點？<footer><button id="stNo">取消</button><button id="stYes">確認重置</button></footer></div>':'')+(focus===compass||set.includes(compass)?'<div class="stNote">黃金羅盤 Lv.1 起，另外顯示附近寶箱名牌，並在大小地圖標出已探索區的未開寶箱。</div>':'')+(totals||'<div class="stNote">從初始之星出發。每顆星升到 1 級，就能沿金線點亮下一顆。</div>')+'<div class="stNote">單人探索時，天賦隨你切換到目前操作的英雄。AI 隊友不套用。</div>'
+     $('stSide').innerHTML='<div class="stInfo"><strong style="color:'+colors[a.cat]+'">'+a.name+'</strong><div class="stRank"><b>'+ '✦'.repeat(lv)+'</b>'+'✧'.repeat(maxLevel-lv)+'　'+lv+'/5</div><div>'+desc(a.type,a.val*lv)+(on?'':' →'+amt(a.type,a.val*(lv+1)))+'</div>'+(notes[a.type]?'<div class="stNote">'+notes[a.type]+'</div>':'')+'<div class="stNote">'+(focus===0?'中央基本屬性':nodes[a.parent].name+' → '+a.name)+'</div><button class="stGold" id="stTake" '+(on||!ready(focus)||set.length>=quota?'disabled':'')+'>'+hint+'</button></div><footer>共用加成<button id="stReset" '+(!set.length?'disabled':'')+'>免費重置</button></footer>'+(confirming?'<div class="stInfo">退還全部 '+set.length+' 點？<footer><button id="stNo">取消</button><button id="stYes">確認重置</button></footer></div>':'')+(focus===compass||set.includes(compass)?'<div class="stNote">黃金羅盤 Lv.1 起，另外顯示附近寶箱名牌，並在大小地圖標出已探索區的未開寶箱。</div>':'')+(totals||'<div class="stNote">從初始之星出發。每顆星升到 1 級，就能沿金線點亮下一顆。</div>')+'<div class="stNote">單人探索時，天賦隨你切換到目前操作的英雄。AI 隊友不套用。</div>'
      $('stTake').onclick=()=>{if(!on&&ready(focus)&&set.length<refreshQ(1)){const f=focus,n=set.length;update([...set,f]);if(set.length>n){const top=rank(set,f)>=maxLevel;burst(f,top||f===0);snd(top?'sfx-level-up':'sfx-reward-energy',.6)}}}
      $('stReset').onclick=()=>{confirming=!confirming;draw();$('stYes')?.scrollIntoView({block:'nearest'})}
      if(confirming){$('stNo').onclick=()=>{confirming=false;draw()};$('stYes').onclick=()=>{focus=0;update([])}}
    }
    draw()
  }
- return {open,bonus}
+ /* 還沒用掉的星點(茶館按鈕右上角紅點用)；全部點滿就算 0 */
+ function left(w){refreshQ(1);const n=read(w?.talentStars,1/0).length;return n>=nodes.length*maxLevel?0:Math.max(0,quota-n)}
+ return {open,bonus,left}
 })()

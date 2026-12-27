@@ -2468,7 +2468,7 @@ self.MZ_PACK=[
 ["muzha-test/realms.js", 61498, "4dcf15a3daf84c709f3aa238"],
 ["muzha-test/tea_books.js", 20632, "c4ea95dd0c58cbdc83d12f49"],
 ["muzha-test/tea_library.js", 7667, "218c9805a3f5a2f83178ff64"],
-["muzha-test/maze_stars.js", 20386, "170f8c8411540e01d8fedda7"],
+["muzha-test/maze_stars.js", 21044, "decad850e0bf45d079399114"],
 ["muzha-test/realm_history.js", 12169, "113ca31e406408c83b4b0900"],
 ["muzha-test/realm_weather.js", 4732, "7dc0daad7578598d155a2983"],
 ["muzha-test/realm_weather_fx.js", 14199, "6a1cb0a3ed8b30f78504d4ac"],
