@@ -22,7 +22,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218fj"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218fj"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218fj"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218fn"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fz';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218ga';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1273,7 +1273,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218fz"></script>
+<script src="../muzha-test/pack-list.js?v=T1218ga"></script>
 <script src="../muzha-test/pack-start.js?v=T1218fj"></script>
 <div id="load">載入中…</div>
 <style>
@@ -3608,7 +3608,7 @@ const BU_CD=120,PT_LV=2,BU_START=120,BU_BOSS_CAP=.15,BU_CAP_T=6,SK_CAP_T=4,NA_BO
 /* ★ 12-14 老師：「s1和s2的冷卻計算修正－根據技能耗能，每耗1能量冷卻+1秒。」裁定公式＝基礎 0 秒＋每 1 能量 1 秒(耗 3 能量＝冷卻 3 秒)。
    用招式資料原本的耗能 c 算(不看減耗效果)，任何效果都不能縮短；SK_CD_X 留給「過強技能另外延長冷卻」用(招式名字→秒數)，老師還沒定，先空著。
    冷卻記在英雄身上的 skT(放完那一刻的遊戲時間＋冷卻)，換人、退到後排都照樣倒數；暫停時遊戲時間不走所以也不會偷跑。 */
-const SK_CD_BASE=0,SK_CD_PER=1,SK_CD_X={'千金一擲':5,'大小姐的施捨':10};   /* ★ 12-25 老師：大小姐 S1 冷卻 5 秒、S2 冷卻 10 秒 */
+const SK_CD_BASE=0,SK_CD_PER=1,SK_CD_X={'千金一擲':5,'大小姐的施捨':10,'朱雀召喚':30,'青龍召喚':30};   /* ★ 12-27 老師：陰陽師朱雀、青龍各自冷卻 30 秒(可輪流)、式神在場 15 秒、召喚登場傷害 70%→50% */   /* ★ 12-25 老師：大小姐 S1 冷卻 5 秒、S2 冷卻 10 秒 */
 function skCd(s){if(!s||s.p)return 0;return SK_CD_X[s.n]!=null?SK_CD_X[s.n]:SK_CD_BASE+SK_CD_PER*(s.c||0)}
 function skLeft(h,n){const s=h&&h.d&&h.d[n];if(!s||s.p)return 0;const e=(h.skT&&h.skT[n])||0;return Math.max(0,Math.min(skCd(s),e-time))}
 function skCdSet(h,n){if(!h)return;(h.skT||(h.skT={}))[n]=time+skCd(h.d[n])*skCdM(h,n)}
@@ -5584,7 +5584,7 @@ function mzTal(){S0.earUsed=0;S0.team.forEach(t=>{t.armorUsed=0});
 
 /* ===== 第三批 12-08（老師「每位都設計獨特招式」）：陰陽師/暗魔將·血/玉藻前/地獄將軍/紅色玩家/吸血鬼/雷法師/占星師/酒吞童子/暗法師/窮奇/武士 ===== */
 Object.assign(HD,{
- onmyo:{n:'陰陽師',cls:'r',hp:83,atk:6,sp:20,spd:10,melee:0,s1:{n:'朱雀召喚',c:7,d:'範圍內敵人受特技 70% 火焰傷害並燃燒；召喚朱雀 20 秒：隊友受傷時用特技 50% 回血'},s2:{n:'青龍召喚',c:7,d:'範圍內敵人受特技 70% 傷害並易傷 20 秒；召喚青龍 20 秒：隊友普攻追加特技 50% 傷害'},bu:{n:'四聖降臨',d:'四聖獸齊出 30 秒（朱雀、青龍＋玄武減傷 30%＋白虎攻擊 +30%），水火風土 4 道特技 160% 範圍分攤，附加燃燒、緩速、易傷、減療'},tal:'替身：有式神在場時，受到的傷害 40% 機率由式神代替承受'},
+ onmyo:{n:'陰陽師',cls:'r',hp:83,atk:6,sp:20,spd:10,melee:0,s1:{n:'朱雀召喚',c:7,d:'範圍內敵人受特技 50% 火焰傷害並燃燒；召喚朱雀 15 秒：隊友受傷時用特技 50% 回血'},s2:{n:'青龍召喚',c:7,d:'範圍內敵人受特技 50% 傷害並易傷 20 秒；召喚青龍 15 秒：隊友普攻追加特技 50% 傷害'},bu:{n:'四聖降臨',d:'四聖獸齊出 30 秒（朱雀、青龍＋玄武減傷 30%＋白虎攻擊 +30%），水火風土 4 道特技 160% 範圍分攤，附加燃燒、緩速、易傷、減療'},tal:'替身：有式神在場時，受到的傷害 40% 機率由式神代替承受'},
  xue:{n:'暗魔將·血',cls:'m',hp:78,atk:11,sp:15,spd:14,melee:1,s1:{n:'血劍·防',c:5,d:'10 秒內全隊受到的傷害 -70%'},s2:{n:'血劍·攻',c:6,d:'範圍內敵人受特技 100% 暗傷害，再挑 1 名額外受特技 200%（暴擊率 +30%）'},bu:{n:'血劍·爆破',d:'特技 600% 範圍分攤＋隨機 1 名再受 300%（必暴擊），全隊無敵 1.5 秒'},tal:'血焰雙噬：造成傷害時 30% 機率讓目標同時燃燒＋出血 20 秒'},
  tamamo:{n:'玉藻前',cls:'r',hp:74,atk:9,sp:20,spd:14,melee:0,s1:{n:'九尾狐火',c:4,d:'放出 3～4 團狐火，各用特技 100% 追向隨機敵人並燃燒'},s2:{n:'妖狐幻惑',c:4,d:'範圍內敵人強力失明 20 秒（無法免疫），全隊得到特技 ×1.5 的護盾'},bu:{n:'禍世邪魅',d:'特技 200% 火焰隨機連打 4 次（目標倒下自動轉移），每次讓目標狂亂約 0.5 秒'},tal:'媚惑窺破：造成傷害時 30% 機率無視目標全部有利（護盾、減傷、無敵）'},
  hellg:{n:'地獄將軍',cls:'m',hp:91,atk:15,sp:5,spd:10,melee:1,s1:{n:'捨命揮斬',c:4,d:'自損最大血量 15%，衝向 1 名敵人攻擊 250% 並麻痺，再追加「目前血量 20%」必中傷害'},s2:{n:'將軍的守護',c:6,d:'自損最大血量 15%，全隊得到「將軍最大血量 20%」護盾，50% 機率救回 1 名倒下隊友（30% 血）'},bu:{n:'死亡怒火',d:'血量降到 1，用失去的血 ×1.2 對隨機敵人必中打 3 次（無視有利），強力燃燒 20 秒'},tal:'將軍意志：每 10 秒回最大血量 10%'},
@@ -5689,8 +5689,8 @@ function b3Chain(first,n,dmg,c,each){let t=first,hit=[];for(let i=0;i<n&&t;i++){
 function b3Seal(e,sec){if(e.boss&&Math.random()<skP(.5))return;e.cd=(e.cd||[]).map(c=>Math.max(c,sec));e.sealT=time+sec;addTxt(e.x,e.y-100,'封印','#9a7cff')}
 function b3Dash(t,gap){const a=Math.atan2(t.y-S0.y,t.x-S0.x);const d=Math.max(0,dist(S0.x,S0.y,t.x,t.y)-(gap||44));dashTo(Math.cos(a)*d,Math.sin(a)*d);faceTo(t);return a}
 Object.assign(SK,{
- onmyo:{s1(h){const es=areaEs(300,'#ff7a3c');if(!es)return false;es.forEach(e=>{dmgEnemy(e,h.d.sp*.7*SKM,{skill:1});addSt(e,'burn',1)});b3Shiki('suzaku',2*R)},
-  s2(h){const es=areaEs(300,'#5fd3a8');if(!es)return false;es.forEach(e=>{dmgEnemy(e,h.d.sp*.7*SKM,{skill:1});addSt(e,'vuln',2,0,{v:.25})});b3Shiki('seiryu',2*R)},
+ onmyo:{s1(h){const es=areaEs(300,'#ff7a3c');if(!es)return false;es.forEach(e=>{dmgEnemy(e,h.d.sp*.5*SKM,{skill:1});addSt(e,'burn',1)});b3Shiki('suzaku',1.5*R)},
+  s2(h){const es=areaEs(300,'#5fd3a8');if(!es)return false;es.forEach(e=>{dmgEnemy(e,h.d.sp*.5*SKM,{skill:1});addSt(e,'vuln',2,0,{v:.25})});b3Shiki('seiryu',1.5*R)},
   bu(h){['suzaku','seiryu','genbu','byakko'].forEach(k=>b3Shiki(k,3*R));const es=enemiesNear(S0.x,S0.y,400);areaFx(S0.x,S0.y,400,'#ffcf6a');if(!es.length)return;
    [['#6cf','slow'],['#ff7a3c','burn'],['#bff7e8','vuln'],['#c8a060','slow']].forEach(([c,st],i)=>S0.sched.push({t:i*.25,f:()=>{const ls=es.filter(e=>e.hp>0);splitHit(ls,h.d.sp*1.6*SKM,{skill:1},e=>{if(st==='vuln')addSt(e,'vuln',2,0,{v:.25});else addSt(e,st,2);if(i===0)addSt(e,'healcut',2)});areaFx(S0.x,S0.y,400,c,'onmyo.bu.wave')}}))}},
  xue:{s1(h){S0.team.forEach(t=>{if(t.alive)addSt(t,'dr',1,1,{v:.7})});areaFx(S0.x,S0.y,160,'#c33');addTxt(S0.x,S0.y-118,'血劍·防：全隊受傷 -70%','#ff6b6b')},
