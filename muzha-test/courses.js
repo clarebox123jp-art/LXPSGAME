@@ -531,18 +531,18 @@ Object.assign(window.MZPracticeCourses,{
     {"title":"普攻","action":"atk","hint":"點攻擊或按 J，擊中面前的小怪。","event":"detect-1"},
     {"title":"重擊","action":"heavy","hint":"按住攻擊或 J，蓄滿後放開，擊中小怪。","event":"detect-2","check":["heavy"]},
     {"title":"專屬・推理寶箱","action":"move","hint":"跟著推理提示向右走近高台寶箱","event":"detect-3","touch":"跟著推理提示向右走近高台寶箱","hold":false,"check":["clue"],"setup":"clue"},
-    {"title":"S1・察覺蛛絲馬跡","action":"atk","hint":"點攻擊或按 J，讓小怪反擊隊友，直到小怪無法獲得增益。沒發動就再試一次。","event":"detect-4","skill":"","chant":false,"check":["nullify"]},
+    {"title":"S1・察覺蛛絲馬跡","action":"atk","hint":"點攻擊或按 J，引小怪出招：偵探存活時，小怪剛用過的招式不能馬上再用。","event":"detect-4","skill":"","chant":false,"check":["norepeat"]},
     {"title":"S2・名偵探的凝視","action":"s2","hint":"按 R，1 名敵人50% 機率封印技能 2 回合","event":"detect-5","skill":"s2","chant":false,"check":["-magic"]},
     {"title":"爆發・犯人就是——你！","action":"bu","hint":"按 Q，消除 1 名目標的全部有利狀態(含強力版),使其受到友方全體當前 HP 總合的固定傷害(不暴擊、不受屬性、必中且無視天賦,對 BOSS 也有效),並陷入「認罪」1 回合(無法行動且受到傷害+100%)","event":"detect-6","skill":"bu","chant":true,"check":["hit","strip","-vuln"],"setup":"enemyBuff"}
   ]},
   alchboy: {name:"煉丹小藥童",practice:{"count": 1, "allies": ["sword"]},steps:[
-    {"title":"天賦・藥童巧手","action":"ack","hint":"藥童巧手：在隊上時每 10 秒全隊回 3% 最大血量；普攻 25% 機率讓敵人中毒 2 回合。點「知道了」開始。","event":"ack","enemy":"goblin"},
+    {"title":"天賦・百草採集","action":"ack","hint":"百草採集：戰鬥開場和每 10 秒，場上長出 1 株藥草（最多 3 株），小藥童走過去碰到就採集。紅色的爆破草不用採，5 秒後會炸附近的敵人。點「知道了」開始。","event":"ack","enemy":"goblin"},
     {"title":"普攻","action":"atk","hint":"點攻擊或按 J，擊中面前的小怪。","event":"alchboy-1"},
     {"title":"重擊","action":"heavy","hint":"按住攻擊或 J，蓄滿後放開，擊中小怪。","event":"alchboy-2","check":["heavy"]},
-    {"title":"專屬・採藥","action":"move","hint":"沿著草地走，採滿五株讓毒藥丸命中","event":"alchboy-3","touch":"沿著草地走，採滿五株讓毒藥丸命中","hold":false,"check":["herb"],"setup":"grass"},
-    {"title":"S1・百草採集","action":"wait","hint":"觀察受傷隊友，等百草採集生效並回復生命。","event":"alchboy-4","skill":"","chant":false,"check":["heal"],"setup":"allyHurt"},
-    {"title":"S2・以毒攻毒","action":"atk","hint":"點攻擊或按 J，讓小怪中毒，沒中毒就再試。","event":"alchboy-5","skill":"","chant":false,"check":["poison"]},
-    {"title":"爆發・神農百寶囊","action":"bu","hint":"按 Q，使丹藥盒中每一種「已持有」的丹藥各補充 1 顆(最多補到 3 顆),並使我方全體恢復 20% 最大 HP(可復活)、免疫所有異常狀態 2 回合","event":"alchboy-6","skill":"bu","chant":true,"check":["revive","+pure"],"setup":"allyDown"}
+    {"title":"專屬・採藥","action":"move","hint":"往左走到發光的療傷草上，把它採起來","event":"alchboy-3","touch":"往左走到發光的療傷草上，把它採起來","hold":false,"check":["herb"]},
+    {"title":"S1・療癒薰香","action":"s1","hint":"按 E，全隊持續回血 20 秒","event":"alchboy-4","skill":"s1","chant":false,"check":["+regen"],"setup":"allyHurt"},
+    {"title":"S2・猛毒迷煙","action":"s2","hint":"按 R，戰鬥中的全部敵人中毒 50 秒","event":"alchboy-5","skill":"s2","chant":false,"check":["-poison"]},
+    {"title":"爆發・神農百寶囊","action":"bu","hint":"按 Q，場上瞬間長到 6 株藥草，自己和血最少的隊友各得到護盾（最大血量 50%）","event":"alchboy-6","skill":"bu","chant":true,"check":["shield"],"setup":"allyHurt"}
   ]},
   sheriff: {name:"警長",practice:{"count": 3, "allies": []},steps:[
     {"title":"天賦・制裁","action":"ack","hint":"制裁：普攻 30% 機率讓敵人緩速 1 回合。點「知道了」開始。","event":"ack","enemy":"goblin"},
@@ -594,7 +594,7 @@ Object.assign(window.MZPracticeCourses,{
     {"title":"普攻","action":"atk","hint":"點攻擊或按 J，擊中面前的小怪。","event":"mortal-1"},
     {"title":"重擊","action":"heavy","hint":"按住攻擊或 J，蓄滿後放開，擊中小怪。","event":"mortal-2","check":["heavy"]},
     {"title":"專屬・技能寶石","action":"atk","hint":"點攻擊或按 J，觀察英雄技能寶石的能量消耗少一格","event":"mortal-3","touch":"點攻擊，觀察英雄技能寶石的能量消耗少一格","hold":false,"check":["gem"]},
-    {"title":"S1・以牙還牙","action":"atk","hint":"點攻擊或按 J，引出反擊，直到小怪緩速。沒發動就再試一次。","event":"mortal-4","skill":"","chant":false,"check":["retaliate"]},
+    {"title":"S1・以牙還牙","action":"atk","hint":"點攻擊或按 J，引小怪打你：受傷時會花 2 點能量，把同樣的傷害還給牠。沒發動就再試一次。","event":"mortal-4","skill":"","chant":false,"check":["tit"]},
     {"title":"S2・模仿","action":"s2","hint":"按 R，模仿任意角色1個技能","event":"mortal-5","skill":"s2","chant":false,"check":["hit","selfclean"],"setup":"selfPoison"},
     {"title":"爆發・臨摹大師","action":"bu","hint":"按 Q，模仿任意角色的極限爆發","event":"mortal-6","skill":"bu","chant":true,"check":["two","strip"],"setup":"enemyBuff"}
   ]},
