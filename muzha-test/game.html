@@ -22,7 +22,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218fj"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218fj"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218fj"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218fn"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fv';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fw';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1273,7 +1273,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218fv"></script>
+<script src="../muzha-test/pack-list.js?v=T1218fw"></script>
 <script src="../muzha-test/pack-start.js?v=T1218fj"></script>
 <div id="load">載入中…</div>
 <style>
@@ -2845,13 +2845,17 @@ function aidIntercept(h,a){
  addTxt(S0.x,S0.y-110,tank.d.n+' 代擋 '+share,'#9eeaff')
  return a-share
 }
+/* ★ T1218fw 老師 12-27「偏弱的可輸出型要改強」：電腦隊友原本固定先放技能 1，便宜的輔助招一直放、能量永遠存不到會打傷害的那一招(暗法師 240 秒只宣告 1 次、武鬥家一拳都沒出)。
+   FOL_PREF＝這幾位先存能量放主力招，放完才穿插另一招(兩招輪流)；FOL_MUTE_OK＝被歸在治療但這幾招是打傷害的，全隊血量健康時電腦隊友也照放。只影響電腦隊友，自己操作不變。 */
+const FOL_PREF={dmage:'s1',monk:'s2',striker:'s2',ama:'s2'},FOL_MUTE_OK={ama:{s2:1,bu:1},necro:{bu:1}};
 function folSkill(h,tg,d){if(kbFollower())tg=null; /* 保留自動治療，避免範圍技和爆發波及其他選項。 */if(!AUTO||!OP_FOL||tutSolo()||S0.chant||S0.atkT>0||time<(h.skN||0)||h.st.rest)return;h.skN=time+.6;
  const low=S0.team.some(t=>t.alive&&t.hp<t.mh*.6);
  /* ★ 12-20 老師「治療職業的技能和爆發，只在任意隊友 HP 50% 以下才使用」：治療職業(有補血技能或標成治療)的電腦隊友，全隊都在 50% 以上就不放技能也不放爆發(只普攻) */
- if(healMute(h))return;
- for(const n of ['s1','s2']){const s=h.d[n];if(!s||s.p||S0.en<skCost(h,s)||skLeft(h,n)>0)continue;const ty=(SKIC[s.n]||[])[1]||'atk';let go=false;if(AUTO>=2&&ty!=='heal'&&buSave(h,skCost(h,s)))continue;   /* ★ 12-14 爆發要滿能量：會自動放爆發的電腦隊友，爆發快好時先存能量(補血招照放) */
+ const mute=healMute(h),mo=FOL_MUTE_OK[h.k],pf=FOL_PREF[h.k];if(mute&&!mo)return;
+ for(const n of pf?[pf,pf==='s1'?'s2':'s1']:['s1','s2']){const s=h.d[n];if(mute&&!mo[n])continue;if(pf&&n!==pf&&!h.fpAlt)continue;if(!s||s.p||S0.en<skCost(h,s)||skLeft(h,n)>0)continue;const ty=(SKIC[s.n]||[])[1]||'atk';let go=false;if(AUTO>=2&&ty!=='heal'&&buSave(h,skCost(h,s)))continue;   /* ★ 12-14 爆發要滿能量：會自動放爆發的電腦隊友，爆發快好時先存能量(補血招照放) */
   if(ty==='heal')go=low;else if(ty==='pas')go=false;else if(!S0.bt)go=false;else if(ty==='atk'||ty==='ctrl')go=!!tg&&d<(h.d.melee?170:reachOf(h));else go=!!tg;
-  if(go){try{useSkill(n)}catch(err){console.error(err)}return}}
+  if(go){if(pf)h.fpAlt=n===pf;try{useSkill(n)}catch(err){console.error(err)}return}}
+ if(mute&&!mo.bu)return;
  if(AUTO>=2&&S0.bt&&buOk(h)&&tg&&d<420){const bn=h.d.bu&&h.d.bu.n;
   if(bn&&CHANT_SK.has(bn)&&chTier(bn)===3){if(S0.team.some((t,j)=>j!==S0.ai&&t.ps&&t.ps.chant&&t.ps.chant.s==='bu'))return;startChant({s:'bu',need:Math.max(.5,CH_TB[3]*chantK(h)*(blessing.chantMul||1)),kind:'magic',n:bn,T:3,must:true});return}   /* 隊友終極也要唸 9 秒；同時只讓一人唸 */
   try{useBurst()}catch(err){console.error(err)}}}
@@ -3832,7 +3836,8 @@ function isHealer(d){if(d._heal!==undefined)return d._heal;return d._heal=['s1',
 /* ★ T1218ad 老師 12-18 重新定義普攻：近戰＝攻擊 100%；法術型中遠程＝特技 50%；弓箭槍砲等物理中遠程＝攻擊 70%＋速度 30%(保底 9 照舊；補師特技 90% 保底取消) */
 const NA_PHYS=new Set(['archer','gunner','zcg','sagit','watan','ugod','nail','sheriff','mech','bomber','bball','protag','odin','mayaw','hotgirl','clown','bunai']);   /* 依技能名稱與普攻特效判斷：弓箭／槍砲／投擲／兵器 */
 function naKind(h){return h.d.melee?'m':NA_PHYS.has(h.k)?'p':'s'}
-function naAtk(h){const d=h.d,t=naKind(h);return Math.max(9,Math.round(t==='m'?d.atk:t==='p'?d.atk*.7+(d.spd||0)*.3:d.sp*.5))}   /* ★ v5.700.0 補師普攻保底＝特技 90%(媽祖/天照約 30、祭司 18)：全補師隊一關不再 12～15 分 */   /* ★ 12-08 普攻保底攻擊 9：攻擊低的英雄(守衛、火法師…)普攻不會打不動；技能不變 */
+const NA_ADJ={striker:2,necro:3.5};   /* ★ T1218fw 迷宮專用普攻倍率(英雄)：沒有傷害技能可調的輸出型英雄用 */
+function naAtk(h){const d=h.d,t=naKind(h);return Math.max(9,Math.round((t==='m'?d.atk:t==='p'?d.atk*.7+(d.spd||0)*.3:d.sp*.5)*(NA_ADJ[h.k]||1)))}   /* ★ v5.700.0 補師普攻保底＝特技 90%(媽祖/天照約 30、祭司 18)：全補師隊一關不再 12～15 分 */   /* ★ 12-08 普攻保底攻擊 9：攻擊低的英雄(守衛、火法師…)普攻不會打不動；技能不變 */
 function naCol(h){return h.k==='bball'?'#ff9a3c':h.k==='angel'?'#ffe38a':'#9fe8ff'}   /* 普攻彈道顏色；藝天使＝金色光彈(老師 12-14：中程光屬性傷害) */
 function reachOf(h){return RNGT[h.k]?RNGT[h.k]*T:(h.d.cls==='c'?240:380)}
 function doAttack(){if(lockFar('a'))return;if(S0.mp&&!mpAct('a'))return;const h=hero();if(!folCtx())S0.lastAtkT=time;if(h.st.rest){toast('調息中，暫時不能出手');return}if(S0.atkT>0||S0.roll>0||ctrlLocked(h)||S0.guard||S0.chant)return;   /* ★ 跳躍中也能普攻 */
@@ -4039,6 +4044,8 @@ let HADJ=1;
 function hadjOf(s){const h=hero(),sk=h&&h.d&&h.d[s];return sk&&HEAL_ADJ[sk.n]||1}
 /* ★ T1218ad 老師 12-18「偏強偏弱的技能調整」：迷宮專用傷害倍率(英雄.招)，依全英雄 DPS 測試把每格能量傷害拉回同類中間值；說明文字不寫數字 */
 const DMG_ADJ={"cg.bu":0.32,"twin.bu":0.36,"mjj.s1":0.33,"fmage.s2":0.38,"fmage.bu":0.27,"ugod.bu":0.49,"mazu.bu":0.23,"zcg.bu":0.37,"tsuk.s2":0.5,"tsuk.bu":0.38,"ama.bu":0.43,"onmyo.s1":0.35,"onmyo.s2":0.26,"onmyo.bu":0.11,"tamamo.bu":0.31,"vamp.s2":2.86,"tmage.s1":0.4,"dmage.bu":0.29,"catchief.bu":0.33,"itteach.bu":0.5,"milin.s1":3,"milin.s2":2.5,"hotgirl.bu":0.42,"windmage.bu":2.7,"zhuge.bu":0.34,"yangjian.bu":0.35,"zhaoyun.s2":0.44,"astron.s1":0.44,"bullking.s2":0.36,"chiyou.bu":0.47,"mooncap.bu":3,"crimson.s2":2.5};
+/* ★ T1218fw 老師 12-27「偏弱的可輸出型要改強」：另外一行加，避免和別的平衡調整改到同一行。足球隊員的決殺射門原本沒乘迷宮技能倍率(只有別人同級爆發的 1/5) */
+Object.assign(DMG_ADJ,{"striker.bu":5,"necro.bu":2.5});
 let DADJ=1;
 function dadjOf(s){const h=hero();return h&&DMG_ADJ[h.k+"."+s]||1}
 function dadjWrap(slot,f){return function(...a){const m=dadjOf(slot||a[0]);if(m===1||DADJ===m)return f.apply(this,a);const prev=DADJ,n0=S0.sched.length,p0=(S0.pets||[]).length;DADJ=m;try{return f.apply(this,a)}finally{DADJ=prev;for(let i=n0;i<S0.sched.length;i++){const j=S0.sched[i],g=j.f;j.f=function(){const p=DADJ;DADJ=m;try{return g.apply(this,arguments)}finally{DADJ=p}}}(S0.pets||[]).slice(p0).forEach(p=>p.dadj=m)}}}
@@ -5628,7 +5635,7 @@ Object.assign(SK,{
  shuten:{s1(h){const es=areaEs(200,'#ff5a3c');if(!es)return false;es.forEach(e=>dmgEnemy(e,h.d.atk*1.5*SKM,{skill:1,crit:Math.random()<skP(.6)}));fx({k:'slash',x:S0.x+S0.face*40,y:S0.y-30,a:0,c:'#ff5a3c'})},
   s2(h){S0.team.forEach(t=>{if(t.alive){healE(t,t.mh*.4,1);addSt(t,'atkup',2,1,{v:.25})}});areaFx(S0.x,S0.y,180,'#ffb050');addTxt(S0.x,S0.y-118,'乾杯！','#ffb050')},
   bu(h){healE(h,h.mh*.4,1);addSt(h,'atkup',2,1,{v:.3});h.bloodPact=time+2*R;let t=needT(320);if(!t)return;b3Dash(t);S0.iv=Math.max(S0.iv,1);let left=h.d.atk*6*SKM,n=0;const hit=()=>{if(!t||t.hp<=0)t=nearest(340);if(!t||n>3||left<=1)return;n++;const hp0=t.hp;dmgEnemy(t,left,{skill:1,ignore:1});fx({k:'slash',x:t.x,y:t.y-30,a:Math.random()*6,c:'#ff5a3c'});if(t.hp<=0){left=Math.max(0,left-hp0);S0.sched.push({t:.18,f:hit})}};S0.sched.push({t:.15,f:hit});addTxt(S0.x,S0.y-130,'鬼王酒宴！','#ff5a3c',1)}},
- dmage:{s1(h){const t=needT(480);if(!t)return false;addTxt(t.x,t.y-110,'死亡宣告 6','#9a7cff',1);fx({k:'poof',x:t.x,y:t.y-40,c:'#9a7cff'});(S0.sigDoom||(S0.sigDoom=[])).push({e:t,end:time+6,j:0})   /* ★ T1218au 暗法師專屬：頭上大倒數；倒數中目標被打倒，宣告跳到最近的敵人並多 2 秒(只跳 1 次)，效果照原本 */},
+ dmage:{s1(h){const t=needT(480);if(!t)return false;addTxt(t.x,t.y-110,'死亡宣告 6','#9a7cff',1);fx({k:'poof',x:t.x,y:t.y-40,c:'#9a7cff'});(S0.sigDoom||(S0.sigDoom=[])).push({e:t,end:time+6,j:0,o:S0.ai})   /* ★ T1218au 暗法師專屬：頭上大倒數；倒數中目標被打倒，宣告跳到最近的敵人並多 2 秒(只跳 1 次)，效果照原本 */},
   s2(h){const es=areaEs(380,'#9a7cff');if(!es)return false;es.forEach(e=>{if(Math.random()<skP(.7))b3Seal(e,R)})},
   bu(h){const es=enemiesNear(S0.x,S0.y,420);areaFx(S0.x,S0.y,420,'#9a7cff');if(!es.length)return;splitHit(es,h.d.sp*7.2*SKM,{skill:1},e=>{b3Seal(e,2*R);addSt(e,'nobuff',2);addSt(e,'noheal',2)});const t=nearest(420);if(t)S0.sched.push({t:.25,f:()=>{if(t.hp>0)dmgEnemy(t,h.d.sp*2.8*SKM,{skill:1})}});addTxt(S0.x,S0.y-130,'毀滅禁咒！','#9a7cff',1)}},
  qiongqi:{s1(h){const t=needT(320);if(!t)return false;const a=b3Dash(t);S0.iv=Math.max(S0.iv,.4);S0.sched.push({t:.12,f:()=>{if(t.hp<=0)return;dmgEnemy(t,h.d.atk*3*SKM,{skill:1});addSt(t,'bleed',2,0);addTxt(t.x,t.y-100,'出血','#c33');fx({k:'slash',x:t.x,y:t.y-30,a,c:'#e8c070'})}})},
@@ -16134,7 +16141,7 @@ function sigTick(dt){if(!S0||!S0.team)return;const h=hero();if(!h)return;
  const lx=SIG.lx??S0.x,ly=SIG.ly??S0.y,mx=S0.x-lx,my=S0.y-ly,mm=Math.hypot(mx,my);SIG.lx=S0.x;SIG.ly=S0.y;
  /* 暗法師的宣告倒數／轉移 */
  if(S0.sigDoom&&S0.sigDoom.length){S0.sigDoom=S0.sigDoom.filter(q=>{const e=q.e;if(e.hp<=0){if(q.j)return false;let b=null,bd=420;for(const o of S0.ens){if(o===e||o.hp<=0||o.hidden)continue;const d=dist(o.x,o.y,e.x,e.y);if(d<bd){bd=d;b=o}}if(!b)return false;q.e=b;q.j=1;q.end+=2;fx({k:'sigOrb',x:e.x,y:e.y-60,x2:b.x,y2:b.y-60,life:.45,c:'#9a7cff'});addTxt(b.x,b.y-130,'宣告轉移！','#c9a8ff',1);return true}
-  if(time>=q.end){if(q.v===2){if(e.boss||e.mimV)dmgEnemy(e,e.mh*.1,{fixed:1,ignore:1});else if(e.el){dmgEnemy(e,e.mh*N9.DECL_EL,{fixed:1,ignore:1});addTxt(e.x,e.y-100,'宣告成真！','#9a7cff',1)}else{e.hp=1;e.hurt=.18;addTxt(e.x,e.y-100,'宣告成真！只剩 1 滴血','#9a7cff',1)}}else if(e.boss||e.el){dmgEnemy(e,Math.min(1500,e.mh*.15),{fixed:1,ignore:1});addSt(e,'noheal',2)}else{e.hp=1;addTxt(e.x,e.y-100,'宣告成真','#9a7cff',1)}fx({k:'poof',x:e.x,y:e.y-40,c:'#9a7cff'});return false}return true})}
+  if(time>=q.end){if(q.v===2){if(e.boss||e.mimV)dmgEnemy(e,e.mh*.1,{fixed:1,ignore:1,meritSource:q.o});else if(e.el){dmgEnemy(e,e.mh*N9.DECL_EL,{fixed:1,ignore:1,meritSource:q.o});addTxt(e.x,e.y-100,'宣告成真！','#9a7cff',1)}else{e.hp=1;e.hurt=.18;addTxt(e.x,e.y-100,'宣告成真！只剩 1 滴血','#9a7cff',1)}}else if(e.boss||e.el){dmgEnemy(e,Math.min(1500,e.mh*.15),{fixed:1,ignore:1,meritSource:q.o});addSt(e,'noheal',2)}else{e.hp=1;addTxt(e.x,e.y-100,'宣告成真','#9a7cff',1)}fx({k:'poof',x:e.x,y:e.y-40,c:'#9a7cff'});return false}return true})}
  if(S0.sigWall&&S0.sigWall.length)S0.sigWall=S0.sigWall.filter(w=>time<w.end);
  if(folCtx()||!h.alive)return;
  /* 守衛／聖騎士：舉盾時往前走，把小怪推著走(BOSS 推不動) */
@@ -20457,7 +20464,7 @@ if(n9On()){
    for(const k in TKS)for(const n in TKS[k])if(HD[k]?.[n])HD[k][n].d+=tx(TKS[k][n])
    for(const k in TKP)if(HD[k]){const p=TKP[k];HD[k].tal=String(HD[k].tal||'').replace(/。$/,'')+'；隊友被打時'+(p[0]<1?' '+Math.round(p[0]*100)+'% 機率':'')+'上前'+(p[1]<1?'分擔 '+Math.round(p[1]*100)+'% 傷害':'代替承受')+'（自己只受六成）'}}
   HD.dmage.s1.c=7;HD.dmage.s1.d='對 1 名敵人宣告，倒數 7 秒後血量只剩 1；對菁英怪改成直接扣最大血量 50%；對 BOSS 改成只造成 1 次最大血量 10% 的傷害';
- SK.dmage.s1=h=>{const t=needT(480);if(!t)return false;fx({k:'poof',x:t.x,y:t.y-40,c:'#9a7cff'});(S0.sigDoom||(S0.sigDoom=[])).push({e:t,end:time+7,j:0,v:2})};   /* ★ T1218au 暗法師專屬：頭上大倒數；倒數中目標被打倒，宣告跳到最近的敵人並多 2 秒(只跳 1 次)；到點效果照 N9 規則 */
+ SK.dmage.s1=h=>{const t=needT(480);if(!t)return false;fx({k:'poof',x:t.x,y:t.y-40,c:'#9a7cff'});(S0.sigDoom||(S0.sigDoom=[])).push({e:t,end:time+7,j:0,v:2,o:S0.ai})};   /* ★ T1218au 暗法師專屬：頭上大倒數；倒數中目標被打倒，宣告跳到最近的敵人並多 2 秒(只跳 1 次)；到點效果照 N9 規則 */
  /* 吸血：吸血鬼(天賦)；吸魔：幽魂暗狐(天賦) */
  if(HD.vamp)HD.vamp.tal+='；吸血：造成傷害的 20% 變成回復自己的血';
  N9.MP.forEach(k=>{if(HD[k])HD[k].tal+='；吸魔：普攻打中時能量 +0.5（每 '+N9.MP_CD+' 秒最多 1 次）'});
