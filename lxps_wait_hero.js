@@ -272,5 +272,56 @@
   function scan(){ if(off()) return; for(var i = 0; i < RULES.length; i++){ try{ applyRule(RULES[i]); }catch(_){} } }
   try{ setInterval(scan, 300); if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); scan(); }catch(_){}
 
-  W.LXPSWaitHero = { islandCtx:islandCtx, mount:mount, replaceImg:replaceImg, off:off, repName:repName, keyOf:keyOf, root:ROOT, scan:scan };
+  /* ★ v5.905.0(老師 12-27)「搶答擂台的排名公布可以放玩家的代表英雄小人勝利動作」
+     win(元素, 英雄名, {t0:開始時間}) ⇒ 在元素裡播勝利動作：第 0 列慶祝一次，再循環第 1 列(跟幻境打贏 BOSS 的畫面同一種播法)。
+     圖：muzha-test/img/h_<代號>_win.webp(192 格)；還沒有高清版的用 muzha/img(OLDW)；沒有勝利圖的用跳躍小人 walk/<名>_j.webp；都沒有 ⇒ 不顯示。 */
+  var OLDW = /^(coder|crimson|cyborg|dancer|detainer|detect|dmage|dolphin|dragcall|drama|flamegirl|flute|fmage|pisces|priest|protag|puppet|reaper|redp|sagit|samurai|scholar|sci|scorpio|sheriff|shroomgirl|shuten|simalao|slimeman|steam|strat|strong)$/;
+  var NOWIN = /^(hadesch|itteach|match|mech|pharaoh|smith)$/, XWIN = { '大小姐·蕾歐娜':'leona', '聖誕快遞員':'xmasboy', '飛鏢客':'dartman', '陸・戰甲型態':'luarmor', '輔助精靈':'elfsup' };
+  var winList = [], winT = 0;
+  function winDraw(o){
+    var t = (Date.now() - o.t0) / 1000, row = 0, fr = 0;
+    if(o.red) t = 0;
+    if(t > 0){
+      if(o.jump) fr = Math.floor(t * 5) % 4;
+      else{ fr = Math.floor(t * 6); if(fr > 3){ row = 1; fr = Math.floor((t - 4 / 6) * 4) % 4; } }
+    }
+    var p = (fr * 100 / 3) + '% ' + (row * 50) + '%';
+    if(o.p !== p){ o.p = p; o.in.style.backgroundPosition = p; }
+  }
+  function win(el, name, opt){
+    opt = opt || {};
+    if(!el || !name) return;
+    loadReady().then(function(){
+      var k = XWIN[name] || keyOf(name), urls = [];
+      if(k && !NOWIN.test(k)) urls.push([ROOT + (OLDW.test(k) ? 'muzha/img/h_' : 'muzha-test/img/h_') + k + '_win.webp?v=1227w', false]);
+      urls.push([ROOT + 'walk/' + encodeURIComponent(name + '_j') + '.webp?v=' + encodeURIComponent(W._CN_WALK_VER || '1'), true]);
+      (function next(){
+        var u = urls.shift(); if(!u || !el.isConnected) return;
+        var im = new Image();
+        im.onerror = next;
+        im.onload = function(){
+          if(!el.isConnected) return;
+          var d = document.createElement('b'), z = 1; try{ z = Math.min(1.15, W._heroSizeK ? W._heroSizeK(name) : 1); }catch(_){}
+          d.style.cssText = 'position:absolute;inset:0;background:url("' + im.src + '") 0 0/400% 300% no-repeat;transform-origin:50% 93.75%;transform:scale(' + z + ');';
+          el.innerHTML = ''; el.appendChild(d); el.classList.add('on');
+          var red = false; try{ red = W.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(_){}
+          var o = { el:el, in:d, jump:u[1], t0:opt.t0 || Date.now(), red:red }; winDraw(o); winList.push(o);
+          if(!winT) winT = setInterval(function(){
+            winList = winList.filter(function(x){ return x.el.isConnected; });
+            if(!winList.length){ clearInterval(winT); winT = 0; return; }
+            if(!document.hidden) winList.forEach(winDraw);
+          }, 80);
+        };
+        im.src = u[0];
+      })();
+    });
+  }
+  /* 沒設定代表英雄 ⇒ 依玩家編號固定挑一位(每台看到同一位) */
+  function anyName(id){
+    var h = 0, s = String(id || ''), a = Object.keys(W._HERO_SIZE || {}).filter(function(n){ return (W._CN_WALK_HEROES || []).indexOf(n) >= 0; });
+    for(var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return a.length ? a[h % a.length] : '劍士';
+  }
+
+  W.LXPSWaitHero = { win:win, anyName:anyName, islandCtx:islandCtx, mount:mount, replaceImg:replaceImg, off:off, repName:repName, keyOf:keyOf, root:ROOT, scan:scan };
 })();

@@ -82,7 +82,7 @@
 (function(){
 'use strict';
 if(window._LQ && window._LQ._v) return;
-var LQ = window._LQ = { _v: 'v5.904.0' };   /* ★ v5.341.0 刪題組確認/題組名稱改遊戲內視窗 */
+var LQ = window._LQ = { _v: 'v5.905.0' };   /* ★ v5.341.0 刪題組確認/題組名稱改遊戲內視窗 */
 
 /* ───────────── 常數 ───────────── */
 var FS_URL = 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
@@ -680,6 +680,14 @@ var CSS = [
 '.lq-pod.p1 .blk{height:clamp(110px,24vh,260px);background:linear-gradient(#ffd75e,#e0a419);color:#5a3d00;}',
 '.lq-pod.p2 .blk{height:clamp(80px,17vh,190px);background:linear-gradient(#e6eef8,#a9b8cc);color:#2a3646;}',
 '.lq-pod.p3 .blk{height:clamp(60px,12vh,140px);background:linear-gradient(#f2b27a,#c27a3c);color:#4a2400;}',
+/* ★ v5.905.0 代表英雄勝利小人:站在頒獎台上/自己的名次/主持台前五名 */
+'.lq-win{position:relative;display:block;flex:0 0 auto;font-style:normal;width:var(--w);height:var(--w);opacity:0;transition:opacity .25s;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));}',
+'.lq-win.on{opacity:1;}',
+'.lq-podium{flex:0 0 auto;}.lq-pod.h .blk{padding-top:2px;line-height:1.15;}.lq-pod.h.p1 .blk{height:clamp(60px,15vh,170px);}.lq-pod.h.p2 .blk{height:clamp(46px,11vh,125px);}.lq-pod.h.p3 .blk{height:clamp(36px,8vh,90px);font-size:clamp(26px,7vh,64px);}',
+'.lq-pod .lq-win{--w:clamp(92px,18vh,180px);margin-bottom:calc(var(--w) * -.05);z-index:1;}.lq-pod.p1 .lq-win{--w:clamp(110px,23vh,230px);}',
+'.lq-win.me{--w:clamp(110px,22vh,190px);margin:0 auto;}',
+'.lq-hside .lq-top5 .r.w{position:relative;padding-right:calc(var(--w) + 4px);--w:clamp(52px,9.6vh,96px);min-height:calc(var(--w) * .9);align-content:center;}',
+'.lq-win.t5{position:absolute;right:0;bottom:-2px;}',
 '@keyframes lqUp{from{opacity:0;transform:translateY(60px) scale(.8);}to{opacity:1;transform:none;}}',
 '#lq-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;z-index:99995;background:rgba(20,20,30,.94);color:#fff;',
 '  border:2px solid #ffd166;border-radius:14px;padding:10px 18px;font-weight:800;font-size:17px;transition:all .25s;pointer-events:none;max-width:92vw;text-align:center;}',
@@ -702,6 +710,7 @@ var CSS = [
 '  .lq-pin span{width:36px;height:46px;font-size:26px;}.lq-pad{width:min(100%,330px);}.lq-join .lq-pad{flex-basis:330px;}.lq-pad button{height:40px;font-size:20px;}',
 '  .lq-join{flex-wrap:nowrap;}.lq-join-l{flex-basis:260px;}',
 '  .lq-big{font-size:44px;}.lq-h1{font-size:20px;margin:2px 0 4px;}.lq-p{font-size:14px;}',
+'  .lq-pod.h.p1 .blk{height:48px;}.lq-pod.h.p2 .blk{height:36px;}.lq-pod.h.p3 .blk{height:28px;font-size:22px;}.lq-pod .blk{font-size:26px;}.lq-pod .lq-win{--w:78px;}.lq-pod.p1 .lq-win{--w:92px;}.lq-win.me{--w:92px;}',
 '  .lq-podium{min-height:150px;}.lq-pod.p1 .blk{height:80px;}.lq-pod.p2 .blk{height:58px;}.lq-pod.p3 .blk{height:42px;}',
 '  .lq-hside{flex-direction:row;}.lq-stat .v{font-size:28px;}',
 '}'
@@ -792,7 +801,49 @@ function setTop(title, chips, onClose){
   $('lq-top').innerHTML = h;
   $('lq-close').onclick = onClose || function(){ LQ.close(); };
 }
-function setBody(html){ var b = $('lq-body'); b.innerHTML = html; b.scrollTop = 0; return b; }
+function setBody(html){ var b = $('lq-body'); b.innerHTML = html; b.scrollTop = 0; winMount(b); return b; }
+/* ★ v5.905.0 老師 12-27「搶答擂台的排名公布可以放玩家的代表英雄小人勝利動作」
+   學生端不能多寫欄位(雲端規則白名單) ⇒ 由主持台在同學進場時,只讀他玩家資料裡的「代表英雄名字」一個欄位(REST mask,幾百位元組);
+   免登入同學用班級座號對到名冊帳號再讀。名字寫進結算 final.list[].hero,學生端照名字播(小人共用 lxps_wait_hero.js win())。
+   hero='' ⇒ 沒設定/查不到,依玩家編號固定挑一位;舊場次沒有 hero 欄位 ⇒ 不放小人。關閉:window._LXPS_LQ_WIN_OFF = true。 */
+var HERO = {}, heroSeen = {}, heroN = 0, heroQ = [];   /* HERO[uid]:沒有這個鍵=還沒讀到(先不放小人) */
+function heroWait(ms){ return new Promise(function(res){ var t = now(); (function w(){ if((!heroN && !heroQ.length) || now() - t > ms) return res(); setTimeout(w, 100); })(); }); }   /* 結算前等還在讀的名字,最多等 ms */
+function heroFetch(p){
+  if(!p || !p.uid || heroSeen[p.uid] || window._LXPS_LQ_WIN_OFF) return;
+  heroSeen[p.uid] = 1; heroQ.push({ p: p, n: 0 }); heroNext();
+}
+function heroNext(){
+  while(heroN < 4 && heroQ.length) (function(j){
+    heroN++;
+    heroRead(j.p).then(function(n){ HERO[j.p.uid] = String(n || '').slice(0, 40); }, function(){ if(++j.n < 2) setTimeout(function(){ heroQ.push(j); heroNext(); }, 3000); })
+      .then(function(){ heroN--; heroNext(); });
+  })(heroQ.shift());
+}
+function heroRead(p){
+  var nm = function(f){ return (((f || {}).representativeHero) || {}).name || ''; };
+  if(!p.guest) return restFetch(restUrl('players/' + p.uid) + '?mask.fieldPaths=representativeHero.name', {}, 6000).then(function(r){
+    if(r.status === 404) return ''; if(r.status !== 200 || !r.json) throw new Error('http ' + r.status); return nm(restFields(r.json.fields)); });
+  var r0 = rosterByCode(p.code), es = r0 ? (r0.es || [r0.e]).filter(Boolean).slice(0, 5) : []; if(!es.length) return Promise.resolve('');
+  return restFetch(restUrl('').replace(/\/$/, '') + ':runQuery', { method: 'POST', body: { structuredQuery: { from: [{ collectionId: 'players' }], select: { fields: [{ fieldPath: 'representativeHero.name' }] }, limit: 5,
+    where: { fieldFilter: { field: { fieldPath: 'email' }, op: 'IN', value: { arrayValue: { values: es.map(function(e){ return { stringValue: String(e).toLowerCase() }; }) } } } } } } }, 6000).then(function(r){
+    if(r.status !== 200 || !r.json) throw new Error('http ' + r.status);
+    var n = ''; (r.json || []).forEach(function(x){ if(!n && x.document) n = nm(restFields(x.document.fields)); }); return n; });
+}
+function winTag(uid, hero, cls, t0){
+  if(hero == null || window._LXPS_LQ_WIN_OFF || !window.LXPSWaitHero || !LXPSWaitHero.win) return '';
+  return '<i class="lq-win ' + (cls || '') + '" data-win="' + esc(hero || LXPSWaitHero.anyName(uid)) + '" data-t0="' + (t0 || 0) + '"></i>';
+}
+function winMount(b){ try{ b.querySelectorAll('.lq-win').forEach(function(el){ LXPSWaitHero.win(el, el.getAttribute('data-win'), { t0: +el.getAttribute('data-t0') || 0 }); }); }catch(_){} }
+/* 頒獎台(主持台/學生端共用) */
+function podiumHtml(top, anim, t0){
+  return '<div class="lq-podium">' + [2, 1, 3].map(function(rk){
+    var e = top[rk - 1]; if(!e) return '<div class="lq-pod p' + rk + '" style="visibility:hidden"></div>';
+    var delay = anim ? (rk === 3 ? 0.3 : (rk === 2 ? 1.3 : 2.4)) : 0;
+    var w = winTag(e.uid, e.hero, '', (t0 || now()) + delay * 1000 + 300);
+    return '<div class="lq-pod p' + rk + (w ? ' h' : '') + '" style="' + (anim ? 'animation-delay:' + delay + 's' : 'animation:none;opacity:1') + '"><div class="who">' + esc(e.name) + '<small>' + (e.score != null ? fmtPts(e.score) + ' 分・' : '') + T('答對 ', '答對 ') + e.correct + ' 題</small></div>'
+      + w + '<div class="blk">' + rk + '</div></div>';
+  }).join('') + '</div>';
+}
 function setCtl(html){ var c = $('lq-ctl'); c.className = html ? 'lq-ctl' : ''; c.innerHTML = html || ''; return c; }
 function modal(html){
   closeModal();
@@ -916,7 +967,7 @@ var ST = {
     this.recvAt = 0; this.waitMs = 0; this.cutRm = -1; this.hintA = -1; this.used = { cut: false, hint: false }; this.pwWait = null;
     this.sfxQ = -1; this.streak = 0; this.priv = null; this.ans = {}; this.correctN = 0; this.lastStatus = ''; this.kicked = false;
     this.offset = null; this.syncRtt = 1e9; this.syncS = 0; this.syncPend = null; this.timeUp = false;
-    this.endFx = false; this.lastRank = null; this.lastLeft = 99; this.lastOk = 0; this.netBad = false; this.beatBusy = false; this.prevPin = null; this.rtt = 0; this.lagMax = 0; this.tickAt = 0;
+    this.endFx = false; this.endAt = 0; this.lastRank = null; this.lastLeft = 99; this.lastOk = 0; this.netBad = false; this.beatBusy = false; this.prevPin = null; this.rtt = 0; this.lagMax = 0; this.tickAt = 0;
     this.snapAt = 0; this.pollAt = 0; this.polling = false; this.staleN = 0; this.beatAt = 0; this.roomUn = null;
     this.guest = false; this.code = ''; this.gName = ''; this.prevCode = ''; this.reclaim = ''; this.self = null; },   /* ★ v5.336.0 免登入 */
   stop: function(){ spStop(); (this.unsubs || []).forEach(function(f){ try{ f(); }catch(_){} }); this.unsubs = [];
@@ -1725,12 +1776,13 @@ function studentReveal(){
   var stk = ok && ST.streak >= 2 ? '<div><span class="lq-streak">🔥 ' + ST.streak + T(' 連對中!', ' 連續答對') + '</span></div>' : '';
   setBody('<div class="lq-card">' + head + stk + gain + ans + my + '</div>' + top5Html(rv.top5, ST.uid));
 }
-function top5Html(list, mineUid){
+function top5Html(list, mineUid, host){
   if(!list || !list.length) return '';
   var medal = ['🥇', '🥈', '🥉', '4', '5'];
   var h = '<div class="lq-top5"><div class="lq-p" style="font-weight:900;color:#ffd166">🏆 ' + T('現在的前五名', '目前前五名') + '</div>';
   list.forEach(function(e, i){
-    h += '<div class="r' + (e.uid === mineUid ? ' mine' : '') + '" style="animation-delay:' + (i * 0.08) + 's"><span class="n">' + medal[i] + '</span><span class="nm">' + esc(e.name)
+    var wt = host ? winTag(e.uid, HERO[e.uid], 't5') : '';   /* 比賽中只有主持台放小人;學生端不放,避免全班同時下載圖卡住 */
+    h += '<div class="r' + (e.uid === mineUid ? ' mine' : '') + (wt ? ' w' : '') + '" style="animation-delay:' + (i * 0.08) + 's">' + wt + '<span class="n">' + medal[i] + '</span><span class="nm">' + esc(e.name)
       + '</span><span class="sc">' + (e.score != null ? (fmtPts(e.score) + ' 分<small style="opacity:.75;font-weight:700"> · 答對' + e.correct + (e.bonus ? ' · +' + e.bonus + '%' : '') + '</small>')
                                                      : (e.correct + ' 題 · ' + fmtSec(e.sec) + 's')) + '</span></div>';
   });
@@ -1752,10 +1804,12 @@ function studentEnded(){
   }
   if(!fin){ setBody('<div class="lq-card"><div class="lq-h1">🏁 ' + T('比賽結束!老師正在統計…', '擂台結束,統計中…') + '</div></div>'); return; }
   var mine = null; (fin.list || []).forEach(function(e){ if(e.uid === ST.uid) mine = e; });
+  if(!ST.endAt) ST.endAt = now();
   var h = '<div class="lq-card">';
   if(!mine){ h += '<div class="lq-h1">🏁 ' + T('比賽結束了!', '擂台結束') + '</div>'; }
   else{
     if(mine.rank && mine.rank <= 3) h += '<div class="lq-big">' + ['🥇', '🥈', '🥉'][mine.rank - 1] + '</div>';
+    if(mine.rank) h += winTag(mine.uid, mine.hero, 'me', ST.endAt);
     h += '<div class="lq-h1">' + (mine.rank ? (T('你是第 ', '最終排名 第 ') + mine.rank + T(' 名!', ' 名')) : T('謝謝你參加!', '感謝參與')) + '</div>';
     if(mine.score != null) h += '<div class="lq-p" style="font-size:1.3em">' + T('總分', '總分') + ' <b style="color:#ffd166">' + fmtPts(mine.score) + '</b> ' + T('分', '分')
       + (mine.bonus ? '<small style="color:#ffe9a8">(' + T('沒用法寶加成 +', '法寶保留加成 +') + mine.bonus + '%)</small>' : '') + '</div>';
@@ -1791,6 +1845,7 @@ function studentEnded(){
     + '<button class="lq-btn gold" id="lq-e-new">🚀 ' + T('加入新的擂台', '加入新擂台') + '</button></div></div>';   /* ★ v5.321.0 結束後可直接輸入老師新開的房號 */
   /* ★ v5.318.0 老師:結束時的排行榜顯示「名次、班級座號、獲得獎勵」 */
   h += '<div class="lq-card lq-final" style="margin-top:12px"><div class="lq-h1" style="font-size:clamp(18px,3vmin,26px)">🏆 ' + T('全班排行榜', '最終排行榜') + '</div>'
+    + ((fin.list || []).some(function(e){ return e.rank && e.hero != null; }) ? podiumHtml((fin.list || []).filter(function(e){ return e.rank; }), false, ST.endAt) : '')
     + finalTableHtml(fin.list || [], { mine: ST.uid }) + '</div>';
   var sc = $('lq-body') ? $('lq-body').scrollTop : 0;
   setBody(h);
@@ -2389,7 +2444,7 @@ async function hostResume(pin){
 }
 
 function hostAttach(){
-  var pin = H.pin;
+  var pin = H.pin; H.endAt = 0; HERO = {}; heroSeen = {}; heroQ = [];
   H.unsubs.push(live(roomRef(pin), null, function(s){
     if(!s.exists()) return;
     H.room = s.data();
@@ -2431,6 +2486,7 @@ function hostAttach(){
       }
       if(prev && prev.kicked !== d.kicked) changed = true;
       H.players[d.uid] = d;
+      if(!d.kicked) heroFetch(d);   /* ★ v5.905.0 */
       var em = String(d.email || '').toLowerCase();
       var slot = rosterSlotOf(em);
       if(slot && H.leave[slot.e] && !d.kicked){ delete H.leave[slot.e]; saveSecret(); }   /* 請假的同學其實來了 ⇒ 自動取消請假 */
@@ -3072,7 +3128,7 @@ function hostRevealScreen(){
   var last = q >= H.qs.length - 1;
   setBody('<div class="lq-hgrid"><div class="lq-hmain"><div class="lq-q">' + esc(Q.t) + '</div><div class="lq-opts"' + (Q.o.length === 2 ? ' style="grid-template-columns:1fr 1fr"' : '') + '>' + opts + '</div>'
     + (R.why ? '<div class="lq-p" style="margin-top:8px;font-size:clamp(14px,1.7vmin,20px)">💬 ' + esc(R.why) + '</div>' : '') + '</div>'
-    + '<div class="lq-hside" style="flex-basis:clamp(220px,30vw,420px)">' + top5Html(R.top5, null) + '</div></div>');
+    + '<div class="lq-hside" style="flex-basis:clamp(220px,30vw,420px)">' + top5Html(R.top5, null, true) + '</div></div>');
   setCtl('<button class="lq-btn gray" id="lq-h-pl">👥 參加者</button>'
     + '<label style="display:flex;align-items:center;gap:6px;font-weight:800"><input type="checkbox" id="lq-h-auto"' + (H.auto ? ' checked' : '') + '> 8 秒後自動下一題</label>'
     + '<button class="lq-btn red" id="lq-h-stop">🏁 提早結束</button>'
@@ -3116,6 +3172,7 @@ async function hostEnd(early){
     try{ await F.updateDoc(roomRef(H.pin), { 'meta.status': 'ended', 'meta.endedAt': now(), final: { list: [], at: now(), canceled: true } }); }catch(_){}
     await boardRemove(H.pin); toast('還沒有公布任何一題,這場不計分'); return LQ.close(true);
   }
+  await heroWait(1500);
   var tally = computeTally(lastQ);
   var list = rankList(tally);
   var elig = [], ne = [];
@@ -3128,13 +3185,13 @@ async function hostEnd(early){
   var out = [];
   elig.forEach(function(r, i){
     var p = H.players[r.uid] || {}, rank = i + 1, cc = codeOf(p);
-    out.push({ uid: r.uid, name: p.name || '', account: p.account || '', email: p.email || '', code: cc.c, cls: cc.cls, guest: !!p.guest, avail: played - (H.joinQ[r.uid] || 0), correct: r.correct, answered: r.answered,
+    out.push({ uid: r.uid, hero: HERO[r.uid] || '', name: p.name || '', account: p.account || '', email: p.email || '', code: cc.c, cls: cc.cls, guest: !!p.guest, avail: played - (H.joinQ[r.uid] || 0), correct: r.correct, answered: r.answered,
                sec: Math.round(r.sec), score: r.score, base: r.base, bonus: r.bonus, used: r.used, d: r.d, pw: H.power[r.uid] || {}, joinQ: H.joinQ[r.uid] || 0,
                rank: rank, tier: rank <= 5 ? 'A' : (rank <= 10 ? 'B' : 'P') });
   });
   ne.forEach(function(r){
     var p = H.players[r.uid] || {}, cc = codeOf(p);
-    out.push({ uid: r.uid, name: p.name || '', account: p.account || '', email: p.email || '', code: cc.c, cls: cc.cls, guest: !!p.guest, avail: played - (H.joinQ[r.uid] || 0), correct: r.correct, answered: r.answered, sec: Math.round(r.sec),
+    out.push({ uid: r.uid, hero: HERO[r.uid] || '', name: p.name || '', account: p.account || '', email: p.email || '', code: cc.c, cls: cc.cls, guest: !!p.guest, avail: played - (H.joinQ[r.uid] || 0), correct: r.correct, answered: r.answered, sec: Math.round(r.sec),
                score: r.score, base: r.base, bonus: r.bonus, used: r.used, d: r.d, pw: H.power[r.uid] || {}, joinQ: H.joinQ[r.uid] || 0, rank: 0, tier: '' });
   });
   H.final = { list: out, at: now(), played: played };
@@ -3196,17 +3253,12 @@ function hostEndScreen(anim){
   var list = fin.list || [];
   var top = list.filter(function(e){ return e.rank; });
   setTop('🏆 ' + H.title, [{ html: '🔑 ' + H.pin }, { html: '👥 ' + list.length }], function(){ LQ.close(); });
-  var pod = '';
-  [2, 1, 3].forEach(function(rk){
-    var e = top[rk - 1]; if(!e) { pod += '<div class="lq-pod p' + rk + '" style="visibility:hidden"></div>'; return; }
-    var delay = anim ? (rk === 3 ? 0.3 : (rk === 2 ? 1.3 : 2.4)) : 0;
-    pod += '<div class="lq-pod p' + rk + '" style="animation-delay:' + delay + 's"><div class="who">' + esc(e.name) + '<small>' + (e.score != null ? fmtPts(e.score) + ' 分・' : '') + T('答對 ', '答對 ') + e.correct + ' 題</small></div><div class="blk">' + rk + '</div></div>';
-  });
   var cnt = { A: 0, B: 0, P: 0 }, done = 0, need = 0, gN = 0, gDone = 0;
   /* ★ v5.336.0 免登入同學沒有帳號 ⇒ 不在這裡發,另外計數,由 GM 在「📜 擂台紀錄」一併匯入 */
   list.forEach(function(e){ if(!e.tier) return; if(e.guest){ gN++; if(H.awarded[e.uid]) gDone++; return; } cnt[e.tier]++; need++; if(H.awarded[e.uid]) done++; });
   var sc0 = anim ? 0 : ($('lq-body') ? $('lq-body').scrollTop : 0);
-  setBody('<div class="lq-podium">' + pod + '</div>'
+  if(anim || !H.endAt) H.endAt = now();
+  setBody(podiumHtml(top, anim, H.endAt)
     + '<div class="lq-final" style="margin-top:4px"><div class="lq-h1" style="font-size:clamp(18px,2.6vmin,28px)">🏆 ' + T('最終排行榜', '最終排行榜') + '</div>'
     + finalTableHtml(list, { host: true, awarded: H.awarded }) + '</div>'
     + '<div class="lq-card" style="width:min(98%,1000px);margin-top:12px"><div class="lq-p" style="font-weight:900;color:#ffd166">🎁 ' + T('獎勵', '頒獎') + ':'
@@ -3228,7 +3280,7 @@ function hostEndScreen(anim){
     if(top[1]) at(1300, function(){ snd('pod', 0.6); });
     at(top[0] ? 2400 : 400, function(){
       bgmWin(); snd('champ', 0.75); fxFlash('rgba(255,230,140,.5)'); fxConfetti(150, true);
-      if(top[0]) fxPop('🏆 ' + nameNoCode(top[0].name), '#ffd166');
+      if(top[0] && !document.querySelector('.lq-pod.h.p1')) fxPop('🏆 ' + nameNoCode(top[0].name), '#ffd166');   /* ★ v5.905.0 有小人時不跳大字(會蓋到臉) */
     });
     at(top[0] ? 3000 : 1000, function(){ snd('applause', 0.6); });
     at(5200, function(){ fxConfetti(80, true); });
@@ -4280,6 +4332,7 @@ async function selfSettle(){
     var g = await Promise.all([F.getDocsFromServer(subCol(pin, 'selfAnswers')), F.getDocsFromServer(subCol(pin, 'selfPower'))]);
     if(H.pin !== pin) return;
     H.selfA = {}; H.selfP = {}; g[0].forEach(function(d){ selfPutAns(d.data()); }); g[1].forEach(function(d){ selfPutPow(d.data()); });
+    await heroWait(1500);
     var L = selfTally(), rank = 0;
     if(!L.some(function(r){ return r.tries; })){
       await F.updateDoc(roomRef(pin), { final: { list: [], at: now(), canceled: true } });
@@ -4288,7 +4341,7 @@ async function selfSettle(){
     var ok = function(r){ return r.answered >= Math.ceil(n / 2); };   /* 參加獎門檻同原本:作答滿一半 */
     var out = L.filter(ok).concat(L.filter(function(r){ return !ok(r); })).map(function(r){
       var p = H.players[r.uid] || {}, cc = codeOf(p), e = ok(r); if(e) rank++;
-      return { uid: r.uid, name: p.name || '', account: p.account || '', email: p.email || '', code: cc.c, cls: cc.cls, guest: !!p.guest, avail: n, correct: r.correct, answered: r.answered, sec: Math.round(r.sec),
+      return { uid: r.uid, hero: HERO[r.uid] || '', name: p.name || '', account: p.account || '', email: p.email || '', code: cc.c, cls: cc.cls, guest: !!p.guest, avail: n, correct: r.correct, answered: r.answered, sec: Math.round(r.sec),
         score: r.score, base: r.base, bonus: r.bonus, used: r.used, d: r.d, pw: r.pw, joinQ: 0, tries: r.tries, rank: e ? rank : 0, tier: e ? (rank <= 5 ? 'A' : (rank <= 10 ? 'B' : 'P')) : '' };
     });
     var fin = { list: out, at: now(), played: n };
