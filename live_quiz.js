@@ -1,5 +1,6 @@
 /* ════════════════════════════════════════════════════════════════════
- *  live_quiz.js — ⚡ 搶答擂台(連線搶答模式)v5.336.0
+ *  live_quiz.js — ⚡ 搶答擂台(連線搶答模式)v5.904.0
+ *  ★ v5.904.0(2026-12-27)新增「🏃 自己的步調」場次與「📖 自己練習」,說明見檔案後段 SELF 區塊;⚠ 需發布新版 firestore.rules
  *  ★ v5.336.0(2026-11-03・老師「搶答擂台新增免登入模式,讓玩家自己輸入班級座號(只能輸入數字)。老師的班級選擇新增『現場加入』(不看名單)。
  *    排行榜出來可以留下記錄在 GM 端,再一併匯入獎勵」)
  *    ① 免登入:主持台開房勾「🔢 允許免登入」⇒ room meta.guest=true。沒登入的平板按「⚡ 搶答擂台」可選「免登入參加」,
@@ -81,7 +82,7 @@
 (function(){
 'use strict';
 if(window._LQ && window._LQ._v) return;
-var LQ = window._LQ = { _v: 'v5.341.0' };   /* ★ v5.341.0 刪題組確認/題組名稱改遊戲內視窗 */
+var LQ = window._LQ = { _v: 'v5.904.0' };   /* ★ v5.341.0 刪題組確認/題組名稱改遊戲內視窗 */
 
 /* ───────────── 常數 ───────────── */
 var FS_URL = 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
@@ -373,6 +374,7 @@ function roomStage(r){
     if(!r || !r.meta) return -1;
     var st = r.meta.status, q = (r.current && typeof r.current.qIndex === 'number') ? r.current.qIndex : -1;
     if(st === 'ended') return 1e6 + (r.final ? 2 : 0) + (r.meta.cleared ? 1 : 0);
+    if(st === 'self') return 5;   /* ★ v5.904.0 */
     if(st === 'question') return 10 + q * 4;
     if(st === 'reveal') return 10 + q * 4 + ((r.reveal && r.reveal.qIndex === q) ? 2 : 1);
     return 0;
@@ -505,6 +507,10 @@ var CSS = [
 '.lq-pin span{width:clamp(38px,calc(var(--u)*6.5),70px);height:clamp(50px,calc(var(--u)*8.5),90px);border-radius:12px;background:#fff;color:#123;',
 '  font-size:clamp(28px,calc(var(--u)*5.2),56px);font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);}',
 '.lq-pin span.cur{outline:4px solid #ffd166;}',
+'.lq-pinqr{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,40px);flex-wrap:wrap;margin:6px 0;}',
+'.lq-pinqr button{background:#fff;border:0;border-radius:14px;padding:4px 4px 6px;width:clamp(120px,25vh,230px);color:#123;}.lq-pinqr svg,.lq-qrbig svg{display:block;width:100%;height:auto;}.lq-pinqr small{font-weight:800;font-size:12px;}',
+'.lq-qrbig{width:min(60vh,80vw);margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;}#lq-sc-v{width:100%;max-height:60vh;border-radius:14px;background:#000;object-fit:cover;}',
+'.lq-eu{border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:4px 10px;margin:6px 0;}.lq-eu .t{font-weight:900;color:#ffd166;}.lq-eu [data-ch]{padding-left:26px;}.lq-eu input{width:20px;height:20px;flex:none;}',
 '.lq-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,420px);margin:0 auto;}',
 '.lq-join{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 28px;}',
 '.lq-join-l{flex:1 1 300px;min-width:0;}',
@@ -816,6 +822,7 @@ LQ.open = async function(mode){
   if(mode === 'hosts'){ if(isAdmin()) return hostManager(); return screenError('只有 GM 可以管理主持人'); }
   if(mode === 'classes'){ if(await amHost()){ await hostHome(); CB.arr = null; return showClassBoard(); } return screenError(T('只有老師可以看班級排行榜喔', '你的帳號沒有主持權限')); }
   var host = await amHost();
+  if(linkPin(false)) return studentJoinScreen();   /* ★ v5.904.0 掃 QR 進來 ⇒ 直接進那一場 */
   var resumed = await studentTryResume();
   if(resumed) return;
   if(host) return screenChooseRole();
@@ -867,14 +874,16 @@ function screenNeedLogin(mode){
   var canGuest = !mode;   /* ★ v5.336.0 只有「參加」入口可以免登入;主持/管理一定要登入 */
   setTop('⚡ ' + T('搶答大挑戰', '英雄搶答擂台'));
   setCtl('');
-  setBody('<div class="lq-card"><div class="lq-h1">' + (canGuest ? '🙋 ' + T('要怎麼參加呢?', '選擇參加方式') : '🔑 ' + T('先登入自己的帳號喔', '請先登入帳號')) + '</div>'
+  setBody('<div class="lq-card"><div class="lq-h1">' + (canGuest ? '🙋 ' + T('要怎麼參加呢?', '選擇參加方式') + (linkPin(false) ? '<br><small style="color:#ffd166">🔑 房號 ' + linkPin(false) + '</small>' : '') : '🔑 ' + T('先登入自己的帳號喔', '請先登入帳號')) + '</div>'
     + '<div class="lq-p">' + T('用<b>自己的帳號</b>參加,得到的獎勵會直接送到你的帳號!',
                              '以個人帳號參加,獎勵直接寄送至該帳號。')
     + (canGuest ? '<br>' + T('老師開的是<b>免登入</b>擂台的話,也可以不登入,只要輸入<b>班級座號</b>就能玩;獎勵之後由老師一起匯入。',
                              '若主持人開放免登入,也可直接輸入班級座號參加;獎勵由老師日後統一匯入。') : '') + '</div>'
     + '<div class="lq-row"><button class="lq-btn gray" id="lq-nl-no">取消</button>'
     + (canGuest ? '<button class="lq-btn green" id="lq-nl-guest">🔢 ' + T('免登入參加', '免登入參加') + '</button>' : '')
-    + '<button class="lq-btn gold" id="lq-nl-go">🔑 ' + (canGuest ? T('登入帳號參加', '登入帳號') : '先登入帳號') + '</button></div></div>');
+    + '<button class="lq-btn gold" id="lq-nl-go">🔑 ' + (canGuest ? T('登入帳號參加', '登入帳號') : '先登入帳號') + '</button></div>'
+    + (canGuest ? '<div class="lq-row"><button class="lq-btn" id="lq-nl-pr">📖 ' + T('自己練習(不列入排行榜)', '個人練習(不列入排行榜)') + '</button></div>' : '') + '</div>');
+  if($('lq-nl-pr')) $('lq-nl-pr').onclick = practiceHome;   /* ★ v5.904.0 */
   $('lq-nl-no').onclick = function(){ LQ.close(true); };
   if($('lq-nl-guest')) $('lq-nl-guest').onclick = studentGuestStart;
   $('lq-nl-go').onclick = function(){
@@ -909,8 +918,8 @@ var ST = {
     this.offset = null; this.syncRtt = 1e9; this.syncS = 0; this.syncPend = null; this.timeUp = false;
     this.endFx = false; this.lastRank = null; this.lastLeft = 99; this.lastOk = 0; this.netBad = false; this.beatBusy = false; this.prevPin = null; this.rtt = 0; this.lagMax = 0; this.tickAt = 0;
     this.snapAt = 0; this.pollAt = 0; this.polling = false; this.staleN = 0; this.beatAt = 0; this.roomUn = null;
-    this.guest = false; this.code = ''; this.gName = ''; this.prevCode = ''; this.reclaim = ''; },   /* ★ v5.336.0 免登入 */
-  stop: function(){ (this.unsubs || []).forEach(function(f){ try{ f(); }catch(_){} }); this.unsubs = [];
+    this.guest = false; this.code = ''; this.gName = ''; this.prevCode = ''; this.reclaim = ''; this.self = null; },   /* ★ v5.336.0 免登入 */
+  stop: function(){ spStop(); (this.unsubs || []).forEach(function(f){ try{ f(); }catch(_){} }); this.unsubs = [];
     if(this.hb){ clearInterval(this.hb); this.hb = null; } if(this.tick){ clearInterval(this.tick); this.tick = null; }
     if(this.beatRetry){ clearTimeout(this.beatRetry); this.beatRetry = null; } this.beatBusy = false; },
   unsubs: [], hb: null, tick: null
@@ -990,7 +999,8 @@ function studentJoinScreen(){
   setBody('<div class="lq-card lq-join"><div class="lq-join-l"><div class="lq-h1">' + T('輸入老師給的房號', '輸入房號') + '</div>'
     + '<div class="lq-p" style="font-size:clamp(14px,1.8vmin,20px)">' + T('看大螢幕上的 6 個數字', '請輸入大螢幕上顯示的 6 碼房號') + '</div>'
     + '<div class="lq-pin" id="lq-pinbox"></div>'
-    + '<div class="lq-row"><button class="lq-btn gold" id="lq-join-go" disabled>🚀 ' + T('加入擂台', '加入') + '</button></div>'
+    + '<div class="lq-row"><button class="lq-btn gold" id="lq-join-go" disabled>🚀 ' + T('加入擂台', '加入') + '</button><button class="lq-btn" id="lq-join-pr">📖 ' + T('自己練習', '個人練習') + '</button></div>'
+    + '<div class="lq-row"><button class="lq-btn green" id="lq-join-scan">📷 ' + T('掃 QR code', '掃描 QR code') + '</button></div>'
     + (ST.prevPin ? '<div class="lq-p" style="font-size:clamp(13px,1.6vmin,18px);opacity:.9">'
         + (ST.guest ? T('這台平板上一場(房號 ' + esc(ST.prevPin) + ')還沒結束。', '本裝置上一場(房號 ' + esc(ST.prevPin) + ')尚未結束。')
                     : T('老師開了新的擂台喔!你上一場(房號 ' + esc(ST.prevPin) + ')還沒結束。', '主持人已開新場次;上一場(房號 ' + esc(ST.prevPin) + ')尚未結束。'))
@@ -1007,8 +1017,11 @@ function studentJoinScreen(){
     sfx('sfx-gentle', 0.25); draw();
   };
   $('lq-join-go').onclick = go;
+  $('lq-join-scan').onclick = function(){ scanQr(function(p){ code = p; draw(); go(); }); };
+  $('lq-join-pr').onclick = practiceHome;   /* ★ v5.904.0 不用房號,不列入排行榜 */
   if($('lq-join-prev')) $('lq-join-prev').onclick = function(){ code = ST.prevPin; draw(); go(); };   /* ★ v5.321.0 學生自己選要回上一場 */
   draw();
+  var lk = linkPin(true); if(lk){ code = lk; draw(); go(); }   /* ★ v5.904.0 QR code */
   async function go(){
     var btn = $('lq-join-go'); btn.disabled = true; btn.textContent = '…';
     try{
@@ -1240,8 +1253,9 @@ function studentWatch(){
   var t = now(), quiet = t - (ST.snapAt || 0);
   var st = r.meta.status;
   var waiting = st === 'reveal' || st === 'ended' || (st === 'question' && (ST.timeUp || ST.choice != null || studentLeftMs(r) <= 0));
+  if(st === 'self' && quiet < 45000) return;   /* ★ v5.904.0 各自作答時房間文件本來就很少變動,不用一直讀 */
   if(quiet < (waiting ? 4000 : 9000)) return;
-  if(t - (ST.pollAt || 0) < (waiting ? 4000 : 8000)) return;
+  if(t - (ST.pollAt || 0) < (st === 'self' ? 45000 : (waiting ? 4000 : 8000))) return;
   ST.pollAt = t; ST.polling = true;
   var pin = ST.pin;
   restGetRoom(pin).then(function(d){
@@ -1413,6 +1427,8 @@ function studentRender(){
   }
   ST.lastStatus = st;
   if($('lq-pw-confirm')) closeModal();   /* ★ v5.318.0 作答時間結束 ⇒ 還開著的法寶確認視窗一併關掉 */
+  if(st === 'self') return selfEnter();   /* ★ v5.904.0 自己的步調 */
+  spStop();
   if(st === 'lobby') return studentLobby();
   if(st === 'reveal') return studentReveal();
   if(st === 'ended') return studentEnded();
@@ -1769,7 +1785,9 @@ function studentEnded(){
       clearLocal();
     }
   }
+  var prac = setList().filter(function(x){ return x.pin === ST.pin; })[0];   /* ★ v5.904.0 結束後還能用同一份題目自己練習 */
   h += '<div class="lq-row"><button class="lq-btn" id="lq-e-ok">' + T('回首頁', '離開') + '</button>'
+    + (prac ? '<button class="lq-btn green" id="lq-e-pr">📖 ' + T('用這份題目自己練習', '練習本場題目') + '</button>' : '')
     + '<button class="lq-btn gold" id="lq-e-new">🚀 ' + T('加入新的擂台', '加入新擂台') + '</button></div></div>';   /* ★ v5.321.0 結束後可直接輸入老師新開的房號 */
   /* ★ v5.318.0 老師:結束時的排行榜顯示「名次、班級座號、獲得獎勵」 */
   h += '<div class="lq-card lq-final" style="margin-top:12px"><div class="lq-h1" style="font-size:clamp(18px,3vmin,26px)">🏆 ' + T('全班排行榜', '最終排行榜') + '</div>'
@@ -1779,6 +1797,7 @@ function studentEnded(){
   if(ST.endFx) $('lq-body').scrollTop = sc;   /* 頒獎狀態更新時重畫,不要跳回頂端 */
   $('lq-e-ok').onclick = function(){ LQ.close(true); };
   $('lq-e-new').onclick = studentQuit;
+  if(prac) $('lq-e-pr').onclick = function(){ ST.stop(); ST.pin = null; practicePlay(prac, practiceHome); };
   /* 遊戲結束特效與音樂(只播一次) */
   if(!ST.endFx){
     ST.endFx = true;
@@ -1816,11 +1835,13 @@ var H = {
     this.answers = {}; this.startAt = {}; this.power = {}; this.qIndex = -1; this.revealing = false; this.auto = false; this.autoH = null;
     this.qLocal = 0; this.createdAt = 0; this.title = ''; this.timeLimit = MAX_SEC; this.final = null; this.awarded = {}; this.granting = false;
     this.seen = {}; this.onl = {}; this.zeroAt = {}; this.lastAny = 0; this.netCache = false; this.dcN = {}; this.noAward = false; this.noAwardReason = ''; this.guestMode = false; this.alias = {}; this.rcDone = {}; this.histPending = null; this.roster = []; this.leave = {}; this.lobbyKey = ''; this.onlT = 0; this.onlInit = false; this.gap = {};
-    this.draft = this.draft || { qs: [], title: '', sec: MAX_SEC, shuf: true, classes: [], guest: (function(){ try{ return localStorage.getItem('lxps_lq_guestpref') === '1'; }catch(_){ return false; } })() }; },
+    this.selfMode = false; this.rounds = 1; this.closeAt = 0; this.selfA = {}; this.selfP = {}; this.selfLock = false; this.settling = false; this.settleAt = 0; this.selfPubK = ''; this.selfPubAt = 0;   /* ★ v5.904.0 */
+    this.draft = this.draft || { qs: [], title: '', sec: MAX_SEC, shuf: true, mode: (function(){ try{ return localStorage.getItem('lxps_lq_modepref') === 'live' ? 'live' : 'self'; }catch(_){ return 'self'; } })(), rounds: 1, mins: 40, classes: [], guest: (function(){ try{ return localStorage.getItem('lxps_lq_guestpref') === '1'; }catch(_){ return false; } })() }; },
   stop: function(){ (this.unsubs || []).forEach(function(f){ try{ f(); }catch(_){} }); this.unsubs = [];
     (this.qUnsubs || []).forEach(function(f){ try{ f(); }catch(_){} }); this.qUnsubs = [];
     if(this.tick){ clearInterval(this.tick); this.tick = null; } if(this.autoH){ clearTimeout(this.autoH); this.autoH = null; }
     if(this.saveH){ clearTimeout(this.saveH); this.saveH = null; } if(this.cntH){ clearTimeout(this.cntH); this.cntH = null; }
+    if(this.selfT){ clearInterval(this.selfT); this.selfT = null; } clearTimeout(this.selfDrawH); this.selfDrawH = null; clearTimeout(this.selfPubH); this.selfPubH = null;   /* ★ v5.904.0 */
     (this.endT || []).forEach(function(t){ clearTimeout(t); }); this.endT = []; },
   unsubs: [], qUnsubs: [], tick: null, draft: null
 };
@@ -2033,10 +2054,13 @@ function hostSetup(){
   box.innerHTML = '<div class="lq-form">'
     + '<div class="lq-fs"><h3>① 場次名稱與規則</h3>'
     + '<label>名稱 <input type="text" id="lq-f-title" maxlength="30" value="' + esc(D.title) + '" style="width:min(70vw,380px)"></label>'
+    + '<div class="lq-cls" id="lq-f-mode" style="margin:4px 0"><label><input type="radio" name="lq-f-md" value="live"> ⚡ 全班同步搶答</label><label><input type="radio" name="lq-f-md" value="self"> 🏃 自己的步調(各自作答,排行榜即時更新)</label></div>'
+    + '<div id="lq-f-selfopt"><label>計分次數 <select id="lq-f-rounds"><option value="' + SELF_ROUNDS + '">最多 ' + SELF_ROUNDS + ' 次,取最高分</option><option value="1">只算第一次</option></select></label>'
+    + '<label>開放時間 <select id="lq-f-mins"><option value="20">20 分鐘</option><option value="40">40 分鐘(一節課)</option><option value="80">80 分鐘</option><option value="' + SELF_MAX_H * 60 + '">直到我結束(最多 ' + SELF_MAX_H + ' 小時)</option></select></label></div>'
     + '<label>每題 <select id="lq-f-sec">' + secOpts + '</select></label>'
-    + '<label><input type="checkbox" id="lq-f-shuf"' + (D.shuf ? ' checked' : '') + '> 選項順序打亂</label>'
+    + '<label><input type="checkbox" id="lq-f-shuf"' + (D.shuf ? ' checked' : '') + '> <span id="lq-f-shuf-t"></span></label>'
     + '<label title="沒登入的平板也能參加:學生輸入 4 碼班級座號"><input type="checkbox" id="lq-f-guest"' + (D.guest ? ' checked' : '') + '> 🔢 允許免登入(學生輸入班級座號)</label>'
-    + '<div style="font-size:14px;opacity:.75;margin-top:4px">全員作答完會立刻公布並計分。計分:答對 500 分＋速度分最多 500 分;每保留一個沒用的法寶總分 +5%(兩個都沒用 +10%)。同分比答對題數、再比秒數。法寶每人每場各 1 次。</div>'
+    + '<div id="lq-f-rule" style="font-size:14px;opacity:.75;margin-top:4px">全員作答完會立刻公布並計分。計分:答對 500 分＋速度分最多 500 分;每保留一個沒用的法寶總分 +5%(兩個都沒用 +10%)。同分比答對題數、再比秒數。法寶每人每場各 1 次。</div>'
     + '<div style="font-size:14px;opacity:.75;margin-top:4px">🔢 免登入:沒登入的同學按「免登入參加」輸入班級座號就能玩;有登入的同學照樣用帳號。免登入同學的獎勵不會當場發出,成績會留在「📜 擂台紀錄」,由 GM 依班級座號一併匯入帳號。</div></div>'
     + '<div class="lq-fs"><h3>② 加入題目(可混合三種來源)</h3>'
     + '<div class="lq-tabs" id="lq-f-tabs"><button data-t="adv" class="on">📚 小英雄題庫</button><button data-t="exam">📝 考試複習</button><button data-t="custom">✍️ 自訂題目</button></div>'
@@ -2049,6 +2073,17 @@ function hostSetup(){
     + '<div class="lq-row" style="margin-bottom:20px"><button class="lq-btn gold" id="lq-f-open" style="font-size:24px;padding:14px 34px">🚪 開房!</button></div>'
     + '</div>';
   $('lq-f-title').oninput = function(){ D.title = this.value; };
+  var drawMode = function(){   /* ★ v5.904.0 */
+    Array.prototype.forEach.call(document.querySelectorAll('#lq-f-mode input'), function(x){ x.checked = x.value === D.mode; x.parentNode.classList.toggle('on', x.checked); });
+    $('lq-f-shuf-t').textContent = D.mode === 'self' ? '🔀 每位學生的題目順序、選項位置都不同(題目相同)' : '選項順序打亂';
+    $('lq-f-selfopt').style.display = D.mode === 'self' ? '' : 'none';
+    $('lq-f-rule').textContent = D.mode === 'self' ? '學生答完一題馬上看到對錯,自己按下一題;老師結束(或時間到)後就不再收成績。計分和法寶跟同步搶答一樣,法寶每次挑戰各 1 次。學生自己練習不會進這個排行榜。' : ruleLive;
+  };
+  var ruleLive = $('lq-f-rule').textContent;
+  $('lq-f-rounds').value = String(D.rounds); $('lq-f-mins').value = String(D.mins); drawMode();
+  $('lq-f-mode').onchange = function(e){ D.mode = e.target.value; try{ localStorage.setItem('lxps_lq_modepref', D.mode); }catch(_){} drawMode(); };
+  $('lq-f-rounds').onchange = function(){ D.rounds = +this.value; };
+  $('lq-f-mins').onchange = function(){ D.mins = +this.value; };
   $('lq-f-sec').onchange = function(){ D.sec = Math.min(MAX_SEC, +this.value || MAX_SEC); };
   $('lq-f-shuf').onchange = function(){ D.shuf = this.checked; };
   $('lq-f-guest').onchange = function(){ D.guest = this.checked; try{ localStorage.setItem('lxps_lq_guestpref', D.guest ? '1' : '0'); }catch(_){} };   /* ★ v5.336.0 記住老師上次的選擇 */
@@ -2107,6 +2142,12 @@ function hostSetup(){
     else toast('加入 ' + k + ' 題');
     drawList();
   }
+  /* ★ v5.904.0 老師選好範圍 ⇒ 系統隨機抽題並直接開房;題目存進房間,全班每個人拿到的題目都一樣 */
+  function quickOpen(list, n){
+    if(list.length < MIN_Q){ toast('這個範圍不到 ' + MIN_Q + ' 題,請放寬範圍'); return; }
+    D.qs = []; addQs(list, n); hostCreate();
+  }
+  function QK(){ return ' <button class="lq-btn gold" id="lq-quick" style="padding:8px 16px;font-size:16px">🎲 隨機出題,產生擂台代碼</button>'; }
   function nSel(id){ return '<label>抽 <select id="' + id + '">' + [5, 10, 15, 20].map(function(n){ return '<option' + (n === 10 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select> 題</label>'; }
   function srcTab(t){
     var s = $('lq-f-src');
@@ -2114,7 +2155,7 @@ function hostSetup(){
       var grps = BANK_GROUPS.filter(function(gp){ return bankSets(gp.id).length; });
       s.innerHTML = '<div><label>題庫 <select id="lq-a-g">' + grps.map(function(gp){ var n = 0; bankSets(gp.id).forEach(function(x){ n += x.n; }); return '<option value="' + gp.id + '">' + gp.name + '(' + n + ' 題)</option>'; }).join('') + '</select></label>'
         + '<label>難度 <select id="lq-a-d"><option value="">全部</option>' + ADV_DIFFS.map(function(d){ return '<option>' + d + '</option>'; }).join('') + '</select></label></div>'
-        + '<div id="lq-a-subs" style="margin:6px 0"></div><div>' + nSel('lq-a-n') + ' <button class="lq-btn" id="lq-a-add" style="padding:8px 16px;font-size:16px">➕ 加入</button> <span id="lq-a-info" style="opacity:.7;font-size:14px"></span></div>';
+        + '<div id="lq-a-subs" style="margin:6px 0"></div><div>' + nSel('lq-a-n') + ' <button class="lq-btn" id="lq-a-add" style="padding:8px 16px;font-size:16px">➕ 加入</button>' + QK() + ' <span id="lq-a-info" style="opacity:.7;font-size:14px"></span></div>';
       var subs = function(){
         var g = $('lq-a-g').value;
         $('lq-a-subs').innerHTML = bankSets(g).map(function(sj){ return '<label><input type="checkbox" value="' + esc(sj.name) + '"> ' + esc(sj.name) + ' <small style="opacity:.6">' + sj.n + '</small></label>'; }).join('') || '<span style="opacity:.7">題庫還沒載入</span>';
@@ -2123,6 +2164,7 @@ function hostSetup(){
       var sel = function(){ return Array.prototype.map.call(document.querySelectorAll('#lq-a-subs input:checked'), function(x){ return x.value; }); };
       var info = function(){ $('lq-a-info').textContent = '符合 ' + bankPool($('lq-a-g').value, sel(), $('lq-a-d').value).length + ' 題(沒勾＝這個題庫全部)'; };
       $('lq-a-g').onchange = subs; $('lq-a-d').onchange = info; $('lq-a-subs').onchange = info;
+      $('lq-quick').onclick = function(){ quickOpen(bankPool($('lq-a-g').value, sel(), $('lq-a-d').value), +$('lq-a-n').value); };
       $('lq-a-add').onclick = function(){ addQs(bankPool($('lq-a-g').value, sel(), $('lq-a-d').value), +$('lq-a-n').value); };
       subs();
     }else if(t === 'exam'){
@@ -2140,14 +2182,46 @@ function hostSetup(){
             + '<label>版本 <select id="lq-e-v"><option>南一</option><option>翰林</option><option>康軒</option></select></label>'
             + '<button class="lq-btn gray" id="lq-e-term" style="padding:6px 12px;font-size:15px">⭐ 套用本次評量範圍</button></div>'
             + '<div id="lq-e-vwarn" style="font-size:14px;margin:4px 0;color:#ffd166"></div>'
-            + '<div id="lq-e-units" style="margin:6px 0"></div><div>' + nSel('lq-e-n') + ' <button class="lq-btn" id="lq-e-add" style="padding:8px 16px;font-size:16px">➕ 加入</button> <span id="lq-e-info" style="opacity:.7;font-size:14px"></span></div>';
+            + '<div id="lq-e-units" style="margin:6px 0"></div><div>' + nSel('lq-e-n') + ' <button class="lq-btn" id="lq-e-add" style="padding:8px 16px;font-size:16px">➕ 加入</button>' + QK() + ' <span id="lq-e-info" style="opacity:.7;font-size:14px"></span></div>';
+          /* ★ v5.904.0 老師「可以勾選大單元,也可以勾選小章節」:勾大單元＝底下小章節全勾;小章節名稱在題庫檔裡,選好冊別就先下載 */
+          var isOk = function(q){ return !q.pic && q.o && q.o.length === 4 && q.o.every(function(x){ return x !== '' && x != null; }); };
+          var uIn = function(sel){ return Array.prototype.slice.call(document.querySelectorAll('#lq-e-units input' + sel)); };
+          var picked = function(q){   /* 都沒勾＝全部 */
+            var any = uIn(':checked'); if(!any.length) return true;
+            return any.some(function(x){ return +x.getAttribute('data-u') === q.u && (!x.hasAttribute('data-c') || x.getAttribute('data-c') === String(q.act)); });
+          };
+          var uInfo = function(){
+            var b = $('lq-e-b').value, v = $('lq-e-v').value; if(!(window.EXAM_Q || {})[b]) return;
+            var n = C.pool({ book: b, vers: [v] }).filter(isOk).filter(picked).length, us = uIn('[data-u]:not([data-c])').filter(function(x){ return x.checked; }).length, cs = uIn('[data-c]:checked').filter(function(x){ return !uIn('[data-u="' + x.getAttribute('data-u') + '"]:not([data-c])')[0].checked; }).length;
+            $('lq-e-info').textContent = b + '｜' + v + '｜' + (cs || us ? '已勾 ' + (us ? us + ' 個大單元' : '') + (us && cs ? '、' : '') + (cs ? cs + ' 個小章節' : '') : '沒勾＝全部單元') + ':符合 ' + n + ' 題';
+          };
+          var uSync = function(u){   /* 小章節 → 大單元:全勾才算勾,勾一部分顯示橫線 */
+            var ch = uIn('[data-c][data-u="' + u + '"]'), k = ch.filter(function(x){ return x.checked; }).length, top = uIn('[data-u="' + u + '"]:not([data-c])')[0];
+            if(top && ch.length){ top.checked = k === ch.length; top.indeterminate = k > 0 && k < ch.length; }
+          };
+          var uSet = function(u, on){ uIn('[data-u="' + u + '"]').forEach(function(x){ x.checked = on; x.indeterminate = false; }); };
           var units = function(){
             var b = $('lq-e-b').value, v = $('lq-e-v').value, sv = examSchoolVer(b);
             /* ★ v5.332.0 下拉選單標出學校版本;選到別的版本時提醒「單元編號不同」 */
             Array.prototype.forEach.call($('lq-e-v').options, function(o){ var nm = o.value || o.text.replace(/(學校版本)$/, ''); o.value = nm; o.text = nm + (nm === sv ? '(學校版本)' : ''); });
             $('lq-e-vwarn').innerHTML = (sv && v !== sv) ? ('⚠ 學校的' + esc(b) + '用<b>' + esc(sv) + '</b>,現在選的是<b>' + esc(v) + '</b>;不同版本的單元編號和內容不一樣。') : '';
-            $('lq-e-units').innerHTML = C.units(b, v).map(function(u){ return '<label><input type="checkbox" value="' + u.u + '"> 第' + u.u + '單元 ' + esc(u.t) + '</label>'; }).join('');
-            $('lq-e-info').textContent = '';
+            $('lq-e-units').innerHTML = C.units(b, v).map(function(u){ return '<div class="lq-eu"><label class="t"><input type="checkbox" data-u="' + u.u + '"> 第' + u.u + '單元 ' + esc(u.t) + '</label><div data-ch="' + u.u + '"></div></div>'; }).join('');
+            $('lq-e-info').textContent = '小章節載入中…';
+            C.loadBook(b, function(ok3){
+              if(!$('lq-e-b') || $('lq-e-b').value !== b || $('lq-e-v').value !== v) return;
+              if(!ok3){ $('lq-e-info').textContent = '小章節載入失敗,可先勾大單元,或換一冊再換回來'; return; }
+              var by = {}; C.pool({ book: b, vers: [v] }).filter(isOk).forEach(function(q){ var m = by[q.u] = by[q.u] || {}; m[q.act] = (m[q.act] || 0) + 1; });
+              Array.prototype.forEach.call(document.querySelectorAll('#lq-e-units [data-ch]'), function(d){
+                var u = d.getAttribute('data-ch'), on = uIn('[data-u="' + u + '"]')[0].checked;
+                d.innerHTML = Object.keys(by[u] || {}).map(function(c){ return '<label><input type="checkbox" data-u="' + u + '" data-c="' + esc(c) + '"' + (on ? ' checked' : '') + '> ' + esc(c) + ' <small style="opacity:.6">' + by[u][c] + '</small></label>'; }).join('');
+              });
+              uInfo();
+            });
+          };
+          $('lq-e-units').onchange = function(e){
+            var x = e.target, u = x.getAttribute('data-u'); if(!u) return;
+            if(x.hasAttribute('data-c')) uSync(u); else uSet(u, x.checked);
+            uInfo();
           };
           /* ★ v5.332.0 換冊一律切到這一冊的學校版本(原本讀不到就停在上一冊的版本) */
           var setVer = function(){ try{ var sv = examSchoolVer($('lq-e-b').value); if(sv) $('lq-e-v').value = sv; }catch(_){} units(); };
@@ -2156,18 +2230,19 @@ function hostSetup(){
             var b = $('lq-e-b').value, terms = (C.bookActiveTerms && C.bookActiveTerms(b)) || [];
             if(!terms.length){ toast('這一冊目前沒有勾選中的評量範圍'); return; }
             var us = C.termUnits(terms[0]);
-            Array.prototype.forEach.call(document.querySelectorAll('#lq-e-units input'), function(x){ x.checked = us.indexOf(+x.value) >= 0; });
+            uIn(':not([data-c])').forEach(function(x){ var u = x.getAttribute('data-u'); uSet(u, us.indexOf(+u) >= 0); });
+            uInfo();
             toast('已勾選「' + C.termLabel(terms[0]) + '」範圍');
           };
-          $('lq-e-add').onclick = function(){
+          $('lq-quick').onclick = function(){ examGet(quickOpen); };
+          $('lq-e-add').onclick = function(){ examGet(addQs); };
+          var examGet = function(use){
             var b = $('lq-e-b').value, v = $('lq-e-v').value;
-            var us = Array.prototype.map.call(document.querySelectorAll('#lq-e-units input:checked'), function(x){ return +x.value; });
             $('lq-e-info').textContent = '下載題目中…';
             C.loadBook(b, function(ok3){
               if(!ok3){ $('lq-e-info').textContent = '下載失敗'; return; }
-              var pool = C.pool({ book: b, vers: [v], units: us }).filter(function(q){ return !q.pic && q.o && q.o.length === 4 && q.o.every(function(x){ return x !== '' && x != null; }); });
-              $('lq-e-info').textContent = b + '｜' + v + '｜' + (us.length ? '第 ' + us.join('、') + ' 單元' : '全部單元') + ':符合 ' + pool.length + ' 題';
-              addQs(pool.map(function(q){ return { t: q.q, o: q.o.map(String), a: q.a, kind: 'mc', src: q.range, why: q.why || '', key: 'ex' + b + q.id }; }), +$('lq-e-n').value);
+              var pool = C.pool({ book: b, vers: [v] }).filter(isOk).filter(picked); uInfo();
+              use(pool.map(function(q){ return { t: q.q, o: q.o.map(String), a: q.a, kind: 'mc', src: q.range, why: q.why || '', key: 'ex' + b + q.id }; }), +$('lq-e-n').value);
             });
           };
           setVer();
@@ -2245,7 +2320,7 @@ async function hostCreate(){
   var btn = $('lq-f-open'); btn.disabled = true; btn.textContent = '開房中…';
   try{
     var qs = D.qs.map(function(q){
-      if(!D.shuf || q.kind === 'tf') return { t: q.t, o: q.o.slice(), a: q.a, kind: q.kind, src: q.src, why: q.why };
+      if(!D.shuf || D.mode === 'self' || q.kind === 'tf') return { t: q.t, o: q.o.slice(), a: q.a, kind: q.kind, src: q.src, why: q.why };
       var idx = shuffle([0, 1, 2, 3].slice(0, q.o.length));
       return { t: q.t, o: idx.map(function(i){ return q.o[i]; }), a: idx.indexOf(q.a), kind: q.kind, src: q.src, why: q.why };
     });
@@ -2263,14 +2338,18 @@ async function hostCreate(){
     await F.setDoc(roomRef(pin), {
       meta: { hostUid: u.uid, hostEmail: myEmail(), hostName: myLabel(), title: title, status: 'lobby', locked: false,
               createdAt: createdAt, endedAt: 0, qCount: qs.length, timeLimit: sec, lobbyCount: 0, version: 1, classes: (D.classes || []).slice(0, 20),
-              guest: !!D.guest, live: !(D.classes || []).length },   /* ★ v5.336.0 guest=允許免登入;live=現場加入(不看名單) */
+              guest: !!D.guest, live: !(D.classes || []).length,
+              mode: D.mode === 'self' ? 'self' : 'live', rounds: D.mode === 'self' ? D.rounds : 1, closeAt: 0, mix: !!D.shuf },   /* ★ v5.904.0 */   /* ★ v5.336.0 guest=允許免登入;live=現場加入(不看名單) */
       lobby: { exp: roster.map(function(r){ return r.c; }), in: [], off: [], lv: [], ex: [] },
       current: null, reveal: null, final: null, awarded: {}
     });
     await F.setDoc(sub(pin, 'host', 'secret'), { qs: qs.map(packQ), startAt: {}, joinQ: {}, power: {}, createdAt: createdAt, roster: roster, leave: {} });
-    await boardSet(pin, { title: title, hostName: myLabel(), hostUid: u.uid, at: now(), st: 'lobby' });
+    var self = D.mode === 'self', closeAt = createdAt + D.mins * 60000;
+    if(self) await selfOpenRoom(pin, qs, D.mins);   /* ★ v5.904.0 */
+    await boardSet(pin, { title: title, hostName: myLabel(), hostUid: u.uid, at: now(), st: self ? 'live' : 'lobby' });
     H.reset(); H.draft = D;
-    H.pin = pin; H.qs = qs; H.createdAt = createdAt; H.title = title; H.timeLimit = sec; H.status = 'lobby';
+    if(self){ H.selfMode = true; H.mix = !!D.shuf; H.rounds = D.rounds; H.closeAt = closeAt; }
+    H.pin = pin; H.qs = qs; H.createdAt = createdAt; H.title = title; H.timeLimit = sec; H.status = self ? 'self' : 'lobby';
     H.roster = roster; H.leave = {}; H.guestMode = !!D.guest;
     hostAttach();
     sfx('sfx-confirm', 0.5);
@@ -2299,11 +2378,12 @@ async function hostResume(pin){
     H.qs = (sd.qs || []).map(unpackQ); H.startAt = sd.startAt || {}; H.joinQ = sd.joinQ || {}; H.power = sd.power || {}; H.alias = sd.alias || {};
     H.roster = sd.roster || []; H.leave = sd.leave || {}; H.guestMode = !!(r.meta && r.meta.guest);
     H.final = r.final || null; H.awarded = r.awarded || {};
+    H.selfMode = r.meta.mode === 'self'; H.mix = r.meta.mix !== false; H.rounds = r.meta.rounds || 1; H.closeAt = r.meta.closeAt || 0; H.selfLock = !!r.meta.locked;   /* ★ v5.904.0 */
     H.qIndex = r.current ? r.current.qIndex : -1;
     var as = await F.getDocs(subCol(pin, 'answers'));
     as.forEach(function(d){ putAns(d.data()); });   /* ★ v5.336.0 經 putAns(斷線接回的舊身分作答算到新身分) */
     hostAttach();
-    if(H.status === 'ended') ensureHist();   /* ★ v5.336.0 紀錄不在就補建 */
+    if(H.status === 'ended' && H.final) ensureHist();   /* ★ v5.336.0 紀錄不在就補建 */
     toast('已回到擂台 ' + pin);
   }catch(e){ toast('接續失敗:' + (e.code || e.message)); }
 }
@@ -2365,6 +2445,9 @@ function hostAttach(){
     hostRefreshPlayers();
   }));
   H.tick = setInterval(hostTick, 250);
+  /* ★ v5.904.0 自己的步調;已關閉但還沒寫進名次(結算到一半斷線)⇒ 接著結算 */
+  if(H.selfMode && H.status === 'lobby'){ toast('這一場沒有開成功,請清除後重新開房'); return hostHome(); }
+  if(H.selfMode && (H.status === 'self' || (!H.final && !(H.room && H.room.meta.cleared)))){ selfListen(); hostSelfScreen(); if(H.room && H.room.meta.status === 'ended') setTimeout(selfSettle, 1500); return; }
   if(H.status === 'lobby') hostLobby();
   else if(H.status === 'question') hostListenQ(H.qIndex, true);
   else if(H.status === 'reveal') hostRevealScreen();
@@ -2554,7 +2637,7 @@ function checkOnline(silent){
     if(on !== was){ H.onl[k] = on; changed = true; (on ? up : dn).push(p.name); if(!on) H.dcN[k] = (H.dcN[k] || 0) + 1; }   /* ★ v5.323.0 甲:記每人斷線次數 */
   });
   /* 同時好幾個人上下線 ⇒ 合成一則提示,不會只看到最後一個 */
-  if(!silent && H.status !== 'ended' && (dn.length || up.length)){
+  if(!silent && !H.selfMode && H.status !== 'ended' && (dn.length || up.length)){
     var msg = [];
     if(dn.length) msg.push('⚠ ' + nameList(dn) + T(' 斷線了,等他回來…', ' 已斷線'));
     if(up.length) msg.push('✅ ' + nameList(up) + T(' 回來了!', ' 已連線'));
@@ -2579,7 +2662,7 @@ function updOffChip(){ var oc = $('lq-h-offc'); if(!oc) return; var h = offChipH
 function offlineCount(){ var n = 0; Object.keys(H.players).forEach(function(k){ var p = H.players[k]; if(!p.kicked && !isOnline(p)) n++; }); return n; }
 function hostChips(){
   var c = [{ html: '🔑 ' + H.pin }];
-  if(H.status !== 'lobby' && H.status !== 'ended') c.push({ html: '第 ' + (H.qIndex + 1) + ' / ' + H.qs.length + ' 題' });
+  if(H.status !== 'lobby' && H.status !== 'ended' && !H.selfMode) c.push({ html: '第 ' + (H.qIndex + 1) + ' / ' + H.qs.length + ' 題' });
   c.push({ id: 'lq-h-pc', html: '👥 ' + activePlayers(true).length });
   var oc = offlineCount();
   c.push({ id: 'lq-h-offc', html: offChipHtml(), warn: 1 });
@@ -2634,6 +2717,7 @@ function hostRefreshPlayers(){
     }).join(''));
   }
   updDiag();
+  if(H.status === 'self') hostSelfDraw();   /* ★ v5.904.0 */
   if(H.status === 'question') updateAnswered();
 }
 /* ★ v5.323.0 甲 連線診斷:每位同學最後回報幾秒前、網路來回毫秒、畫面卡頓、裝置、斷線次數;最差的排最上面。
@@ -2697,7 +2781,7 @@ function hostLobby(){
   var gst = H.guestMode || (H.room && H.room.meta && H.room.meta.guest);   /* ★ v5.336.0 */
   setBody('<div class="lq-p" style="margin-top:4px">' + T('打開小英雄首頁 → 點「⚡ 搶答擂台」→ 輸入房號', '首頁點選「⚡ 搶答擂台」並輸入下方房號')
     + (gst ? '<br><b style="color:#ffd166">🔢 ' + T('沒登入也可以:選「免登入參加」→ 輸入房號 → 輸入 4 碼班級座號', '未登入者:選「免登入參加」→ 房號 → 4 碼班級座號') + '</b>' : '') + '</div>'
-    + '<div class="lq-bigpin">' + H.pin + '</div>'
+    + pinQrHtml(true)
     + '<div class="lq-p" style="font-size:clamp(14px,1.7vmin,20px);opacity:.8">' + H.qs.length + ' 題・每題 ' + H.timeLimit + ' 秒・' + T('每人法寶 🗡️💡 各一次', '法寶 🗡️ 斬卻 / 💡 天啟 各一次') + '</div>'
     + '<div class="lq-p" style="font-weight:900;font-size:clamp(14px,1.9vmin,22px)">⏳ ' + T('等待所有玩家加入…', '等待所有玩家加入…') + ' <span id="lq-h-rules-n"></span></div>'
     + (H.roster && H.roster.length ? '<div class="lq-p" style="font-size:clamp(12px,1.4vmin,16px);opacity:.75">' + T('暗色＝還沒來・亮色＝已加入・橘色＝斷線;點暗色的座號可以標「請假」', '暗＝未到・亮＝已加入・橘＝離線;點未到者可標記請假') + '</div>' : '')
@@ -2706,6 +2790,7 @@ function hostLobby(){
     + '<button class="lq-btn red" id="lq-h-cancel">取消這場</button>'
     + '<button class="lq-btn" id="lq-h-rules">📖 ' + T('遊戲說明', '規則說明') + '</button>'
     + '<button class="lq-btn gold" id="lq-h-start" style="font-size:22px">▶ ' + T('比賽開始!', '比賽開始') + '</button>');
+  bindQr();
   $('lq-h-rules').onclick = hostRules;
   $('lq-h-lock').onclick = function(){
     var v = !(H.room && H.room.meta && H.room.meta.locked);
@@ -3676,10 +3761,601 @@ async function hostManager(){
   }
 }
 
+/* ═════════════════════════════════════════════════════════════════
+ * ★ v5.904.0 🏃 自己的步調(老師「讓學生可以依照自己的步調進行快問快答,留下成績和排行榜…只有在有老師開台的情況下,排行榜才會更新,
+ *   學生自己做練習不會列入」)— 做法比照公會網站「知識王」的單人快問快答,計分/法寶/頒獎/紀錄全部沿用本檔原本的搶答擂台。
+ *   房間 meta.mode='self'、meta.status='self'(開放中)→'ended';meta.rounds=每人計分次數(1=只算第一次,其餘取最高分);meta.closeAt=截止毫秒;meta.mix=false 表示不打亂。
+ *   子集合:pub/qs 題目(不含正解)、pub/rank 目前排行、selfKeys/{題} 正解、selfCuts/{題} 斬卻刪掉的選項、
+ *           selfAnswers/{uid}_{第幾次}_{題} 作答(c:-1=時間到沒作答)、selfPower/{uid}_{第幾次}_{cut|hint}。
+ *   正解只有「自己這題已經作答(或用了天啟)」才讀得到(雲端規則把關)⇒ 不必等主持台回應,主持台關掉學生也能繼續。
+ *   名次一律由主持台讀 selfAnswers 重算,學生寫不到分數;老師結束或過了 closeAt,雲端就不再收作答 ⇒ 排行榜不會再變。
+ *   自己練習(practiceHome)完全不寫雲端。
+ * ═════════════════════════════════════════════════════════════════ */
+var SELF_MAX_H = 4, SELF_ROUNDS = 5;
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function withLimit(p, ms){ return Promise.race([p, new Promise(function(_, j){ setTimeout(function(){ j(new Error('timeout')); }, ms); })]); }
+function selfPts(ms, lim){ return BASE_PTS + Math.round(SPEED_PTS * (1 - Math.min(lim, Math.max(0, ms)) / lim)); }
+/* 一次挑戰的成績。A={題號:{c,ms}}、P={cut:題號,hint:題號}、ansOf(題)=正解索引 */
+function selfScore(A, P, n, ansOf, lim){
+  var r = { done: 0, answered: 0, correct: 0, sec: 0, base: 0, streak: 0, d: [], used: 0, bonus: 0, score: 0 };
+  for(var q = 0; q < n; q++){
+    var a = A[q];
+    if(a) r.done++;
+    if(!a || a.c < 0){ r.d.push(null); if(a) r.streak = 0; continue; }
+    var ms = Math.min(lim, Math.max(0, a.ms || 0)), pts = 0;
+    r.answered++;
+    if(a.c === ansOf(q)){ pts = selfPts(ms, lim); r.correct++; r.sec += ms; r.base += pts; r.streak++; } else r.streak = 0;
+    r.d.push({ c: a.c, s: Math.round(ms), p: pts });
+  }
+  r.used = (P && P.cut != null ? 1 : 0) + (P && P.hint != null ? 1 : 0);
+  r.bonus = (2 - r.used) * POWER_BONUS_PCT;
+  r.score = Math.round(r.base * (1 + r.bonus / 100));
+  return r;
+}
+function selfCmp(a, b){ return (b.score - a.score) || (b.correct - a.correct) || (a.sec - b.sec) || (b.answered - a.answered); }
+
+/* ───────── 答題畫面(開台場次與自己練習共用) ─────────
+   cfg:{ title, tag, qs:[{t,o,k}], lim:毫秒, i:從第幾題開始, A, P, keys:{題:{a,w}}, elapsed:這題已經用掉的毫秒(中途回來),
+         submit(q,c,ms)→{a,w}|'closed'|null(已離開), power(kind,q)→{rm}|{a}|null, onAsk(q), onEnd() } */
+var SP = null;
+function spStop(){ if(SP && SP.tm) clearInterval(SP.tm); SP = null; }
+function spStart(cfg){
+  spStop(); SP = cfg; SP.i = (cfg.i || 0) - 1;
+  bgmKing(); spNext();
+}
+function spSum(){ var S = SP; return selfScore(S.A, S.P, S.qs.length, function(q){ return S.keys[q] ? S.keys[q].a : -9; }, S.lim); }
+function spNext(){
+  var S = SP; if(!S) return;
+  if(S.tm){ clearInterval(S.tm); S.tm = null; }
+  S.i++;
+  if(S.i >= S.qs.length){ var end = S.onEnd; spStop(); return end(); }
+  S.pick = null; S.rm = -1; S.hi = -1; S.wait = 0; S.busy = false; S.last = 99;
+  var el = S.elapsed || 0; S.elapsed = 0;
+  S.ph = el ? 'ask' : 'lead'; S.t0 = pnow() - el;
+  if(S.P.cut === S.i && S.cutRm != null) S.rm = S.cutRm;
+  if(S.P.hint === S.i && S.keys[S.i]) S.hi = S.keys[S.i].a;
+  var sc = spSum();
+  setTop((S.tag ? S.tag + ' ' : '⚡ ') + S.title, [{ html: '第 ' + (S.i + 1) + ' / ' + S.qs.length + ' 題' }, { id: 'lq-p-tm', html: '⏱ <span class="lq-timer">' + Math.round(S.lim / 1000) + '</span>' }, { id: 'lq-p-sc', html: '⭐ ' + fmtPts(sc.score) }]);
+  setCtl('');
+  setBody('<div class="lq-q lq-qin" id="lq-p-q">' + esc(S.qs[S.i].t) + '</div><div class="lq-opts" id="lq-p-o"></div><div class="lq-pw" id="lq-p-pw"></div><div class="lq-p" id="lq-p-msg" style="margin-top:10px"></div>');
+  if(S.ph === 'ask' && S.onAsk) S.onAsk(S.i);
+  snd('qStart', 0.4);
+  S.tm = setInterval(spTick, 100); spDraw(); spTick();
+}
+function spTick(){
+  var S = SP; if(!S) return;
+  var e = pnow() - S.t0;
+  if(S.ph === 'lead'){
+    var n = Math.ceil((LQ_LEAD_MS - e) / 1000);
+    if(n > 0){ var p = $('lq-p-pre'); if(p && p.textContent !== String(n)) p.textContent = n; return; }
+    S.ph = 'ask'; S.t0 = pnow(); if(S.onAsk) S.onAsk(S.i); spDraw(); return;
+  }
+  if(S.ph !== 'ask' || S.busy) return;   /* 等法寶回應的時間不算 */
+  var left = Math.max(0, S.lim - e), s = Math.ceil(left / 1000), el = document.querySelector('#lq-p-tm .lq-timer');
+  if(s !== S.last){
+    S.last = s;
+    if(el){ el.textContent = s; el.classList.remove('warn'); void el.offsetWidth; el.classList.toggle('warn', s <= 5); }
+    if(s > 0 && s <= 5) snd('tick', 0.4);
+  }
+  if(left <= 0) spAnswer(-1);
+}
+function spDraw(){
+  var S = SP; if(!S) return;
+  var Q = S.qs[S.i], n = Q.o.length, o = $('lq-p-o'), pw = $('lq-p-pw'), msg = $('lq-p-msg'); if(!o) return;
+  o.style.gridTemplateColumns = n === 2 ? '1fr 1fr' : '';
+  if(S.ph === 'lead'){
+    o.onclick = null; pw.innerHTML = ''; msg.innerHTML = '';
+    o.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:10px 0"><div class="lq-p" style="font-weight:900">' + T('看清楚題目,選項馬上出現!', '請先閱讀題目,選項即將開放') + '</div>'
+      + '<div id="lq-p-pre" class="lq-big" style="font-size:clamp(48px,10vmin,110px);color:#ffd166">' + LQ_LEAD_S + '</div></div>';
+    return;
+  }
+  var K = S.ph === 'show' ? S.keys[S.i] : null, ask = S.ph === 'ask' && !S.busy;
+  o.innerHTML = Q.o.map(function(t, i){
+    var c = 'lq-opt ' + OPT_CLASS[i];
+    if(K) c += (i === K.a ? ' right' : ' dim') + (i === S.pick ? ' pick' : '');
+    else if(i === S.rm) c += ' cut';
+    else if(S.pick != null) c += i === S.pick ? ' pick' : ' dim';
+    else if(i === S.hi) c += ' hint';
+    return '<button class="' + c + '" data-i="' + i + '"' + (ask && i !== S.rm ? '' : ' disabled') + '>' + (i === S.hi && ask ? '<span class="lq-hintflag">💡 ' + T('就是這個!', '天啟指引') + '</span>' : '')
+      + '<b>' + OPT_LETTER[i] + '</b><span>' + esc(t) + '</span></button>';
+  }).join('');
+  o.onclick = function(e){ var b = e.target.closest('button'); if(b && !b.disabled) spAnswer(+b.getAttribute('data-i')); };
+  if(K){
+    var ok = S.pick === K.a, last = S.i >= S.qs.length - 1;
+    pw.innerHTML = '';
+    msg.innerHTML = '<b style="font-size:1.3em;color:' + (ok ? '#7dffb0' : '#ffb3b3') + '">' + (ok ? '✔ ' + T('答對了!', '正確!') + ' +' + fmtPts(S.gain) + ' 分(' + fmtSec(S.ms) + ' 秒)' : (S.pick < 0 ? '⌛ ' + T('時間到,這題沒有作答', '本題逾時未作答') : '✘ ' + T('差一點點,下一題加油!', '答錯')))
+      + '</b>' + (ok && S.streak >= 2 ? ' <span class="lq-streak">🔥 ' + S.streak + T(' 連對!', ' 連續答對') + '</span>' : '')
+      + (K.w ? '<br>💬 ' + esc(K.w) : '') + '<div class="lq-row"><button class="lq-btn gold" id="lq-p-next">' + (last ? '🏆 ' + T('看成績', '查看成績') : '▶ ' + T('下一題', '下一題')) + '</button></div>';
+    $('lq-p-next').onclick = spNext;
+    $('lq-p-next').scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  var tf = n === 2, uc = S.P.cut != null, uh = S.P.hint != null, keep = (uc ? 0 : 1) + (uh ? 0 : 1);
+  pw.innerHTML = S.pick != null ? '' : '<button data-k="cut"' + (ask && !uc && !tf ? '' : ' disabled') + '>🗡️ ' + (uc ? T('已用過', '已使用') : (tf ? T('是非題用不到', '是非題不適用') : T('刪掉一個錯的', '斬卻'))) + '</button>'
+    + '<button data-k="hint"' + (ask && !uh ? '' : ' disabled') + '>💡 ' + (uh ? T('已用過', '已使用') : T('偷偷告訴你答案', '天啟')) + '</button>'
+    + (keep ? '<span style="align-self:center;font-size:clamp(12px,1.5vmin,16px);color:#ffe9a8;opacity:.85">⭐ ' + T('不用法寶總分 +', '保留加成 +') + (keep * POWER_BONUS_PCT) + '%</span>' : '');
+  pw.onclick = function(e){ var b = e.target.closest('button'); if(b && !b.disabled) spPower(b.getAttribute('data-k')); };
+  msg.innerHTML = S.busy ? '✨ ' + T('法寶發動中…', '法寶連線中…') : (S.pick != null ? T('對答案中…', '核對中…') : '');
+}
+async function spPower(kind){
+  var S = SP, i = S.i; if(S.ph !== 'ask' || S.busy || S.P[kind] != null) return;
+  var a = pnow(); S.busy = true; S.P[kind] = i; spDraw();
+  var v = null; try{ v = await S.power(kind, i); }catch(_){}
+  if(SP !== S || S.i !== i) return;
+  S.busy = false; S.t0 += pnow() - a;
+  if(!v){ delete S.P[kind]; toast(T('網路忙碌,再按一次', '傳送失敗,請重試')); }
+  else if(kind === 'cut'){ S.rm = v.rm; S.cutRm = v.rm; snd('cut', 0.6); }
+  else { S.hi = v.a; snd('hint', 0.6); }
+  spDraw();
+}
+async function spAnswer(c){
+  var S = SP, i = S.i; if(S.ph !== 'ask' || S.busy) return;
+  var ms = Math.round(Math.max(0, Math.min(S.lim, pnow() - S.t0)));
+  S.ph = 'wait'; S.pick = c; S.ms = ms; clearInterval(S.tm); S.tm = null;
+  if(c >= 0){ snd('pick', 0.55); vib(25); }
+  spDraw();
+  var k = await S.submit(i, c, ms);
+  if(SP !== S || S.i !== i) return;
+  if(!k || k === 'closed'){ var end = S.onEnd; spStop(); if(k) end(); return; }
+  S.keys[i] = k; S.A[i] = { c: c, ms: ms }; S.ph = 'show';
+  var ok = c === k.a; S.gain = ok ? selfPts(ms, S.lim) : 0; S.streak = ok ? (S.streak || 0) + 1 : 0;
+  if(ok){ snd('correct', 0.7); vib([30, 40, 30]); fxShake('good'); fxPop('+' + fmtPts(S.gain), '#7dffb0'); fxConfetti(S.streak >= 3 ? 50 : 22, false); if(S.streak >= 3) setTimeout(function(){ snd('streak', 0.6); }, 700); }
+  else { snd(c < 0 ? 'timeUp' : 'wrong', 0.6); vib([80, 60, 80]); fxShake('bad'); }
+  var sc = $('lq-p-sc'); if(sc) sc.innerHTML = '⭐ ' + fmtPts(spSum().score);
+  spDraw();
+}
+/* 成績＋答錯的題目(開台與練習共用) */
+function spReviewHtml(qs, A, keys){
+  var h = '';
+  qs.forEach(function(Q, q){
+    var a = A[q], k = keys[q]; if(!k || (a && a.c === k.a)) return;
+    h += '<div class="lq-qi"><span class="no">' + (q + 1) + '.</span><span class="tx">' + esc(Q.t) + '<small style="opacity:1;color:#7dffb0">' + T('正確答案', '正解') + ':' + esc(Q.o[k.a]) + '</small><small>' + (a && a.c >= 0 ? T('你的答案', '你的作答') + ':' + esc(Q.o[a.c]) : T('沒有作答', '未作答')) + (k.w ? '・💬 ' + esc(k.w) : '') + '</small></span></div>';
+  });
+  return h ? '<div class="lq-card" style="margin-top:12px"><div class="lq-p" style="font-weight:900;color:#ffd166">📝 ' + T('答錯的題目再看一次', '錯題回顧') + '</div>' + h + '</div>' : '';
+}
+function spScoreHtml(s, n){
+  return '<div class="lq-big" style="color:#ffd166;font-size:clamp(38px,8vmin,90px)">' + fmtPts(s.score) + ' <small style="font-size:.4em">分</small></div>'
+    + '<div class="lq-p">' + T('答對', '答對') + ' <b style="color:#ffd166">' + s.correct + '</b> / ' + n + ' 題' + (s.bonus ? '・' + T('沒用法寶加成 +', '法寶保留加成 +') + s.bonus + '%' : '') + '</div>';
+}
+
+/* ───────── 學生:老師開台的「自己的步調」場次 ───────── */
+async function restDoc(path){
+  var r = await restFetch(restUrl(path), {}, 6000);
+  if(r.status === 200 && r.json) return restFields(r.json.fields);
+  if(r.status === 403) return 'denied';
+  return null;
+}
+async function selfRead(path){   /* 內容 | 'denied' | null(網路問題) */
+  try{ var s = await withLimit(F.getDocFromServer(F.doc(db(), path)), 4000); return s.exists() ? s.data() : null; }
+  catch(e){ if(e && e.code === 'permission-denied') return 'denied'; }
+  try{ return await restDoc(path); }catch(_){ return null; }
+}
+async function selfWrite(path, data, rest){   /* 'ok' | 'denied'(已經有了或已關閉) | 'net' */
+  if(!rest){
+    try{ var o = {}; Object.keys(data).forEach(function(k){ o[k] = data[k]; }); o.at = F.serverTimestamp(); await withLimit(F.setDoc(F.doc(db(), path), o), 3500); return 'ok'; }
+    catch(e){ if(e && e.code === 'permission-denied') return 'denied'; }
+  }
+  var f = {}; Object.keys(data).forEach(function(k){ f[k] = typeof data[k] === 'number' ? { integerValue: String(data[k]) } : { stringValue: data[k] }; });
+  try{
+    var r = await restFetch('https://firestore.googleapis.com/v1/projects/' + restProject() + '/databases/(default)/documents:commit', { method: 'POST', body: { writes: [{
+      update: { name: restDocName(path), fields: f }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }] } }, 7000);
+    return r.status === 200 ? 'ok' : (r.status === 403 || r.status === 409 ? 'denied' : 'net');
+  }catch(_){ return 'net'; }
+}
+function selfPath(p){ return 'liveQuizRooms/' + ST.pin + '/' + p; }
+function selfClosed(){ var m = ST.room && ST.room.meta; return !m || m.status !== 'self' || now() + (ST.offset || 0) >= (m.closeAt || 0); }
+async function selfSubmit(r, q, c, ms){
+  var pin = ST.pin, me0 = ST.self;
+  for(var n = 0; ; n++){
+    var w = await selfWrite(selfPath('selfAnswers/' + ST.uid + '_' + r + '_' + q), { uid: ST.uid, r: r, q: q, c: c, ms: ms }, n > 0);
+    if(ST.pin !== pin || ST.self !== me0) return null;
+    if(w !== 'net'){
+      var k = me0.keys[q] || await selfRead(selfPath('selfKeys/' + q));
+      if(ST.pin !== pin || ST.self !== me0) return null;
+      if(w === 'denied' && (k === 'denied' || selfClosed())){ toast(T('老師已經結束這一場,這題沒有算進去', '本場已截止,本題未計分'), 4000); return 'closed'; }
+      if(k && k !== 'denied') return k;
+    }
+    ST.lastOk = ST.lastOk || now();
+    var msg = $('lq-p-msg'); if(msg) msg.innerHTML = '📶 ' + T('網路有點忙,自動幫你重送中…(秒數不會變多)', '網路忙碌,自動重送中…(不影響秒數)');
+    await sleep(Math.min(3000, 800 * (n + 1)));
+    if(ST.pin !== pin || ST.self !== me0) return null;
+  }
+}
+async function selfPower(r, kind, q){
+  var w = await selfWrite(selfPath('selfPower/' + ST.uid + '_' + r + '_' + kind), { uid: ST.uid, r: r, q: q, kind: kind }, false);
+  if(w === 'net') return null;
+  var v = kind === 'hint' ? (ST.self.keys[q] || await selfRead(selfPath('selfKeys/' + q))) : await selfRead(selfPath('selfCuts/' + q));
+  return v && v !== 'denied' ? v : null;
+}
+/* 進場:題目＋自己以前的作答都從雲端讀回來 ⇒ 換平板、重新整理都能接著答 */
+async function selfEnter(){
+  if(ST.self){ if(ST.self.view === 'wait' && ST.self.metaK !== selfMetaK()) selfHome(); return; }
+  var pin = ST.pin, X = ST.self = { view: 'load', qs: [], keys: {}, ans: {}, pow: {} };
+  setTop('🏃 ' + ST.room.meta.title, [{ html: '🙋 ' + esc(stLabel()) }]); setCtl('');
+  setBody('<div class="lq-card"><div class="lq-p">' + T('題目準備中…', '載入中…') + '</div></div>');
+  try{
+    var qd = await F.getDoc(sub(pin, 'pub', 'qs'));
+    if(!qd.exists()) throw new Error(T('找不到題目,請老師重新開一場', '查無題目'));
+    X.qs = qd.data().qs || [];
+    var mineQ = function(col){ return F.getDocs(F.query(subCol(pin, col), F.where('uid', '==', ST.uid))); };
+    var got = await Promise.all([mineQ('selfAnswers'), mineQ('selfPower')]);
+    got[0].forEach(function(d){ var a = d.data(); (X.ans[a.r] = X.ans[a.r] || {})[a.q] = { c: a.c, ms: a.ms }; });
+    got[1].forEach(function(d){ var p = d.data(); (X.pow[p.r] = X.pow[p.r] || {})[p.kind] = p.q; });
+    var need = {}; Object.keys(X.ans).forEach(function(r){ Object.keys(X.ans[r]).forEach(function(q){ need[q] = 1; }); });
+    Object.keys(X.pow).forEach(function(r){ if(X.pow[r].hint != null) need[X.pow[r].hint] = 1; });
+    await Promise.all(Object.keys(need).map(async function(q){ var k = await selfRead(selfPath('selfKeys/' + q)); if(!k || k === 'denied') throw new Error(T('網路忙碌', '連線失敗')); X.keys[q] = k; }));
+    if(ST.pin !== pin || ST.self !== X) return;
+    selfHome();
+  }catch(e){
+    if(ST.pin !== pin || ST.self !== X) return;
+    X.view = 'err';
+    setBody('<div class="lq-card"><div class="lq-h1">😵 ' + esc(e.code || e.message) + '</div><div class="lq-row"><button class="lq-btn gold" id="lq-sf-re">🔁 再試一次</button></div></div>');
+    $('lq-sf-re').onclick = function(){ ST.self = null; selfEnter(); };
+  }
+}
+function selfMetaK(){ var m = ST.room.meta; return m.closeAt + '|' + m.rounds + '|' + selfClosed(); }   /* 沒變就不重畫,看錯題時不會被捲回頂端 */
+function selfRounds(){ return (ST.room.meta && ST.room.meta.rounds) || 1; }
+function selfAttempt(r){ var X = ST.self; return selfScore(X.ans[r] || {}, X.pow[r], X.qs.length, function(q){ return X.keys[q] ? X.keys[q].a : -9; }, ST.room.meta.timeLimit * 1000); }
+/* ★ 老師「所有的題目都是一樣的,但是順序和選項不同,避免同學同時互相看答案」
+   每人每次的題序、選項位置由「房號+本人+第幾次」固定算出 ⇒ 重新整理、換平板都不會變;雲端存的仍是原本的題號/選項號,主持台計分不受影響。
+   是非題固定 O 在左;「以上皆是/皆非」這類選項留在最後。 */
+function seedRnd(str){
+  var h = 2166136261; for(var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return function(){ h = (h + 0x6D2B79F5) | 0; var t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function selfView(r){   /* ord[第幾題]=原題號;opt[第幾題][第幾格]=原選項號 */
+  var X = ST.self, mix = ST.room.meta.mix !== false, rnd = seedRnd(ST.pin + '|' + ST.uid + '|' + r);
+  var shuf = function(L){ for(var i = L.length - 1; i > 0; i--){ var j = Math.floor(rnd() * (i + 1)), t = L[i]; L[i] = L[j]; L[j] = t; } return L; };
+  var ord = X.qs.map(function(_, i){ return i; }); if(mix) shuf(ord);
+  var opt = ord.map(function(q){
+    var o = X.qs[q].o, all = o.map(function(_, i){ return i; }), tail = all.filter(function(i){ return /^\s*(以上|上述)/.test(o[i]); });
+    return !mix || o.length < 3 ? all : shuf(all.filter(function(i){ return tail.indexOf(i) < 0; })).concat(tail);
+  });
+  var V = { ord: ord, opt: opt, A: {}, P: {}, keys: {}, qs: ord.map(function(q, i){ var Q = X.qs[q]; return { t: Q.t, k: Q.k, o: opt[i].map(function(x){ return Q.o[x]; }) }; }) };
+  V.key = function(i, k){ return { a: opt[i].indexOf(k.a), w: k.w }; };
+  var A = X.ans[r] || {}, P = X.pow[r] || {};
+  ord.forEach(function(q, i){
+    if(A[q]) V.A[i] = { c: A[q].c < 0 ? -1 : opt[i].indexOf(A[q].c), ms: A[q].ms };
+    if(X.keys[q]) V.keys[i] = V.key(i, X.keys[q]);
+    if(P.cut === q) V.P.cut = i; if(P.hint === q) V.P.hint = i;
+  });
+  return V;
+}
+function selfPlay(r){
+  var X = ST.self, m = ST.room.meta, V = selfView(r), A = X.ans[r] = X.ans[r] || {}, P = X.pow[r] = X.pow[r] || {}, i = 0, el = 0, key = lsKey('self') + '_' + ST.pin;
+  while(V.A[i]) i++;
+  /* 答到一半重新整理:那一題的時間接著算,不會重新倒數 */
+  try{ var t = JSON.parse(localStorage.getItem(key) || '{}'); if(t.r === r && t.q === i && t.at) el = Math.max(1, now() - t.at); }catch(_){}
+  X.view = 'play'; X.r = r;
+  spStart({ title: m.title, tag: '🏃', qs: V.qs, lim: m.timeLimit * 1000, i: i, elapsed: el, A: V.A, P: V.P, keys: V.keys,
+    submit: async function(i, c, ms){
+      var q = V.ord[i], oc = c < 0 ? -1 : V.opt[i][c], k = await selfSubmit(r, q, oc, ms);
+      if(!k || k === 'closed') return k;
+      A[q] = { c: oc, ms: ms }; X.keys[q] = k; return V.key(i, k);
+    },
+    power: async function(kind, i){
+      var q = V.ord[i], v = await selfPower(r, kind, q); if(!v) return null;
+      P[kind] = q; if(kind === 'cut') return { rm: V.opt[i].indexOf(v.rm) };
+      X.keys[q] = v; return V.key(i, v);
+    },
+    onAsk: function(q){ try{ var o = JSON.parse(localStorage.getItem(key) || '{}'); if(o.r !== r || o.q !== q) localStorage.setItem(key, JSON.stringify({ r: r, q: q, at: now() })); }catch(_){} },
+    onEnd: function(){ if(ST.room && ST.room.meta.status === 'self') selfHome(true); else studentRender(); } });
+}
+/* 開始畫面/每次答完的成績畫面＋即時排行榜 */
+function selfHome(fresh){
+  var X = ST.self, m = ST.room.meta, n = X.qs.length, R = Object.keys(X.ans).map(Number).filter(function(r){ return Object.keys(X.ans[r]).length; }).sort(function(a, b){ return a - b; });
+  var last = R[R.length - 1] || 0, S = R.map(selfAttempt), cur = S[S.length - 1], half = !!cur && cur.done < n, closed = selfClosed(), max = selfRounds();
+  X.view = 'wait'; X.metaK = selfMetaK(); spStop(); bgmBack();
+  setTop('🏃 ' + m.title, [{ html: '🙋 ' + esc(stLabel()) }]);
+  setCtl('<span style="font-weight:800;opacity:.85">🔑 房號 ' + esc(ST.pin) + '</span><button class="lq-btn gray" id="lq-s-quit">🚪 ' + T('退出這一場', '退出本場') + '</button>');
+  $('lq-s-quit').onclick = function(){ confirmBox(T('確定要退出房號 <b>' + esc(ST.pin) + '</b> 這一場嗎?<br>已經答完的成績會留在排行榜。', '確定退出房號 <b>' + esc(ST.pin) + '</b>?<br>已完成的成績仍會保留。'), T('退出這一場', '退出本場'), studentQuit); };
+  var h = '<div class="lq-card">';
+  if(!cur){
+    h += '<div class="lq-h1">🏃 ' + T('照自己的步調快問快答!', '自主快問快答') + '</div><div class="lq-p">' + n + ' 題・每題 ' + m.timeLimit + ' 秒<br>' + T('不用等同學,答完一題按「下一題」就能繼續。', '無須等待他人,作答後即可進入下一題。')
+      + (m.mix !== false ? '<br>' + T('大家的題目一樣,但是順序和選項位置都不同,專心看自己的喔!', '全班題目相同,題序與選項位置各不相同。') : '')
+      + '<br>' + (max > 1 ? T('最多可以挑戰 ' + max + ' 次,排行榜會用你最高的那一次!', '最多 ' + max + ' 次,取最高分列入排行榜。') : T('只算第一次的成績,準備好再開始喔!', '僅計第一次成績,請準備好再開始。'))
+      + '<br><small style="opacity:.85">' + T('答對 500 分,越快再加分(最多 +500);沒用掉的法寶每個讓總分 +5%。', '答對 500 分＋速度分最高 500 分;每保留一個法寶總分 +5%。') + '</small></div>';
+  }else{
+    h += '<div class="lq-h1">' + (half ? '⏸ ' + T('第 ' + last + ' 次還沒答完', '第 ' + last + ' 次尚未完成') : '🏁 ' + T('第 ' + last + ' 次的成績', '第 ' + last + ' 次成績')) + '</div>' + spScoreHtml(cur, n);
+    if(S.length > 1) h += '<div class="lq-p">🏅 ' + T('你最高的一次', '個人最高') + ':<b style="color:#7dffb0">' + fmtPts(Math.max.apply(null, S.map(function(s){ return s.score; }))) + '</b> 分</div>';
+  }
+  h += '<div class="lq-row">';
+  if(closed) h += '<div class="lq-p" style="color:#ffd166">⏰ ' + T('開放時間結束了,等老師公布最後名次!', '已截止,等待主持人結算。') + '</div>';
+  else if(half) h += '<button class="lq-btn gold" id="lq-sf-go">▶ ' + T('接著答第 ' + (cur.done + 1) + ' 題', '接續第 ' + (cur.done + 1) + ' 題') + '</button>';
+  else if(last < max) h += '<button class="lq-btn gold" id="lq-sf-go">' + (last ? '🔁 ' + T('再挑戰一次(還有 ' + (max - last) + ' 次)', '再次挑戰(剩 ' + (max - last) + ' 次)') : '🚀 ' + T('開始!', '開始')) + '</button>';
+  else h += '<div class="lq-p" style="color:#ffd166">✅ ' + T('計分次數用完了,等老師公布最後名次!', '計分次數已用完,等待結算。') + '</div>';
+  if(cur && !half) h += '<button class="lq-btn gray" id="lq-sf-pr">📖 ' + T('同一份題目自己練習(不計分)', '練習同一份題目(不計分)') + '</button>';
+  h += '</div></div><div id="lq-sf-rank" style="width:100%;display:flex;justify-content:center"></div>' + (cur && !half ? (function(V){ return spReviewHtml(V.qs, V.A, V.keys); })(selfView(last)) : '');
+  setBody(h);
+  if($('lq-sf-go')) $('lq-sf-go').onclick = function(){ if(selfClosed()) return selfHome(); selfPlay(half ? last : last + 1); };
+  if(cur && !half){
+    setSave({ pin: ST.pin, title: m.title, lim: m.timeLimit, qs: X.qs.map(function(q, i){ return { t: q.t, o: q.o, k: q.k, a: X.keys[i].a, w: X.keys[i].w }; }) });
+    $('lq-sf-pr').onclick = function(){ X.view = 'practice'; practicePlay(setList()[0], function(){ if(ST.self === X && ST.room.meta.status === 'self') selfHome(); else if(ST.pin) studentRender(); else practiceHome(); }); };
+  }
+  if(!X.rankOn){ X.rankOn = true; ST.unsubs.push(live(sub(ST.pin, 'pub', 'rank'), null, function(s){ X.rank = s.exists() ? s.data() : null; selfRankDraw(); })); }
+  selfRankDraw();
+  if(fresh && cur && !half){ snd('champ', 0.6); fxConfetti(cur.correct / n >= 0.6 ? 90 : 30, cur.correct / n >= 0.6); }
+  /* 截止時間一到,自動換成「等老師公布」 */
+  if(X.closeT) clearTimeout(X.closeT);
+  if(!closed) X.closeT = setTimeout(function(){ if(ST.self === X && X.view === 'wait') selfHome(); }, Math.min(2e9, (m.closeAt || 0) - now() - (ST.offset || 0) + 500));
+}
+function selfRankDraw(){
+  var X = ST.self, el = $('lq-sf-rank'); if(!X || !el) return;
+  var L = (X.rank && X.rank.list) || []; if(!L.length){ el.innerHTML = ''; return; }
+  var row = function(e, i){ return '<div class="r' + (e.u === ST.uid ? ' mine' : '') + '" style="animation:none"><span class="n">' + (['🥇', '🥈', '🥉'][i] || (i + 1)) + '</span><span class="nm">' + esc(e.n) + '</span><span class="sc">' + fmtPts(e.s) + ' 分<small style="opacity:.75;font-weight:700"> · 答對' + e.c + '</small></span></div>'; };
+  var mine = -1; L.forEach(function(e, i){ if(e.u === ST.uid) mine = i; });
+  setHtmlIfChanged(el, '<div class="lq-top5"><div class="lq-p" style="font-weight:900;color:#ffd166">🏆 ' + T('現在的排行榜', '即時排行榜') + (mine >= 0 ? '・' + T('你是第 ', '你目前第 ') + (mine + 1) + ' 名' : '') + '</div>'
+    + L.slice(0, 10).map(row).join('') + (mine >= 10 ? row(L[mine], mine) : '') + '</div>');
+}
+
+/* ───────── 自己練習:隨時可玩,不連線、不寫雲端、不進排行榜 ───────── */
+function setKey(){ var u = me(); return 'lxps_lq_sets_' + (ST.uid || (u && u.uid) || 'g'); }
+function setList(){ try{ return JSON.parse(localStorage.getItem(setKey()) || '[]'); }catch(_){ return []; } }
+function setSave(s){ try{ localStorage.setItem(setKey(), JSON.stringify([s].concat(setList().filter(function(x){ return x.pin !== s.pin; })).slice(0, 5))); }catch(_){} }
+function practicePlay(set, back){
+  var keys = {}, all = set.qs.map(function(q){ return { a: q.a, w: q.w || '' }; }), A = {}, P = {};
+  spStart({ title: set.title, tag: '📖', qs: set.qs, lim: (set.lim || MAX_SEC) * 1000, A: A, P: P, keys: keys,
+    submit: async function(q){ return all[q]; },
+    power: async function(kind, q){ if(kind === 'hint') return all[q]; var w = set.qs[q].o.map(function(_, i){ return i; }).filter(function(i){ return i !== all[q].a; }); return { rm: w[Math.floor(Math.random() * w.length)] }; },
+    onEnd: function(){
+      var n = set.qs.length, s = selfScore(A, P, n, function(q){ return all[q].a; }, (set.lim || MAX_SEC) * 1000), bk = setKey() + '_best', best = {}, old = 0;
+      try{ best = JSON.parse(localStorage.getItem(bk) || '{}'); old = best[set.title] || 0; if(s.score > old){ best[set.title] = s.score; localStorage.setItem(bk, JSON.stringify(best)); } }catch(_){}
+      setTop('📖 ' + set.title); setCtl('');
+      setBody('<div class="lq-card"><div class="lq-h1">📖 ' + T('練習完成!', '練習完成') + '</div>' + spScoreHtml(s, n)
+        + (old ? '<div class="lq-p">' + (s.score > old ? '🎉 ' + T('比之前最高的 ', '刷新個人紀錄 ') + fmtPts(old) + T(' 分還高!', ' 分') : '🏅 ' + T('你練習最高 ', '個人練習最高 ') + fmtPts(old) + ' 分') + '</div>' : '')
+        + '<div class="lq-p" style="font-size:15px;opacity:.8">' + T('自己練習不會列入排行榜,也沒有獎勵。', '個人練習不列入排行榜,亦無獎勵。') + '</div>'
+        + '<div class="lq-row"><button class="lq-btn gold" id="lq-pr-again">🔁 ' + T('再練一次', '再練一次') + '</button><button class="lq-btn gray" id="lq-pr-back">⬅ ' + T('回上一頁', '返回') + '</button></div></div>' + spReviewHtml(set.qs, A, all));
+      $('lq-pr-again').onclick = function(){ practicePlay(set, back); };
+      $('lq-pr-back').onclick = back;
+      bgmBack(); snd('champ', 0.5); if(s.correct / n >= 0.6) fxConfetti(60, true);
+    } });
+}
+function practiceHome(){
+  spStop(); bgmBack();
+  setTop('📖 ' + T('自己練習', '個人練習')); setCtl('<button class="lq-btn gray" id="lq-pr-out">⬅ ' + T('回搶答擂台', '返回擂台') + '</button>');
+  $('lq-pr-out').onclick = function(){ if(stUser()) studentJoinScreen(); else screenNeedLogin(); };
+  var saved = setList();
+  setBody('<div class="lq-form"><div class="lq-p">' + T('自己練習隨時都能玩,<b>不會列入排行榜</b>。老師開擂台的時候,輸入房號作答才會算名次!', '個人練習<b>不列入排行榜</b>;須於老師開台期間輸入房號作答才計名次。') + '</div>'
+    + '<div class="lq-fs"><div class="lq-tabs" id="lq-pr-tabs"><button data-t="adv" class="on">📚 小英雄題庫</button><button data-t="exam">📝 考試複習</button>' + (saved.length ? '<button data-t="set">🎤 老師出過的題目</button>' : '') + '</div><div id="lq-pr-src"></div></div></div>');
+  var box = $('lq-pr-src');
+  var nSel = '<label>題數 <select id="lq-pr-n"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>';
+  var checked = function(id){ return Array.prototype.map.call(document.querySelectorAll('#' + id + ' input:checked'), function(x){ return x.value; }); };
+  var go = function(title, pool){   /* pool:[{t,o,a,kind,why}] */
+    var pick = shuffle(pool).slice(0, +$('lq-pr-n').value);
+    if(!pick.length){ toast(T('這個範圍沒有題目,換一個試試', '此範圍無題目')); return; }
+    practicePlay({ title: title, lim: MAX_SEC, qs: pick.map(function(q){
+      var idx = q.o.map(function(_, i){ return i; }); if(q.o.length > 2) idx = shuffle(idx);
+      return { t: q.t, o: idx.map(function(i){ return q.o[i]; }), a: idx.indexOf(q.a), k: q.o.length === 2 ? 'tf' : 'mc', w: q.why || '' };
+    }) }, practiceHome);
+  };
+  var row = function(id){ return '<div class="lq-row"><button class="lq-btn gold" id="' + id + '">🚀 ' + T('開始練習', '開始練習') + '</button></div>'; };
+  function adv(){
+    var g = BANK_GROUPS.filter(function(x){ return bankSets(x.id).length; });
+    if(!g.length){ _bank = null; box.innerHTML = '<div class="lq-p">' + T('題庫還在下載,等一下再打開', '題庫尚未載入') + '</div>'; return; }
+    var gr = +((/^(\d)\d{3}/.exec(myLabel()) || [])[1] || 0), def = gr ? 'g' + ADV_GRADES[Math.min(2, Math.floor((gr - 1) / 2))] : '';
+    box.innerHTML = '<label>題庫 <select id="lq-pr-g">' + g.map(function(x){ return '<option value="' + x.id + '"' + (x.id === def ? ' selected' : '') + '>' + x.name + '</option>'; }).join('') + '</select></label>'
+      + '<label>難度 <select id="lq-pr-d"><option value="">全部</option>' + ADV_DIFFS.map(function(d){ return '<option>' + d + '</option>'; }).join('') + '</select></label>' + nSel + '<div id="lq-pr-subs" style="margin:6px 0"></div>' + row('lq-pr-go');
+    var subs = function(){ $('lq-pr-subs').innerHTML = bankSets($('lq-pr-g').value).map(function(s){ return '<label><input type="checkbox" value="' + esc(s.name) + '"> ' + esc(s.name) + '</label>'; }).join(''); };
+    $('lq-pr-g').onchange = subs; subs();
+    $('lq-pr-go').onclick = function(){ var c = checked('lq-pr-subs'), s = $('lq-pr-g'); go(c.length ? c.slice(0, 3).join('、') : s.options[s.selectedIndex].text, bankPool(s.value, c, $('lq-pr-d').value)); };
+  }
+  function exam(){
+    var alive = function(){ return $('lq-pr-src') === box && box.getAttribute('data-t') === 'exam'; };
+    box.innerHTML = '<div class="lq-p">載入考試複習題庫…</div>';
+    var fail = function(){ if(alive()) box.innerHTML = '<div class="lq-p">考試複習題庫載入失敗,請檢查網路</div>'; };
+    ensureExam(function(ok){ if(!ok) return fail(); examRefreshGm(function(){ var C = window.ExamCore; C.loadIndex(function(ok2){
+      if(!ok2) return fail(); if(!alive()) return;
+      var books = Object.keys((window.EXAM_INDEX && window.EXAM_INDEX.books) || {}), gr = (/^(\d)\d{3}/.exec(myLabel()) || [])[1], my = gr ? '一二三四五六'.charAt(gr - 1) : '';
+      books.sort(function(a, b){ return '三四五六'.indexOf(a.charAt(0)) - '三四五六'.indexOf(b.charAt(0)) || '上下'.indexOf(a.charAt(1)) - '上下'.indexOf(b.charAt(1)); });
+      var term = '上下'.charAt(new Date().getMonth() >= 7 || new Date().getMonth() < 1 ? 0 : 1), def = books.filter(function(b){ return b.indexOf(my + term) === 0 && my; })[0];
+      box.innerHTML = '<label>冊別 <select id="lq-pr-b">' + books.map(function(b){ return '<option' + (b === def ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select></label>' + nSel + '<div id="lq-pr-subs" style="margin:6px 0"></div>' + row('lq-pr-go');
+      var ver = function(b){ return examSchoolVer(b) || '康軒'; };
+      var units = function(){ var b = $('lq-pr-b').value; $('lq-pr-subs').innerHTML = C.units(b, ver(b)).map(function(u){ return '<label><input type="checkbox" value="' + u.u + '"> 第' + u.u + '單元 ' + esc(u.t) + '</label>'; }).join(''); };
+      $('lq-pr-b').onchange = units; units();
+      $('lq-pr-go').onclick = function(){
+        var b = $('lq-pr-b').value, us = checked('lq-pr-subs').map(Number), bt = $('lq-pr-go'); bt.disabled = true; bt.textContent = '下載題目中…';
+        C.loadBook(b, function(ok3){
+          if(!alive()) return; bt.disabled = false; bt.textContent = '🚀 開始練習';
+          if(!ok3){ toast('下載失敗,請再按一次'); return; }
+          go(b + (us.length ? ' 第' + us.join('、') + '單元' : ''), C.pool({ book: b, vers: [ver(b)], units: us }).filter(function(q){ return !q.pic && q.o && q.o.length === 4 && q.o.every(function(x){ return x !== '' && x != null; }); })
+            .map(function(q){ return { t: q.q, o: q.o.map(String), a: q.a, why: q.why || '' }; }));
+        });
+      };
+    }); }); });
+  }
+  function sets(){
+    box.innerHTML = '<div class="lq-p" style="font-size:15px;opacity:.85">' + T('你在老師開台時答完過的題目,可以一直練!', '曾於開台場次完成的題目') + '</div>' + saved.map(function(s, i){ return '<div class="lq-qi" style="font-size:16px"><span class="tx">' + esc(s.title) + '<small>' + s.qs.length + ' 題・每題 ' + s.lim + ' 秒</small></span><button class="lq-btn" style="width:auto;height:auto;padding:6px 12px;font-size:15px" data-s="' + i + '">練習</button></div>'; }).join('');
+    box.onclick = function(e){ var b = e.target.closest('[data-s]'); if(b) practicePlay(saved[+b.getAttribute('data-s')], practiceHome); };
+  }
+  $('lq-pr-tabs').onclick = function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    Array.prototype.forEach.call(this.children, function(x){ x.classList.toggle('on', x === b); });
+    tab(b.getAttribute('data-t'));
+  };
+  function tab(t){ box.onclick = null; box.setAttribute('data-t', t); (t === 'exam' ? exam : (t === 'set' ? sets : adv))(); }
+  tab('adv');
+}
+
+/* ───────── 主持台:「自己的步調」場次 ───────── */
+async function selfOpenRoom(pin, qs, mins){   /* 題目/正解分開寫好才開放;雲端規則沒更新就在這裡擋下 */
+  var b = F.writeBatch(db());
+  b.set(sub(pin, 'pub', 'qs'), { qs: qs.map(function(q){ return { t: q.t, o: q.o, k: q.kind }; }) });
+  qs.forEach(function(q, i){
+    var w = q.o.map(function(_, x){ return x; }).filter(function(x){ return x !== q.a; });
+    b.set(sub(pin, 'selfKeys', String(i)), { a: q.a, w: String(q.why || '').slice(0, 200) });
+    b.set(sub(pin, 'selfCuts', String(i)), { rm: w[Math.floor(Math.random() * w.length)] });
+  });
+  try{ await b.commit(); }
+  catch(e){
+    F.updateDoc(roomRef(pin), { 'meta.status': 'ended', 'meta.endedAt': now(), 'meta.cleared': true }).catch(function(){});
+    throw new Error(e && e.code === 'permission-denied' ? '「自己的步調」需要先發布新版雲端規則(firestore.rules)' : (e.code || e.message));
+  }
+  await F.updateDoc(roomRef(pin), { 'meta.status': 'self', 'meta.closeAt': now() + mins * 60000 });
+}
+function selfPutAns(a){ if(!a) return; var k = a.uid + '_' + a.r, x = H.selfA[k] = H.selfA[k] || { uid: a.uid, r: a.r, A: {} }; x.A[a.q] = { c: a.c, ms: a.ms }; }
+function selfPutPow(p){ if(!p) return; var k = p.uid + '_' + p.r; (H.selfP[k] = H.selfP[k] || {})[p.kind] = p.q; }
+/* 每人取最高的一次(免登入斷線接回的舊身分算同一人);還沒作答的排在最後 */
+function selfTally(){
+  var by = {}, lim = H.timeLimit * 1000;
+  Object.keys(H.players).forEach(function(u){ if(!H.players[u].kicked) by[u] = { uid: u, tries: 0, done: 0, answered: 0, correct: 0, sec: 0, base: 0, score: 0, bonus: 0, used: 0, d: [], pw: {}, now: '' }; });
+  Object.keys(H.selfA).forEach(function(k){
+    var x = H.selfA[k], u = aliasOf(x.uid), b = by[u]; if(!b) return;
+    var s = selfScore(x.A, H.selfP[k], H.qs.length, function(q){ return H.qs[q].a; }, lim);
+    s.uid = u; s.tries = b.tries + 1; s.pw = H.selfP[k] || {};
+    s.now = (!b.nowR || x.r >= b.nowR) ? (s.done < H.qs.length ? '第 ' + x.r + ' 次・' + s.done + '/' + H.qs.length : '第 ' + x.r + ' 次・答完') : b.now; s.nowR = Math.max(b.nowR || 0, x.r);
+    if(!b.tries || selfCmp(s, b) < 0) by[u] = s; else { b.tries++; b.now = s.now; b.nowR = s.nowR; }
+  });
+  return Object.keys(by).map(function(u){ return by[u]; }).sort(function(a, b){ return (b.tries ? 1 : 0) - (a.tries ? 1 : 0) || selfCmp(a, b); });
+}
+function selfListen(){
+  H.unsubs.push(live(subCol(H.pin, 'selfAnswers'), null, function(s){ s.docChanges().forEach(function(c){ if(c.type !== 'removed') selfPutAns(c.doc.data()); }); hostSelfDraw(); }));
+  H.unsubs.push(live(subCol(H.pin, 'selfPower'), null, function(s){ s.docChanges().forEach(function(c){ if(c.type !== 'removed') selfPutPow(c.doc.data()); }); hostSelfDraw(); }));
+}
+function hostSelfScreen(){
+  H.status = 'self';
+  setTop('🏃 ' + H.title, hostChips(), function(){ LQ.close(); });
+  setBody('<div class="lq-hgrid"><div class="lq-hmain"><div class="lq-p">' + T('打開小英雄首頁 → 點「⚡ 搶答擂台」→ 輸入房號,自己答、不用等別人', '首頁點選「⚡ 搶答擂台」輸入房號,各自作答')
+    + (H.guestMode ? '<br><b style="color:#ffd166">🔢 ' + T('沒登入也可以:選「免登入參加」→ 房號 → 4 碼班級座號', '未登入者:「免登入參加」→ 房號 → 4 碼班級座號') + '</b>' : '') + '</div>'
+    + pinQrHtml(false) + '<div class="lq-final" id="lq-h-sf" style="width:100%"></div></div>'
+    + '<div class="lq-hside"><div class="lq-stat"><div class="v" id="lq-h-sleft">--</div><div class="k">' + T('剩下時間', '剩餘時間') + '</div></div>'
+    + '<div class="lq-stat"><div class="v" id="lq-h-sdone">0</div><div class="k" id="lq-h-sdone-k"></div></div>'
+    + '<div class="lq-p" style="font-size:clamp(13px,1.6vmin,18px)">' + H.qs.length + ' 題・每題 ' + H.timeLimit + ' 秒<br>' + (H.rounds > 1 ? '每人最多 ' + H.rounds + ' 次,取最高分' : '只算第一次') + (!H.mix ? '' : '<br>🔀 每人題序、選項位置不同') + '</div></div></div>');
+  setCtl('<button class="lq-btn gray" id="lq-h-pl">👥 參加者</button><button class="lq-btn gray" id="lq-h-lock"></button><button class="lq-btn" id="lq-h-more">⏱ 加 10 分鐘</button>'
+    + '<button class="lq-btn gold" id="lq-h-fin" style="font-size:22px">🏁 結束並公布名次</button>');
+  var lockTxt = function(){ $('lq-h-lock').textContent = H.selfLock ? '🔓 解除鎖房' : '🔒 鎖房'; };
+  lockTxt();
+  $('lq-h-pl').onclick = playerDrawer;
+  $('lq-h-lock').onclick = function(){ var v = !H.selfLock; F.updateDoc(roomRef(H.pin), { 'meta.locked': v }).then(function(){ H.selfLock = v; lockTxt(); toast(v ? '已鎖房,新同學不能加入(已加入的可以繼續答)' : '已解除鎖房'); }).catch(function(e){ toast('失敗:' + (e.code || e.message)); }); };
+  $('lq-h-more').onclick = function(){
+    var t = Math.min(Math.max(H.closeAt, now()) + 600000, H.createdAt + SELF_MAX_H * 3600000);
+    F.updateDoc(roomRef(H.pin), { 'meta.closeAt': t }).then(function(){ H.closeAt = t; toast('已延長'); selfClock(); }).catch(function(e){ toast('失敗:' + (e.code || e.message)); });
+  };
+  $('lq-h-fin').onclick = function(){
+    var half = selfTally().filter(function(r){ return /\d\/\d/.test(r.now); }).length;
+    confirmBox('結束後就不再收作答,排行榜會定下來。' + (half ? '<br>⚠ 還有 <b>' + half + '</b> 位同學答到一半。' : '') + '<br><small>獎勵不會自動發,下一個畫面按「🎁 頒發獎勵」確認才送出。</small>', '結束並公布', selfSettle);
+  };
+  bindQr();
+  if(H.selfT) clearInterval(H.selfT);
+  H.selfT = setInterval(selfClock, 1000); selfClock(); hostSelfDraw();
+}
+function selfClock(){
+  if(H.status !== 'self') return;
+  var left = Math.max(0, H.closeAt - now()), el = $('lq-h-sleft'), s = Math.ceil(left / 1000);
+  if(el){ el.textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' + ('0' + Math.floor(s % 3600 / 60)).slice(-2) : Math.floor(s / 60)) + ':' + ('0' + s % 60).slice(-2); }
+  if(now() > H.closeAt + 8000 && !H.settling && now() - (H.settleAt || 0) > 30000) selfSettle();   /* 時間到自動結算(獎勵仍要老師確認才發) */
+}
+function hostSelfDraw(){
+  if(H.status !== 'self' || H.selfDrawH) return;
+  H.selfDrawH = setTimeout(function(){
+    H.selfDrawH = null; if(H.status !== 'self') return;
+    var L = selfTally(), done = 0, el = $('lq-h-sf'); if(!el) return;
+    L.forEach(function(r){ if(r.tries && (r.tries > 1 || r.done >= H.qs.length)) done++; });
+    $('lq-h-sdone').textContent = done; $('lq-h-sdone-k').textContent = '/ ' + L.length + ' ' + T('人答完', '人已完成');
+    var st = H.roster && H.roster.length ? lobbyState() : null, miss = st ? st.exp.filter(function(c){ return st.in.indexOf(c) < 0 && st.off.indexOf(c) < 0 && st.lv.indexOf(c) < 0; }) : [];
+    setHtmlIfChanged(el, (L.length ? '<table class="lq-table lq-final lq-noanim" style="width:100%"><tr><th>名次</th><th>班級座號</th><th>姓名</th><th>總分</th><th>答對</th><th>進度</th></tr>' + L.map(function(r, i){
+      var p = H.players[r.uid], cc = codeOf(p);
+      return '<tr class="' + (r.tries ? (i < 5 ? 'top' : '') : 'ne') + '" style="animation:none"><td><b>' + (r.tries ? (['🥇', '🥈', '🥉'][i] || i + 1) : '—') + '</b></td><td class="cd">' + esc(cc.c || '—') + '</td><td class="nm">' + esc(nameNoCode(p.name)) + '</td><td><b>' + (r.tries ? fmtPts(r.score) : '—') + '</b></td><td>' + (r.tries ? r.correct + ' / ' + H.qs.length : '—') + '</td><td>' + (r.tries ? r.now : '還沒開始') + '</td></tr>';
+    }).join('') + '</table>' : '<div class="lq-p" style="opacity:.7">' + T('還沒有人加入…', '等待參加者加入…') + '</div>')
+      + (miss.length ? '<div class="lq-p" style="font-size:15px;opacity:.75;margin-top:8px">還沒加入:' + esc(miss.join('、')) + '</div>' : ''));
+    selfPublish(L);
+  }, 500);
+}
+function selfPublish(L){   /* 排行榜給學生看:有變動才寫,最快 4 秒一次 */
+  var list = L.filter(function(r){ return r.tries; }).slice(0, 200).map(function(r){ return { u: r.uid, n: (H.players[r.uid] || {}).name || '', s: r.score, c: r.correct }; }), k = JSON.stringify(list);
+  if(k === H.selfPubK || H.selfPubH) return;
+  H.selfPubH = setTimeout(function(){
+    H.selfPubH = null; if(H.status !== 'self') return;
+    H.selfPubK = k; H.selfPubAt = now();
+    F.setDoc(sub(H.pin, 'pub', 'rank'), { list: list, at: now() }).catch(function(){ H.selfPubK = ''; });
+    hostSelfDraw();
+  }, Math.max(0, 4000 - (now() - (H.selfPubAt || 0))));
+}
+async function selfSettle(){
+  if(H.settling) return; H.settling = true; H.settleAt = now();
+  var pin = H.pin, n = H.qs.length;
+  try{
+    for(var t = 0; !H.onlInit && t < 20; t++) await sleep(500);   /* 剛接續回來:等參加者名單讀到 */
+    /* 先關閉(雲端從此拒收作答)再從伺服器讀全部作答 ⇒ 名次完整且不會再變 */
+    await F.updateDoc(roomRef(pin), { 'meta.status': 'ended', 'meta.endedAt': now(), 'meta.played': n });
+    var g = await Promise.all([F.getDocsFromServer(subCol(pin, 'selfAnswers')), F.getDocsFromServer(subCol(pin, 'selfPower'))]);
+    if(H.pin !== pin) return;
+    H.selfA = {}; H.selfP = {}; g[0].forEach(function(d){ selfPutAns(d.data()); }); g[1].forEach(function(d){ selfPutPow(d.data()); });
+    var L = selfTally(), rank = 0;
+    if(!L.some(function(r){ return r.tries; })){
+      await F.updateDoc(roomRef(pin), { final: { list: [], at: now(), canceled: true } });
+      await boardRemove(pin); toast('沒有人作答,這場不計分'); return LQ.close(true);
+    }
+    var ok = function(r){ return r.answered >= Math.ceil(n / 2); };   /* 參加獎門檻同原本:作答滿一半 */
+    var out = L.filter(ok).concat(L.filter(function(r){ return !ok(r); })).map(function(r){
+      var p = H.players[r.uid] || {}, cc = codeOf(p), e = ok(r); if(e) rank++;
+      return { uid: r.uid, name: p.name || '', account: p.account || '', email: p.email || '', code: cc.c, cls: cc.cls, guest: !!p.guest, avail: n, correct: r.correct, answered: r.answered, sec: Math.round(r.sec),
+        score: r.score, base: r.base, bonus: r.bonus, used: r.used, d: r.d, pw: r.pw, joinQ: 0, tries: r.tries, rank: e ? rank : 0, tier: e ? (rank <= 5 ? 'A' : (rank <= 10 ? 'B' : 'P')) : '' };
+    });
+    var fin = { list: out, at: now(), played: n };
+    await F.updateDoc(roomRef(pin), { final: fin });
+    H.final = fin; H.status = 'ended'; closeModal();
+    if(H.selfT){ clearInterval(H.selfT); H.selfT = null; }
+    boardSet(pin, { title: H.title, hostName: myLabel(), hostUid: me().uid, at: now(), st: 'ended' });
+    var h = buildHist(n, out); h.mode = 'self'; h.rounds = H.rounds;
+    await saveHist(h);
+    hostEndScreen(true);
+  }catch(e){ toast('結算失敗,請再按一次「結束並公布名次」:' + (e.code || e.message), 5000); if(H.pin === pin && H.status !== 'ended') hostSelfScreen(); }
+  finally{ H.settling = false; }
+}
+
+/* ───────── ★ v5.904.0 QR code(老師「可以隨機指定題目範圍並生成一個擂台代碼,每個學生可以直接掃 qrcode」) ─────────
+   網址 = 小英雄首頁?lq=房號;首頁(index.html「搶答擂台 QR」段)把房號記進 sessionStorage 再打開擂台,這裡讀出來直接進場。
+   iPad 相機掃到的網址會開 Safari,不是主畫面的小英雄 App ⇒ 輸入房號畫面另有「📷 掃 QR code」,在 App 裡直接掃。 */
+/* qrcode-generator 2.x (c) Kazuhiko Arase, MIT License */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)};
+function lqUrl(pin){ return location.origin + location.pathname.replace(/index\.html$/, '') + '?lq=' + pin; }
+function qrSvg(pin){ var q = qrcode(0, 'M'); q.addData(lqUrl(pin)); q.make(); return q.createSvgTag({ cellSize: 4, margin: 12, scalable: true }); }
+function pinQrHtml(big){ return '<div class="lq-pinqr"><div class="lq-bigpin"' + (big ? '' : ' style="font-size:clamp(44px,calc(var(--u)*9),120px)"') + '>' + H.pin + '</div><button id="lq-h-qr" title="點一下放大">' + qrSvg(H.pin) + '<small>📷 掃我直接進場(點一下放大)</small></button></div>'; }
+function bindQr(){
+  $('lq-h-qr').onclick = function(){
+    var m = modal('<div class="lq-h1">📷 掃 QR code 進擂台</div><div class="lq-qrbig">' + qrSvg(H.pin) + '</div><div class="lq-bigpin" style="font-size:clamp(40px,9vmin,90px);margin-top:8px">' + H.pin + '</div>'
+      + '<div class="lq-p" style="font-size:clamp(14px,2vmin,20px)">在小英雄裡:點「⚡ 搶答擂台」→「📷 掃 QR code」<br>用平板相機掃也可以(會開瀏覽器,可登入或免登入參加)</div><div class="lq-row"><button class="lq-btn gray" id="lq-qr-x">關閉</button></div>');
+    m.firstChild.style.width = 'min(94vw,760px)'; $('lq-qr-x').onclick = closeModal;
+  };
+}
+/* 掃到的房號:10 分鐘內有效、用過就丟(共用平板不會把下一位帶進去) */
+function linkPin(take){
+  var p = ''; try{ var a = String(sessionStorage.getItem('lxps_lq_link') || '').split('|'); if(/^\d{6}$/.test(a[0]) && now() - (+a[1] || 0) < 600000) p = a[0]; if(take || !p) sessionStorage.removeItem('lxps_lq_link'); }catch(_){}
+  return p;
+}
+function qrPin(txt){ var m = /[?&]lq=(\d{6})(?!\d)/.exec(String(txt || '')) || /^\s*(\d{6})\s*$/.exec(String(txt || '')); return m ? m[1] : ''; }
+function loadJsQR(){
+  return new Promise(function(res, rej){ if(window.jsQR) return res(); var s = document.createElement('script'); s.src = 'jsqr.min.js?v=1'; s.onload = res; s.onerror = function(){ rej(new Error('掃描程式下載失敗')); }; document.head.appendChild(s); });
+}
+var SCAN = null;
+function scanStop(){ if(!SCAN) return; try{ SCAN.getTracks().forEach(function(t){ t.stop(); }); }catch(_){} SCAN = null; }
+async function scanQr(done){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast(T('這台不能用相機,請輸入 6 個數字的房號', '此裝置不支援相機,請輸入房號'), 4000); return; }
+  modal('<div class="lq-h1" style="font-size:24px">📷 ' + T('對準大螢幕的 QR code', '請對準 QR code') + '</div><video id="lq-sc-v" playsinline muted autoplay></video><div class="lq-row"><button class="lq-btn gray" id="lq-sc-x">取消</button></div>');
+  var v = $('lq-sc-v'); $('lq-sc-x').onclick = function(){ scanStop(); closeModal(); };
+  try{
+    await loadJsQR();
+    var st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
+    if($('lq-sc-v') !== v){ st.getTracks().forEach(function(t){ t.stop(); }); return; }
+    SCAN = st; v.srcObject = st; await v.play().catch(function(){});
+  }catch(e){ if($('lq-sc-v') === v) closeModal(); toast(e && e.name === 'NotAllowedError' ? T('要允許使用相機才能掃;也可以直接輸入房號', '未允許相機,請改輸入房號') : T('相機打不開,請直接輸入房號', '相機無法啟用,請輸入房號'), 4500); return; }
+  var c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), bad = 0;
+  (function loop(){
+    if(SCAN !== st) return;
+    if($('lq-sc-v') !== v){ scanStop(); return; }   /* 視窗被關掉/離開擂台 ⇒ 關相機 */
+    if(v.videoWidth){
+      var k = Math.min(1, 640 / v.videoWidth); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); x.drawImage(v, 0, 0, c.width, c.height);
+      var r = window.jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+      if(r){ var p = qrPin(r.data); if(p){ scanStop(); closeModal(); snd('pick', 0.6); vib(40); done(p); return; } if(!bad++) toast(T('這不是擂台的 QR code', '非擂台 QR code')); }
+    }
+    setTimeout(loop, 160);
+  })();
+}
+
 /* 測試用掛勾(沙盒驗證計分) */
 LQ._test = { computeTally: computeTally, rankList: rankList, scoreOf: scoreOf, parseCustom: parseCustom, TIERS: TIERS, H: H, ST: ST, hostEnd: hostEnd, fs: fs, showClassBoard: function(){ CB.arr = null; return showClassBoard(); }, classAgg: classAgg, buildRoster: buildRoster,
   guestCodeOk: guestCodeOk, rosterByCode: rosterByCode, guestPending: guestPending, codeOf: codeOf, inRosterP: inRosterP, rosterPlayer: rosterPlayer, normAcct: normAcct, lobbyState: lobbyState, ui: { ensureRoot: ensureRoot, guestCodeScreen: guestCodeScreen, screenNeedLogin: screenNeedLogin },
-  putAns: putAns, aliasOf: aliasOf, hostReclaim: hostReclaim, acctPending: acctPending, awardPending: awardPending, guestGrantOne: guestGrantOne, powersUsed: powersUsed, _setF: function(x){ F = x; } };   /* ★ v5.336.0 */
+  putAns: putAns, aliasOf: aliasOf, hostReclaim: hostReclaim, acctPending: acctPending, awardPending: awardPending, guestGrantOne: guestGrantOne, powersUsed: powersUsed, _setF: function(x){ F = x; }, selfScore: selfScore, selfTally: selfTally, selfSettle: selfSettle };   /* ★ v5.336.0 */
 
 window._LXPS_MOD_OK = window._LXPS_MOD_OK || {};
 window._LXPS_MOD_OK['live_quiz.js'] = true;
