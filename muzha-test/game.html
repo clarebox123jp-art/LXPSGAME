@@ -22,7 +22,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218fj"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218fj"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218fj"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218fn"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218et"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fp';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218fq';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1273,7 +1273,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218fp"></script>
+<script src="../muzha-test/pack-list.js?v=T1218fq"></script>
 <script src="../muzha-test/pack-start.js?v=T1218fj"></script>
 <div id="load">載入中…</div>
 <style>
@@ -3277,12 +3277,13 @@ function bossRelevel(e){if(!e||!e.boss||e.secretX||!e.b0||!bossLvOn()||S0.mp===2
 const REALM_MOB_HP=3;
 const MOB_GROW={hp:.08,atk:.04},STAGE_ATK=.10,REALM_MOB_HP_ST=.5;   /* ★ 12-20 老師「小怪升級長太慢，玩家有裝備有投資的很容易輾壓。越後面關卡小怪要越強」：小怪與菁英每升 1 級血量 +8%、攻擊特技 +4%(另外照舊每級 2 點素質)；關卡越後面攻擊特技每關 +10%(木柵 0、沙漠 +10%…)、幻境關血量 ×3 之後每多一關再 +0.5 倍；BOSS 不變 */
 const MOB_EL_ATK=1.5,BOSS_ATK_X=2,MOB_EL_HP=10,BOSS_HP_X=100,BOSS_HP_X0=20;   /* ★ 12-20 老師「BOSS 血量改成跟等級走 20→100」：BOSS 倍率 Lv1 ×20，每級平均增加，Lv99 ×100(bossHpX) */   /* ★ 12-20 老師「血量調整：原本小怪 1 倍，菁英是小怪的 10 倍，BOSS 是小怪的 100 倍」：菁英血量＝同種小怪 ×10(原本 ×2.2)；BOSS 血量＝這張地圖小怪平均血量(同等級、1 星)×100，再乘星級(1/2/3 倍) */   /* ★ 12-20 老師「BOSS 戰要有較大威脅性，所有基礎攻擊力比小怪高至少 2 倍，菁英則是 1.5 倍」：菁英攻擊、特技 ×1.3→×1.5(血量 ×2.2 不變)；BOSS 攻擊、特技至少是這張地圖最強小怪(同等級、同星級)的 2 倍 */
-function mobRef(lv,s1){const rk=s1?1:rgv('atk');const pool=(TREES[S0&&S0.tree||TREE]||TREES.bamboo).mob||[],k=Math.max(0,(lv||1)-1),q=Math.min(AT_CAP,Math.floor(PT_LV*k/4));let a=0,p=0,hs=0,hn=0;const vit=Math.min(AT_CAP,q+Math.max(0,PT_LV*k-4*q));for(const ty of pool){const d=MD[ty];if(!d||d.boss)continue;{let h=Math.round(d.hp*(ty==='mimic'?1:.8));if(d.realm)h=Math.round(h*(REALM_MOB_HP+REALM_MOB_HP_ST*Math.max(0,mobStage(d)-1)));h=Math.round(h*(ty==='mimic'?1.5:1.3));h=Math.round((h+vit)*(1+AT.hpPct*vit));if(MZTEST)h=Math.round(h*(1+MOB_GROW.hp*k));hs+=h;hn++}const m=MZTEST?(1+MOB_GROW.atk*k)*(1+STAGE_ATK*mobStage(d)):1;a=Math.max(a,(d.atk*1.6*rk+q)*m);p=Math.max(p,(d.sp*1.7*rk+q)*m)}return {a,p,h:hn?hs/hn:0}}
+/* ★ 12-27 老師「所有的龍王能力都跟關卡等級無關，只跟玩家平均等級有關」：龍王(d.dk8)一律用同一份基準(森林小怪)，不看現在在哪一關；其他 BOSS 照舊看當關小怪 */
+function mobRef(lv,s1,tree){const rk=s1?1:rgv('atk');const pool=(TREES[tree||S0&&S0.tree||TREE]||TREES.bamboo).mob||[],k=Math.max(0,(lv||1)-1),q=Math.min(AT_CAP,Math.floor(PT_LV*k/4));let a=0,p=0,hs=0,hn=0;const vit=Math.min(AT_CAP,q+Math.max(0,PT_LV*k-4*q));for(const ty of pool){const d=MD[ty];if(!d||d.boss)continue;{let h=Math.round(d.hp*(ty==='mimic'?1:.8));if(d.realm)h=Math.round(h*(REALM_MOB_HP+REALM_MOB_HP_ST*Math.max(0,mobStage(d)-1)));h=Math.round(h*(ty==='mimic'?1.5:1.3));h=Math.round((h+vit)*(1+AT.hpPct*vit));if(MZTEST)h=Math.round(h*(1+MOB_GROW.hp*k));hs+=h;hn++}const m=MZTEST?(1+MOB_GROW.atk*k)*(1+STAGE_ATK*mobStage(d)):1;a=Math.max(a,(d.atk*1.6*rk+q)*m);p=Math.max(p,(d.sp*1.7*rk+q)*m)}return {a,p,h:hn?hs/hn:0}}
 function bossHpX(lv){return BOSS_HP_X0+(BOSS_HP_X-BOSS_HP_X0)*Math.min(1,Math.max(0,((lv||1)-1)/98))}
 const BOSS_STAR=[1,1.5,2];   /* ★ 12-20 老師「星數 BOSS 能力修改：1 星 1 倍，2 星 1.5 倍，3 星 2 倍。獎勵倍率＝能力倍率」：BOSS 血量、攻擊、特技只乘這一次(取代 RGM.boss 與血量 ×ringK)；獎勵 ringRw 本來就是 1／1.5／2 */
 function bossStarK(){return S0&&S0.tut?1:BOSS_STAR[ringK()-1]||1}
 function bossStarApply(e){if(!MZTEST||!e||!e.boss)return;const k=bossStarK();e.mh=e.hp=Math.round(e.mh*k);e.atk*=k;e.sp*=k}
-function bossFloor(e,lv){if(!MZTEST||!e.boss||e.secretX||e.ty==='xing'||!bossLvOn())return;const r=mobRef(lv,1);if(r.h>0){e.mh=e.hp=Math.round(bossHpX(lv)*r.h)}e.atk=Math.max(e.atk,BOSS_ATK_X*r.a);e.sp=Math.max(e.sp,BOSS_ATK_X*r.p*BOSS_SK_UP)}
+function bossFloor(e,lv){if(!MZTEST||!e.boss||e.secretX||e.ty==='xing'||!bossLvOn())return;const r=mobRef(lv,1,e.d.dk8?'bamboo':'');if(r.h>0){e.mh=e.hp=Math.round(bossHpX(lv)*r.h)}e.atk=Math.max(e.atk,BOSS_ATK_X*r.a);e.sp=Math.max(e.sp,BOSS_ATK_X*r.p*BOSS_SK_UP)}
 function mobStage(d){try{return d&&d.realm&&window.RealmMobs?Math.max(0,RealmMobs.stage(d.realm)):0}catch(_){return 0}}
 function mobGrow(e,lv){if(!MZTEST||e.boss||e.ty==='mimic'||e.ty==='sapling')return;const k=Math.max(0,(lv||1)-1),m=(1+MOB_GROW.atk*k)*(1+STAGE_ATK*mobStage(e.d));e.mh=e.hp=Math.round(e.mh*(1+MOB_GROW.hp*k));e.atk*=m;e.sp*=m}
 const BOSS_SK_UP=1.35,BOSS_HP_BASE=3.4,BOSS_HP_LV=.08;   /* ★ 12-20 老師選丁：BOSS 每升 1 級血量 +5%→+8%(跟小怪一樣) */   /* ★ 12-20 老師「BOSS 血量 Lv.1 1500～2000，等級提升也會提高，每多 1 星多 1 倍」：基礎血量×3.4(500～560 ⇒ 1700～1904)，每升 1 級 +5%，再乘星級 */
@@ -20364,7 +20365,7 @@ if((GUEST||MZF_ON)&&MZTEST)window.__mzLab={gx:window.__mzGearApi,atBase,HD,HKEYS
 try{window.__mzDK8Eval=function(s){return eval(s)}}catch(e){}   /* ★ T1218dm 八龍王隱藏首領(muzha-test/dragon8.js)在主程式區塊內執行，沿用既有 BOSS 系統 */
 }
 </script>
-<script src="../muzha-test/dragon8.js?v=T1218fp"></script>
+<script src="../muzha-test/dragon8.js?v=T1218fq"></script>
 <div id="rotLock" aria-live="assertive"><div><div class="ph">📱</div><b>請把手機／平板轉成橫的</b><p>幻境迷宮只能橫著玩。轉成橫向後會自動繼續，遊戲先幫你暫停了。</p><small>轉不過來？請先關掉手機的「螢幕方向鎖定」。</small></div></div>
 <style>#rotLock{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#2c3e5c,#0c1220);color:#fff;text-align:center;font:600 18px/1.6 system-ui,sans-serif;padding:24px;touch-action:none}#rotLock.on{display:flex}#rotLock b{display:block;font-size:24px;margin:10px 0 6px}#rotLock p{margin:0 0 8px;font-weight:500}#rotLock small{opacity:.75;font-weight:400}#rotLock .ph{font-size:64px;display:inline-block;animation:rotPh 2s ease-in-out infinite}@keyframes rotPh{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}</style>
 <script>/* ★ 12-19 老師：手機和平板只能橫著玩(直的面板全部錯亂疊在一起，無法遊玩)。直向時整個蓋住＋暫停，轉回橫向自動繼續；Android 全螢幕時再試著鎖橫向 */

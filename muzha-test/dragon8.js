@@ -298,10 +298,13 @@ function cd3Tick(dt){const C=S0.dkCd3;if(!C)return;const el=cd3El();
 {const f=dmgEnemy;dmgEnemy=function(e){if(e&&e.dk8&&cd3On())return 0;return f.apply(this,arguments)}}
 
 /* ---- 生成龍王 ---- */
+/* ★ 12-27 老師「龍王能力跟關卡等級無關，只跟玩家平均等級有關」「龍王等級必定是玩家平均等級+5以上」：
+   Lv＝隊伍平均＋DK_LV(不可低於 5)；血量攻擊的基準四關共用(mobRef 'bamboo')，血量再 ×DK_HP(原本森林最低、鐘乳洞將近 4 倍，取中間)；敏捷不看種子星級 */
+const DK_LV=10,DK_HP=2;
 function spawnDragon(){const D=S0.dk,R=rmBy('dragon'),p=W2(R,RD[D.k].boss);D.tries=(D.tries|0)+1;D.br=0;
- const e=spawnEnemy(D.k,p.x,p.y,0,-9),lv=Math.max(1,mzEnemyLv()+10);
+ const e=spawnEnemy(D.k,p.x,p.y,0,-9),lv=mzEnemyLv()+Math.max(5,DK_LV);
  if(e.b0){e.mh=e.b0.mh;e.atk=e.b0.atk;e.sp=e.b0.sp}e.lv=lv;try{mobPts(e,lv)}catch(err){}try{bossFloor(e,lv)}catch(err){}
- e.mh=e.hp=Math.round(e.mh*PWR);e.atk*=PWR;e.sp*=PWR;e.b0=null;
+ e.mh=e.hp=Math.round(e.mh*PWR*DK_HP);e.agi=1;e.atk*=PWR;e.sp*=PWR;e.b0=null;
  e.secretX=1;e.dk8=1;e.awake=1;e.face=-1;e.en=0;e.ult=[0,0];e.dkC={roar:time+4,grab:time+9,flight:time+22,homing:time+6,dash:time+5,ripple:time+7};e.dkCd=1.2;
  e.dkP=PARTS.map(q=>({k:q.k,n:q.n,seal:q.seal,sn:q.sn,mh:e.mh*.12,hp:e.mh*.12,br:0}));   /* 每個部位耐久＝龍王血量 12%(七個加起來 84%，一場通常能破壞 3～5 個) */
  return e}
