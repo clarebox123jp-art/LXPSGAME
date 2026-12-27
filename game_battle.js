@@ -2089,9 +2089,9 @@ function sndDie(){ _snd2('x_kill'); }
 /* 聖誕襪送卡、快遞員三個動作(老師 12-25 補音效) */
 window._LXPS_SFX2_VOL = { 'sfx-xm-out': .6 };   /* 錄音本身比較大聲的在這裡調小 */
 window._LXPS_SFX2_ID['sfx-xm-card'] = 'sfx2/mg_card.mp3'; window._LXPS_SFX2_ID['sfx-xm-work'] = 'sfx2/i_hammer.mp3'; window._LXPS_SFX2_ID['sfx-xm-in'] = 'sfx2/b_dodge.mp3'; window._LXPS_SFX2_ID['sfx-xm-out'] = 'sfx2/x_popup.mp3';
-window._LXPS_SFX2_ID['sfx-burst-start'] = 'sfx2/burst_start_43f0.mp3';
+window._LXPS_SFX2_ID['sfx-burst-start'] = 'sfx2/tw53/burst.mp3';
 window._lxpsBurstOpenSfx = (function(){
-  var SRC = 'sfx2/burst_start_43f0.mp3', MARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
+  var SRC = 'sfx2/tw53/burst.mp3', MARK = (typeof WeakMap === 'function') ? new WeakMap() : null;
   function pre(){ try{ if(window._lxpsSfx2.has(SRC)) return detach(); window._lxpsSfx2.load(SRC); }catch(_){} }
   function detach(){ ['pointerdown','keydown','touchstart'].forEach(function(e){ try{ document.removeEventListener(e, pre, true); }catch(_){} }); }
   try{ ['pointerdown','keydown','touchstart'].forEach(function(e){ document.addEventListener(e, pre, { capture:true, passive:true }); }); }catch(_){}   // 第一下點擊後先解碼好,第一次爆發不漏聲
@@ -48808,6 +48808,7 @@ function execSkill(a, sk, cost, stype){
   if(_cn2JgFail){ endAction(a, cost); return; }
   try{ if(sk && !sk.p && typeof G !== 'undefined' && G && G._cstAstB2) a._cstAstArm = (G._actSeq || 0); }catch(_eCstAstArm){}   // ✨ 命星 ✦ 占星師 b2:預約「這次行動用了技能」,endAction 確認(取消選目標改普攻不算)
   const n=sk.n;
+  try{tw53Cast(a,sk)}catch(_){}
   try{ if(a && a._cst) window._cstPgS1Arm(a, sk, false); }catch(_eCstPgS1m){}
   try{ if(G._cstFcD && G._cstFcD.length && sk && !sk.p && window._cstFcD.on('raEye', a.side === 'p1' ? 'p2' : 'p1')) a._cstPhArm = (G._actSeq || 0); }catch(_eCstPhB2m){}   // ✨ v5.266.0 命星 法老王 b2 拉神之眼:玩家手動 ⇒ 先武裝,endAction 真的出手才懲戒(取消選目標不算)   // ✨ 命星 主角‧覺醒 s1(玩家):施放技能一欄位的技能 ⇒ 武裝(endAction 確認計次)
   // ★ v5.18.0 — 動態英雄泛用技能引擎(三期・玩家路徑):技能名屬動態英雄 → 整段交給引擎
@@ -66630,6 +66631,12 @@ function _realAiAct(a){
   };
 })();
 // ★★★ v5.295.0 七位新 SSR 獨特機制 END ★★★
+function tw53Cast(a,sk){
+  const i=["油膩魔王・滷汁大鍋","酥脆狂魔・熱浪糕師","臭氣魔王・發酵公","山靈古魔・千年怒木","深海惡靈・觸手大蛟","染靈幻魔・藍色憂鬱","珍奶吸魂魔・大波霸","水靈反魔・倒映女","摩天魔將・夜空爆裂者","山岳禁咒・崩天巨人","雨港饕鬼・鼎邊阿飄","河口夕魔・阿給大胃王","山城礦魔・黃金芋圓怪","古堡砲魔・紅毛大砲將","港都鋼魔・貨櫃機甲獸","燈塔光魔・落山風燈靈","峽谷石魔・大理石巨蟒","龜嶼蔥靈・三星神龜","玄武海魔・雙心石滬龍","風獅魔將・鎮風獅爺王","雙日烈焰・烈日雙子","堵河巨蟒・洪水之主","變身巨人・阿里嘎蓋","厄運藤球・災禍球靈","鬼湖迷霧・試煉濃霧","怒海狂浪・夜海試煉"].indexOf(a.name);
+  if(i<0 || !sk || sk.p)return;
+  const slot=a.s1 && a.s1.n===sk.n?1:a.s2 && a.s2.n===sk.n?2:0;
+  if(slot)window._lxpsSfx2.play('sfx2/tw53/tw'+String(i+1).padStart(2,'0')+'_s'+slot+'.mp3',.76);
+}
 function aiUseSkill(a,sk,cost,pref){
   try{ window.LXPS_SUM && sk && LXPS_SUM.cast(sk.n, a, []); }catch(_eSum){}   /* ★ v5.897.0 召喚物出場:電腦／自動戰鬥的施放路徑 */
   if(sk && !sk.p && _monaLocked(a,sk.n,sk)){
@@ -66714,6 +66721,7 @@ function aiUseSkill(a,sk,cost,pref){
     : (allies.sort((x,y)=>x.curHp-y.curHp)[0] || a);
   const al = healT;
   const n=sk.n;
+  try{tw53Cast(a,sk)}catch(_){}
   log(`[${a.name}] 使用 [${n}]`);
   showActionLabel(a, n+'！');
   try{ if(window.LXPS_FX && LXPS_FX.actBegin) LXPS_FX.actBegin(a, n); }catch(_eFxAb){}   /* ★ v5.497.0 BOSS/魔物技能:分支沒呼叫 playSkillFX 時補播 WebP 模板 */
