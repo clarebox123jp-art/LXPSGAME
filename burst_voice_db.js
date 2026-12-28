@@ -181,5 +181,9 @@ window._BURST_VOICE_DB = {
   "墨娜": { burst:{ file:'voice/burst/og_mona.mp3', ja:"運命は見えているわ――ノロイノヒトミ！", zh:"我只是剛好看見了你的命運——詛咒之眼！" } },
   "飛鏢客": { burst:{ file:'voice/burst/og_dartman.mp3', ja:"七つの星、無駄にしない！レーザー・チョウスイ！", zh:"七顆星，一顆都不浪費！雷射朝水！" } },
   "輔助精靈": { burst:{ file:'voice/burst/og_elfsup.mp3', ja:"この瓶、あげる……バンノウヤク！", zh:"這瓶給你……萬用藥！" } },
-  "陸・戰甲型態": { burst:{ file:'voice/burst/og_luarmor.mp3', ja:"行くぞ！フクセイニンゲン、トツゲキ！", zh:"上吧！複製人！" } }
+  "陸・戰甲型態": { burst:{ file:'voice/burst/og_luarmor.mp3', ja:"行くぞ！フクセイニンゲン、トツゲキ！", zh:"上吧！複製人！" } },
+  /* ★ v5.914.0 第 10、11 組重做 3 位(老師 12-28 定案)；鋁合金暴龍、窮奇、我的豚豚是動物叫聲，等音效交件 */
+  "科技生化人": { burst:{ file:'voice/burst/og_cyborg.mp3', ja:"目標ロック――ホウシャカクホウ！", zh:"目標鎖定——輻射核砲！" } },
+  "科學發明家": { burst:{ file:'voice/burst/og_inventor.mp3', ja:"世界を変えるぞ！イガクノ・キセキ！", zh:"改變世界吧！醫學奇蹟！" } },
+  "幽魂暗狐": { burst:{ file:'voice/burst/og_ghostfox.mp3', ja:"後ろだよ――タマシイコウカン！", zh:"在你身後喔——靈魂交換！" } }
 };
