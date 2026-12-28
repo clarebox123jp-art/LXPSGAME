@@ -22,7 +22,7 @@ if(drillKey){
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
 <script src="../muzha-test/tea.js?v=T1218gh"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218fj"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218gg"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218dx"></script><script src="../burst_voice_db.js?v=T1218fn"></script><script src="../muzha-test/mz_set.js?v=T1218cp"></script><script src="../muzha-test/mz_unlock.js?v=T1218gg"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218gk';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218gl';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1273,7 +1273,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218gk"></script>
+<script src="../muzha-test/pack-list.js?v=T1218gl"></script>
 <script src="../muzha-test/pack-start.js?v=T1218fj"></script>
 <div id="load">載入中…</div>
 <style>
@@ -3486,7 +3486,7 @@ function hit20Add(el,x,y,big){if(!window.Hit1220||!window.EL9||!EL9.C[el])return
 /* ★ 12-23 通用特效精緻化(老師「簡陋的都改」)：治療／復活／援軍出場貼現成動畫圖(fx/ui 轉成影格圖)、防禦盾光、翻滾落地揚塵、小怪近戰命中、敵方彈道換貼圖。只加畫面，不動數值與判定。 */
 const UI20_T=new WeakMap();
 function ui20(sh,x,y,s,life){if(!window.Area1220||!Area1220.ui||OP_FXOFF||window._mzFxOff)return false;fx({k:'ui20',sh,x,y,s:s||1,life:life||(sh==='gold'?.95:sh==='smoke'?.6:.75)});return true}
-function healFx20(ent,x,y,s){const l=UI20_T.get(ent);if(l!==undefined&&time-l>=0&&time-l<.55)return;UI20_T.set(ent,time);ui20('heal',x,y,s)}
+function healFx20(ent,x,y,s){const l=UI20_T.get(ent);if(l!==undefined&&time-l>=0&&time-l<.55)return;UI20_T.set(ent,time);ui20('heal',x,y,(s||1)*TFX_K)}
 function mobHitFx(e){const el=e&&e.d&&typeof e.d.el==='string'?e.d.el:null,x=S0.x,y=S0.y-28-(S0.z||0);if(el&&hit20Add(el,x,y,0))return;fx({k:'slash',x,y,a:Math.atan2(S0.y-e.y,S0.x-e.x)+.4,c:'#ff9466',life:.32});fx({k:'spark',x,y,c:'#fff',life:.26})}
 function guardFx20(pf){fx({k:'gd20',x:S0.x+(S0.face||1)*12,y:S0.y-30-(S0.z||0),pf:pf?1:0,life:pf?.5:.34})}
 function kit20Draw(f){const A=window.Area1220;if(!A||!A.ui)return;const p=f.t/(f.life||.5);if(!(p>=0&&p<1))return;if(f.k==='ui20')A.ui(ctx,f.sh,f.x,f.y,p,f.s);else if(f.k==='gd20')A.guard(ctx,f.x,f.y,p,f.pf,MZQ>0);else A.dust(ctx,f.x,f.y,p,f.c,f.sm)}
@@ -5005,7 +5005,7 @@ const singleBurst={B01:'T23',B02:'T24',B03:'T24',B04:'T01',B05:'T17',B10:'T11',B
    原本技能動畫是蓋在整個畫面上方的圖層，一定壓住角色。地面型的改成先轉成靜態影格表(fx/tpl/T33_ground.webp，7 欄×4 列、每格 256)，
    在地面層(角色之前)一格一格畫，傳送陣中心對準施法者腳下。以後其他招也要放腳下，在 GFXG 補一筆：[影格表, 欄數, 格數, 每格大小, 圓心高度比例] */
 const GFXG={'tpl/T33':['px/tpl/T33_ground',7,28,256,.74]},GFXI={};
-function gfxAdd(path,t,ally,c,ms,w){const G=GFXG[path];let im=GFXI[G[0]];if(!im){im=GFXI[G[0]]=new Image();im.src='../fx/'+G[0]+'.webp?v=T1218fo'}(S0.gfx=S0.gfx||[]).push({G,im,t,ally,c,t0:time,ms:ms||1200,w})}
+function gfxAdd(path,t,ally,c,ms,w){const G=GFXG[path];let im=GFXI[G[0]];if(!im){im=GFXI[G[0]]=new Image();im.src='../fx/'+G[0]+'.webp?v=T1218fo'}(S0.gfx=S0.gfx||[]).push({G,im,t,ally,c,t0:time,ms:ms||1200,w:w*TFX_K})}
 window.__mzGfxTest=(ms)=>gfxAdd('tpl/T33',hero(),true,{game:S0,room:L,battle:S0.bt||null},ms||4000,240);   /* 測試用：在自己腳下放一次傳送陣 */
 function gfxDrawG(){const L0=S0&&S0.gfx;if(!L0||!L0.length)return;for(let i=L0.length-1;i>=0;i--){const o=L0[i],e=(time-o.t0)*1000;if(e>=o.ms||!castHere(o.c)){L0.splice(i,1);continue}
   const {G,im,t,ally}=o;if(!im.naturalWidth)continue;const p=ally?(t===hero()?S0:t.ps):t;if(!p)continue;const f=Math.min(G[2]-1,Math.floor(e/o.ms*G[2])),S=G[3],w=o.w,gy=p.y-(p.gh||0)*12
@@ -5077,8 +5077,9 @@ function wfxPos(o){
  const [x,y]=screen3(o.x,o.y);
  wfxMove(o,x*SC,(y-lift)*SC);
 }
+const TFX_K=.5;
 function wfxAt(p,x,y,w,ms,scr,target){
- if(!sndFx())return;if(WFX_CAP[p])w=Math.min(w,WFX_CAP[p]);
+ if(!sndFx())return;if(WFX_CAP[p])w=Math.min(w,WFX_CAP[p]);if(!scr)w*=TFX_K;   /* ★ T1218gl 老師 12-28：出現在目標身上的特效一律縮小 50%(全螢幕的不動) */
  const group=target?.group||{count:0};
  fxBlob(p).then(b=>{
   if(!b||!sndFx()||(target&&!castHere(target.c)))return;
@@ -16527,7 +16528,7 @@ function mzmNum(v){return Math.round(v).toLocaleString('en-US')}
 function mzmList(L){return L.filter(x=>x[1]>=.5).map(x=>x[0]+' '+mzmNum(x[1])).join('　')}
 function mzmOn(){try{return !!window.__mzMeterDev||gmSelfOk()}catch(e){return false}}
 function mzmBuild(){
- const st=document.createElement('style');st.textContent='#mzm{position:fixed;z-index:7;left:max(8px,env(safe-area-inset-left));top:200px;width:min(330px,46vw);box-sizing:border-box;padding:6px;border-radius:8px;background:rgba(16,14,12,.8);color:#fbf3e0;font:13px/1.35 sans-serif;display:grid;gap:5px}#mzm.shut{width:auto;padding:0;background:none}@media(min-height:600px){#mzm{top:252px}}'
+ const st=document.createElement('style');st.textContent='#mzm{position:fixed;z-index:7;left:max(8px,env(safe-area-inset-left));top:200px;width:min(330px,46vw);box-sizing:border-box;padding:6px;border-radius:8px;background:rgba(16,14,12,.8);color:#fbf3e0;font:13px/1.35 sans-serif;display:grid;gap:5px}#mzm.shut{width:auto;padding:0;background:none}#mzm [hidden]{display:none!important}'
   +'#mzm button{border:1px solid rgba(251,243,224,.5);border-radius:6px;background:rgba(16,14,12,.76);color:inherit;font:inherit;padding:2px 8px;min-height:30px;cursor:pointer;white-space:nowrap}'
   +'#mzm .hd{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px 6px}#mzm .mtabs{display:flex;margin-right:auto}#mzm .mtabs button,#mzm .unit button{border-radius:0;margin-left:-1px;background:none}#mzm .unit{display:flex}#mzm .hd button[aria-pressed=true]{background:#fbf3e0;color:#2c2620;font-weight:700}'
   +'#mzm ol{list-style:none;margin:0;padding:0;display:grid;gap:3px;pointer-events:none;max-height:46vh;overflow:hidden}#mzm li{position:relative;display:grid;grid-template-columns:1.4em minmax(0,1fr) auto 3.6em;gap:0 .5em;align-items:baseline;padding:2px 6px;border-radius:4px;background:rgba(251,243,224,.08);overflow:hidden}'
@@ -16555,6 +16556,29 @@ function mzmDraw(){
   mzmPut(ft,'戰鬥時間 '+MZM.t.toFixed(1)+' 秒'+(p.per?'　全隊 '+mzmNum(sum)+'（每秒 '+mzmNum(sum/t)+'）':''))}
  L.forEach((x,i)=>{let r=MZM.rows.get(x.key);if(!r)MZM.rows.set(x.key,r=mzmLine(x.key,x.me));if(ol.children[i]!==r.li)ol.insertBefore(r.li,ol.children[i]||null);r.li.className=x.me?'me':'';mzmPut(r.rank,String(i+1));mzmPut(r.name,x.name);mzmPut(r.val,x.val);mzmPut(r.pct,x.pct);mzmPut(r.more,x.more);r.bar.style.transform='scaleX('+Math.max(0,Math.min(1,x.w))+')'});
  while(ol.children.length>L.length)ol.lastChild.remove()}
+/* ★ T1218gl 老師 12-28：統計表放在第四位隊友血條下方，連線網速不蓋住左下任何按鈕。兩塊都看實際位置排，不寫死座標：
+   隊伍欄下緣 → 統計表；左下按鈕／道具列／獲得紀錄的上緣 → 網速(觸控時網速一行放隊伍欄下、統計表再往下)。放不下的高度就少列幾行。 */
+function hudDock(){
+ const A=$('mzm'),N=$('mpHud'),touch=document.body.classList.contains('touch'),R=id=>{const e=$(id);if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return r.width>4&&r.height>4?r:null}
+ const put=(e,k,v)=>{v=Math.round(v)+'px';if(e.style[k]!==v)e.style[k]=v}
+ const tm=R('team')||R('main');let top=(tm?tm.bottom:198)+8
+ const low=(x0,x1,ids)=>{let y=innerHeight-6;for(const id of ids){const r=R(id);if(r&&r.left<x1&&r.right>x0&&r.top>innerHeight*.35)y=Math.min(y,r.top)}return y}
+ const BTN=['helpB','emoB','ustB','ctlW','bagB','qb','inv','wqV','bSit','glog','joyB'],mn=R('main'),sideX=(tm?tm.right:158)+8
+ let sideY=(mn?mn.bottom:88)+6
+ if(N&&N.style.display!=='none'&&N.offsetHeight){
+  if(touch){if(N.style.bottom!=='auto')N.style.bottom='auto';put(N,'left',sideX);put(N,'top',sideY);sideY+=N.offsetHeight+6}   /* 觸控：隊伍欄下面是操作鈕和搖桿，放隊伍欄右邊 */
+  else{if(N.style.top!=='auto')N.style.top='auto';const w=N.offsetWidth;put(N,'left',8);put(N,'bottom',innerHeight-low(8,8+w,BTN)+6)}
+ }
+ if(A&&A.offsetHeight){
+  const w=A.offsetWidth,ol=A.querySelector('ol'),base=A.offsetHeight-(ol&&!ol.hidden?ol.offsetHeight:0),need=base+(ol&&!ol.hidden?60:0)
+  let x=8,side=0
+  if(touch)for(let k=0;k<4;k++)for(const id of ['ctlW','helpB','emoB','ustB']){const r=R(id);if(r&&r.left<x+w&&r.top<top+need&&r.bottom>top)top=r.bottom+8}   /* 隊伍欄下面還有按鈕就再往下讓 */
+  let end=low(x,x+w,BTN.filter(id=>{const r=R(id);return r&&r.top>=top}).concat(touch?[]:['mpHud']))-8
+  if(end-top<need){side=1;x=sideX;top=sideY;end=low(x,x+w,BTN)-8}
+  put(A,'left',x);put(A,'top',top);if(ol&&!ol.hidden)put(ol,'maxHeight',Math.max(26,end-top-base))
+ }
+}
+window.__mzDock=hudDock;setInterval(()=>{try{if(S0)hudDock()}catch(e){}},400);
 /* 測試與評估用：讀數字、歸零(不需要面板) */
 window.__mzMeter={rows:()=>S0&&S0.team?S0.team.map(h=>Object.assign({k:h.k,n:h.d.n},mzmLog(h))):[],time:()=>MZM.t,fights:()=>MZM.fights.slice(),zero:mzmZero};
 

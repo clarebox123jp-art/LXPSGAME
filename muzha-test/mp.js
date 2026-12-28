@@ -1557,7 +1557,8 @@ function drawHud(){var now=performance.now(),sec=(now-stat.t0)/1000,u=0,d=0,k;fo
   if(room&&room.meta&&room.meta.exp&&N.now()>room.meta.exp&&!expSaid){expSaid=true;forget();G.eng.over(false,false,'這間房的時間到了（每間房最長 '+cfg.maxMin+' 分鐘）。想繼續玩，請重新開一間房。')}
   var mo=document.getElementById('modal');hud.style.display=(mo&&mo.style.display==='flex'||document.getElementById('bugW'))?'none':'';   /* 開著視窗(選單、錯誤回報、過關)時先收起來，不蓋到視窗裡的字 */
   /* 手機、平板(觸控)：左下角是搖桿和按鈕，連線資訊縮成一行放在左邊「?」鈕旁邊，不擋操作 */
-  if(document.body.classList.contains('touch')){var tm=document.getElementById('team'),hb=document.getElementById('helpB'),tr=tm&&tm.getBoundingClientRect(),hr=hb&&hb.getBoundingClientRect(),
+  if(window.__mzDock){try{window.__mzDock()}catch(e){}}
+  else if(document.body.classList.contains('touch')){var tm=document.getElementById('team'),hb=document.getElementById('helpB'),tr=tm&&tm.getBoundingClientRect(),hr=hb&&hb.getBoundingClientRect(),
       top=Math.round((tr&&tr.height?tr.bottom:198)+6),lf=8;if(hr&&hr.width&&hr.top<top+26&&hr.bottom>top)lf=Math.round(hr.right+7);   /* 放在隊伍欄正下方；碰到「?」鈕就往右讓 */
     hud.style.top=top+'px';hud.style.left=lf+'px'}
   if(document.body.classList.contains('touch'))hud.textContent=mySeat+'P'+(isHost?'（隊長）':'')+(myChar!==mySeat?'→'+myChar+'P':'')+'　房號 '+code+'　延遲 '+(lat.n?Math.round(lat.avg)+' 毫秒':'—')+warn;
