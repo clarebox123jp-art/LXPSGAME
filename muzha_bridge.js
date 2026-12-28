@@ -127,7 +127,7 @@
         try{ fr.focus(); }catch(_){}
       };
       // ★ 12-14 總部：從主遊戲進來只跳這一則(試玩版自己的「測試版說明」這時不再跳)。老師原話補充的那句和試玩版說明文字一致
-      var msg = '💰 幻境迷宮——賺知識幣的地方（體驗版）\n\n🪙 知識幣和主遊戲是同一個錢包：\n・探險結束時，賺到的知識幣和沒用完的幻境幣（×10）會直接存進你的主遊戲帳號。每天前 3 趟全額，之後一半。\n・在茶館賣東西、領成就獎勵，也會直接入帳。\n・在茶館買東西，花的也是主遊戲的知識幣。\n・多人連線的場次目前還沒有知識幣。\n\n這是還在製作中的新版迷宮，內容還在調整，可能會遇到錯誤、數值也可能會變動。除了知識幣，迷宮裡的裝備、道具、至寶、英雄等級都留在迷宮裡，不會帶到主遊戲（換裝置登入同一個帳號也接得上）。\n\n🦸 目前無條件開放所有 R 和 SR 英雄；SSR、UR 英雄要用迷宮專用招募卷解鎖。\n🎟 用個人帳號登入、從主遊戲進來的玩家，有 4 張 SSR、1 張 UR 的「免費招募券」，可以用在主遊戲已經擁有的英雄上（選了就不能換）。\n　　怎麼用：進茶館後點左邊的角色頭像（出發前按「調整隊伍」、設定裡的「編組」也可以）打開「英雄召集」，點上鎖的英雄，右邊就會出現「🎟 免費招募券解鎖」按鈕。\n\n遇到問題請按「🐞 錯誤回報」告訴 GM 老師，謝謝你幫忙測試！';
+      var msg = '💰 幻境迷宮——賺知識幣的地方（體驗版）\n\n💰 幻境有自己的錢包「幻境知識幣」：\n・探險結束時，賺到的知識幣和沒用完的幻境幣（×10）都存進幻境知識幣，在茶館買東西也是花這個。\n・在茶館點左上角的「幻境知識幣」，可以提領到主遊戲，也可以從主遊戲存進來。每天提領、存入各 3 次。\n・多人連線的場次目前還沒有知識幣。\n\n這是還在製作中的新版迷宮，內容還在調整，可能會遇到錯誤、數值也可能會變動。除了知識幣，迷宮裡的裝備、道具、至寶、英雄等級都留在迷宮裡，不會帶到主遊戲（換裝置登入同一個帳號也接得上）。\n\n🦸 目前無條件開放所有 R 和 SR 英雄；SSR、UR 英雄要用迷宮專用招募卷解鎖。\n🎟 用個人帳號登入、從主遊戲進來的玩家，有 4 張 SSR、1 張 UR 的「免費招募券」，可以用在主遊戲已經擁有的英雄上（選了就不能換）。\n　　怎麼用：進茶館後點左邊的角色頭像（出發前按「調整隊伍」、設定裡的「編組」也可以）打開「英雄召集」，點上鎖的英雄，右邊就會出現「🎟 免費招募券解鎖」按鈕。\n\n遇到問題請按「🐞 錯誤回報」告訴 GM 老師，謝謝你幫忙測試！';
       if(Number.isSafeInteger(resumeStamp)&&resumeStamp>0){go(true);return}
       if(/^\d{6}$/.test(joinRoom||'')) msg = '🤝 朋友邀請你一起玩幻境迷宮（房號 '+joinRoom+'）\n\n'+msg;
       try{ if(typeof W._lxpsConfirm === 'function'){ W._lxpsConfirm(msg).then(go); return; } }catch(_){}
@@ -455,8 +455,79 @@
       }finally{ _kcBusy = false; }
     }catch(e){ console.warn('[幻境迷宮] 研磨劑/洗鍊劑轉換失敗', e); return { ok:false, reason:'error' }; }
   }
+  // ★★ v5.907.0 老師 12-28「知識幣改名幻境知識幣，點了以後可以輸入要領多少去主遊戲，也可輸入要從主遊戲存多少進來。每天(真實時間)只能提領各3次」 ★★
+  //   從這一版起，幻境自己有一個錢包(幻境知識幣，存在迷宮帳號紀錄)，和主遊戲知識幣分開；兩邊搬錢只走 kcXMove。
+  //   kcXInfo()：主遊戲現在有多少、今天提領／存入各剩幾次、提領今天還能領多少、累計提領 o／累計存入 i、safe(主遊戲已確定存好)。
+  //   kcXMove('out',數量)＝幻境 → 主遊戲；kcXMove('in',數量)＝主遊戲 → 幻境。
+  //   ・一天各 3 次(台灣時間半夜 12 點換日)：次數記在獎章統計 mzKcXf，另外每一次都在雲端登記(_fbClaimEvent('mzKcXfer'))，換裝置、兩台同時按也不會超過。
+  //   ・防複製：累計總數 _medalStats.mzKcOut／mzKcIn 只增不減，和知識幣同一次存檔；迷宮那邊只照「已經存好的累計總數」加減自己的錢包，斷線、舊存檔、重新整理都對得回來。
+  //   ・金額是學生裝置算的 ⇒ 沿用原本每天入帳上限(探險 100,000＋賣東西 30,000)，提領一天合計最多 KC_X_DAY。
+  //   ・提領不觸發冒險手帳等「賺到知識幣」加成(否則來回搬就會變多)；累計賺幣獎章只算淨增加的部分。
+  var KC_X_N = 3, KC_X_DAY = KC_RUN_DAY + KC_ETC_DAY, _kcXDirty = false;
+  function _kcXToday(){ return Math.floor(((typeof W._lxpsNow === 'function' ? W._lxpsNow() : Date.now()) + 8 * 3600e3) / 864e5); }
+  function _kcXDay(){
+    var v = Math.floor(Number(_medalStats.mzKcXf) || 0), d = Math.floor(v / 1e9), t = _kcXToday();
+    if(!(d >= t)) return { d:t, on:0, in:0, amt:0 };
+    v -= d * 1e9; var a = Math.floor(v / 1e8); v -= a * 1e8; var b = Math.floor(v / 1e7);
+    return { d:d, on:a, in:b, amt:(v - b * 1e7) * 10 };
+  }
+  function _kcXStore(o){ _medalStats.mzKcXf = o.d * 1e9 + Math.min(9, o.on) * 1e8 + Math.min(9, o.in) * 1e7 + Math.ceil(o.amt / 10); }
+  function _kcXInfo(){
+    if(!_kcOk() || typeof _medalStats === 'undefined' || !_medalStats) return null;
+    var o = _kcXDay();
+    return { coins: Math.max(0, Math.floor(Number(_knowledgeCoins) || 0)), n: KC_X_N, outLeft: Math.max(0, KC_X_N - o.on), inLeft: Math.max(0, KC_X_N - o.in),
+             room: Math.max(0, KC_X_DAY - o.amt), max: KC_X_DAY, o: Math.floor(Number(_medalStats.mzKcOut) || 0), i: Math.floor(Number(_medalStats.mzKcIn) || 0), safe: !_kcXDirty && !_kcBusy };
+  }
+  async function _kcXFlush(){   // 上次沒確定存好的，再存一次；存好才讓迷宮對帳
+    if(!_kcXDirty || _kcBusy || !_kcOk()) return !_kcXDirty;
+    _kcBusy = true; try{ if(await W._lxpsSaveNow(12000)) _kcXDirty = false; }catch(_){}finally{ _kcBusy = false; }
+    return !_kcXDirty;
+  }
+  async function _kcXMove(dir, n){
+    try{
+      if(dir !== 'out' && dir !== 'in') return { ok:false, reason:'dir' };
+      if(typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1 || n > 1e8) return { ok:false, reason:'amount' };
+      if(!_kcOk() || typeof W._fbClaimEvent !== 'function' || typeof W._lxpsSaveNow !== 'function' || typeof _medalStats === 'undefined' || !_medalStats) return { ok:false, reason:'state' };
+      if(_kcBusy) return { ok:false, reason:'busy' };
+      if(_kcXDirty) return { ok:false, reason:'unsaved' };
+      _kcBusy = true;
+      try{
+        var uid = W._gUserId, out = dir === 'out', f = out ? 'on' : 'in', o = _kcXDay(), got = false;
+        if(o[f] >= KC_X_N) return { ok:false, reason:'day' };
+        if(out ? n > KC_X_DAY - o.amt : n > (Number(_knowledgeCoins) || 0)) return { ok:false, reason: out ? 'room' : 'short' };
+        while(o[f] < KC_X_N && !got){
+          var c = await W._fbClaimEvent('mzKcXfer', dir + o.d + '_' + (o[f] + 1), 3);
+          if(c && c.already){ o[f]++; continue; }   // 別台裝置用掉的那一次
+          if(!(c && c.ok)) return { ok:false, reason:'claim' };
+          got = true;
+        }
+        if(W._gUserId !== uid || !_kcOk()) return { ok:false, reason:'switched' };
+        if(!got){ _kcXStore(o); return { ok:false, reason:'day' }; }
+        o[f]++; if(out) o.amt += n;
+        if(!out && (Number(_knowledgeCoins) || 0) < n){ _kcXStore(o); return { ok:false, reason:'short' }; }
+        _kcXStore(o);
+        if(out){
+          _knowledgeCoins = (Number(_knowledgeCoins) || 0) + n; _medalStats.mzKcOut = Math.floor(Number(_medalStats.mzKcOut) || 0) + n;
+          var net = _medalStats.mzKcOut - Math.floor(Number(_medalStats.mzKcIn) || 0), best = Math.floor(Number(_medalStats.mzKcNet) || 0);
+          if(net > best){ _medalStats.mzKcNet = net; _medalStats.totalCoinsEarned = (_medalStats.totalCoinsEarned || 0) + (net - best); }
+        }else{
+          _knowledgeCoins = Math.max(0, (Number(_knowledgeCoins) || 0) - n); _medalStats.mzKcIn = Math.floor(Number(_medalStats.mzKcIn) || 0) + n;
+        }
+        try{ _logCoinTx(out ? n : -n, out ? '收入:幻境知識幣提領' : '消費:存入幻境知識幣'); }catch(_){}
+        _kcXDirty = true;
+        try{ if(await W._lxpsSaveNow(12000)) _kcXDirty = false; }catch(_){}
+        try{ if(typeof W._logActivity === 'function') W._logActivity('muzha', { kcXfer: dir, n: n, saved: !_kcXDirty }); }catch(_){}
+        try{ _syncCoinsDisplay(); }catch(_){}
+        return { ok:true, n:n, saved:!_kcXDirty };
+      }finally{ _kcBusy = false; }
+    }catch(e){ console.warn('[幻境迷宮] 知識幣搬移失敗', e); return { ok:false, reason:'error' }; }
+  }
   W._mzBridge = {
     ver: MZ_VER,
+    kcXOpen: true,
+    kcXInfo: function(){ try{ return _kcXInfo(); }catch(_){ return null; } },
+    kcXMove: function(dir, n){ return _kcXMove(dir, n); },
+    kcXFlush: function(){ return _kcXFlush(); },
     // ★ v5.665.0 這題(題目文字＋科目)玩家答對過了嗎?(找不到主題庫題目或沒登入 ⇒ false)
     qSeen: function(text, subj){
       try{ var q = _mzQFind(text, subj); return !!(q && W._quizAcc && typeof W._quizAcc.seenHas === 'function' && W._quizAcc.seenHas(q)); }catch(_){ return false; }

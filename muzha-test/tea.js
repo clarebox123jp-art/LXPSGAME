@@ -283,14 +283,14 @@ function kcF(){return !!(window.__mzMode&&window.__mzMode.MZF_ON)}
    ★ 12-23 老師「幻境迷宮就是賺知識幣的地方」：賣東西／成就／信箱／探險結算也直接入帳主遊戲(T.add→T.flush，主遊戲有每日上限)。 */
 function kcR(){try{return window.__mzTeaKc?window.__mzTeaKc.state():'maze'}catch(e){return 'maze'}}
 function kcTxt(w){var r=kcF()?'maze':kcR();return r==='wait'?'確認中…':String(kcHave(w))}
-function kcNm(){return !kcF()&&kcR()!=='maze'?'主遊戲知識幣':'知識幣'}
+function kcNm(){return kcF()?'知識幣':'幻境知識幣'}
 function kcG(){try{return !kcF()&&window.__mzTeaKc.canGive()?window.__mzTeaKc:null}catch(e){return null}}   /* 賺到的可以直接入帳主遊戲嗎 */
 /* 今天賣東西／成就／信箱還能入帳多少(主遊戲設每日上限)；不夠就先不賣、不領，東西不會不見 */
-function kcFull(T,n){var o=T.room();if(!o||n<=Math.max(0,o.etc-T.pend('etc')))return false;var l=Math.max(0,o.etc-T.pend('etc'));A.toast(l>0?'今天賣東西和領獎還能入帳 '+l+' 知識幣，這次超過了。少賣一點，或明天再來':'今天賣東西和領獎的知識幣已經達到上限，明天再來',3600);return true}
+function kcFull(T,n){var o=T.room();if(!o||n<=Math.max(0,o.etc-T.pend('etc')))return false;var l=Math.max(0,o.etc-T.pend('etc'));A.toast(l>0?'今天賣東西和領獎還能入帳 '+l+' 幻境知識幣，這次超過了。少賣一點，或明天再來':'今天賣東西和領獎的幻境知識幣已經達到上限，明天再來',3600);return true}
 function kcUndo(w,n){var T=kcG();if(T)T.undo(n);else w.kc-=n}
 function payGive(w,g){if(!g)return;if(g.t==='i')w.i[g.k]=(w.i[g.k]|0)+1;else if(g.t==='f'){w.food=w.food||{};w.food[g.k]=(w.food[g.k]|0)+1}else if(g.t==='g'){var f=fgWk(w);if(g.k==='g'){f.g+=1;f.bg+=1}else{f.r+=1;f.br+=1}}else if(g.t==='p'){try{A.potReset(g.k)}catch(e){}}}
 var payT=0,payT2=0;
-function payResume(){try{if(kcF()||kcBusy||kcR()!=='real')return;var w=W(),o=w.teaPay,T=window.__mzTeaKc;if(!o||typeof o!=='object')return;
+function payResume(){try{if(kcF()||kcBusy||window.__mzTeaKc.link()!=='real')return;var w=W(),o=w.teaPay,T=window.__mzTeaKc;if(!o||typeof o!=='object')return;
   if(!(o.n>0)||!o.id||Date.now()-(+o.at||0)>13*864e5){delete w.teaPay;save();return}   /* 主遊戲的操作編號只保留 14 天，過期不可再送(會變成重扣) */
   if(o.u!==T.uid()||Date.now()-payT<8000)return;payT=Date.now();kcBusy=1;
   T.spend(o.id,o.n,o.why).then(function(r){kcBusy=0;if(r!=='ok')return;var w=W();if(!w.teaPay||w.teaPay.id!==o.id)return;delete w.teaPay;payGive(w,o.g);A.whLog('補上之前買的',{n:o.nm||''},'主遊戲知識幣 -'+o.n);save();A.toast('之前買的「'+(o.nm||'東西')+'」已經放進倉庫',3200);hud()},function(){kcBusy=0})}catch(e){kcBusy=0}}
@@ -301,12 +301,12 @@ function payReal(w,p,why,done,g,nm){var T=window.__mzTeaKc;if(kcBusy)return;if(w
  T.spend(id,p,why).then(function(r){kcBusy=0;var w=W();if(!w.teaPay||w.teaPay.id!==id)return;
   if(r==='ok'){delete w.teaPay;done();hud();return}
   if(r==='unk'){A.toast('網路不穩，正在確認有沒有付款成功。付過的話，東西會自動放進倉庫',4200);setTimeout(payResume,9000);return}
-  delete w.teaPay;save();A.toast(r==='short'?'主遊戲的知識幣不夠，沒有買':'知識幣沒有扣成功，所以沒有買。請再試一次',2800)},function(){kcBusy=0})}
+  delete w.teaPay;save();A.toast(r==='short'?'主遊戲的知識幣不夠，沒有買':'幻境知識幣沒有扣成功，所以沒有買。請再試一次',2800)},function(){kcBusy=0})}
 function kcHave(w){if(!kcF()){var r=kcR();return r==='real'?window.__mzTeaKc.get():r==='wait'?0:w.kc}var K=window.__mzKc;return K&&K.ready()?K.get():0}
 function kcPay(w,p,why,done,g,nm){if(!kcF()){var r=kcR();if(r==='real'){payReal(w,p,why,done,g,nm);return}if(r==='wait'){A.toast('正在確認你的主遊戲資料，請等一下再買',2600);return}w.kc-=p;done();return}var K=window.__mzKc;if(!K||!K.ready()){A.toast('正式版的茶館商店還沒有開放，先不能買東西',2600);return}if(kcBusy)return;kcBusy=1;
- K.spend(p,why).then(function(ok){kcBusy=0;if(ok)done();else A.toast('知識幣沒有扣成功，所以沒有買。請再試一次',2800)},function(){kcBusy=0;A.toast('知識幣沒有扣成功，所以沒有買。請再試一次',2800)})}
-function kcGain(w,n,id,why,done){if(!kcF()){var T=kcG();if(T){if(!(n>0)){done();return}if(kcFull(T,n))return;T.add(n,'etc',why);done();T.flush(1800);return}w.kc=(w.kc|0)+n;done();return}var K=window.__mzKc;if(!K||!K.ready()){A.toast('正式版的知識幣獎勵還沒有開放，先不能領',2600);return}if(kcBusy)return;kcBusy=1;
- K.give(id,n,why).then(function(ok){kcBusy=0;if(ok)done();else A.toast('知識幣沒有領成功，請再試一次',2800)},function(){kcBusy=0;A.toast('知識幣沒有領成功，請再試一次',2800)})}
+ K.spend(p,why).then(function(ok){kcBusy=0;if(ok)done();else A.toast('幻境知識幣沒有扣成功，所以沒有買。請再試一次',2800)},function(){kcBusy=0;A.toast('幻境知識幣沒有扣成功，所以沒有買。請再試一次',2800)})}
+function kcGain(w,n,id,why,done){if(!kcF()){var T=kcG();if(T){if(!(n>0)){done();return}if(kcFull(T,n))return;T.add(n,'etc',why);done();T.flush(1800);return}w.kc=(w.kc|0)+n;done();return}var K=window.__mzKc;if(!K||!K.ready()){A.toast('正式版的幻境知識幣獎勵還沒有開放，先不能領',2600);return}if(kcBusy)return;kcBusy=1;
+ K.give(id,n,why).then(function(ok){kcBusy=0;if(ok)done();else A.toast('幻境知識幣沒有領成功，請再試一次',2800)},function(){kcBusy=0;A.toast('幻境知識幣沒有領成功，請再試一次',2800)})}
 function save(){A.whStore()}
 function css(){if($('teaCss'))return;var s=document.createElement('style');s.id='teaCss';s.textContent=
  '#tea{position:fixed;inset:0;z-index:19;background:#0d1a14;display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit}'
@@ -624,7 +624,7 @@ function gmMenu(){var pub=gmAllowed(),se=false;try{se=!!(A.gmSelf&&A.gmSelf.ok()
 var GMS={q:''};
 function gmSelfOpen(msg){var G=A.gmSelf;if(!G||!G.ok())return;var D=G.load(),e=A.esc,IN='width:84px;font-size:17px;min-height:40px;text-align:center',
  inp=function(t,k,v,max,nm,min){return '<input type="number" class="gmsI" data-t="'+t+'" data-k="'+e(k)+'" data-o="'+v+'" data-n="'+e(nm)+'" min="'+(min||0)+'" max="'+max+'" value="'+v+'" style="'+IN+'">'};
- var h='<h2>✏️ 修改我的存檔（GM）</h2><p style="margin:2px 0 8px;font-size:14px">只會改<b>你自己這個 GM 帳號</b>在幻境的存檔。改好按最下面的「儲存」。'+(D.real?'<br>知識幣是主遊戲的錢包，請到主遊戲的 GM 選單改。':'')+(D.cloudLv?'<br>英雄等級有接主遊戲雲端，只能調高。':'')+'</p>';
+ var h='<h2>✏️ 修改我的存檔（GM）</h2><p style="margin:2px 0 8px;font-size:14px">只會改<b>你自己這個 GM 帳號</b>在幻境的存檔。改好按最下面的「儲存」。'+(D.cloudLv?'<br>英雄等級有接主遊戲雲端，只能調高。':'')+'</p>';
  if(msg)h+='<p id="gmsMsg" style="background:#eaffea;border:2px solid #5cb85c;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700;text-align:left">'+msg+'</p>';
  h+='<div class="gmsL" style="max-height:52vh;overflow:auto;text-align:left"><div style="font-weight:800;margin:4px 0">📦 數量</div>'+D.rows.map(function(r){return '<div class="bagR" style="font-size:16px;gap:8px"><div style="flex:1;min-width:0">'+e(r.n)+'<small>　上限 '+r.max+'</small></div>'+inp(r.t,r.k,r.v,r.max,r.n)+'</div>'}).join('');
  h+='<div style="font-weight:800;margin:10px 0 4px">🧙 英雄（等級 1～'+((D.heroes[0]||{}).cap||99)+'、招式 1～'+D.SKL_MAX+'、爆發 1～'+D.BUL_MAX+'）</div><input type="text" id="gmsQ" placeholder="🔍 找英雄名字" value="'+e(GMS.q)+'" style="width:100%;box-sizing:border-box;font-size:16px;min-height:40px;margin-bottom:4px">';
@@ -680,7 +680,7 @@ function lvAdd(){var w=document.getElementById('mzSetW');if(!w||w.querySelector(
  if(!document.getElementById('teaLvCss')){var cs=document.createElement('style');cs.id='teaLvCss';cs.textContent='#mzSetW .teaLv{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:8px 14px!important;border-width:3px!important;border-radius:14px!important;font-size:24px!important;font-weight:900!important;line-height:1.2!important;cursor:pointer}#mzSetW .teaLv small{display:block;font-size:14px;font-weight:700;opacity:.85}#mzSetW .teaLv.ask{background:linear-gradient(180deg,#ff7a3d,#e0331f)!important;border-color:#fff1c7!important;color:#fff!important;font-size:27px!important;animation:teaLvAsk .7s ease-in-out infinite;text-shadow:0 2px 0 rgba(0,0,0,.35)}@keyframes teaLvAsk{50%{box-shadow:0 0 0 4px #ffd34d,0 0 26px rgba(255,140,40,.95);transform:scale(1.015)}}';document.head.appendChild(cs)}
  var two=function(b,txt,sub,go){b.innerHTML='<span>'+txt+'</span><small>'+sub+'</small>';var t=0;b.addEventListener('click',function(){if(Date.now()-t<3000){try{x.click()}catch(e){}go();return}t=Date.now();b.classList.add('ask');b.innerHTML='<span>👉 再按一次：'+txt+'</span><small>3 秒內再按一下才會執行</small>';setTimeout(function(){if(b.parentNode){b.classList.remove('ask');b.innerHTML='<span>'+txt+'</span><small>'+sub+'</small>'}},3000)})};
  if(solo){var s=document.createElement('button');s.type='button';s.className='teaLv teaSvHome';s.style.cssText='grid-column:1/-1;border-color:#c47a00;background:linear-gradient(180deg,#ffe27a,#ffb627);color:#4a2600';
-  var pend=false;try{pend=!!(A&&A.sv&&A.sv())}catch(e){}two(s,'💾 存檔回迷宮首頁',pend?'進度都會存好；暫停中的探險會留著，下次到門口可以繼續':'倉庫、知識幣和茶館進度都會存好',svHome);x.parentNode.insertBefore(s,x)}
+  var pend=false;try{pend=!!(A&&A.sv&&A.sv())}catch(e){}two(s,'💾 存檔回迷宮首頁',pend?'進度都會存好；暫停中的探險會留著，下次到門口可以繼續':'倉庫、幻境知識幣和茶館進度都會存好',svHome);x.parentNode.insertBefore(s,x)}
  if(main){var b=document.createElement('button');b.type='button';b.className='teaLv';b.style.cssText='grid-column:1/-1;border-color:#ff9a6a;background:#5a2a18;color:#ffe9dc';two(b,'🚪 離開茶館','回到小英雄大對抗主畫面（進度也會先存好）',function(){try{save()}catch(e){}lvGo()});x.parentNode.insertBefore(b,x)}}
 function svHome(){var ok=true;try{ok=A.whStore()!==false}catch(e){ok=false}if(!ok){try{A.toast('存檔沒有成功（裝置空間不足），先不要離開',2800)}catch(e){}return}
  if(NET){parent.__mzSolo();return}
@@ -745,7 +745,23 @@ function mealFloat(){var L=$('teaL');if(!L)return;var d=$('teaDish'),w=W(),m=w&&
 /* ★ T1218gh 老師 12-28「天賦星盤有未投資點數時要有紅點提示在按鈕右上(紅點在上層)」：樣式沿用荒島主角鈕的紅點，數字＝還沒用的星點 */
 function starDot(){try{var b=$('teaStars');if(!b)return;var n=window.MazeStars&&window.MazeStars.left?window.MazeStars.left(W()):0,d=b.querySelector('.stDot');if(n<1){if(d)d.remove();return}if(!d){d=document.createElement('span');d.className='stDot';b.appendChild(d)}var t=n>99?'99+':String(n);if(d.textContent!==t){d.textContent=t;d.title='還有 '+n+' 個星點沒用'}}catch(e){}}
 setInterval(function(){if(open&&!document.hidden)starDot()},3000);   /* 英雄等級可能比茶館晚讀好(登入的帳號)，定時補看一次 */
-function hud(){starDot();var w=W();try{mealFloat()}catch(e){}$('teaKc').innerHTML=tui('kc')+kcNm()+' '+kcTxt(w);payResume();if(kcG())kcG().flush(2500);if(kcR()==='wait'){clearTimeout(payT2);payT2=setTimeout(hud,2500)}var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
+/* ★ T1218gm 老師 12-28：點左上角「幻境知識幣」→ 提領到主遊戲／從主遊戲存進來，每天各 3 次(記帳與防複製在 game.html __mzKcX＋主遊戲 muzha_bridge.js _kcXMove) */
+function kcI(){return '<img class="lxpsKc" src="../muzha-test/img/tea_ui_kc.webp" alt="" draggable="false" style="display:inline-block;width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.28em;margin:0 .15em">'}
+var KCX_WHY={day:'今天的 3 次已經用完了，明天再來',room:'超過今天還能提領的數量',short:'幻境知識幣不夠',amount:'先填要搬多少',busy:'上一筆還在處理，請等一下',unsaved:'上一筆還在跟主遊戲確認，請等一下再試',claim:'網路不穩，沒有搬成，幻境知識幣沒有變動',state:'主遊戲帳號還在準備中，等一下再試',switched:'登入的帳號換了，請重新進來'};
+function kcOpen(msg){if(kcF())return;var X=window.__mzKcX,st=X?X.state():'maze',i=st==='real'?X.info():null,w=W(),num=function(v){return Number(v|0).toLocaleString()},P=X&&X.pending();
+ var h='<h2>'+kcI()+'幻境知識幣</h2><p style="font-size:18px;margin:4px 0 10px">幻境有 <b>'+num(w.kc)+'</b>'+(i?'　・　主遊戲有 <b>'+num(i.coins)+'</b>':'')+'</p>';
+ if(msg)h+='<p style="background:#eaffea;border:2px solid #5cb85c;border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700">'+msg+'</p>';
+ if(P||(i&&!i.safe))h+='<p class="tgQ">⏳ 上一筆還在跟主遊戲確認，確認好才能再搬。不會不見，也不會重複。</p>';
+ if(!i)h+='<p class="tgQ">'+(st==='maze'?'要從主遊戲登入、點「幻境迷宮」進來，才能提領到主遊戲或從主遊戲存進來。':'主遊戲帳號還在準備中，等一下再開一次。')+'</p>';
+ else{var row=function(d,t,s,left,max){var off=left<1||max<1||P||!i.safe;return '<div class="bagR" style="font-size:17px;flex-wrap:wrap;gap:8px"><div style="flex:1;min-width:210px;text-align:left"><b>'+t+'</b><small style="display:block;font-size:14px">'+s+'　今天還有 <span style="font-weight:900;color:#b4580a;font-size:17px">'+left+'</span> 次</small></div><input type="number" inputmode="numeric" id="kcx_'+d+'" min="1" max="'+max+'" placeholder="數量" style="width:130px;font-size:20px;min-height:44px"'+(off?' disabled':'')+'><button class="mb kcxA" data-d="'+d+'" data-n="'+max+'" style="min-height:44px'+(off?';opacity:.5':'')+'"'+(off?' disabled':'')+'>全部</button><button class="mb pri kcxG" data-d="'+d+'" data-n="'+max+'" style="min-height:44px'+(off?';opacity:.5':'')+'"'+(off?' disabled':'')+'>'+(d==='out'?'提領':'存入')+'</button></div>'};
+  h+=row('out','提領到主遊戲','今天還能領 '+num(i.room),i.outLeft,Math.min(w.kc|0,i.room))+row('in','從主遊戲存進來','1 比 1',i.inLeft,i.coins)+'<p style="font-size:14px;color:#6b5a3a;margin:8px 0 0">每天提領、存入各 3 次，半夜 12 點重新計算。提領一天合計最多 '+num(i.max)+'。</p>'}
+ h+='<div class="row"><button class="mb" id="teaX" style="min-height:46px">關閉</button></div>';modal(h);closeBtn('teaX');var box=$('mbox');
+ [].forEach.call(box.querySelectorAll('.kcxA'),function(b){b.onclick=function(){$('kcx_'+b.dataset.d).value=b.dataset.n}});
+ [].forEach.call(box.querySelectorAll('.kcxG'),function(b){b.onclick=function(){var d=b.dataset.d,n=Math.floor(+$('kcx_'+d).value||0),mx=+b.dataset.n;if(n<1){A.toast('先填要'+(d==='out'?'提領':'存入')+'多少',1800);return}if(n>mx){A.toast('最多只能'+(d==='out'?'提領 ':'存入 ')+num(mx),2200);return}
+  if(b._ask!==n){b._ask=n;b.textContent='確定 '+num(n)+'？再按一次';return}
+  [].forEach.call(box.querySelectorAll('button,input'),function(q){q.disabled=true});b.textContent='處理中…';
+  X.go(d,n).then(function(r){hud();if(r&&r.ok){try{A.sfx('sfx-sell-item',.7)}catch(e){}kcOpen(r.saved?'✅ '+(d==='out'?'已提領 ':'已存入 ')+num(n)+(d==='out'?' 到主遊戲':' 到幻境'):'⏳ 網路有點慢，正在確認，確認好會自動更新')}else{A.toast(r&&r.pending?'⏳ 主遊戲還沒回應，先幫你記著，確認後會自動更新':'沒有搬成：'+(KCX_WHY[r&&r.reason]||'請再試一次'),4200);kcOpen()}})}})}
+function hud(){starDot();var w=W();try{if(window.__mzKcX&&!kcF())window.__mzKcX.info()}catch(e){}{var kb=$('teaKc');if(!kb._k){kb._k=1;kb.style.cursor='pointer';kb.style.pointerEvents='auto';kb.title='提領到主遊戲／從主遊戲存進來';kb.setAttribute('role','button');kb.addEventListener('click',function(e){e.stopPropagation();kcOpen()})}}try{mealFloat()}catch(e){}$('teaKc').innerHTML=tui('kc')+kcNm()+' '+kcTxt(w);payResume();if(kcG())kcG().flush(2500);if(kcR()==='wait'){clearTimeout(payT2);payT2=setTimeout(hud,2500)}var p=$('teaPre');if(w.pre){p.style.display='';p.textContent='🍱 已經吃飽：下一場探險開始時獲得「'+w.pre.n+'」'}else p.style.display='none';try{var sh=$('teaSvH'),s1=!NET&&A.sv&&A.sv();if(sh){sh.style.display=s1?'':'none';if(s1)sh.textContent='⏸ 探險暫停中（探索度 '+(s1.prog|0)+'%）・到門口可以繼續'}}catch(e){}
  var _wx=weather==='rain'?'rain':weather==='fog'?'fog':'sunny';$('teaTt').innerHTML=tui('house')+'<b class="tlab">冒險者茶館</b>'+tui(night?'night':'day')+(_wx==='sunny'?'':tui(_wx));$('teaTt').title=(night?'夜晚':'白天')+'・'+(_wx==='rain'?'下雨':_wx==='fog'?'起霧':'晴天');   /* ★ T1218at 老師：白天/夜晚、天氣改成圖示，省空間不擠兩行 */
  if(NET&&NET.note&&NET.note()){$('teaHelp').textContent=NET.note();return}
  $('teaHelp').textContent=helpTxt()}
@@ -1178,7 +1194,7 @@ function kitchenBind(cook){
  filter()
 }
 
-// 茶館收購與迷宮小攤使用相同價值（1 幻境幣折 10 知識幣）。每筆只賣一件。
+// 茶館收購與迷宮小攤使用相同價值（1 幻境幣折 10 幻境知識幣）。每筆只賣一件。
 function teaMaterialRows(w){
  if(!A.matList)return ''
  var html=''
@@ -1205,7 +1221,7 @@ function teaMaterialClick(ev){
    return
   }
   A.sfx('sfx-sell-item',.6)
-  if($('teaMaterials')){$('teaMaterials').innerHTML=teaMaterialRows(w);openShop('售出 '+q.n+'，知識幣 +'+price)}
+  if($('teaMaterials')){$('teaMaterials').innerHTML=teaMaterialRows(w);openShop('售出 '+q.n+'，幻境知識幣 +'+price)}
  })
 }
 function giftPanel(w){
@@ -1250,7 +1266,7 @@ function openShop(msg){
   })
   return
  }
- var w=W(),e=A.esc,h='<h2>🍵 茶老伯的櫃台</h2><p style="margin:2px 0 6px">「聞到焙茶香了嗎？1919 年，張迺妙和張迺乾兄弟從安溪帶回鐵觀音茶苗，木柵的山坡就多了這一味。今天茶簍裡卻全是杏花瓣，幫我看看是誰送來的吧！」　📘 你有'+kcNm()+' <b id="teaShopBalance">'+kcTxt(w)+'</b></p>'+(!kcF()&&kcR()!=='maze'?'<p class="teaRealN" style="margin:2px 0 6px;color:#b3261e;font-weight:800">💰 這裡和主遊戲用同一個錢包：買東西花的是主遊戲「真正的知識幣」，賣東西和探險賺到的也會直接存進去。</p>':'')+'<div id="teaShopStatus" role="status" style="color:#2e7d32;font-weight:700;line-height:1.3;height:1.3em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></div><div id="teaShopList" class="teaScr" style="text-align:left">'+giftPanel(w)+'<p class="plh" style="margin:4px 0">🎒 迷宮用的道具（買了放進個人倉庫，記得在倉庫選要帶幾個去）</p>';
+ var w=W(),e=A.esc,h='<h2>🍵 茶老伯的櫃台</h2><p style="margin:2px 0 6px">「聞到焙茶香了嗎？1919 年，張迺妙和張迺乾兄弟從安溪帶回鐵觀音茶苗，木柵的山坡就多了這一味。今天茶簍裡卻全是杏花瓣，幫我看看是誰送來的吧！」　'+kcI()+'你有'+kcNm()+' <b id="teaShopBalance">'+kcTxt(w)+'</b></p>'+'<div id="teaShopStatus" role="status" style="color:#2e7d32;font-weight:700;line-height:1.3;height:1.3em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></div><div id="teaShopList" class="teaScr" style="text-align:left">'+giftPanel(w)+'<p class="plh" style="margin:4px 0">🎒 迷宮用的道具（買了放進個人倉庫，記得在倉庫選要帶幾個去）</p>';
  SHOP.forEach(function(x){x=x.slice();x[2]=logPrice(w,x[2]);var inf=(A.itemInfo&&A.itemInfo(x[0]))||{};h+='<div class="bagR"><span class="bi">'+(A.itemIc?A.itemIc(x[0]):A.icI(x[0]))+'</span><div style="flex:1"><b>'+x[1]+'</b>'+(inf.d?'<small class="teaD">'+inf.d+'</small>':'')+'<small style="display:block">倉庫裡有 '+(w.i[x[0]]|0)+' 個</small></div><button class="mb teaB" data-k="'+x[0]+'" data-p="'+x[2]+'"'+(kcHave(w)<x[2]?' disabled style="opacity:.5"':'')+'>📘 '+x[2]+'</button></div>'});
  /* ★ T1218em 老師 12-23「茶館老伯也要賣能力重置藥水 500 知識幣」：買了馬上生效(選一位加過點的英雄，四項素質全部退回)，不放倉庫 */
  if(A.potList){var pp=logPrice(w,POT_KC);h+='<div class="bagR"><span class="bi">'+A.icI('pot')+'</span><div style="flex:1"><b>幻境能力重置藥水</b><small class="teaD">買了馬上生效：選一位英雄，四項素質點數全部退回，可以重新加點</small></div><button class="mb" id="teaPot" data-p="'+pp+'"'+(kcHave(w)<pp?' disabled style="opacity:.5"':'')+'>📘 '+pp+'</button></div>'}
@@ -1261,7 +1277,7 @@ function openShop(msg){
  var MG=kcF()&&window.__mzMig&&window.__mzMig.CFG.MIG_ON;   /* ★ 12-15 老師：搬移說明按了「之後再說」，到茶老伯這裡再打開(開關關著時不顯示) */
  h+='</div><div class="row">'+(MG?'<button class="mb" id="teaMig">📦 搬移說明</button>':'')+'<button class="mb" id="teaReTut">🗣️ 重新介紹這間茶館</button>'+(!NET&&!A.resting&&A.tutGo?'<button class="mb" id="teaReAng"><img class="angIc" src="../muzha-test/img/npc_angel_bust.webp" alt="">找小天使去教學關</button>':'')+'<button class="mb pri" id="teaX">離開櫃台</button></div>';modal(h);bindGifts(w);fgShopBind();kitchenBind(false);
  $('teaMaterials').onclick=teaMaterialClick;
- {var pb=$('teaPot');if(pb)pb.onclick=function(){var p=+pb.dataset.p;if(kcHave(W())<p){A.toast('知識幣不夠',2000);return}potPick(p)}}
+ {var pb=$('teaPot');if(pb)pb.onclick=function(){var p=+pb.dataset.p;if(kcHave(W())<p){A.toast('幻境知識幣不夠',2000);return}potPick(p)}}
  var mg=$('teaMig');if(mg)mg.onclick=function(){A.closeModal();hud();window.__mzMig.open()};
  var ra=$('teaReAng');if(ra)ra.onclick=function(){A.closeModal();hud();angAsk()};
  var rt=$('teaReTut');if(rt)rt.onclick=function(){A.closeModal();hud();if(NET){A.toast('連線大廳裡先不介紹，回到自己的茶館再找茶老伯',2400);return}tutStep(0)};
@@ -1336,7 +1352,7 @@ function peerMenu(seat){if(!NET||!NET.nameOf||tutOn)return;seat=+seat;var e=A.es
  $('pmFr').onclick=function(){if(!pa||!pa.pid){A.toast(nm+' 那邊還沒準備好好友碼，等一下再試',2600);return}var S=window.MZSocial;if(!S||!S.add){A.toast('好友功能還沒準備好',2200);return}$('pmFr').disabled=true;Promise.resolve().then(function(){return S.add(pa.pid)}).then(function(){A.toast('👋 已送出好友申請，等 '+nm+' 同意',2800)},function(er){A.toast((er&&er.message)||'沒有送出成功，請再試一次',2800)})}}
 var POT_KC=500;
 function potPick(p){var L=A.potList(),e=A.esc;if(!L.length){A.toast('目前沒有英雄加過素質點數，不需要重置',2600);return}
- var h='<h2>🧪 幻境能力重置藥水</h2><p>「這瓶<b>買了會馬上生效</b>喔！選一位英雄，他的四項素質會全部退回來，記得到編組隊伍重新加點。」<br>📘 '+p+' '+kcNm()+'</p><div class="teaScr" style="text-align:left">';
+ var h='<h2>🧪 幻境能力重置藥水</h2><p>「這瓶<b>買了會馬上生效</b>喔！選一位英雄，他的四項素質會全部退回來，記得到編組隊伍重新加點。」<br>'+kcI()+p+' '+kcNm()+'</p><div class="teaScr" style="text-align:left">';
  L.forEach(function(x,i){h+='<div class="bagR"><div style="flex:1"><b>'+e(x.n)+'</b><small style="display:block">Lv.'+x.lv+'・已分配 '+x.u+' 點 → 全部退回</small></div><button class="mb teaPotH" data-i="'+i+'">重置這位</button></div>'});
  h+='</div><div class="row"><button class="mb pri" id="teaPotX">先不要</button></div>';modal(h);
  $('teaPotX').onclick=function(){openShop()};
@@ -1487,7 +1503,7 @@ function fieldBook(){
   const mat=A.fieldMaterial(k),fine=A.fieldMaterial(k,true)
   const material=mat&&fine?'<div class="material"><img src="'+mat.img+'" alt=""><div>'+mat.n.slice(3)+'（普通／優質）<span>售價 '+mat.price+' ／ '+fine.price+' 幻境幣'+(mat.refine||fine.refine?'　·　可用於裝備強化':'')+'</span></div></div>':''
   const foodDrops=(mat?.food||[]).filter(id=>FOOD[id]).map(id=>FOOD[id][1]).join('、')
-  const loot=k==='xing'?'知識幣、首領經驗，機率獲得裝備或至寶。':d.boss?'單人通關可開三個寶箱，另有機會獲得裝備、至寶。':k==='mimic'?'幻境幣、種子、知識幣與隨機獎勵。答對求饒題可追加獎勵。':k==='sapling'?'召喚物，優先阻止它長大。':'幻境幣，機率獲得種子、補給品。菁英另掉銀箱。'
+  const loot=k==='xing'?'幻境知識幣、首領經驗，機率獲得裝備或至寶。':d.boss?'單人通關可開三個寶箱，另有機會獲得裝備、至寶。':k==='mimic'?'幻境幣、種子、幻境知識幣與隨機獎勵。答對求饒題可追加獎勵。':k==='sapling'?'召喚物，優先阻止它長大。':'幻境幣，機率獲得種子、補給品。菁英另掉銀箱。'
   const grade=['hp','atk','sp','spd'].map(f=>Math.min(5,1+Math.floor(5*all.filter(id=>MD[id][f]<d[f]).length/all.length)))
   const poly=v=>[0,1,2,3].map(j=>[135+[0,1,0,-1][j]*15*v[j],123+[-1,0,1,0][j]*15*v[j]].join(',')).join(' ')
   const graph='<svg width="270" height="259" viewBox="0 0 270 259" role="img" aria-label="四維評級">'+[1,2,3,4,5].map(n=>'<polygon points="'+poly([n,n,n,n])+'" stroke="#a78857" stroke-width="1.3" fill="none"/>').join('')+'<path d="M60 123H210M135 48V198" stroke="#936946" stroke-dasharray="4 4"/><polygon points="'+poly(grade)+'" fill="#39947755" stroke="#215845" stroke-width="3"/>'+['體質','力量','智慧','敏捷'].map((n,j)=>'<text x="'+[135,235,135,35][j]+'" y="'+[36,129,222,129][j]+'" text-anchor="middle" font-size="18" fill="#49331e">'+n+' <tspan fill="#a34421" font-weight="bold">'+' DCBAS'[grade[j]]+'</tspan></text>').join('')+'</svg>'
@@ -1603,7 +1619,7 @@ function fgList(){if(FG.m==='c')return fgConv();if(FG.m==='x')return fgXb();var 
  var h=fgHead(w)+'<p style="margin:2px 0 6px;font-size:13px">'+(m==='e'?'<b>強化</b>：用魔物材料把裝備從 +0 升到 +5，每 +1 這件裝備所有詞條數值 +20%。':m==='g'?'<b>研磨</b>：選 1 條詞條，把數值磨高（80% 成功、20% 大成功，不會失敗），每次用掉 1 個研磨劑。':'<b>洗鍊</b>：選 1 條詞條，重新抽一種新的；抽完可以選「保留原有」或「換成新的」，每次用掉 1 個洗鍊劑。')+'</p><div class="teaScr" style="text-align:left">';
  if(!gs.length)h+='<p style="text-align:center;color:#777;margin:18px 0">個人倉庫裡還沒有裝備。<br>去迷宮打到裝備帶回來，就可以在這裡研磨、洗鍊。</p>';
  gs.forEach(function(g){var ok=fgCan(g,m);h+='<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;min-width:0">'+A.gfCard(g,-1,g.on?A.esc(g.on)+' 穿著':'')+'</div><button class="mb fgG" data-g="'+e(g.gid)+'" style="min-width:86px;min-height:44px"'+(ok?'':' disabled style="opacity:.5"')+'>'+(ok?(m==='e'?'⚒️ +'+(g.en|0)+' 強化':m==='g'?'🧪 研磨':'🎲 洗鍊'):(m==='e'?'已經 +5':'已經最強'))+'</button></div>'});
- h+='</div><p style="font-size:12px;color:#777;margin:6px 0 0">研磨劑、洗鍊劑可以到 🍵 茶老伯的櫃台用知識幣買（每週各 '+FG_WEEK+' 個）。</p><div class="row"><button class="mb pri" id="teaX">離開工作桌</button></div>';modal(h);fgBindHead();
+ h+='</div><p style="font-size:12px;color:#777;margin:6px 0 0">研磨劑、洗鍊劑可以到 🍵 茶老伯的櫃台用幻境知識幣買（每週各 '+FG_WEEK+' 個）。</p><div class="row"><button class="mb pri" id="teaX">離開工作桌</button></div>';modal(h);fgBindHead();
  [].forEach.call($('mbox').querySelectorAll('.fgG'),function(b){b.onclick=function(){FG.gid=b.dataset.g;FG.sel=-1;fgGear()}});closeBtn('teaX')}
 function fgGear(){if(FG.m==='c')return fgConv();if(FG.m==='x')return fgXb();var w=W(),f=fgBag(w),g=fgFind(w,FG.gid),m=FG.m,e=A.esc;if(!g){FG.gid='';return fgList()}if(m==='e')return fgEnGear(g);
  var h=fgHead(w)+'<div style="text-align:left">'+A.gfCard(g,FG.pend?-1:'all',g.on?A.esc(g.on)+' 穿著':'')+'</div><div id="fgP" style="min-height:92px;margin:4px 0">',n=m==='g'?f.g:f.r,nm=FG_N[m],sel=FG.sel,ef=sel>=0?g.fx[sel]:null,dis='';
@@ -1769,7 +1785,7 @@ var ACH=[['run1','🌱','第一次探險','完成 1 次迷宮探險','runs',1,20
  ['kill100','⚔️','小試身手','累計打倒 100 個敵人','kills',100,500],['kill1000','🗡️','千人斬','累計打倒 1000 個敵人','kills',1000,3000],['chest30','📦','開箱達人','累計打開 30 個寶箱','chests',30,800],
  ['q100','📚','用功的冒險者','累計答對 100 題','qOk',100,1000],['q500','🎓','知識小博士','累計答對 500 題','qOk',500,4000],['perf1','💯','BOSS 題全對','BOSS 戰的題目全部答對 1 次','perfect',1,1500],
  ['tre1','💎','第一件至寶','得到 1 件至寶','tre',1,2000],['tre10','🔱','至寶滿級','把 1 件至寶練到 Lv.10','treMax',10,5000],['gear20','🛡️','裝備收藏家','個人倉庫裡有 20 件裝備','gear',20,1000],
- ['cook1','🍳','小廚師','做出 1 道料理','cook',1,300],['cook10','👨‍🍳','茶館主廚','做出 10 道料理','cook',10,1500],['cookP','✨','優質料理','做出 1 道「優質」的料理','cookP',1,800],['kc50k','💰','小富翁','累計賺到 50000 知識幣','kcAll',50000,3000]];
+ ['cook1','🍳','小廚師','做出 1 道料理','cook',1,300],['cook10','👨‍🍳','茶館主廚','做出 10 道料理','cook',10,1500],['cookP','✨','優質料理','做出 1 道「優質」的料理','cookP',1,800],['kc50k','💰','小富翁','累計賺到 50000 幻境知識幣','kcAll',50000,3000]];
 function statOf(k){var w=W(),s=w.st||{};if(k==='tre')return w.t.length;if(k==='treMax')return w.t.reduce(function(m,q){return Math.max(m,q.lv|0)},0);if(k==='gear')return w.g.length;return s[k]|0}
 // 沿用舊成就代號作為唯一領獎憑據。每組三段依目標難度發給銅、銀、金章。
 var logGroups=[
@@ -1792,7 +1808,7 @@ var logGroups=[
  ['class','茶館生活',[
  ['cook','做出料理','道','cook1','cook10',[50,'秘林廚神',4500]],
  ['cookP','做出優質料理','道','cookP',[5,'精益求精',1800],[20,'星級主廚',5000]],
- ['kcAll','探險賺得知識幣','枚',[10000,'積少成多',500],'kc50k',[250000,'富甲秘林',6500]]]]
+ ['kcAll','探險賺得幻境知識幣','枚',[10000,'積少成多',500],'kc50k',[250000,'富甲秘林',6500]]]]
 ];
 var medalIcons=['🥉','🥈','🥇'],medalMult=[10,15,20];
 logGroups.forEach(function(group,i){
@@ -1832,7 +1848,7 @@ function openLog(msg,cat,page){
   var a=x.a;
   return '<article class="'+(x.ready?'claim':!x.owned&&x.ratio>=.8?'near':'')+'"><div><strong>'+medalIcons[a.tier]+' '+a[2]+'</strong><br>'+a[3]+'<br><progress max="'+a[5]+'" value="'+x.v+'"></progress> '+x.v+'/'+a[5]+'</div><button class="teaAc" data-id="'+a[0]+'" '+(x.ready?'':'disabled')+'>'+(x.owned?'✓ 已領取':(x.ready?'領取<br>':'')+'📘 '+a[6])+'</button></article>'
  }).join('');
- var buffs=['戰鬥經驗','探險知識幣','茶館商店'].map(function(label,i){var p=logPct(n[i]);return '<div>'+medalIcons[i]+' '+n[i]+' 枚　'+label+' '+(i===2?'−':'+')+p+'%</div>'}).join('');
+ var buffs=['戰鬥經驗','探險幻境知識幣','茶館商店'].map(function(label,i){var p=logPct(n[i]);return '<div>'+medalIcons[i]+' '+n[i]+' 枚　'+label+' '+(i===2?'−':'+')+p+'%</div>'}).join('');
  modal(`<style>
  #mbox.logBook{width:min(97vw,150vh);max-width:none;max-height:96vh;padding:0;border:0;background:#fff4cf;color:#41290d;font-size:clamp(15px,2.1vh,30px);overflow:auto;text-align:left}
  #mbox.logBook .logSpread{display:grid;grid-template-columns:44% 56%;background:linear-gradient(90deg,#fff5dbda 41%,#79541b55 44%,#fff5dbda 47%),url(../ui/medal/bg.jpg) center/cover}
@@ -1855,7 +1871,7 @@ function openLog(msg,cat,page){
  </style><div class="logSpread"><section><header>冒險日誌<span class="logRing">${total}/${ACH.length}</span><button data-group="-1" aria-pressed="${cat===-1}">可領 ${ready}</button></header><nav>${tabs}</nav>
  <b>永久加成・同色 6 枚 5%，12 枚 10%</b>${buffs}</section>
  <section><header>${cat===-1?'待領獎章':logGroups[cat][1]}<button class="logExit" id="teaX">合上日誌 ×</button></header>
- <aside>${msg||'知識幣獎勵　🥉 ×10　🥈 ×15　🥇 ×20'}</aside>
+ <aside>${msg||'幻境知識幣獎勵　🥉 ×10　🥈 ×15　🥇 ×20'}</aside>
  ${rows||'目前沒有待領獎章。'}<footer><button id="logPrev" ${page?'':'disabled'}>◀ 上一頁</button>${page+1} / ${pages}<button id="logNext" ${page+1<pages?'':'disabled'}>下一頁 ▶</button></footer></section></div>`);
  var box=$('mbox');box.classList.add('logBook');
  box.querySelectorAll('[data-group]').forEach(function(b){b.onclick=function(){openLog('',+b.dataset.group)}});
@@ -1866,10 +1882,10 @@ function openLog(msg,cat,page){
   if(!a||!box.contains(b)||W()!==w||got.indexOf(a[0])>=0||statOf(a[4])<a[5]||kcBusy)return;
   kcGain(w,a[6],'mzach_'+a[0],'茶館成就 '+a[2],function(){
    if(W()!==w||got.indexOf(a[0])>=0)return;
-   got.push(a[0]);A.whLog('成就獎勵',{n:a[2]},'知識幣 +'+a[6]);
+   got.push(a[0]);A.whLog('成就獎勵',{n:a[2]},'幻境知識幣 +'+a[6]);
    if(A.whStore()===false&&!kcF()){got.pop();kcUndo(w,a[6]);return}
    A.sfx('sfx-level-up',.6);
-   if(box.contains(b))openLog(medalIcons[a.tier]+' '+a[2]+'　知識幣 +'+a[6],cat,page)
+   if(box.contains(b))openLog(medalIcons[a.tier]+' '+a[2]+'　幻境知識幣 +'+a[6],cat,page)
   })
  }});closeBtn('teaX')
 }
@@ -1882,8 +1898,8 @@ function openLog(msg,cat,page){
 var MAIL_SYS=[
  ['hello','茶老伯','🍵','歡迎來到冒險者茶館','小英雄，歡迎光臨！\n這裡可以整理倉庫、煮料理、看冒險日誌。信箱會收到給你的信，有附東西的記得按「領取」。\n這兩瓶藥水送你，出發前可以在倉庫勾選帶去探險。',{small:2},0,function(){return true}],
  ['run1','領角鴞商人','🦉','第一次探險辛苦了','咕咕～聽說你剛從秘林回來。\n不管有沒有打贏，願意再試一次的人最厲害。\n這張答題提示卡給你，下次遇到難題可以用。',{hint:1},0,function(s){return (s.runs|0)>=1}],
- ['win1','茶老伯','🍵','恭喜第一次通關','聽說你們把秘林的 BOSS 打倒了！阿伯請你們喝茶。\n這些知識幣拿去買喜歡的東西吧。',null,3000,function(s){return (s.clears|0)>=1}],
- ['upd1218','小英雄GM老師','📮','幻境迷宮更新通知（12 月 18 日）','小英雄，幻境迷宮這幾天更新了這些：\n🎁 寶箱：每個寶箱都會帶出主遊戲資源。知識幣、英雄豪華典藏經驗之書一定有；技能升級書、研磨劑或洗鍊劑各一半機會；極限膠囊 10%。金寶箱抽到的再 +1、彩虹寶箱再 +1～2，每一場每一種最多多拿 3 個（試玩版不會發到主遊戲帳號）。\n👥 預設隊伍改成劍士、木靈使、火法師、神射手；換過的隊伍下次打開也會記住。技能經驗照這場用了幾次來算。\n🙋 從主遊戲進來，不會每次都問暱稱了。\n🍵 茶館：百科全書書架搬到英雄照片牆和出菜窗台中間，書架頁左上角有「返回」；茶館裡的視窗都能按 Esc 關閉；白天晚上都有會動的背景；右下角看得到版本號；做好的料理會在出菜窗台上方發光飄著，點它就能走過去開動；在茶館按 P 可以直接換四位隊員。\n🆕 有新版本時畫面上方會出現通知，按「立即更新」會先幫你存檔，更新完回到原來的地方（戰鬥中要先打完）。\n🌱 選種子時，下面直接看得到會遇到哪些魔物和等級。\n🧑‍🌾 茶農阿伯變得和大家一樣是像素小人，也長高了一點。\n📋 隊伍詳情（P）重新排好：隊友頭像在標題那一排，天賦在爆發下面，狀態在頭像旁邊，裝備說明按「？」看。\n🐉 陰陽師召喚的朱雀、青龍、玄武、白虎會出現在身邊幫忙。\n🐾 動物學家的小動物夥伴直接上場，最多 3 隻一起打。\n🔉 「知識就是力量」的音效變小聲一點。\n⚡ 隊伍詳情（P）有「一鍵自動裝備」，會幫全隊換上包包裡更好的裝備。\n📜 委託做完了卻忘記回去回報，結算時的安慰獎提高到全額報酬的一半。\n💥 蓄力攻擊放出去的聲音換新了：近戰是風壓斬、中程是重魔法彈、遠程是光束。\n⚔ 普攻預設會自動連續攻擊範圍內的敵人（近戰要走到旁邊才會打）；不想要可以到「設定→戰鬥→自動連續普攻」關掉。\n🗺 地圖的 3D 視角先暫停，大家都用 2D。\n防禦耗耐力、高低差攻擊、詠唱經驗、寶箱提示，新手教學關裡有教，可以回去複習喔！',null,0,function(){return true}],
+ ['win1','茶老伯','🍵','恭喜第一次通關','聽說你們把秘林的 BOSS 打倒了！阿伯請你們喝茶。\n這些幻境知識幣拿去買喜歡的東西吧。',null,3000,function(s){return (s.clears|0)>=1}],
+ ['upd1218','小英雄GM老師','📮','幻境迷宮更新通知（12 月 18 日）','小英雄，幻境迷宮這幾天更新了這些：\n🎁 寶箱：每個寶箱都會帶出主遊戲資源。幻境知識幣、英雄豪華典藏經驗之書一定有；技能升級書、研磨劑或洗鍊劑各一半機會；極限膠囊 10%。金寶箱抽到的再 +1、彩虹寶箱再 +1～2，每一場每一種最多多拿 3 個（試玩版不會發到主遊戲帳號）。\n👥 預設隊伍改成劍士、木靈使、火法師、神射手；換過的隊伍下次打開也會記住。技能經驗照這場用了幾次來算。\n🙋 從主遊戲進來，不會每次都問暱稱了。\n🍵 茶館：百科全書書架搬到英雄照片牆和出菜窗台中間，書架頁左上角有「返回」；茶館裡的視窗都能按 Esc 關閉；白天晚上都有會動的背景；右下角看得到版本號；做好的料理會在出菜窗台上方發光飄著，點它就能走過去開動；在茶館按 P 可以直接換四位隊員。\n🆕 有新版本時畫面上方會出現通知，按「立即更新」會先幫你存檔，更新完回到原來的地方（戰鬥中要先打完）。\n🌱 選種子時，下面直接看得到會遇到哪些魔物和等級。\n🧑‍🌾 茶農阿伯變得和大家一樣是像素小人，也長高了一點。\n📋 隊伍詳情（P）重新排好：隊友頭像在標題那一排，天賦在爆發下面，狀態在頭像旁邊，裝備說明按「？」看。\n🐉 陰陽師召喚的朱雀、青龍、玄武、白虎會出現在身邊幫忙。\n🐾 動物學家的小動物夥伴直接上場，最多 3 隻一起打。\n🔉 「知識就是力量」的音效變小聲一點。\n⚡ 隊伍詳情（P）有「一鍵自動裝備」，會幫全隊換上包包裡更好的裝備。\n📜 委託做完了卻忘記回去回報，結算時的安慰獎提高到全額報酬的一半。\n💥 蓄力攻擊放出去的聲音換新了：近戰是風壓斬、中程是重魔法彈、遠程是光束。\n⚔ 普攻預設會自動連續攻擊範圍內的敵人（近戰要走到旁邊才會打）；不想要可以到「設定→戰鬥→自動連續普攻」關掉。\n🗺 地圖的 3D 視角先暫停，大家都用 2D。\n防禦耗耐力、高低差攻擊、詠唱經驗、寶箱提示，新手教學關裡有教，可以回去複習喔！',null,0,function(){return true}],
  ['ann1219','小英雄GM老師','📮','給每一位小英雄的一封信：英雄使用權調整＆天賦星盤新規則','親愛的小英雄：\n\n謝謝你這段時間在幻境迷宮裡的每一次冒險。看到大家帶著英雄闖過秘林、一起把 BOSS 打倒，GM 老師真的很開心。\n\n今天想跟你說一個重要的改變：開放測試剛開始時，所有英雄都能直接上場；從現在起，SSR 和 UR 英雄要靠你自己一步一步解鎖。打倒 BOSS 就能拿到「迷宮 SSR 英雄招募卷」，用它把你最想要的那位英雄請進隊伍。\n\n為什麼要這樣改呢？因為每一位英雄都有自己的個性和本領：有人衝在最前面保護大家，有人在後面補血、加護盾，有人專門讓敵人暈眩、睡著。英雄一下子全部擺在眼前時，我們很容易只挑最強的那幾位，反而錯過了其他英雄的有趣之處。\n\n所以 GM 老師想邀請你：多試試不同的 R、SR 英雄，找出最適合你的搭配，摸熟每一招的用法；再朝著心目中的那位 SSR 英雄前進，親手把他解鎖。那份「終於等到你了！」的感動，會是這趟冒險裡最棒的回憶之一。\n\n請放心，你努力的成果都還在：\n🌟 以前練過的英雄，等級、技能等級和天賦階段都完整保存著，重新解鎖後馬上就能用。\n🎟 你拿到的 SSR 招募卷，會一直保留到正式版開放。\n\n天賦星盤也有新規則：你的任何一位英雄每升到 5 級（5、10、15…），就多得到 1 個星點；練越多英雄、練得越高，星點就越多。之前已經點過星盤的小英雄，GM 老師已經幫你免費重置，星點會照你現在英雄的等級重新計算，記得回到星盤重新點亮喔！\n\n每一位英雄都在等你認識他。祝你冒險愉快，我們在秘林裡見！\n\n小英雄GM老師',null,0,function(s){return !!window.__mzPubTrial&&((s.runs|0)>=1||!!W().teaTut)}],
  ['run5','貓空纜車站長','🚡','常客小禮物','你已經出發探險 5 次了，纜車站的大家都認得你囉。\n送你一瓶能量藥水，繼續加油！',{energy:1},0,function(s){return (s.runs|0)>=5}]];
 function mailName(k){var o={small:'小補血藥水',big:'大補血藥水',energy:'能量藥水',stamina:'活力果汁',hint:'答題提示卡',feather:'奇蹟復活羽毛'};return o[k]||k}
@@ -2010,7 +2026,7 @@ function lessonPage(c,step=0){
 function mailNew(){var w=W();return (unreadLessons().length?1:0)+(w.mail||[]).filter(function(x){return !x.read||!x.got}).length}
 function mailBadge(){var n=0;try{n=mailNew()}catch(e){}var b=stage&&stage.querySelector('.teaT[data-id="mail"]');if(b){var i=b.querySelector('i.teaBd');if(n){if(!i){i=document.createElement('i');i.className='teaBd';b.appendChild(i)}i.textContent=n>9?'9+':n}else if(i)i.remove()}
   return n}
-function mailAtt(x){var a=[];if(x.it)for(var k in x.it)a.push(mailName(k)+' ×'+x.it[k]);if(x.kc)a.push('知識幣 +'+x.kc);return a}
+function mailAtt(x){var a=[];if(x.it)for(var k in x.it)a.push(mailName(k)+' ×'+x.it[k]);if(x.kc)a.push('幻境知識幣 +'+x.kc);return a}
 function openMail(msg){mailSync();var w=W(),L=(w.mail||[]).slice().reverse()
  const pending=unreadLessons(),count=pending.length,newStars=pending.some(c=>c[0]==='stars')
  var h='<button class="mb" style="width:100%;text-align:left;margin:4px 0" id="teaLessons">'+ANG_H+' 小天使的教學　'+(newStars?'<b style="display:inline-block;background:#a72313;color:white;border-radius:10px;padding:3px 8px">✧ 天賦星盤未讀</b>　':'')+(count?'🟠 '+count+' 個新單元':'查看與複習')+giftTag()+'</button>'
@@ -2030,9 +2046,9 @@ function mailGet(id){var w=W(),x=(w.mail||[]).filter(function(q){return q.id===i
   A.whLog('信箱領取',{n:x.title},at.join('、'));save();hud();return at.join('、')}
 /* ---------- 第一次來：茶老伯帶著看一圈(全畫面變暗、亮圈和手指指到位置) ---------- */
 var TUT=[[null,'歡迎來到<b>冒險者茶館</b>！我是茶老伯。進迷宮探險之前，大家都先在這裡準備。我帶你看一圈！'],
- ['shop','這裡是我的<b>櫃台</b>。用知識幣可以買補血藥水、提示卡，還有做料理的食材。'],['forge','個人倉庫右下方、欄杆旁的<b>工作台</b>可以鑲嵌技能寶石，也能把裝備<b>研磨</b>（數值變高）、<b>洗鍊</b>（換一條詞條）。這些都要在茶館完成。'],['stove','<b>爐灶</b>可以做料理。備料、烹調、起鍋都要抓準金色甜蜜點，三次命中兩次就能做出效果多 50% 的優質料理！'],
- ['meal','料理做好會放在<b>出菜窗台</b>。全隊吃了，下一場探險一開始就多一個祝福。'],['wh','<b>個人倉庫</b>有 100 格，探險帶回來的裝備、道具、至寶和知識幣都放這裡，也在這裡決定誰穿什麼、帶什麼去。'],
- ['log','書桌上的<b>冒險日誌</b>記著你的成就，完成目標可以領知識幣。'],['dex','牆上是<b>英雄照片牆</b>，可以選英雄圖鑑或魔物圖鑑。'],
+ ['shop','這裡是我的<b>櫃台</b>。用幻境知識幣可以買補血藥水、提示卡，還有做料理的食材。'],['forge','個人倉庫右下方、欄杆旁的<b>工作台</b>可以鑲嵌技能寶石，也能把裝備<b>研磨</b>（數值變高）、<b>洗鍊</b>（換一條詞條）。這些都要在茶館完成。'],['stove','<b>爐灶</b>可以做料理。備料、烹調、起鍋都要抓準金色甜蜜點，三次命中兩次就能做出效果多 50% 的優質料理！'],
+ ['meal','料理做好會放在<b>出菜窗台</b>。全隊吃了，下一場探險一開始就多一個祝福。'],['wh','<b>個人倉庫</b>有 100 格，探險帶回來的裝備、道具、至寶和幻境知識幣都放這裡，也在這裡決定誰穿什麼、帶什麼去。'],
+ ['log','書桌上的<b>冒險日誌</b>記著你的成就，完成目標可以領幻境知識幣。'],['dex','牆上是<b>英雄照片牆</b>，可以選英雄圖鑑或魔物圖鑑。'],
  ['mail','門外的<b>信箱</b>之後可以收好友寄來的信和物品。'],['exit','準備好了，就從這條路<b>出發去迷宮</b>：選好隊伍、全員準備好，再種下種子就能開始。祝你們探險順利！']];
 /* ★ 12-14 老師：「所有進遊戲到茶館看完介紹後，就會有劇情對白出現傲驕小天使(老伯看不到小天使)帶玩家進入教學關。教學關完成才能解鎖連線遊玩功能和種樹功能。」
    茶老伯導覽看完(或之前看過了但教學關還沒過)→ 小天使飄到玩家旁邊講幾句 → 最後一句只有一個鈕，按了就離開茶館進教學關。教學關過了就不再出現。

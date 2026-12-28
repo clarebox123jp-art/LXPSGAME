@@ -32492,6 +32492,8 @@ function _applySafeData(raw) {
                         'forgeTutGift','forgeTutDone',
                         // ★ v5.873.0 迷宮今天入帳多少知識幣(打包成一個只增不減的數字，見 muzha_bridge.js _kcDay)
                         'mzKcDay',
+                        // ★ v5.907.0 幻境知識幣提領／存入：今天次數(打包)、累計提領、累計存入、淨提領最高值(都只增不減，見 muzha_bridge.js _kcXMove)
+                        'mzKcXf','mzKcOut','mzKcIn','mzKcNet',
                         // ★ v5.874.0 幻境研磨劑/洗鍊劑轉換：累計換進主遊戲的數量、最後一次轉換是哪一天(都只增不減，見 muzha_bridge.js _fgGive)
                         'mzFgG','mzFgR','mzFgDay','mzFgX',
                         // ★ UR 靈魂碎片累計:獲得片數／離開片數／合成張數(只增不減，見 _urShardNote、_synthUrShard)
