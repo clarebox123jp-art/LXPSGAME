@@ -80224,6 +80224,25 @@ window.addEventListener('pagehide', function(e){
       '.iop-btn, .shop-btn, .bag-item, .skill-slot, .equip-badge'
     );
   };
+  /* ★ v5.908.0(老師 12-28「iPad 底部按鈕要按最上緣才有反應」)— 下面的邊緣守門會把最下 50px、最上 20px 的 touchstart preventDefault,
+     瀏覽器就不會產生 click ⇒ 貼底按鈕只有露在 50px 以上的上緣按得到(聖誕解謎「知識題／我猜到了」、搶答擂台「退出這一場」…)。
+     v5.663.0 只補了冒險首頁;這裡改成全站通用:被守門擋下、手指沒滑動(12px 內)的單指點按 ⇒ 放開時替它補發一次 click。
+     輸入框/下拉選單不擋(要能跳出鍵盤);別的程式已經在 touchend 自己處理(defaultPrevented)的不重複補。 */
+  var _edgeTap = null;
+  document.addEventListener('touchend', function(e){
+    var a = _edgeTap; _edgeTap = null;
+    if(!a || e.defaultPrevented) return;
+    if(e.touches && e.touches.length) return;
+    var t = e.changedTouches && e.changedTouches[0];
+    if(!t || Math.abs(t.clientX - a.x) > 12 || Math.abs(t.clientY - a.y) > 12) return;
+    var el = a.el;
+    if(!el || el.nodeType !== 1 || !el.isConnected) return;
+    try{
+      if(el.closest && el.closest('button:disabled, input:disabled, select:disabled, textarea:disabled, fieldset:disabled')) return;
+      el.dispatchEvent(new MouseEvent('click', { bubbles:true, cancelable:true, view:window, detail:1, clientX:t.clientX, clientY:t.clientY, screenX:t.screenX, screenY:t.screenY }));
+    }catch(_){ try{ if(typeof el.click === 'function') el.click(); }catch(__){} }
+  });
+  document.addEventListener('touchcancel', function(){ _edgeTap = null; });
   document.addEventListener('touchstart', function(e){
     if(e.touches.length > 0){
       _touchStartY = e.touches[0].clientY;
@@ -80231,6 +80250,7 @@ window.addEventListener('pagehide', function(e){
       // ★ v1.0.20260423.0100 — 記錄目標是否為可點擊元素
       _touchStartOnClickable = _isClickableTarget(e.target);
     }
+    _edgeTap = null;
     // ★ 攔截底部 Home Bar 區域（底部 50px）的觸碰，防止 iOS 上滑手勢
     if(e.touches.length > 0){
       var _fromBottom = window.innerHeight - e.touches[0].clientY;
@@ -80238,7 +80258,13 @@ window.addEventListener('pagehide', function(e){
       if(_fromBottom < 50 || _fromTop < 20){
         // 在邊緣區域，阻止預設行為（避免觸發 Safari UI）
         // 但只在非可捲動容器內才阻止
-        if(!_targetInScrollable(e.target)) e.preventDefault();
+        if(!_targetInScrollable(e.target)){
+          var _edgeForm = e.target && e.target.closest ? e.target.closest('input, textarea, select, label, [contenteditable]') : null;
+          if(!_edgeForm){
+            e.preventDefault();
+            if(e.touches.length === 1) _edgeTap = { x: e.touches[0].clientX, y: e.touches[0].clientY, el: e.target };
+          }
+        }
       }
     }
   }, { passive: false });

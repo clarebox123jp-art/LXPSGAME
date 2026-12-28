@@ -5207,7 +5207,10 @@
       h += "</div><div id=\"ms-fp-pool\" style=\"flex:1 1 auto;min-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px;padding:6px;border-radius:14px;background:rgba(0,0,0,0.25);\">";
       own.forEach(function(n){ if(front.indexOf(n) >= 0 || rear.indexOf(n) >= 0) return; h += cellHtml(n, "p:" + n); });
       h += "</div><div class=\"ms-tp-btns\" style=\"margin-top:10px;\"><button id=\"ms-fp-go\" class=\"ms-tp-btn go\"" + (front.length ? "" : " disabled style=\"opacity:.5\"") + ">⚔️ " + _msT("出戰！", "出發！") + "</button></div>";
+      /* ★ v5.908.0(老師 12-28「每點一個角色選單就跑到最上面」)整張卡重畫前先記住英雄清單捲到哪,畫完放回去 */
+      var _fpOld = card.querySelector("#ms-fp-pool"), _fpTop = _fpOld ? _fpOld.scrollTop : 0;
       card.innerHTML = h;
+      if(_fpTop){ var _fpNew = card.querySelector("#ms-fp-pool"); if(_fpNew){ _fpNew.scrollTop = _fpTop; try{ requestAnimationFrame(function(){ if(_fpNew.isConnected && Math.abs(_fpNew.scrollTop - _fpTop) > 2) _fpNew.scrollTop = _fpTop; }); }catch(_){} } }
       card.querySelectorAll("[data-slot]").forEach(function(c){
         c.onclick = function(){
           var t = c.getAttribute("data-slot");

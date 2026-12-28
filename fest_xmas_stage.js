@@ -867,7 +867,7 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
 
   async function detective(R, k){
     var n = R.n, kid = KIDS[n - 1][k], C = makeCase(n, R.used); R.used[C.g.id] = 1;
-    var T = R.cur = { C:C, left:5, miss:0, off:{}, out:{}, clue:[], ask:{}, quiz:0, guess:false, warn:false, liar:null };
+    var T = R.cur = { C:C, left:5, miss:0, off:{}, out:{}, clue:[], ask:{}, quiz:0, guess:false, liar:null };
     if(n === 5){ T.liar = makeLiar(); if(!(await liarPuzzle(R, k, T))) return null; }
     return new Promise(function(res){
       T.res = res;
@@ -953,11 +953,9 @@ var w = a.w / cols, h = a.h / rows, b = box || [0, 0, 1], z = b[2];             
       T.miss++; T.out[x.id] = 1; T.guess = false; if(T.left > 0) T.left--; sfx('sfx-quiz-wrong', .5);
       say('謝謝你！不過，不是' + x.n + '。再看看線索，好嗎？'); draw(R, k, T); return;
     }
-    if(!T.off[x.id] && x === T.C.g && !T.warn){
-      T.warn = true; sfx('sfx-cancel', .4);
-      if((await dialog('等一下……', '<p>孩子聽到你要翻掉「' + x.n + '」，眼睛眨了一下。</p><p>要不要再對照一次線索？</p>', ['再想想', '還是翻掉'])) !== 1) return;
-    }
+    /* ★ v5.908.0(老師 12-28)原本只有翻到「正確答案」才跳「等一下……要不要再對照線索」⇒ 全部翻一遍就知道答案。拿掉;改成全部翻光時才提醒(每張都一樣,看不出答案)。 */
     T.off[x.id] = !T.off[x.id]; sfx('sfx-kansatsu-flip', .5); draw(R, k, T);
+    if(!T.C.set.some(function(y){ return !T.off[y.id] && !T.out[y.id]; })) say('禮物全部翻過去了！再對照一次線索，把可能的禮物翻回來吧。');
   }
 
   /* ── ⑤ 誰說了實話 ── */
