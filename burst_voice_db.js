@@ -7,7 +7,7 @@
  *   skill  = 特定技能影片(_SKILL_VIDEO_DB[名].url,如魔劍姬「神魔滅斬」)播放時的語音
  *   alt    = 異性版影片(_BURST_VIDEO_DB[名].altUrl)播放時的語音(異性皮膚用異性聲音;沒填 ⇒ 異性版不出聲、不出字幕)
  *   skins  = { 皮膚id: {file,ja,zh} } 皮膚專屬影片(skinUrls)的語音;沒填該皮膚 ⇒ 沿用 burst
- *   file   = 語音檔(voice/burst/ 底下,mp3 24kHz 64k,長度 ≤ 3 秒)
+ *   file   = 語音檔(voice/burst/ 底下,mp3 24kHz 64k,長度 ≤ 3 秒;★ v5.913.0 第 10、11 組起最長 3.5 秒＝台詞 3.2 秒內＋0.3 秒餘音,和試聽頁算法一致)
  *   ja     = 日文台詞(說日文的英雄才填;有填 ⇒ 字幕第一行日文大字、第二行中文翻譯)
  *   zh     = 中文台詞/翻譯(只有 zh ⇒ 字幕只有一行中文大字)
  *   ja、zh 都空 ⇒ 只播聲音不出字幕(例如只有叫聲的角色)
@@ -131,5 +131,55 @@ window._BURST_VOICE_DB = {
   "神偷": { burst:{ file:'voice/burst/sr20.mp3', ja:"いただきっ！ギゾクノヒサ！", zh:"我收下啦！俠盜飛梭！" } },
   "機械師": { burst:{ file:'voice/burst/sr21.mp3', ja:"試してみよう！フカチョウサイ！", zh:"試了再說！負荷超載！" } },
   "木靈使": { burst:{ file:'voice/burst/sr22.mp3', ja:"森よ、力を――カミキノメグミ！", zh:"森林啊，借我力量——神樹恩澤！" }, skins:{ dryad_lv20:{ file:'voice/burst/sr22s.mp3', ja:"森よ、力を――カミキノメグミ！", zh:"森林啊，借我力量——神樹恩澤！" } } },
-  "凡人": { burst:{ file:'voice/burst/sr23.mp3', ja:"凡人でも、やってやる！リンモタイシ！", zh:"就算是凡人也要拚！臨摹大師！" } }
+  "凡人": { burst:{ file:'voice/burst/sr23.mp3', ja:"凡人でも、やってやる！リンモタイシ！", zh:"就算是凡人也要拚！臨摹大師！" } },
+  /* ★ v5.913.0 第 10、11 組：原創 SSR 49 位(老師 12-28 定案；鋁合金暴龍、窮奇、科技生化人、科學發明家、幽魂暗狐、我的豚豚 6 位重做中，先不出聲) */
+  "布奶鳥獸": { burst:{ file:'voice/burst/og_bunai.mp3', ja:"", zh:"" } },
+  "青炎龍王": { burst:{ file:'voice/burst/og_bluedragon.mp3', ja:"子よ、恐れるな――アオキホノオノマイ！", zh:"孩子，別怕——青炎之舞！" } },
+  "風術士": { burst:{ file:'voice/burst/og_windmage.mp3', ja:"風は止まない――カゼノミャクドウ！", zh:"風不會停——風之脈動！" } },
+  "鳳凰": { burst:{ file:'voice/burst/og_phoenix.mp3', ja:"死は新たな生――ホムラノツバサ！", zh:"死亡是新生——神炎之翼！" } },
+  "死神": { burst:{ file:'voice/burst/og_reaper.mp3', ja:"時は来た――シノシンパン。", zh:"時辰已到——死亡審判。" } },
+  "地府酋長": { burst:{ file:'voice/burst/og_hadesch.mp3', ja:"亡者よ、裁きを受けよ！ハリノヤマ、ヒノウミ！", zh:"亡魂啊，接受審判！刀山火海！" } },
+  "地獄將軍": { burst:{ file:'voice/burst/og_hellg.mp3', ja:"我が命をもって――シノイカリ！", zh:"以吾之命——死亡怒火！" } },
+  "熔岩巨人": { burst:{ file:'voice/burst/og_lava.mp3', ja:"ゴゴゴ……カザンノイカリ！", zh:"轟轟轟……火山之怒！" } },
+  "超鬼神王": { burst:{ file:'voice/burst/og_oniking.mp3', ja:"そのバフ、いただくぞ！オオグチ・キュウイン！", zh:"那個增益我收下了！大嘴吸入！" } },
+  "網路駭客": { burst:{ file:'voice/burst/og_hacker.mp3', ja:"五分前に見つけた！ゴクヒファイル、ゲット！", zh:"我五分鐘前就找到了！超極密檔案，GET！" } },
+  "武器精靈": { burst:{ file:'voice/burst/og_wspirit.mp3', ja:"怖がるな！ギンシ・ブーメランセンプウ！", zh:"別怕！銀齒迴力鏢旋風！" } },
+  "死靈法師": { burst:{ file:'voice/burst/og_necro.mp3', ja:"聞こえるよ――ボウレイオンネン、イチゲキ！", zh:"我聽得到——亡靈怨念，一擊！" } },
+  "聖冥法師": { burst:{ file:'voice/burst/og_holynec.mp3', ja:"光と闇よ、静まれ！セイアンノチョウテイ！", zh:"光與暗，平息吧！聖暗的調停！" } },
+  "魔術師": { burst:{ file:'voice/burst/og_magician.mp3', ja:"奇跡の時間だ――キンコロウロウ！", zh:"奇蹟時刻到了——禁錮牢籠！" } },
+  "水狐": { burst:{ file:'voice/burst/og_wfox.mp3', ja:"わが子らよ――シンリュウコウリン！", zh:"我的孩子們——神龍降臨！" } },
+  "美人魚‧角角": { burst:{ file:'voice/burst/og_mermaid.mp3', ja:"さあ、歌おう！ミズヤノキョウメイキョク！", zh:"來，一起唱歌吧！水箭共鳴曲！" } },
+  "菇女": { burst:{ file:'voice/burst/og_shroomgirl.mp3', ja:"元気いっぱい！テンニョサンカダケ！", zh:"活力滿滿！天女散花菇！" } },
+  "魔界花使‧朱玥": { burst:{ file:'voice/burst/og_zhuyue.mp3', ja:"花は覚えている――ヒャッカ、サキホコレ。", zh:"花會記得——百花盛開。" } },
+  "御雲使‧沐雲雪": { burst:{ file:'voice/burst/og_cloud.mp3', ja:"", zh:"呼啊……霞蔚雲蒸！" } },
+  "神槍手": { burst:{ file:'voice/burst/og_gunner.mp3', ja:"家族は守る――カエンシンソウ！", zh:"我會守住家人——火焰神槍！" } },
+  "大刀勇士": { burst:{ file:'voice/burst/og_blade.mp3', ja:"退かぬ！オウギ・ダイトウメツゼツザン！", zh:"絕不後退！奧義・大刀滅絕斬！" } },
+  "炸彈客": { burst:{ file:'voice/burst/og_bomber.mp3', ja:"ハハッ、芸術だ！スーパーダイバクハツ！", zh:"哈哈，這就是藝術！超級大爆炸！" } },
+  "雙星姊妹": { burst:{ file:'voice/burst/og_twin.mp3', ja:"守るよ！　トモニイキ、トモニチル。", zh:"我來保護！——同生共死。" } },
+  "米鈴": { burst:{ file:'voice/burst/og_milin.mp3', ja:"ニャ～、お任せ♪ユメノオチャカイ！", zh:"喵～交給我♪夢幻的茶會！" } },
+  "小鬼貓與兔": { burst:{ file:'voice/burst/og_catbunny.mp3', ja:"へへっ、つかまえた！　ネコウサ、ひっかきガブリ！", zh:"嘿嘿，抓到啦！——貓兔齊抓咬！" } },
+  "麻吉喵‧Nico": { burst:{ file:'voice/burst/og_nico.mp3', ja:"ニャ～、どう？ボクのすごさ、見て！", zh:"喵～怎麼樣？看看我的厲害！" } },
+  "貓人族長": { burst:{ file:'voice/burst/og_catchief.mp3', ja:"精霊たち、いくにゃ！セイレイ・インバク！", zh:"精靈們，上喵！精靈・引爆！" } },
+  "炎火超少女": { burst:{ file:'voice/burst/og_flamegirl.mp3', ja:"燃やし尽くす！ヒノカミヤドリ！", zh:"燒穿一切！火神附體！" } },
+  "拘留者": { burst:{ file:'voice/burst/og_detainer.mp3', ja:"時間切れだ――テンシュリキ！", zh:"時間到了——天手力！" } },
+  "紅色玩家": { burst:{ file:'voice/burst/og_redp.mp3', ja:"準備完了――チョウヒンバクハツ！", zh:"準備完畢——超頻爆發！" } },
+  "操偶師": { burst:{ file:'voice/burst/og_puppet.mp3', ja:"人形に語らせよう――カイライジョウヘキ！", zh:"讓傀儡替我說話——傀儡城牆！" } },
+  "小丑": { burst:{ file:'voice/burst/og_clown.mp3', ja:"ほら、笑って！ヒッサツ・ワライガス！", zh:"來，笑一個！致命笑氣罐！" } },
+  "幽幽": { burst:{ file:'voice/burst/og_youyou.mp3', ja:"こわくないよ……アクムユウコン！", zh:"不可怕喔……惡夢遊魂！" } },
+  "喚龍使‧蜜鶴林": { burst:{ file:'voice/burst/og_dragcall.mp3', ja:"", zh:"天青，陪我上吧！魂芳雲魄！" } },
+  "機關王雙人組": { burst:{ file:'voice/burst/og_robo2.mp3', ja:"", zh:"啟動機關！霸王投石機！" } },
+  "蒸氣龐克未來機械人": { burst:{ file:'voice/burst/og_steam.mp3', ja:"圧力、満タン！キカイノカミ・モード！", zh:"壓力，已滿！機械神形態！" } },
+  "史萊姆人": { burst:{ file:'voice/burst/og_slimeman.mp3', ja:"逃がさないぞ！ダイトウフリオロシ！", zh:"別想跑！大刀揮砍！" } },
+  "血紅戰甲": { burst:{ file:'voice/burst/og_crimson.mp3', ja:"コア、全開――ケツウフウボウ！", zh:"核心，全開——血雨風暴！" } },
+  "釘子手": { burst:{ file:'voice/burst/og_nail.mp3', ja:"全部打ち込む！キョダイテッツイ！", zh:"全部敲進去！超大鐵鎚！" } },
+  "足球隊員": { burst:{ file:'voice/burst/og_striker.mp3', ja:"", zh:"空位！看我的！決殺射門！" } },
+  "殺人娃娃": { burst:{ file:'voice/burst/og_hexdoll.mp3', ja:"この糸、まかせて。ダントウ！", zh:"這條線，交給我。斷頭！" } },
+  "暗影將軍": { burst:{ file:'voice/burst/og_locklord.mp3', ja:"灯りについて来い――フキツナルチカラ。", zh:"跟著燈走——不祥之力。" } },
+  "菇火明月": { burst:{ file:'voice/burst/og_mooncap.mp3', ja:"光を分けてあげる――イノチノホムラ！", zh:"把光分給你——復血燃射！" } },
+  "太陽系・殞": { burst:{ file:'voice/burst/og_solfall.mp3', ja:"ついておいで――タイヨウケイ、ダイバクハツ！", zh:"跟著我，別掉隊——太陽系大爆炸！" } },
+  "墮落戰神・虛空型態": { burst:{ file:'voice/burst/og_voidgod.mp3', ja:"残像を追え――シノコクウ！", zh:"跟緊我的殘影——死亡虛空！" } },
+  "墨娜": { burst:{ file:'voice/burst/og_mona.mp3', ja:"運命は見えているわ――ノロイノヒトミ！", zh:"我只是剛好看見了你的命運——詛咒之眼！" } },
+  "飛鏢客": { burst:{ file:'voice/burst/og_dartman.mp3', ja:"七つの星、無駄にしない！レーザー・チョウスイ！", zh:"七顆星，一顆都不浪費！雷射朝水！" } },
+  "輔助精靈": { burst:{ file:'voice/burst/og_elfsup.mp3', ja:"この瓶、あげる……バンノウヤク！", zh:"這瓶給你……萬用藥！" } },
+  "陸・戰甲型態": { burst:{ file:'voice/burst/og_luarmor.mp3', ja:"行くぞ！フクセイニンゲン、トツゲキ！", zh:"上吧！複製人！" } }
 };
