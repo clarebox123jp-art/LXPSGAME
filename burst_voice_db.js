@@ -185,5 +185,9 @@ window._BURST_VOICE_DB = {
   /* ★ v5.914.0 第 10、11 組重做 3 位(老師 12-28 定案)；鋁合金暴龍、窮奇、我的豚豚是動物叫聲，等音效交件 */
   "科技生化人": { burst:{ file:'voice/burst/og_cyborg.mp3', ja:"目標ロック――ホウシャカクホウ！", zh:"目標鎖定——輻射核砲！" } },
   "科學發明家": { burst:{ file:'voice/burst/og_inventor.mp3', ja:"世界を変えるぞ！イガクノ・キセキ！", zh:"改變世界吧！醫學奇蹟！" } },
-  "幽魂暗狐": { burst:{ file:'voice/burst/og_ghostfox.mp3', ja:"後ろだよ――タマシイコウカン！", zh:"在你身後喔——靈魂交換！" } }
+  "幽魂暗狐": { burst:{ file:'voice/burst/og_ghostfox.mp3', ja:"後ろだよ――タマシイコウカン！", zh:"在你身後喔——靈魂交換！" } },
+  /* ★ v5.916.0 三位動物叫聲(GPT 音效，老師 12-29 定案)：只有叫聲，不出字幕 */
+  "鋁合金暴龍": { burst:{ file:'voice/burst/og_trex.mp3' } },
+  "窮奇": { burst:{ file:'voice/burst/og_qiongqi.mp3' } },
+  "我的豚豚": { burst:{ file:'voice/burst/og_dolphin.mp3' } }
 };
