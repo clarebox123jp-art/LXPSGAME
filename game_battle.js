@@ -88491,7 +88491,7 @@ function _renderPendingBattleBanner(){
 window._renderPendingBattleBanner = _renderPendingBattleBanner;
 
 function _showNewHeroAnnouncement(forceShow){
-  const _SKIP_KEY = 'newHeroAnnounce_skipUntil_v4';   // ★ v3.13.71 — v3→v4:UR 角色強勢登場,讓曾按「今日不再顯示」的玩家也重新看到
+  const _SKIP_KEY = 'newHeroAnnounce_skipUntil_v4';   /* ★ v5.915.0 改這個鍵名時，game_adv.js「已關閉通知列表」_lxpsMute 的 newHero 也要一起改 */   // ★ v3.13.71 — v3→v4:UR 角色強勢登場,讓曾按「今日不再顯示」的玩家也重新看到
   if(!forceShow){
     // 檢查「今日不再顯示」旗標(只在自動彈出時檢查)
     try{

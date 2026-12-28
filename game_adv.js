@@ -99603,6 +99603,122 @@ window._lxpsChibiHtml = function(name, em, front){
 })();
 // ★★★ 手機橫向:英雄圖鑑／英雄詳情／換裝清單 尺寸修正 END ★★★
 
+// ════════════════════════════════════════════════════════════════════
+// ★ v5.915.0(2026-12-28 老師:「把所有不再顯示的視窗統整到右上『存檔與教學』中新增一個『已關閉通知列表』」
+//                        「不再顯示列表也要同步到雲端」)
+//   window._lxpsMute：所有「不再顯示／今天不再顯示」通知的共用登記表。
+//   ・各通知原本的儲存位置不動(localStorage 鍵照舊)，這裡只負責「列出來、恢復、同步雲端」。
+//   ・雲端：寫在帳號的「已看過」紀錄(_lxpsAckSet)的 muted 欄，內容 { 通知代號: { v:本機存的值, t:改動時間 } }，
+//     換裝置登入時「時間新的贏」；只存代號和短字串，不放圖片或大檔。
+//   ・以後新增可關閉的通知：在下面 DEFS 加一筆，並用 _lxpsMute.isOff(代號)／setOff(代號)。
+// ════════════════════════════════════════════════════════════════════
+(function(){
+  var W = window;
+  if(W._lxpsMute) return;
+  function uid(){ return W._gUserId || ''; }
+  function day(){ try{ if(typeof W._lxpsGetGameDayKey === 'function') return W._lxpsGetGameDayKey(); }catch(_){} return new Date().toISOString().slice(0,10); }
+  function lsG(k){ try{ return localStorage.getItem(k) || ''; }catch(_){ return ''; } }
+  function lsS(k, v){ try{ if(v == null || v === '') localStorage.removeItem(k); else localStorage.setItem(k, String(v)); }catch(_){} }
+  /* kind:'f' 永久關閉、'd' 只關今天。key()＝本機鍵名；off(v)＝這個值算不算「關閉中」。custom＝自己有存檔方式(不走本表同步)。 */
+  var DEFS = [
+    { id:'mzIntro', name:'幻境迷宮進場說明', when:'每次進入幻境迷宮前', kind:'f',
+      key:function(){ return 'lxps_mz_intro_off_' + (uid() || 'guest'); }, off:function(v){ return !!v; } },
+    { id:'rescueGuide', name:'帳號救援申請說明', when:'登入後自動跳一次', kind:'f',
+      key:function(){ return (typeof W._RESCUE_GUIDE_DISMISS_KEY === 'function') ? W._RESCUE_GUIDE_DISMISS_KEY() : ('lxps_rescue_guide_dismissed_' + (uid() || 'guest')); },
+      off:function(v){ var a = false; try{ a = !!(W._lxpsAckGetSync && W._lxpsAckGetSync('rescueGuideSeen')); }catch(_){} return !!v || a; },
+      onRestore:function(){ try{ W._lxpsAckSet && W._lxpsAckSet('rescueGuideSeen', 0); }catch(_){} } },
+    { id:'fxAsk', name:'每天詢問「要不要關閉動畫」', when:'每天第一次進關卡主頁', kind:'f', custom:true,
+      isOff:function(){ return W._lxpsFxAsk === false; },
+      restore:function(){ W._lxpsFxAsk = true; W._lxpsFxAskedDay = ''; try{ W._lxpsFxSyncBtn && W._lxpsFxSyncBtn(); }catch(_){} try{ if(typeof gameCloudSave === 'function') Promise.resolve(gameCloudSave()).catch(function(){}); }catch(_){} } },
+    { id:'savePreset', name:'出戰前「存成預設陣容」提示', when:'用新隊伍出戰時', kind:'d',
+      key:function(){ return 'lxps_skip_save_preset_prompt_date'; }, off:function(v){ return !!v && v === day(); } },
+    { id:'newHero', name:'新英雄登場公告', when:'進關卡主頁時', kind:'d',
+      key:function(){ return 'newHeroAnnounce_skipUntil_v4'; }, off:function(v){ return !!v && Date.now() < parseInt(v, 10); } },
+    { id:'gmMedal', name:'新增獎章挑戰提醒', when:'打開獎章頁時', kind:'d',
+      key:function(){ return '_gmMedalW1DismissDate'; },
+      off:function(v){ var t = ''; try{ t = (typeof _gmMedalW1TodayStr === 'function') ? _gmMedalW1TodayStr() : ''; }catch(_){} return !!v && v === t; } }
+  ];
+  function def(id){ for(var i = 0; i < DEFS.length; i++) if(DEFS[i].id === id) return DEFS[i]; return null; }
+  function isOff(id){
+    var d = def(id); if(!d) return false;
+    try{ sync(); }catch(_){}
+    try{ return d.custom ? !!d.isOff() : !!d.off(lsG(d.key())); }catch(_){ return false; }
+  }
+  /* ── 雲端同步(時間新的贏)── */
+  function tKey(){ return 'lxps_mute_t_' + uid(); }
+  function tGet(){ try{ var o = JSON.parse(lsG(tKey()) || '{}'); return (o && typeof o === 'object') ? o : {}; }catch(_){ return {}; } }
+  function ready(){ var u = uid(); return !!u && W._lxpsAckLoadedUid === u && typeof W._lxpsAckGetSync === 'function' && typeof W._lxpsAckSet === 'function'; }
+  function sync(){
+    if(!ready()) return false;
+    var c = null; try{ c = W._lxpsAckGetSync('muted'); }catch(_){}
+    if(!c || typeof c !== 'object') c = {};
+    var t = tGet(), out = {}, push = false, tch = false;
+    DEFS.forEach(function(d){
+      if(d.custom) return;
+      var k = d.key(), raw = lsG(k), e = c[d.id], ev = '', et = 0;
+      if(e && typeof e === 'object'){ ev = String(e.v == null ? '' : e.v).slice(0, 40); et = +e.t || 0; out[d.id] = { v: ev, t: et }; }
+      if(e && et > (+t[d.id] || 0)){ if(ev !== raw) lsS(k, ev); t[d.id] = et; tch = true; }          /* 雲端比較新 ⇒ 套到這台 */
+      else if(raw !== ev){ var n = Date.now(); out[d.id] = { v: raw.slice(0, 40), t: n }; t[d.id] = n; push = true; tch = true; }   /* 這台有新的改動 ⇒ 傳上去 */
+    });
+    if(tch) lsS(tKey(), JSON.stringify(t));
+    if(push){ try{ W._lxpsAckSet('muted', out); }catch(_){} }
+    return true;
+  }
+  function setOff(id){
+    var d = def(id); if(!d || d.custom) return;
+    lsS(d.key(), d.kind === 'd' ? day() : String(Date.now()));
+    try{ sync(); }catch(_){}
+  }
+  function restore(id){
+    var d = def(id); if(!d) return;
+    if(d.custom){ try{ d.restore(); }catch(_){} return; }
+    lsS(d.key(), '');
+    try{ d.onRestore && d.onRestore(); }catch(_){}
+    try{ sync(); }catch(_){}
+  }
+  function list(){ return DEFS.filter(function(d){ return isOff(d.id); }); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(ch){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]; }); }
+  function open(){
+    var go = function(){
+      var L = list(), h;
+      if(!L.length){
+        h = '<div style="text-align:center;line-height:1.7;">目前沒有關掉任何通知。<br><span style="opacity:.8;font-size:.86em;">在通知視窗按「以後不再顯示」，就會出現在這裡，隨時可以打開回來。</span></div>';
+      }else{
+        h = '<div style="display:flex;flex-direction:column;gap:8px;">' + L.map(function(d){
+          return '<div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 12px;">'
+            + '<div style="flex:1;min-width:0;text-align:left;"><div style="font-weight:900;">' + esc(d.name) + '</div>'
+            + '<div style="font-size:.78em;opacity:.8;font-weight:600;">' + (d.kind === 'd' ? '只關今天' : '一直關著') + '・' + esc(d.when) + '</div></div>'
+            + '<button type="button" data-mute-id="' + esc(d.id) + '" onclick="window._lxpsMute._btn(this)" style="flex:0 0 auto;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid #9fe8c0;background:linear-gradient(135deg,#3fbf86,#1f8f5e);color:#fff;font-weight:900;font-size:.9em;font-family:inherit;cursor:pointer;">重新顯示</button>'
+            + '</div>';
+        }).join('') + '</div>'
+          + '<div style="margin-top:10px;text-align:center;font-size:.78em;opacity:.8;font-weight:600;">這份列表會跟著帳號存到雲端，換裝置也一樣。</div>';
+      }
+      try{ W._lxpsDlg.alert(h, { html:true, title:'🔕 已關閉通知列表', okText:'關閉' }); }catch(_){}
+    };
+    /* 雲端紀錄還沒讀到 ⇒ 先讀再開(讀不到也照開，只顯示這台的) */
+    try{
+      if(uid() && !ready() && typeof W._lxpsAckLoad === 'function'){
+        var done = false, once = function(){ if(done) return; done = true; go(); };
+        Promise.resolve(W._lxpsAckLoad()).then(once, once); setTimeout(once, 2500); return;
+      }
+    }catch(_){}
+    go();
+  }
+  W._lxpsMute = {
+    defs: DEFS, isOff: isOff, setOff: setOff, restore: restore, list: list, open: open, sync: sync,
+    _btn: function(b){
+      try{ if(typeof playSfx === 'function') playSfx('sfx-confirm', 0.5); }catch(_){}
+      try{
+        restore(b.getAttribute('data-mute-id'));
+        b.disabled = true; b.textContent = '✅ 會再顯示了'; b.style.background = 'rgba(255,255,255,.12)'; b.style.borderColor = 'rgba(255,255,255,.3)'; b.style.cursor = 'default';
+      }catch(_){}
+    }
+  };
+  /* 登入並讀到雲端紀錄後自動對一次(換帳號會再對一次)；之後每次查詢／改動時再對 */
+  var _synced = '';
+  setInterval(function(){ try{ var u = uid(); if(u && u !== _synced && ready()){ if(sync()) _synced = u; } if(!u) _synced = ''; }catch(_){} }, 3000);
+})();
+
 window._advSystemReady = true;
 
 ;(window._LXPS_MOD_OK || (window._LXPS_MOD_OK = {}))['game_adv.js'] = 1;   /* ★ v5.235.0 載入完成記號(必須是本檔最後一行) */
