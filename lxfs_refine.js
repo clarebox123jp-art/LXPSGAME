@@ -107,7 +107,11 @@ L.bolt = function(o, R){
     for(var i = 0; i < bolts.length; i++){
       var b = bolts[i], lt = t - b.t0, d = o.life || 0.35; if(lt < 0 || lt > d) continue;
       var a = (1 - lt / d) * (Math.floor(lt * 30) % 2 ? 1 : 0.6);
-      [[34, 0.18, o.color], [14, 0.5, o.color], [5, 1, '#ffffff']].forEach(function(s){ g.strokeStyle = rgba(s[2], s[1] * a); g.lineWidth = s[0] * (o.thick || 1); path(g, b.pts); g.lineWidth = s[0] * 0.5 * (o.thick || 1); b.br.forEach(function(q){ path(g, q); }); });
+      /* 主幹越往下越細，分岔和再分岔都收成尖點 */
+      var T = root.FXE && root.FXE.taper;
+      if(T && !b.sh){ b.sh = [34, 14, 5].map(function(w0){ var w = w0 * (o.thick || 1) * 1.35, P = T(b.pts, w * 0.55, 0, T(b.pts, w)); b.br.forEach(function(q, qi){ T(q, w * 0.62, 0, P); for(var z = 1; z < 4; z++){ var c = q[z], dx = q[z + 1][0] - c[0], dy = q[z + 1][1] - c[1], sd = (z + qi) % 2 ? 1 : -1; T([c, [c[0] + dx * 0.5 - sd * dy * 0.7, c[1] + dy * 0.6 + sd * dx * 0.5], [c[0] + dx * 0.7 - sd * dy * 1.5, c[1] + dy * 1.5 + sd * dx * 0.6]], w * 0.34, 0, P); } }); return P; }); }
+      if(b.sh) [[0.18, o.color], [0.5, o.color], [1, '#ffffff']].forEach(function(s, k){ g.fillStyle = rgba(s[1], s[0] * a); g.fill(b.sh[k]); });
+      else [[34, 0.18, o.color], [14, 0.5, o.color], [5, 1, '#ffffff']].forEach(function(s){ g.strokeStyle = rgba(s[2], s[1] * a); g.lineWidth = s[0] * (o.thick || 1); path(g, b.pts); g.lineWidth = s[0] * 0.5 * (o.thick || 1); b.br.forEach(function(q){ path(g, q); }); });
       glow(g, b.x, b.ty, 220 * (o.thick || 1), o.color, a * 0.46, true);
     }
     g.restore();

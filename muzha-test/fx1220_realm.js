@@ -239,7 +239,7 @@ let o=warn(d,1),x=o.sh==='r'?214:o.sh==='f'?238:391,y=202,angle=d.i*.81+beat*.69
 if([3,7].includes(d.i)){x+=71*cos(beat*2.11);y+=64*sin(beat*2.11)}
 let C=['#ffe292','#91efce','#ffba72','#d6acff','#f37ea9','#d4f790','#ff9750','#ff8d54','#ac9fff','#98edff','#c7edff','#98eeff','#ffdb84','#d3f475'][d.i];
 g.save();g.translate(x,y);g.globalCompositeOperation='lighter';g.lineCap='round';let size=38+u*112,fade=(1-u/.27)**2,gl=gspr(C+'|s',[[0,C+'c5'],[.38,C+'50'],[1,C+'00']]);gdraw(g,gl,0,0,size,size,Math.min(1,.7*fade));
-for(let l=0;l<(opt.low?5:11);l++){let A=angle+l*2.4,L=24+rand(l+d.i)*36+u*83;g.beginPath();g.moveTo(cos(A)*14,sin(A)*9);g.lineTo(cos(A)*L,sin(A)*L*.62);g.lineWidth=l%3?1.25:2.5;g.strokeStyle=l%3?C:'#ffefd0';g.globalAlpha=fade*(.45+.27*rand(l));g.stroke()}g.restore()}
+for(let l=0;l<(opt.low?5:11);l++){let A=angle+l*2.4,L=24+rand(l+d.i)*36+u*83;let w=l%3?1.25:2.5,F=window.FXE;g.globalAlpha=fade*(.45+.27*rand(l));if(F&&F.taper){g.fillStyle=l%3?C:'#ffefd0';g.fill(F.taper([[cos(A)*12,sin(A)*7.5],[cos(A)*(10+L*.3),sin(A)*(7+L*.18)],[cos(A)*L*1.12,sin(A)*L*.7]],w*2,1))}else{g.beginPath();g.moveTo(cos(A)*14,sin(A)*9);g.lineTo(cos(A)*L,sin(A)*L*.62);g.lineWidth=w;g.strokeStyle=l%3?C:'#ffefd0';g.stroke()}}g.restore()}
 const FRONT=[0,1,4,5,6,8,12];
 window.Realm1220={draw(c,d,p,opt){pass(c,d,p,opt||{})},front(d){return !!(d.j&&FRONT.includes(d.i))},score};
 })();
