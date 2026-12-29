@@ -95154,11 +95154,11 @@ function makeRadar(dims, size) {
     Object.keys(gm).sort(function(a, b){ return (gm[a].at || 0) - (gm[b].at || 0); }).forEach(function(id){
       var g = gm[id], dd = D();
       if(!g || !g.k || dd.ga[id]) return;
-      var isPick = /^#pick_(R|SR|SSR|UR)$/.test(g.k);   /* ★ v5.314.0 加 R 自選命星 */
+      var isPick = /^#(pick_(R|SR|SSR|UR)|void_(SR|SSR))$/.test(g.k);   /* ★ v5.314.0 加 R 自選命星;★ v5.918.0 加虛無的命星(搶答擂台第 6 名以後的獎勵) */
       if(!isPick && !dbReady) return;
       dd.ga[id] = g.at || Date.now();
       var n = Math.max(1, Math.min(6, g.n | 0));
-      if(isPick){ dd.got[g.k] = (dd.got[g.k] | 0) + n; _log('gm', g.k, n, 'gm:' + id); got.push(g.k.replace('#pick_', '') + ' 自選命星 ×' + n); }
+      if(isPick){ dd.got[g.k] = (dd.got[g.k] | 0) + n; _log('gm', g.k, n, 'gm:' + id); got.push(g.k.replace(/^#(pick|void)_/, '') + (g.k.indexOf('#void_') === 0 ? ' 虛無的命星 ×' : ' 自選命星 ×') + n); }
       else { var r = W._cstGrantStar(g.k, n, 'gm:' + id); if(r) got.push(g.k + ' 命星 ×' + n); }
     });
     return got;

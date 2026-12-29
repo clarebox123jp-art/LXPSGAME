@@ -14920,7 +14920,7 @@
     (Array.isArray(list) ? list : []).slice(0, 60).forEach(function(it, i){
       const _k = String((it && it.k) || '');
       const _n = Math.max(1, Math.min(6, parseInt(it && it.n, 10) || 1));
-      const _isPick = /^#pick_(R|SR|SSR|UR)$/.test(_k);   // ★ v5.314.0 加 R 自選命星
+      const _isPick = /^#(pick_(R|SR|SSR|UR)|void_(SR|SSR))$/.test(_k);   // ★ v5.314.0 加 R 自選命星;★ v5.918.0 加虛無的命星(搶答擂台第 6 名以後的獎勵,以前當成不認得的英雄略過 ⇒ 領了沒入帳)
       const _dbReady = Object.keys(_db).length > 0;   // 命座表沒載入(學生平板偶發)⇒ 先照寫,登入折入時 _cstGrantStar 會再檢查,不在這裡丟掉已領的獎勵
       if(!_k || _k === _protag || (!_isPick && _dbReady && !_db[_k])){ _skipped.push(_k); return; }   // ★ v5.314.0 R 卡也有命座(舊:|| _db[_k].r === 'R')
       _grants[_base + '_' + i] = { k: _k, n: _n, at: _now, by: String(opt.by || 'admin').slice(0, 80), why: String(opt.why || '').slice(0, 80) };
