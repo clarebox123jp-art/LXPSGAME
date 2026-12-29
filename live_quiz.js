@@ -1140,7 +1140,7 @@ function screenChooseRole(){
 var ST = {
   reset: function(){ this.stop(); this.pin = null; this.room = null; this.uid = null; this.curQ = -1; this.choice = null; this.pending = false;
     this.recvAt = 0; this.waitMs = 0; this.cutRm = -1; this.hintA = -1; this.used = { cut: false, hint: false }; this.pwWait = null;
-    this.sfxQ = -1; this.streak = 0; this.priv = null; this.ans = {}; this.correctN = 0; this.lastStatus = ''; this.kicked = false;
+    this.sfxQ = -1; this.streak = 0; this.priv = null; this.ans = {}; this.lost = {}; this.correctN = 0; this.lastStatus = ''; this.kicked = false;
     this.offset = null; this.offLo = -Infinity; this.offHi = Infinity; this.syncS = 0; this.syncQ = []; this.syncN = 0; this.timeUp = false;
     this.endFx = false; this.endAt = 0; this.lastRank = null; this.lastLeft = 99; this.lastOk = 0; this.netBad = false; this.beatBusy = false; this.prevPin = null; this.rtt = 0; this.lagMax = 0; this.tickAt = 0;
     this.snapAt = 0; this.pollAt = 0; this.polling = false; this.staleN = 0; this.beatAt = 0; this.roomUn = null;
@@ -1818,7 +1818,7 @@ async function studentAnswer(i){
   if(studentPreMs(r) > 0) return;   /* ★ v5.334.0 準備時間內不能作答 */
   var q = r.current.qIndex;
   var _tapP = pnow(), _tapS = (ST.offset != null) ? now() + ST.offset : null;
-  ST.choice = i; ST.pending = true; ST.ans[q] = i; saveLocal();
+  ST.choice = i; ST.pending = true; ST.ans[q] = i; delete ST.lost[q]; saveLocal();
   snd('pick', 0.55); vib(25); drawStudentQuestion();
   /* ★ v5.334.0(老師「兩位學生表示,先按正確答案的人,計分卻比晚按的人低,請優化網路延遲造成的計分方式」＋
      「有些人題目出現後過了幾秒才顯示題目和選項,嚴重影響作答公平性」)
@@ -1845,14 +1845,19 @@ async function studentAnswer(i){
      (文件 id 固定＝自己+題號、規則只准建立一次 ⇒ 兩條路都到也只算一次,作答秒數仍用按下當下量的 ms)。 */
   var res = await sendAnswer(pin, ST.uid, q, i, ms, give);
   if(ST.pin !== pin) return;
-  ST.pending = false;
+  /* ★ v5.919.0 上一題的結果常常晚到(網路慢時會拖進下一題)⇒ 只准動自己那一題。
+     以前不管第幾題都清掉 ST.choice ⇒ 下一題已經按好的答案被清掉、按鈕又打開,一路影響好幾題。 */
+  var here = ST.curQ === q;
+  if(here) ST.pending = false;
   if(res === 'denied'){
+    ST.lost[q] = 1;
     if(ST.room && ST.room.meta.status === 'question' && ST.room.current.qIndex === q) toast(T('這題已經答過或時間到了', '本題已作答或已逾時'));
   }else if(res === 'fail'){
-    ST.choice = null; delete ST.ans[q]; saveLocal();
-    toast(T('網路太忙,這題沒有送到 😢', '網路壅塞,本題未能送出'));
+    ST.lost[q] = 1;
+    if(here && ST.room && ST.room.meta.status === 'question'){ ST.choice = null; delete ST.ans[q]; saveLocal(); }
+    toast(T('第 ' + (q + 1) + ' 題網路太忙,沒有送到 😢', '網路壅塞,第 ' + (q + 1) + ' 題未能送出'));
   }
-  drawStudentQuestion();
+  if(here) drawStudentQuestion();
 }
 /* 回傳 'ok' 已送到 | 'denied' 雲端拒收(已答過或逾時) | 'fail' 到期限都沒送到 | 'gone' 已離開這一場 */
 function sendAnswer(pin, uid, q, c, ms, give){
@@ -1938,17 +1943,22 @@ function studentReveal(){
   }
   var q = rv.qIndex, mine = ST.ans[q], ok = mine != null && mine === rv.answer;
   var rk = rv.ranks && rv.ranks[ST.uid];
+  /* ★ v5.919.0 按了但主持台沒收到(秒數 -1)⇒ 老實說「沒送到」,不再顯示「答對 +0 分」或播答錯音效 */
+  var lost = rk && rk[5] === -1 ? (mine != null || !!ST.lost[q]) : (!rk && !!ST.lost[q]);
+  if(lost) ok = false;
   if(ST.sfxQ !== q){
     /* ★ v5.318.0 公布特效(每題只播一次;房間文件其他欄位更新時重畫畫面不會重播) */
     ST.sfxQ = q;
     /* ★ v5.334.0 全場沒有任何人作答的題目(例如網路卡住題目沒送到大家)不算斷連勝 */
-    ST.streak = ok ? (ST.streak || 0) + 1 : ((rv.answered === 0 && mine == null) ? (ST.streak || 0) : 0);
+    ST.streak = ok ? (ST.streak || 0) + 1 : lost ? (ST.streak || 0) : ((rv.answered === 0 && mine == null) ? (ST.streak || 0) : 0);
     var prevRank = ST.lastRank; ST.lastRank = rk ? rk[0] : null;
     if(ok){
       snd('correct', 0.7); vib([30, 40, 30]); fxShake('good');
       fxPop('+' + fmtPts(rk ? rk[3] : BASE_PTS), '#7dffb0');
       fxConfetti(ST.streak >= 3 ? 50 : 22, false);
       if(ST.streak >= 3) setTimeout(function(){ snd('streak', 0.6); fxPop('🔥 ' + ST.streak + T(' 連對!', ' 連續答對'), '#ffb347'); }, 900);
+    }else if(lost || mine == null){
+      snd('timeUp', 0.45); vib(60);   /* 沒送到/沒作答 ≠ 答錯 */
     }else{
       snd('wrong', 0.6); vib(mine == null ? 60 : [80, 60, 80]); fxShake('bad');
     }
@@ -1956,13 +1966,16 @@ function studentReveal(){
       setTimeout(function(){ snd('rankUp', 0.5); fxPop('⬆ ' + T('第 ' + rk[0] + ' 名!', '升至第 ' + rk[0] + ' 名'), '#ffd166'); }, ok ? 1000 : 300);
     }
   }
-  var head = mine == null ? '<div class="lq-big lq-ng">⌛</div><div class="lq-h1">' + T('這題沒有作答', '本題未作答') + '</div>'
+  var head = lost ? '<div class="lq-big">📶</div><div class="lq-h1">' + T('網路沒有把你的答案送到', '答案未送達') + '</div><div class="lq-p">'
+      + (mine != null ? T('你按的是 ', '你的作答:') + '<b>' + OPT_LETTER[mine] + '</b>' + (mine === rv.answer ? T(',答案是對的!', '(正確)') : '') + '<br>' : '')
+      + T('這題沒有算到分數,不是你答錯。請告訴老師網路不穩。', '本題未計分,非答錯;請通知主持人。') + '</div>'
+    : mine == null ? '<div class="lq-big lq-ng">⌛</div><div class="lq-h1">' + T('這題沒有作答', '本題未作答') + '</div>'
     : (ok ? '<div class="lq-big lq-ok">✔</div><div class="lq-h1">' + T('答對了!好厲害!', '正確!') + '</div>'
           : '<div class="lq-big lq-ng">✘</div><div class="lq-h1">' + T('差一點點,下一題加油!', '未命中') + '</div>');
   var ans = '<div class="lq-p">' + T('正確答案', '正解') + ':<b style="color:#ffd166">' + OPT_LETTER[rv.answer] + '. ' + esc(r.current.options[rv.answer]) + '</b></div>';
   /* ★ v5.318.0 乙:讓學生看到自己這題的秒數與得分 */
   var secTxt = (rk && rk[5] != null && rk[5] >= 0) ? ('⏱ ' + T('這題用了 ', '本題作答 ') + fmtSec(rk[5]) + ' ' + T('秒', '秒') + '・') : '';
-  var gain = rk && mine != null ? '<div class="lq-p" style="font-size:1.35em;font-weight:900;color:' + (ok ? '#7dffb0' : '#ffb3b3') + '">' + secTxt
+  var gain = rk && mine != null && !lost ? '<div class="lq-p" style="font-size:1.35em;font-weight:900;color:' + (ok ? '#7dffb0' : '#ffb3b3') + '">' + secTxt
       + (ok ? '+' + fmtPts(rk[3]) + ' ' + T('分', '分') : T('答錯 0 分', '答錯 0 分')) + '</div>'
       + (ok ? '<div class="lq-p" style="font-size:13px;opacity:.7">' + T('答對 500 分＋速度分 ', '基本 500＋速度 ') + fmtPts(Math.max(0, (rk[3] || 0) - BASE_PTS)) + '</div>' : '') : '';
   var my = rk ? '<div class="lq-p" style="margin-top:6px">' + T('你現在是第', '目前排名第') + ' <b style="color:#ffd166;font-size:1.3em">' + rk[0] + '</b> ' + T('名', '名')
