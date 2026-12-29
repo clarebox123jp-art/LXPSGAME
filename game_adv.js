@@ -7698,63 +7698,17 @@ window._showChinaMap = function(opts){
     //   (原 v5.60.0 固定 8 候選座標保留備查:
     //    const _alchSpots = [ {x:14,y:22},{x:38,y:26},{x:50,y:56},{x:66,y:66},{x:26,y:76},{x:70,y:24},{x:57,y:78},{x:12,y:44} ];
     //    const _picked = _alchSpots.slice().sort(function(){ return Math.random() - 0.5; }).slice(0, 3);  )
-    const _picked = (function(){
-      const X_MIN = 10, X_MAX = 90, Y_MIN = 15, Y_MAX = 80;
-      const MIN_D_PIN  = 14;   // 與五路線圖釘的最小距離(%)
-      const MIN_D_SELF = 18;   // 採集點彼此的最小距離(%)
-      let _pins = [];
-      try{
-        if(typeof _cnPins !== 'undefined' && Array.isArray(_cnPins)){
-          _pins = _cnPins.map(function(p){ return { x:p.x, y:p.y }; });
-        }
-      }catch(_){}
-      if(!_pins.length){   // 兜底:_cnPins 讀不到時用已知釘座標
-        _pins = [ {x:24,y:30},{x:58,y:36},{x:83,y:52},{x:88,y:34},{x:90,y:17} ];
-      }
-      function _far(pt, list, minD){
-        for(let i=0;i<list.length;i++){
-          const dx = pt.x - list[i].x, dy = pt.y - list[i].y;
-          if(Math.sqrt(dx*dx + dy*dy) < minD) return false;
-        }
-        return true;
-      }
-      const out = [];
-      let guard = 0;
-      while(out.length < 3 && guard < 200){
-        guard++;
-        const pt = {
-          x: X_MIN + Math.random() * (X_MAX - X_MIN),
-          y: Y_MIN + Math.random() * (Y_MAX - Y_MIN),
-        };
-        if(!_far(pt, _pins, MIN_D_PIN)) continue;
-        if(!_far(pt, out, MIN_D_SELF)) continue;
-        out.push({ x: Math.round(pt.x * 10) / 10, y: Math.round(pt.y * 10) / 10 });
-      }
-      // 兜底:極端狀況沒生滿 3 點 → 放寬條件(只避圖釘)補足,再不行就純隨機補
-      let guard2 = 0;
-      while(out.length < 3 && guard2 < 200){
-        guard2++;
-        const pt = {
-          x: X_MIN + Math.random() * (X_MAX - X_MIN),
-          y: Y_MIN + Math.random() * (Y_MAX - Y_MIN),
-        };
-        if(!_far(pt, _pins, 10)) continue;
-        out.push({ x: Math.round(pt.x * 10) / 10, y: Math.round(pt.y * 10) / 10 });
-      }
-      while(out.length < 3){
-        out.push({
-          x: Math.round((X_MIN + Math.random() * (X_MAX - X_MIN)) * 10) / 10,
-          y: Math.round((Y_MIN + Math.random() * (Y_MAX - Y_MIN)) * 10) / 10,
-        });
-      }
-      return out;
-    })();
+    // ★ v5.917.0(老師 2026-12-29「中國繪卷的三個採集點位置要遠離關卡位置,避免採集時一直點到關卡無法採收」)
+    //   根因:舊規則把圖釘座標當成圖釘中心,只避開 14%;但圖釘是「從座標往上長」(translate -100%),圖示＋名稱牌都在座標上方,
+    //   而且圖釘層級(z10)高於採集點(z9)⇒ 採集點落在圖釘上方時被關卡蓋住,怎麼點都是開關卡。
+    //   改成:先放 3 顆隱藏的點,整張圖排好後由 window._cnGatherPlace 量圖釘「實際畫面範圍」,挑離所有關卡最遠的空地擺(仍每次隨機)。
+    const _picked = [ {x:50,y:50}, {x:50,y:50}, {x:50,y:50} ];
     const _gatherGif = window._lxpsUiFx ? window._lxpsUiFx('光暈亮星') : (_CN_BG_BASE + encodeURIComponent('光暈亮星.gif') + '?v=1');   /* ★ v5.562.0 新版 webp(失敗自動退回 gif) */
     _picked.forEach(function(sp){
       const dot = document.createElement('div');
       dot.className = 'alch-gather-dot';
       dot.style.cssText =
-        'position:absolute;left:' + sp.x + '%;top:' + sp.y + '%;transform:translate(-50%,-50%);z-index:9;cursor:pointer;' +
+        'position:absolute;left:' + sp.x + '%;top:' + sp.y + '%;transform:translate(-50%,-50%);z-index:11;visibility:hidden;cursor:pointer;' +
         'width:72px;height:72px;display:flex;align-items:center;justify-content:center;' +
         'touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
       dot.innerHTML =
@@ -7968,6 +7922,7 @@ window._showChinaMap = function(opts){
   try{ window._cnPcZoomOverlay(ov); }catch(_){}   // ★ v5.384.0 PC 整頁(標題列/時空鈕/神農鼎鈕/圖釘/採集點)依螢幕放大
   // ★ v5.605.0 — 九州輿圖可操作小人(代表英雄走/跑/跳;靠近圖釘出現「進入」鈕 → 原本的圖釘詳情)
   try{ if(typeof window._cnWalkMount === 'function') window._cnWalkMount(mapInner, _cnPins.filter(_pinVisible).map(function(p){ return { x:p.x, y:p.y, label:p.label, route:(p.type === 'route'), open:function(){ _openPinDetail(p); } }; })); }catch(_eCnW){ console.warn('[九州輿圖 走路小人]', _eCnW); }
+  try{ window._cnGatherPlace(mapInner); }catch(_eCnG){ console.warn('[九州輿圖 採集點擺放]', _eCnG); }
   // 地圖頁 BGM(素材未上傳前播放失敗自動靜默,不中斷)
   try{ if(typeof bgmFadeTo === 'function') bgmFadeTo('bgm-china-map', 700); }catch(_){}
   // ★ v5.56.0 — 初次進入九州輿圖:墨靈介紹神農鼎(intro 旗標上雲一次性·結束贈 4 張基礎配方)
@@ -8047,6 +8002,55 @@ window._CN_WALK_AREA = {
     [[53,22],[57,16],[61,22],[64,32],[66,44],[60,48],[53,46],[50,38]],          // 火焰山主峰
     [[37,55],[41,49],[46,52],[49,61],[47,72],[40,75],[34,70],[35,61]]           // 花果山群峰
   ]
+};
+// ★ v5.917.0 — 九州輿圖採集點擺放:量圖釘(圖示＋名稱牌＋腳下「進入」範圍)的實際畫面大小,把 3 個採集點放在離關卡最遠的空地
+//   每個候選位置算「採集點外框到最近圖釘外框的距離」,只從最空曠的一批裡隨機挑;轉向或視窗變大小會重擺還沒採的點。
+window._cnGatherPlace = function(mapInner){
+  var put = function(){
+    var dots = Array.prototype.slice.call(mapInner.querySelectorAll('.alch-gather-dot'));
+    var M = mapInner.getBoundingClientRect();
+    if(!dots.length || M.width < 50 || M.height < 50) return;
+    var px0 = M.height < 330 ? '54px' : '72px'; dots.forEach(function(d){ d.style.width = d.style.height = px0; });   // 手機橫放地圖很矮:點縮小一點才離得開關卡
+    var D = dots[0].getBoundingClientRect(), hw = D.width / 2, hh = D.height / 2;
+    var boxes = Array.prototype.map.call(mapInner.querySelectorAll('.china-map-pin'), function(p){
+      var r = p.getBoundingClientRect(), foot = r.height * 0.35;   // 腳下多留一段:小人走近時的「進入」鈕也不會壓到
+      return { l:r.left - M.left, r:r.right - M.left, t:r.top - M.top, b:r.bottom - M.top + foot };
+    });
+    var gap = function(x, y, b){
+      var dx = Math.max(b.l - (x + hw), (x - hw) - b.r, 0), dy = Math.max(b.t - (y + hh), (y - hh) - b.b, 0);
+      return Math.sqrt(dx * dx + dy * dy);
+    };
+    var C = [];
+    for(var py = 12; py <= 88; py += 2) for(var px = 8; px <= 92; px += 1.5){
+      var x = px / 100 * M.width, y = py / 100 * M.height, g = 1e9;
+      if(x - hw < 4 || x + hw > M.width - 4 || y - hh < 4 || y + hh > M.height - 4) continue;
+      for(var i = 0; i < boxes.length; i++) g = Math.min(g, gap(x, y, boxes[i]));
+      C.push({ px:px, py:py, x:x, y:y, g:g });
+    }
+    if(!C.length) return;
+    var out = [], sep = Math.max(hw * 3.2, M.width * 0.16);
+    dots.forEach(function(){
+      var P = [], s = sep;
+      while(!P.length && s > hw){ P = C.filter(function(c){ return out.every(function(o){ return Math.hypot(o.x - c.x, o.y - c.y) >= s; }); }); s *= 0.8; }
+      if(!P.length) P = C;
+      var mx = P.reduce(function(a, c){ return Math.max(a, c.g); }, 0);
+      P = P.filter(function(c){ return c.g >= mx * 0.7; });
+      out.push(P[Math.floor(Math.random() * P.length)]);
+    });
+    dots.forEach(function(d, i){ d.style.left = out[i].px + '%'; d.style.top = out[i].py + '%'; d.style.visibility = 'visible'; });
+  };
+  put();
+  var W0 = 0, H0 = 0, tm = 0;
+  var chk = function(){
+    if(!mapInner.isConnected){ window.removeEventListener('resize', onRs); return; }
+    var r = mapInner.getBoundingClientRect();
+    if(Math.abs(r.width - W0) < 2 && Math.abs(r.height - H0) < 2) return;
+    W0 = r.width; H0 = r.height; put();
+  };
+  var onRs = function(){ clearTimeout(tm); tm = setTimeout(chk, 200); };
+  var r0 = mapInner.getBoundingClientRect(); W0 = r0.width; H0 = r0.height;
+  window.addEventListener('resize', onRs);
+  setTimeout(chk, 400);
 };
 window._cnWalkMount = function(mapInner, pins){
   try{
