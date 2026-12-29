@@ -17481,7 +17481,7 @@ function renderCard(h){
             { id:'adv-continue-overlay',      needShowClass:true  },  // 失敗接關視窗
             { id:'adv-result-overlay',        needShowClass:true  },  // BOSS 結算視窗
             { id:'adv-mini-result',           needShowClass:true  },  // 小怪結算視窗
-            { id:'burst-priority-modal',      needShowClass:false },  // 爆發優先選擇
+            /* v5.926.0 burst-priority-modal 不列:這個視窗就是要玩家點英雄爆發,不可以反過來擋點擊 */
             { id:'discard-overlay',           needShowClass:false },  // 棄牌視窗
             { id:'adv-cutscene-overlay',      needShowClass:false },  // 過場
             { id:'adv-boss-intro',            needShowClass:true  },  // BOSS 登場介紹
@@ -19459,7 +19459,9 @@ function _showPlayerBurstPriority(bossHero, isRage){
   // ★ v1.0.20260423.4600 — 改移到右側空白區(原本 bottom:110px center,會擋住我方角色)
   //   右側空間更寬敞,配合右欄面板(戰鬥 log 區域)可以放更大的字
   modal.style.cssText = [
-    'position:absolute;right:16px;top:64%;transform:translateY(-50%);',
+    /* ★ v5.926.0(老師 12-29)display 一定要寫在 inline:3 秒 AI 看門狗、5 秒卡死偵測、龍王/鬥技偵測都看 inline display 判斷視窗在不在,
+       舊版沒寫 ⇒ 全部看不到它 ⇒ 說好 8 秒,3 秒就被清掉,而且對手那回合白白跳過 */
+    'display:block;position:absolute;right:16px;top:64%;transform:translateY(-50%);',
     'z-index:9700;max-width:460px;width:32%;min-width:320px;',
     'background:linear-gradient(160deg,rgba(40,20,0,0.98),rgba(20,10,0,0.98));',
     'border:3px solid #ff9900;border-radius:16px;',
@@ -19507,12 +19509,13 @@ function _showPlayerBurstPriority(bossHero, isRage){
   }catch(_){}
 
   // ★ v1.1.0 — 8 秒自動跳過,避免玩家錯過 modal 導致 BOSS 卡住不爆發
+  const _waitMs = (typeof _autoBattle !== 'undefined' && _autoBattle) ? 3000 : 8000;   // ★ v5.926.0 自動戰鬥沒有人在選,只等 3 秒
   let _autoSkipTimer = null;
   const _doSkip = (_isAuto) => {
     if(_autoSkipTimer){ clearTimeout(_autoSkipTimer); _autoSkipTimer = null; }
     try{ modal.remove(); }catch(_){}
     if(_isAuto){
-      try{ _showInGameToast('⏰ 8 秒未選擇,讓對手先發動爆發', '#ffaa44', 2000); }catch(_){}
+      try{ _showInGameToast('⏰ ' + (_waitMs / 1000) + ' 秒未選擇,讓對手先發動爆發', '#ffaa44', 2000); }catch(_){}
     }
     // 跳過 → 讓敵方爆發
     if(isRage){
@@ -19539,11 +19542,11 @@ function _showPlayerBurstPriority(bossHero, isRage){
 
   // 8 秒自動跳過(玩家可能沒注意右側 modal 而導致 BOSS 卡住)
   _autoSkipTimer = setTimeout(() => {
-    if(document.getElementById('burst-priority-modal')){
-      console.log('[玩家爆發優先] 8 秒未處理,自動跳過讓 BOSS 爆發');
+    if(modal.isConnected){   // v5.926.0 只看「自己這個」視窗,舊計時器不可關到下一個
+      console.log('[玩家爆發優先] ' + (_waitMs / 1000) + ' 秒未處理,自動跳過讓 BOSS 爆發');
       _doSkip(true);
     }
-  }, 8000);
+  }, _waitMs);
 }
 window._showPlayerBurstPriority = _showPlayerBurstPriority;
 
@@ -45868,7 +45871,7 @@ function confirmAction(){
       const _checks = [
         ['adv-quiz-overlay', true], ['adv-reward-overlay', false],
         ['adv-continue-overlay', true], ['adv-result-overlay', true],
-        ['adv-mini-result', true], ['burst-priority-modal', false],
+        ['adv-mini-result', true],   // v5.926.0 burst-priority-modal 不列(同上,不可擋玩家)
         ['discard-overlay', false], ['adv-cutscene-overlay', false],
         ['adv-boss-intro', true], ['adv-treasure-popup', true],
         ['_tut-prompt', false]
