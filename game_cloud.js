@@ -1146,6 +1146,7 @@
     try{
       if(!rec || _lxpsNoReturnShownFor === rec.state) return;
       _lxpsNoReturnShownFor = rec.state;
+      _lxpsGoCover(false);   // ★ v5.929.0 說明視窗出現時收掉「正在前往 Google」
       _lxpsLoginTrail('no-return', 'age' + Math.round((Date.now() - (rec.ts || 0)) / 1000));
       // ★ 12-15 根治:只有「App 重開」那次(這趟登入確定已經斷了)才清紀錄;頁面還活著時不刪,
       //   Google 頁晚一點才出來、學生選完帳號回來仍認得(之前就是這裡刪掉造成「回來沒紀錄」)。
@@ -1226,9 +1227,69 @@
     }
     return '';
   };
+  /* ★★ v5.929.0(老師 12-29「學生每次登入很久、登入又變訪客」)— 前往 Google 時擋住連按 ★★
+     足跡實證:按登入後畫面沒反應的那幾秒,學生會連按(最多 5 次)。整頁導向一送出登入鎖就解開,每按一次都把上一趟連線取消、從頭再連,越按越慢。
+     蓋一層「正在前往 Google」;15 秒還沒換頁就給「再試一次/取消」,不會卡死。 */
+  function _lxpsGoCover(on, retry){
+    try{
+      const old = document.getElementById('lxps-go-google'); if(old) old.remove();
+      clearTimeout(window._lxpsGoCoverT);
+      if(!on) return;
+      const o = document.createElement('div'); o.id = 'lxps-go-google';
+      o.style.cssText = 'position:fixed;inset:0;z-index:2147483500;background:rgba(5,8,20,.88);display:flex;align-items:center;justify-content:center;padding:4vmin;color:#fff;text-align:center;font-family:inherit;';
+      o.innerHTML = '<div style="max-width:min(92vw,620px);background:#1b2340;border:3px solid #ffcc55;border-radius:22px;padding:clamp(18px,3.5vmin,36px);">'
+        + '<div style="font-size:clamp(22px,3.4vmin,36px);font-weight:900;color:#ffdd77;">正在前往 Google 登入…</div>'
+        + '<div id="lxps-go-google-m" style="font-size:clamp(16px,2.4vmin,26px);line-height:1.6;margin-top:.6em;">等一下就會出現選帳號的畫面,<b>不用再按</b>。</div>'
+        + '<div id="lxps-go-google-b" style="display:none;margin-top:1em;"><button type="button" data-a="r" style="min-height:48px;padding:10px 22px;margin:4px;font-size:18px;font-weight:900;border-radius:12px;border:0;background:#ffcc55;color:#222;">再試一次</button><button type="button" data-a="c" style="min-height:48px;padding:10px 22px;margin:4px;font-size:18px;border-radius:12px;border:2px solid #99a;background:transparent;color:#fff;">取消</button></div></div>';
+      (document.body || document.documentElement).appendChild(o);
+      o.addEventListener('click', function(ev){
+        const b = ev.target && ev.target.closest ? ev.target.closest('button') : null; if(!b) return;
+        _lxpsGoCover(false);
+        if(b.getAttribute('data-a') === 'r' && typeof retry === 'function') retry();
+      });
+      window._lxpsGoCoverT = setTimeout(function(){
+        try{ document.getElementById('lxps-go-google-m').textContent = '網路比較慢,還在連線。可以再等一下,或按「再試一次」。'; document.getElementById('lxps-go-google-b').style.display = ''; }catch(_){}
+      }, 15000);
+    }catch(_){}
+  }
+  try{ window.addEventListener('pageshow', function(ev){ if(ev && ev.persisted) _lxpsGoCover(false); }); }catch(_){}
+  /* ★★ v5.929.0 — 主畫面 App 玩到一半「滑回舊的 Google 選帳號頁」★★
+     足跡實證(12-28～29):登入成功 8～28 分鐘後,沒有人按登入,卻從 Google 頁帶著舊結果回來 ⇒ 遊戲被中斷、又要重選帳號。
+     從螢幕左緣往右滑 = 上一頁,而登入後的上一頁就是 Google。做法:在歷史紀錄墊兩層本頁,滑一下仍停在遊戲裡。
+     iPad 會跳過「沒有人操作時」加的紀錄,所以一定在手指放開的當下加。只在 iPad/iPhone 主畫面 App 作用。 */
+  (function _lxpsSwipeGuard(){
+    try{
+      if(!_lxpsIsIOSStandalone() || !window.history || !history.pushState) return;
+      const depth = function(){ try{ return (history.state && +history.state.lxpsG) || 0; }catch(_){ return 0; } };
+      const fill = function(){
+        try{
+          if(/(?:id_token|error)=/.test(String(location.hash || ''))) return;   // 登入回程還沒處理完
+          for(let d = depth(); d < 2; d++) history.pushState({ lxpsG: d + 1 }, '');
+        }catch(_){}
+      };
+      window.addEventListener('touchend', fill, { passive: true, capture: true });
+      window.addEventListener('click', fill, true);
+      window._lxpsSwipeFill = fill;
+    }catch(_){}
+  })();
+  /* ★ v5.929.0 — 帶著舊的 Google 結果回來、紀錄已經不在:如果這個 App 視窗本來就登入著同一個帳號(30 分鐘內有操作),直接接著玩,不再送去 Google。
+     這次的 Google 結果只拿來比對是不是同一個人,不拿來登入;選了別的帳號 ⇒ 照舊重新登入。 */
+  async function _lxpsStillSameLogin(idTok){
+    try{
+      const p = JSON.parse(_lxpsB64UrlDecode(String(idTok || '').split('.')[1] || ''));
+      const em = String((p && p.email) || '').toLowerCase(), su = sessionStorage.getItem('lxps_sess_uid');
+      if(!em || !su) return false;
+      const il = JSON.parse(localStorage.getItem('lxps_idle_last') || 'null');
+      if(!il || String(il.uid) !== su || Date.now() - (+il.t || 0) >= 30 * 60 * 1000) return false;
+      if(typeof _fbAuth.authStateReady === 'function') await Promise.race([_fbAuth.authStateReady(), new Promise(function(r){ setTimeout(r, 4000); })]);
+      const u = _fbAuth.currentUser;
+      return !!(u && u.uid === su && String(u.email || '').toLowerCase() === em);
+    }catch(_){ return false; }
+  }
   // 發起直連登入：回傳 true=已整頁導向 Google（本頁即將卸載）；false=無法使用（呼叫端退回 popup）
   window._lxpsOAuthDirectStart = async function(opts){
     opts = opts || {};
+    if(document.getElementById('lxps-go-google')) return true;   // ★ v5.929.0 已經在前往 Google 的路上,不從頭再連
     const cid = await window._lxpsOAuthDirectClientId();
     if(!cid){ _fbDiag('oauthDirect:無 client ID，無法直連', 'warn'); _lxpsLoginTrail('no-cid'); return false; }
     try{
@@ -1252,9 +1313,11 @@
       _fbDiag('oauthDirect:整頁導向 Google 登入 redirect=' + redirect + (opts.loginHint ? ' hint=' + opts.loginHint : ''));
       _lxpsLoginTrail('go');
       window._lxpsOAuthGoState = state;   // ★ 主畫面登入不順(12-14):這一頁若沒被換掉(Google 被開到別的視窗),幾秒後由 _lxpsLoginNoReturnCheck 提示
+      _lxpsGoCover(true, function(){ window._lxpsOAuthDirectStart(opts); });   // ★ v5.929.0
       window.location.assign(url);
       return true;
     }catch(e){
+      _lxpsGoCover(false);
       _fbDiag('oauthDirect:發起失敗 ' + (e && (e.code || e.message || e)), 'error');
       try{ localStorage.removeItem(_LXPS_OAUTH_DIRECT_KEY); }catch(_){}
       return false;
@@ -1296,6 +1359,7 @@
     if(!idTok) return null;
     if(!rec || !st || rec.state !== st){
       _fbDiag('oauthDirect:state 對不上（rec=' + (_hadRec ? 'Y' : 'N') + '）', 'warn');
+      if(!_hadRec && await _lxpsStillSameLogin(idTok)){ _lxpsLoginTrail('back-same'); return null; }   // ★ v5.929.0 同一人還登入著 ⇒ 接著玩
       _lxpsLoginTrail(_hadRec ? 'back-state' : 'back-norec');
       // ★ 12-15 根治:主畫面 App 自己回來卻找不到紀錄 ⇒ 不要學生重按,自動重新前往 Google 一次(這次結果照樣不採用,安全檢查不放寬)。
       //   state 開頭 r = 已經是自動重試那一趟 ⇒ 不再重試,改顯示說明(不會循環)。
