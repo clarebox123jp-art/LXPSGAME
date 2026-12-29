@@ -10951,7 +10951,7 @@ window._japanTrySelect = function(btnEl){
     _japanShowLockedModal(check);
     return;
   }
-  selectAdvStage('japan', btnEl);
+  window._showAsiaSelect(btnEl);   // ★ 12-29 先選國家(日本／韓國…)
 };
 
 // ★★★ v3.15.0 — 埃及探險進入門檻:4 名英雄達 Lv.25(管理員可跳過)
@@ -11852,6 +11852,69 @@ window._showTaiwanMap = function(){
     }catch(_){}
   };
 };
+
+// ★★★ 亞洲好鄰居:選國家頁＋各國地圖(老師 2026-12-29)START ★★★
+//   日本沿用原本的關卡;其他國家資料在 hero_db.js window._ASIA,戰鬥流程走台灣關那一套(_adventureStage 'taiwan'＋BOSS id)。
+//   外層 id 沿用 taiwan-map-overlay ⇒ 挑戰開始/返回時的關閉流程一起生效。
+(function(){
+  var W = window, FONT = "font-family:'M PLUS Rounded 1c','Nunito',sans-serif;";
+  function css(){
+    if(document.getElementById('_asia-css')) return;
+    var s = document.createElement('style'); s.id = '_asia-css';
+    s.textContent = '.asia-ov{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(180deg,#0b1f3f,#123a5a 55%,#1a5a6a);' + FONT + '}'
+      + '.asia-hd{display:flex;align-items:center;gap:20px;padding:12px 20px;flex-shrink:0}.asia-hd button{min-width:96px;min-height:52px;font-size:20px;font-weight:800;background:rgba(0,30,60,.85);border:2.5px solid rgba(120,200,255,.7);color:#cfe6ff;border-radius:12px;cursor:pointer;font-family:inherit}'
+      + '.asia-hd b{font-size:clamp(24px,3vw,38px);font-weight:900;color:#ffdd66;letter-spacing:3px;text-shadow:0 0 18px rgba(255,200,80,.6)}'
+      + '.asia-pick{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;align-content:center;padding:10px 20px 24px;overflow:auto}'
+      + '.asia-c{width:clamp(220px,34vw,460px);aspect-ratio:16/9;position:relative;border-radius:20px;overflow:hidden;border:4px solid #ffcf6a;background:#16304a center/cover no-repeat;cursor:pointer;padding:0;font-family:inherit;color:#fff;box-shadow:0 8px 26px rgba(0,0,0,.5);transition:transform .15s}.asia-c:active{transform:scale(.97)}'
+      + '.asia-c span{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;background:linear-gradient(transparent,rgba(4,10,26,.92) 38%);text-align:left;font-size:clamp(22px,2.4vw,34px);font-weight:900}.asia-c small{display:block;font-size:.62em;font-weight:700;color:#ffe2a0}'
+      + '.asia-m{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:0 12px 12px}.asia-map{position:relative;height:100%;max-width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:3px solid rgba(255,215,120,.7);background:#1d4a5a center/100% 100% no-repeat}'
+      + '.asia-p{position:absolute;transform:translate(-50%,-50%);width:clamp(150px,25%,270px);background:rgba(8,20,44,.86);border:3px solid #ffcf6a;border-radius:16px;color:#fff;font-family:inherit;cursor:pointer;padding:8px 10px;display:flex;gap:8px;align-items:center;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.55)}.asia-p img,.asia-p i{width:clamp(48px,34%,84px);aspect-ratio:1;object-fit:contain;flex-shrink:0;font-style:normal;font-size:44px;line-height:1;display:grid;place-items:center}'
+      + '.asia-p b{display:block;word-break:keep-all;font-size:clamp(15px,1.5vw,21px);font-weight:900;line-height:1.25}.asia-p em{font-style:normal;color:#ffd34d;font-size:clamp(14px,1.3vw,18px)}.asia-p u{text-decoration:none;display:block;font-size:clamp(12px,1.1vw,15px);color:#a8f0b8;font-weight:800}'
+      + '@media (orientation:portrait){.asia-c{width:min(88vw,460px)}.asia-map{height:auto;width:100%}.asia-p{width:40%;padding:6px}}'
+      + '@media (orientation:landscape) and (max-height:520px){.asia-hd{padding:6px 12px}.asia-hd button{min-height:44px;font-size:17px}.asia-p{width:30%;padding:5px 8px}}';
+    document.head.appendChild(s);
+  }
+  function open(title, onBack){
+    css(); var o = document.getElementById('taiwan-map-overlay'); if(o) o.remove();
+    var ov = document.createElement('div'); ov.id = 'taiwan-map-overlay'; ov.className = 'asia-ov';
+    ov.innerHTML = '<div class="asia-hd"><button type="button">← 返回</button><b>' + title + '</b></div>';
+    ov.querySelector('button').onclick = function(){ try{ playSfx('sfx-cancel', 0.5); }catch(_){} ov.remove(); onBack(); };
+    document.body.appendChild(ov); return ov;
+  }
+  function home(show){ try{ var a = document.getElementById('adventure-overlay'); if(a){ a.style.display = show ? 'flex' : 'none'; a.classList.toggle('show', !!show); } }catch(_){} }
+  var _btn = null;
+  W._showAsiaSelect = function(btnEl){
+    if(btnEl) _btn = btnEl; W._asiaMapCountry = null; home(false);
+    var ov = open('🌏 亞洲好鄰居', function(){ home(true); }), box = document.createElement('div'); box.className = 'asia-pick';
+    var add = function(name, sub, img, go){ var c = document.createElement('button'); c.type = 'button'; c.className = 'asia-c'; c.style.backgroundImage = 'url("' + img + '")'; c.innerHTML = '<span>' + name + '<small>' + sub + '</small></span>';
+      c.onclick = function(){ try{ playSfx('sfx-sel', 0.6); }catch(_){} go(); }; box.appendChild(c); };
+    add('🗾 日本', '櫻花與妖怪之國 ★5～★7', './' + encodeURIComponent('表參道祭典 第一場景 共通開場.webp'), function(){ ov.remove(); home(true); selectAdvStage('japan', _btn); if(window._advSelectedStage === 'japan'){ try{ playSfx('sfx-battle-start', 0.7); }catch(_){} startAdventureGame('japan'); } });
+    var A = W._ASIA; if(A) Object.keys(A.countries).forEach(function(k){ var c = A.countries[k], st = c.ids.map(function(i){ return A.byId[i].stars; });
+      if(st.length) add(c.icon + ' ' + c.name, c.title + ' ★' + Math.min.apply(null, st) + '～★' + Math.max.apply(null, st), './' + encodeURIComponent(c.map), function(){ W._showAsiaMap(k); }); });
+    ov.appendChild(box);
+  };
+  W._showAsiaMap = function(k){
+    var A = W._ASIA, c = A && A.countries[k]; if(!c) return W._showAsiaSelect();
+    W._asiaMapCountry = k; home(false);
+    try{ if(typeof bgmFadeTo === 'function') bgmFadeTo('bgm-taiwan-intro', 700); }catch(_){}
+    var ov = open(c.icon + ' ' + c.name + '・' + c.title, function(){ W._showAsiaSelect(); }), m = document.createElement('div'); m.className = 'asia-m';
+    var map = document.createElement('div'); map.className = 'asia-map'; map.style.backgroundImage = 'url("./' + encodeURIComponent(c.map) + '")';
+    c.ids.forEach(function(id){
+      var b = A.byId[id], p = c.pins[id], el = document.createElement('button'), got = false;
+      try{ got = !!_getTaiwanTreasureRecord(b.treasure.id); }catch(_){}
+      el.type = 'button'; el.className = 'asia-p'; el.dataset.bossId = id; el.style.left = p[0] + '%'; el.style.top = p[1] + '%';
+      el.innerHTML = '<img src="./' + encodeURIComponent(b.img.boss) + '" alt="" onerror="this.outerHTML=\'<i>' + b.emoji + '</i>\'"><div><b>' + b.name.split('・').join('・<wbr>') + '</b><em>' + '★'.repeat(b.stars) + '</em>' + (got ? '<u>🏆 已獲得至寶</u>' : '') + '</div>';
+      el.onclick = function(){ try{ playSfx('sfx-sel', 0.6); }catch(_){} _showTaiwanBossDetail(id); };
+      map.appendChild(el);
+    });
+    m.appendChild(map); ov.appendChild(m);
+  };
+  // 從韓國等關卡返回地圖時,回到該國地圖而不是台灣地圖
+  var f = W._showTaiwanMap;
+  W._showTaiwanMap = function(){ if(W._asiaMapCountry && W._ASIA && W._ASIA.countries[W._asiaMapCountry]) return W._showAsiaMap(W._asiaMapCountry); return f.apply(this, arguments); };
+  var g = W._taiwanTrySelect; W._taiwanTrySelect = function(){ W._asiaMapCountry = null; return g.apply(this, arguments); };
+})();
+// ★★★ 亞洲好鄰居:選國家頁＋各國地圖 END ★★★
 
 // 顯示 BOSS 詳細彈窗(玩家點圖釘後)
 function _showTaiwanBossDetail(bossId){
@@ -45097,7 +45160,7 @@ function _arenaShowPoolList(kind){
       var _grp = function(d, id){
         if(d.isDragonTreasure) return '龍王';
         if(d.isChinaTreasure) return '中國古代';
-        try{ if(window._TW2 && window._TW2.treasures && window._TW2.treasures[id]) return '寶島二部曲'; }catch(_){}
+        try{ if(window._TW2 && window._TW2.treasures && window._TW2.treasures[id]) return window._TW2.treasures[id].isAsiaTreasure ? '亞洲好鄰居' : '寶島二部曲'; }catch(_){}
         return '台灣';
       };
       (typeof window._lxpsAllTreasureIds === 'function' ? window._lxpsAllTreasureIds() : Object.keys(T)).forEach(function(id){
@@ -63234,6 +63297,10 @@ const _TAIWAN_TREASURE_EFFECT_LABEL = {
   vsDebuffedDmgBonus:    '對有不利狀態的敵人傷害',
   perBuffDmgBonus:       '每個有利狀態增傷(最多5層)',
   perDebuffDmgReduce:    '每個不利狀態減傷(最多5層)',
+  asPickle:              '慢慢入味:技能滿3層時效果',
+  asFaceHeal:            '笑臉回合受到治療',
+  asFaceDmg:             '怒臉回合造成傷害',
+  asFaceDr:              '哭臉回合受到傷害減少',
   cleanseRound:          '每回合解除不利狀態機率',
   debuffHealPct:         '被施加不利狀態時回復 HP',
 };
@@ -86785,7 +86852,7 @@ const MEDAL_DEFS = [
   { id:'tw_kill_taipei101',   icon:'🎆', name:'煙火止熄',         desc:'第一次擊敗摩天魔將・夜空爆裂者',   cat:'台灣關' },
   { id:'tw_kill_yushan',      icon:'🗻', name:'登頂玉山',         desc:'第一次擊敗山岳禁咒・崩天巨人',     cat:'台灣關' },
   // ── ★ v5.308.0 台灣《寶島二部曲》(11 個)── id 一經上線永不更名(雲端紀錄沿用、冪等不重發)
-  ...((window._TW2 && window._TW2.bosses) ? window._TW2.bosses.map(function(b){ return { id:b.medal.id, icon:b.medal.icon, name:b.medal.name, desc:b.medal.desc, cat:'台灣關' }; }) : []),
+  ...((window._TW2 && window._TW2.bosses) ? window._TW2.bosses.map(function(b){ return { id:b.medal.id, icon:b.medal.icon, name:b.medal.name, desc:b.medal.desc, cat:(b.country ? '亞洲關' : '台灣關') }; }) : []),
   { id:'tw2_all_clear',       icon:'🏝', name:'寶島二部曲全制霸', desc:'台灣第二章《寶島二部曲》10 隻 BOSS 全部至少擊敗 1 次', cat:'台灣關' },
 
   // ── 台灣 BOSS 累積擊敗 / 全員擊破(5 個) ──
@@ -90748,7 +90815,7 @@ function closeMedalPage(){
 //   ★ 順修:分類清單改「固定順序 + MEDAL_DEFS 裡出現但沒列到的分類自動補在後面」——
 //     「小遊戲」分類 35 枚原本漏列(v5.164.0 起)⇒ 獎章頁一枚都沒畫出來(總數分母卻有算);「中國古代關」補圖示 🏯。
 const _MEDAL_CAT_ORDER = ['主角','答題','戰鬥','鬥技場','英雄','其他','日本關','台灣關','埃及關','中國古代關','預習','世界BOSS','小博士','寵物','小遊戲'];
-const _MEDAL_CAT_ICON = { '主角':'🎬','答題':'📝','戰鬥':'⚔️','鬥技場':'🏟','英雄':'🦸','其他':'🌟','日本關':'🗾','台灣關':'🏝','埃及關':'🏜','中國古代關':'🏯','預習':'📚','世界BOSS':'🐉','小博士':'📊','寵物':'🐾','小遊戲':'🎮' };
+const _MEDAL_CAT_ICON = { '主角':'🎬','答題':'📝','戰鬥':'⚔️','鬥技場':'🏟','英雄':'🦸','其他':'🌟','日本關':'🗾','亞洲關':'🌏','台灣關':'🏝','埃及關':'🏜','中國古代關':'🏯','預習':'📚','世界BOSS':'🐉','小博士':'📊','寵物':'🐾','小遊戲':'🎮' };
 const _MEDAL_TRACK_MAX = 3;
 function _medalCatIcon(c){ return _MEDAL_CAT_ICON[c] || '🌟'; }
 function _medalCatsAll(){
@@ -91290,7 +91357,7 @@ function _mdlEarnPerkHtml(t, st){
 }
 const _M2_GROUPS = [
   { k: 'quiz',  name: '答題學習', icon: '📝', subs: ['答題', '預習', '小博士', '小遊戲'] },
-  { k: 'adv',   name: '冒險征戰', icon: '⚔️', subs: ['主角', '戰鬥', '日本關', '台灣關', '埃及關', '中國古代關'] },
+  { k: 'adv',   name: '冒險征戰', icon: '⚔️', subs: ['主角', '戰鬥', '日本關', '亞洲關', '台灣關', '埃及關', '中國古代關'] },
   { k: 'hero',  name: '英雄收藏', icon: '🦸', subs: ['英雄', '寵物', '其他'] },
   { k: 'arena', name: '競技榮耀', icon: '🏟', subs: ['鬥技場', '世界BOSS'] },
   { k: 'class', name: '課堂事蹟', icon: '🏅', subs: [] }
@@ -97784,7 +97851,7 @@ window._lxpsDropChipsHtml = function(drops){
 //   選難度只放大 BOSS HP(ADV_CONFIDENCE_HP_MULT 1.00/1.25/1.50)⇒ 分數 + log2(倍率),★ = floor(分數),上限 ★10。
 ;(function(){
   var W = window;
-  W._LXPS_STAR_SCORE = {"maokong": {"cat9tail": 1.96, "apricot": 2.18, "darkorb": 3.82, "puer": 10}, "japan": {"tengu": 5.3, "shutendoji": 5.6, "tamamo": 6.2, "yamata": 7.2}, "egypt": {"pharaoh": 7.96}, "china": {"fengshen": 8.99, "xiyou": 8.86, "sanguo": 9.36, "caocao": 9.73, "chiyou": 10.35, "chentang": 9.06, "jielong": 9.17, "baihu": 9.06, "shituo": 9.28, "chibi": 9.09, "nanzhong": 9.03}, "taiwan": {"changhua_braised": 4.44, "taichung_pineapple": 4.74, "shenkeng_tofu": 5.03, "alishan_tree": 5.29, "lanyu_octopus": 5.53, "sanxia_indigo": 5.74, "ximen_pearl": 5.96, "sun_moon_mirror_boss": 6.18, "taipei_101_warlord": 6.37, "yushan_giant": 6.62, "keelung_ghostport": 3.74, "tamsui_sunset": 4.04, "jiufen_goldmine": 4.77, "tainan_anping": 5.15, "kaohsiung_steel": 5.67, "kenting_lighthouse": 6.0, "taroko_marble": 6.38, "yilan_turtle": 6.45, "penghu_basalt": 6.91, "kinmen_windlion": 7.21, "twi_atayal_suns": 9.75, "twi_bunun_flood": 9.73, "twi_amis_giant": 9.69, "twi_paiwan_ball": 9.77, "twi_rukai_mist": 9.71, "twi_tao_wave": 9.74}};
+  W._LXPS_STAR_SCORE = {"maokong": {"cat9tail": 1.96, "apricot": 2.18, "darkorb": 3.82, "puer": 10}, "japan": {"tengu": 5.3, "shutendoji": 5.6, "tamamo": 6.2, "yamata": 7.2}, "egypt": {"pharaoh": 7.96}, "china": {"fengshen": 8.99, "xiyou": 8.86, "sanguo": 9.36, "caocao": 9.73, "chiyou": 10.35, "chentang": 9.06, "jielong": 9.17, "baihu": 9.06, "shituo": 9.28, "chibi": 9.09, "nanzhong": 9.03}, "taiwan": {"changhua_braised": 4.44, "taichung_pineapple": 4.74, "shenkeng_tofu": 5.03, "alishan_tree": 5.29, "lanyu_octopus": 5.53, "sanxia_indigo": 5.74, "ximen_pearl": 5.96, "sun_moon_mirror_boss": 6.18, "taipei_101_warlord": 6.37, "yushan_giant": 6.62, "kr_kimchi_jar": 5.35, "kr_mask_joker": 6.45, "keelung_ghostport": 3.74, "tamsui_sunset": 4.04, "jiufen_goldmine": 4.77, "tainan_anping": 5.15, "kaohsiung_steel": 5.67, "kenting_lighthouse": 6.0, "taroko_marble": 6.38, "yilan_turtle": 6.45, "penghu_basalt": 6.91, "kinmen_windlion": 7.21, "twi_atayal_suns": 9.75, "twi_bunun_flood": 9.73, "twi_amis_giant": 9.69, "twi_paiwan_ball": 9.77, "twi_rukai_mist": 9.71, "twi_tao_wave": 9.74}};
   W._LXPS_STAR_SCORE.worldboss = { _all: 10.35 };
   var ORDER = { '沒自信':0, '普通':1, '我很會':2 };
   var LABEL = { '沒自信':'😰 沒自信', '普通':'😎 普通', '我很會':'🔥 我很會' };

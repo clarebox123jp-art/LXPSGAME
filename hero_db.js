@@ -9268,6 +9268,106 @@ var _LXPS_HERO_SD = {
 })();
 // ★★★ v5.541.0 台灣原住民《部族傳說》登錄表 END ★★★
 
+// ★★★ 亞洲好鄰居・新國家關卡登錄表(老師 2026-12-29「以台灣新住民的來源國家為主題的新關卡」;每國 2 BOSS、2 至寶)START ★★★
+//   和《部族傳說》相同做法:附加進 _TW2.bosses ⇒ 圖鑑/賣錢物品/獎章/至寶/預習/題庫/對白/答題反應自動生效;多一個 country 欄位。
+//   _TW2.bossIds/leftIds/rightIds 不含這些關(第二章「全制霸」口徑不變);地圖入口=「🌏 亞洲好鄰居」。
+//   機制(發酵大甕/四張假面)與至寶(慢慢入味/今日表情)在 game_battle.js 檔尾 _ASIA 區塊。id 一經上線永不更名。
+(function(){
+  var TW2 = window._TW2, CN2 = window._CN2;
+  if(!TW2 || !CN2) return;
+  var A = window._ASIA = { countries:{
+    korea:{ name:'韓國', icon:'🎎', title:'四季半島', map:'亞洲地圖_韓國.webp', ids:[], pins:{ kr_kimchi_jar:[30,30], kr_mask_joker:[63,61] } }
+  } };
+  A.bosses = [
+    // ══════════ ★5 首爾・韓屋村(火)══════════
+    { id:'kr_kimchi_jar', key:'krkimchi', side:'L', ch:4, country:'korea', name:'泡菜甕將軍・辣白菜', location:'韓國首爾・韓屋村醃菜甕臺', stars:5, suggestLv:47,
+      elem:'fire', emoji:'🏺', icon:'🥬', st:{hp:4600,atk:26,sp:36,spd:18,exp:210},
+      desc:'韓屋村的醃菜甕臺上,最大的那只陶甕醒過來了!牠最愛把好東西通通醃進甕裡,連你們的技能也不放過!「別急別急,慢慢發酵才好吃!」',
+      s1:{n:'辣粉撲面',c:3,d:'特技130%對單體火屬性傷害,30%機率「燃燒」2回合',fd:'抓起一大把紅辣椒粉往前一撒,眼睛鼻子都辣得受不了!用特技值的 130% 對 1 名對手造成火屬性傷害,30% 機率使其「燃燒」2 回合。',sd:'撒出辣椒粉打 1 個人,有機會讓他燒 2 回合!',
+        fx:{dmg:{s:'sp',p:130,t:'one',e:'fire'},foe:[{st:'hellfire',d:2,ch:30}],banner:'🌶️ 辣粉撲面!'}},
+      s2:{n:'重石壓甕',c:4,d:'特技100%對全體火屬性傷害;大甕裡每醃著1招,傷害+10%',fd:'搬起壓泡菜的大石頭,「咚」的一聲震得大家站不穩!用特技值的 100% 對全體對手造成火屬性傷害;「發酵大甕」裡每醃著 1 招,這一擊傷害再 +10%。',sd:'大石頭震全部的人!甕裡醃越多招就越痛!',
+        fx:{dmg:{s:'sp',p:100,t:'all',e:'fire'},asJar:10,banner:'🪨 重石壓甕!'}},
+      tr:{name:'發酵大甕',icon:'🏺',desc:'每回合結束時,把對手這回合「最後用的那一招技能」醃進甕裡,2回合不能用;開甕後那一招「入味」,下一次使用效果+40%',fd:'每回合結束時,把我們這回合「最後用的那一招技能」醃進甕裡,2 回合不能用。開甕後那一招會「入味」:下一次使用時,傷害和治療 +40%!打法:最後出手的人放便宜的招去「餵甕」,2 回合後就能拿回加強版。',sd:'每回合最後用的那招會被醃起來 2 回合,拿回來時變強 40%!',fx:[]},
+      bu:{n:'開甕慶典',d:'特技230%對全體火屬性傷害,各30%機率「燃燒」2回合',fd:'「開甕囉!」紅通通的泡菜從大甕裡噴上天空,像一場熱鬧的慶典!用特技值的 230% 對全體對手造成火屬性傷害,每人 30% 機率「燃燒」2 回合。',sd:'大甕打開噴出好多泡菜打全部的人,有機會讓大家燒 2 回合!',
+        fx:{dmg:{s:'sp',p:230,t:'all',e:'fire'},foe:[{st:'hellfire',d:2,ch:30}],banner:'🏺🥬 開甕慶典!'}},
+      lore:'韓國的冬天很冷,新鮮蔬菜很少。所以入冬以前,家人和鄰居會聚在一起,把大白菜抹上辣椒、大蒜和鹽,做成可以吃整個冬天的「越冬泡菜」,做好再互相分享。以前的人會把陶甕埋在土裡,讓泡菜慢慢發酵。這位將軍守著甕臺太久,連別人的招式也想醃來試試看!',
+      dialog:['咕嘟咕嘟……是誰來到我的甕臺?剛好,我還缺幾樣好料!','你們最後用的那一招看起來很好吃,我先幫你們醃起來啦!'],
+      react:{ CORRECT:['哦哦!這個答案夠味!','答對了?看來你們也發酵得很成熟嘛!','好吃……不對,好厲害!'],
+              WRONG:['哈哈,這個答案還沒入味喔!','太生了太生了,再醃兩天吧!','錯囉!罰你幫我搬石頭!'],
+              TIMEOUT:['等太久,泡菜都酸掉啦!','時間到!發酵也要看時間的!'] },
+      img:{boss:'辣白菜BOSS.webp', scene:'韓屋村甕臺.webp'}, minions:['偷喝茶的史萊姆','偷竹筍的哥布林'],
+      drop:{ id:'kr_red_pepper', icon:'🌶️', name:'曬紅的辣椒串', desc:'掛在韓屋屋簷下曬得紅通通的辣椒串,是做泡菜的重要材料。', color:'#ff7755', price:3600, rate:0.50 },
+      medal:{ id:'kr_kill_kimchi', icon:'🏺', name:'開甕小英雄', desc:'第一次擊敗泡菜甕將軍・辣白菜' },
+      treasure:{ id:'kr_kimchi_jar', name:'越冬泡菜陶甕', rarity:'epic', icon:'🏺', file:'越冬泡菜陶甕.webp',
+        desc:'圓滾滾的棕色陶甕,裡面的味道會隨著時間越來越好。',
+        baseStats:{ hp:0, atk:0, sp:10, spd:5 }, specialEffects:{ asPickle:24 },
+        abilityText:'基礎特技+10、速度+5;【慢慢入味】每個主動技能分開計算:每空 1 回合沒用就累積 1 層,最多 3 層;滿層時下次用那一招,傷害和治療 +24%(1 層有三分之一的效果),用掉後重新累積' },
+      preview:{ id:'kr_seoul', icon:'🏺', title:'韓國首爾 · 韓屋村與越冬泡菜', desc:'冬天前大家一起做泡菜',
+        paragraphs:['<b>韓國</b>位在亞洲東邊的<b>朝鮮半島</b>南部,四季分明,冬天很冷。首都是<b>首爾</b>。',
+          '入冬以前,家人和鄰居會聚在一起做很多泡菜,這個活動叫「<b>越冬泡菜</b>」。最常用的是<b>大白菜</b>,做好以後大家<b>互相分享</b>。2013 年,它被列入聯合國<b>非物質文化遺產</b>。',
+          '泡菜會變酸,是因為<b>乳酸菌</b>在裡面<b>發酵</b>。以前沒有冰箱,人們把裝泡菜的陶甕<b>埋在土裡</b>,溫度變化小,泡菜就不容易壞。',
+          '韓國的傳統房屋叫<b>韓屋</b>,屋頂鋪著瓦片。地板下面有讓熱氣通過的「<b>溫突</b>」(暖炕),冬天坐在地板上也很暖。傳統服裝叫<b>韓服</b>,韓國人使用的文字叫<b>韓文字</b>。'],
+        facts:[{q:'韓國的首都是哪裡?',a:'首爾'},{q:'韓國人入冬前一起做泡菜的活動叫什麼?',a:'越冬泡菜'},{q:'泡菜變酸是因為什麼?',a:'乳酸菌發酵'},{q:'韓國的傳統房屋叫什麼?',a:'韓屋'},{q:'讓韓屋地板變暖的設備叫什麼?',a:'溫突'}] } },
+
+    // ══════════ ★6 安東・河回村(風)══════════
+    { id:'kr_mask_joker', key:'krmask', side:'R', ch:4, country:'korea', name:'百變假面・笑哭郎', location:'韓國安東・河回村假面舞臺', stars:6, suggestLv:50,
+      elem:'wind', emoji:'🎭', icon:'🎭', st:{hp:6900,atk:34,sp:50,spd:30,exp:240},
+      desc:'河回村的假面舞臺上,一個小個子演員一下子笑、一下子哭,誰也猜不到牠下一秒的心情!「來來來,看看我現在是哪一張臉?」',
+      s1:{n:'長袖甩舞',c:3,d:'攻擊150%對單體風屬性傷害,並使其「無力」1回合',fd:'長長的白袖子一甩,像風一樣掃過來!用攻擊值的 150% 對 1 名對手造成風屬性傷害,並使其「無力」1 回合(不能普通攻擊)。',sd:'長袖子甩 1 個人,讓他 1 回合不能普攻!',
+        fx:{dmg:{s:'atk',p:150,t:'one',e:'wind'},foe:[{st:'noatk',d:1}],banner:'💃 長袖甩舞!'}},
+      s2:{n:'滿場喝采',c:4,d:'特技120%對全體風屬性傷害;戴「怒面」時提高為160%',fd:'觀眾一起大聲叫好,喝采聲變成一陣狂風!用特技值的 120% 對全體對手造成風屬性傷害;戴著「怒面」時提高到 160%。',sd:'觀眾的歡呼變成大風吹全部的人!生氣的時候更痛!',
+        fx:{dmg:{s:'sp',p:120,t:'all',e:'wind'},asMask:160,banner:'👏 滿場喝采!'}},
+      tr:{name:'四張假面',icon:'🎭',desc:'每回合開始換一張面具,並預告下一張。笑面:普攻傷害+50%、技能減半;怒面:技能傷害+50%、普攻減半;哭面:攻擊無效並讓牠回血;睡面:不行動,受到的傷害+30%',fd:'每回合開始換一張面具,並預告下一張!「笑面」普攻對牠傷害 +50%、技能和爆發減半;「怒面」技能和爆發傷害 +50%、普攻減半;「哭面」打牠不會受傷,每打 1 下還會回 3% HP(每回合最多 9%);「睡面」牠不行動,受到的傷害 +30%。打法:看預告先存能量,怒面放大招、笑面用普攻、哭面補血休息、睡面全力打!',sd:'每回合換一張臉!笑臉用普攻、怒臉放技能、哭臉不要打、睡臉全力打!',fx:[]},
+      bu:{n:'假面大會串',d:'四張面具飛出來,每張各打隨機1人特技110%風屬性傷害',fd:'笑、怒、哭、睡四張面具一起飛上舞臺,滴溜溜轉著撞向對手!每張面具各對隨機 1 名對手造成特技值 110% 的風屬性傷害,共 4 次。',sd:'四張面具飛出來,亂撞 4 次!',
+        fx:{dmg:{s:'sp',p:110,t:'rand',h:4,e:'wind'},banner:'🎭🎭🎭🎭 假面大會串!'}},
+      lore:'韓國的假面舞把跳舞、音樂和戲劇合在一起。演員戴上誇張的木頭面具,用好笑的方式講出不公平的事,觀眾也會一起喊叫、回應,整個廣場都是舞臺。安東的河回村就以木雕面具聞名。這位小演員練習換臉練到停不下來,連自己現在是什麼心情都忘記了!',
+      dialog:['哈哈哈!嗚嗚嗚!哼!呼嚕……猜猜我現在是什麼心情?','臺下的觀眾注意啦,換臉表演,開始!'],
+      react:{ CORRECT:['好!臺下觀眾給你們鼓掌!','答對了!我的面具都嚇歪啦!','哇,這個橋段接得真漂亮!'],
+              WRONG:['哈哈哈,觀眾笑到肚子痛!','哎呀,這句臺詞唸錯囉!','錯啦錯啦,重來一次!'],
+              TIMEOUT:['舞臺上可不能冷場喔!','時間到,換我上場啦!'] },
+      img:{boss:'笑哭郎BOSS.webp', scene:'河回村假面舞臺.webp'}, minions:['偷鳥蛋的鳥人哈維','偷摘花的頑皮妖精'],
+      drop:{ id:'kr_mask_ribbon', icon:'🎀', name:'假面舞彩帶', desc:'假面舞演員掛在腰間的彩色長帶,跳起舞來會隨風飛揚。', color:'#66ddbb', price:5200, rate:0.50 },
+      medal:{ id:'kr_kill_mask', icon:'🎭', name:'假面大明星', desc:'第一次擊敗百變假面・笑哭郎' },
+      treasure:{ id:'kr_smile_mask', name:'河回笑臉面具', rarity:'legend', icon:'🎭', file:'河回笑臉面具.webp',
+        desc:'嘴角彎彎的木雕面具,戴久了會發現它的表情每天都不一樣。',
+        baseStats:{ hp:8, atk:8, sp:8, spd:0 }, specialEffects:{ asFaceHeal:25, asFaceDmg:15, asFaceDr:16 },
+        abilityText:'基礎 HP+8、攻擊+8、特技+8;【今日表情】每回合輪流換表情:笑臉回合受到的治療 +25%;怒臉回合造成的傷害 +15%;哭臉回合受到的傷害減少 16%' },
+      preview:{ id:'kr_andong', icon:'🎭', title:'韓國安東 · 河回村假面舞', desc:'笑著說出心裡話的舞臺',
+        paragraphs:['<b>安東</b>的<b>河回村</b>是韓國很有名的傳統村落。「河回」的意思是<b>河水繞著村子流</b>。村裡保存了許多瓦頂和茅草屋頂的老房子。',
+          '韓國的<b>假面舞</b>把<b>舞蹈、音樂和戲劇</b>合在一起。演員戴著誇張的<b>面具</b>,用<b>好笑又諷刺</b>的方式,說出生活中不公平的事。',
+          '看假面舞不用安靜坐著!觀眾會一起<b>喊叫、回應</b>,有時還會跟著跳舞,所以空地就能變成舞臺。',
+          '河回村的面具用<b>木頭</b>雕成。2022 年,韓國的假面舞被列入聯合國<b>非物質文化遺產</b>。'],
+        facts:[{q:'河回村在韓國的哪個城市?',a:'安東'},{q:'「河回」是什麼意思?',a:'河水繞著村子流'},{q:'假面舞演員臉上戴什麼?',a:'面具'},{q:'河回村的面具用什麼做的?',a:'木頭'},{q:'看假面舞時觀眾會做什麼?',a:'一起喊叫、回應'}] } }
+  ];
+  var put = function(t, k, v){ try{ if(t && !Object.prototype.hasOwnProperty.call(t, k)) t[k] = v; }catch(_){} };
+  A.byId = {};
+  A.bosses.forEach(function(b){
+    if(TW2.byId[b.id]) return;
+    var n = b.name, t = b.treasure;
+    A.byId[b.id] = b; A.countries[b.country].ids.push(b.id);
+    TW2.bosses.push(b); TW2.byId[b.id] = b; TW2.byName[n] = b;
+    if(TW2.bossNames.indexOf(n) < 0) TW2.bossNames.push(n);
+    TW2.treasures[t.id] = { id:t.id, name:t.name, rarity:t.rarity, slot:'accessory', icon:t.icon, iconUrl:'./' + encodeURIComponent(t.file), cardUrl:'./' + encodeURIComponent(t.file),
+      desc:t.desc, baseStats:t.baseStats, specialEffects:t.specialEffects, abilityText:t.abilityText, bossId:b.id, isTw2Treasure:true, isAsiaTreasure:true };
+    try{ put(HERO_DB, n, { hp:b.st.hp, atk:b.st.atk, sp:b.st.sp, spd:b.st.spd, exp:b.st.exp,
+      s1:{ n:b.s1.n, c:b.s1.c, d:b.s1.d, fd:b.s1.fd, sd:b.s1.sd }, s2:{ n:b.s2.n, c:b.s2.c, d:b.s2.d, fd:b.s2.fd, sd:b.s2.sd } }); }catch(_){}
+    try{ put(HERO_TRAIT, n, { name:b.tr.name, icon:b.tr.icon, desc:b.tr.desc, fd:b.tr.fd, sd:b.tr.sd }); }catch(_){}
+    try{ put(BURST_DB, n, { n:b.bu.n, d:b.bu.d, fd:b.bu.fd, sd:b.bu.sd }); }catch(_){}
+    try{ put(AVATARS, n, b.emoji); }catch(_){}
+    try{ put(HERO_LORE, n, b.lore); }catch(_){}
+    try{ put(HERO_IMGS, n, './' + encodeURIComponent(b.img.boss)); }catch(_){}
+    try{ put(TAIWAN_BOSS_DIALOGS, b.id, b.dialog.map(function(x){ return { speaker:'BOSS', text:x }; })); }catch(_){}
+    put(CN2.skillMap, b.s1.n, { who:n, slot:'s1', fx:b.s1.fx, tw2:true });
+    put(CN2.skillMap, b.s2.n, { who:n, slot:'s2', fx:b.s2.fx, tw2:true });
+    put(CN2.skillMap, b.bu.n, { who:n, slot:'burst', fx:b.bu.fx, tw2:true });
+    put(CN2.traitMap, n, b.tr.fx || []);
+  });
+  window._TW2_BOSS_NAMES = TW2.bossNames.slice();
+  // 顯示用:這一關屬於哪一國(不是亞洲新關卡 ⇒ null)
+  A.of = function(id){ var b = A.byId[id || window._advSelectedTaiwanBoss]; return b ? Object.assign({ key:b.country }, A.countries[b.country]) : null; };
+})();
+// ★★★ 亞洲好鄰居・新國家關卡登錄表 END ★★★
+
 
 // ★★★ v5.376.0 SR 新角色「七職人」登錄表(老師 2026-11-10「設計新的 sr 角色」;22:18「下載,甲甲甲」)★★★
 //   魔法少女/偶像歌手/點心師傅/漫畫家/美容師/主廚/太空人 —— 官方異世界英雄・職業系 SR(無 designer)。
