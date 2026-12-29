@@ -36357,8 +36357,8 @@ function _wbContribUid(opts){
     try{
       var M = SB.pw;
       var A = SB.asia, stA = (typeof _adventureStage !== 'undefined') ? _adventureStage : '';
-      if(A && A.on && hasBoss && A.st[stA] && _adventureMode && !W._wbInWorldBossMode && !(typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive)){
-        var va = W._currentBossVariantInfo, pa = (va && A.by && A.by[va.id] != null) ? A.by[va.id] : A.per;
+      if(A && A.on && hasBoss && (A.st[stA] || (stA === 'taiwan' && W._ASIA && W._ASIA.byId && W._ASIA.byId[W._advSelectedTaiwanBoss])) && _adventureMode && !W._wbInWorldBossMode && !(typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive)){
+        var va = stA === 'japan' ? W._currentBossVariantInfo : null, pa = (va && A.by && A.by[va.id] != null) ? A.by[va.id] : A.per;
         return Math.max(1, 1 + Math.max(0, pwAvgLv() - A.lv0) * pa);
       }
       if(!M || !M.on || !hasBoss) return 1;
@@ -73734,7 +73734,7 @@ window._bstatVicChibi = function(name, av){
   var head = '<div class="bstat-vic" data-av="' + esc(av || '') + '"><div class="bstat-vic-halo"></div><div class="bstat-vic-glow"></div>';
   var walk = window._CN_WALK_HEROES;
   if(walk && walk.indexOf(name) >= 0){
-    var ver = window._CN_WALK_VER || '1';
+    var ver = (window._CN_WALK_VER_OF ? window._CN_WALK_VER_OF(name) : window._CN_WALK_VER) || '1';
     var url = function(k){ return window._STU7?.sprite(name,k) || './walk/' + encodeURIComponent(name + '_' + k) + '.webp?v=' + encodeURIComponent(ver); };
     var idle = ((window._CN_WALK_IDLE && window._CN_WALK_IDLE[name]) || '110').charAt(0);
     var ix = ({'0':'0%','1':'33.333%','2':'66.667%','3':'100%'})[idle] || '33.333%';
@@ -74954,7 +74954,7 @@ window._logExpanded = false;
       var n = h.name, WK = W._CN_WALK_HEROES || [], CH = W._LXPS_HWALK || [];   var _hk = W._heroSizeK ? W._heroSizeK(n) : 1, _hs = _hk !== 1 ? ';scale:' + _hk + ';transform-origin:50% 100%' : '';   /* ★ v5.857.0 老師英雄大小表 */
       if(_TOB_W.indexOf('|' + n + '|') >= 0 || WK.indexOf(n) >= 0){
         var idl = (W._CN_WALK_IDLE && W._CN_WALK_IDLE[n]) || '110', f = +idl.charAt(2) || 0;
-        return '<div class="tob-wk tob-wk-s' + (active ? ' tob-wk-go' : '') + '" style="background-image:url(&quot;' + (W._STU7?.sprite(n,'w') || './walk/' + encodeURIComponent(n + '_w') + '.webp') + '?v=' + (W._CN_WALK_VER || '3') + '&quot;);background-position:' + (f * 100 / 3).toFixed(3) + '% 100%' + _hs + '"></div>';
+        return '<div class="tob-wk tob-wk-s' + (active ? ' tob-wk-go' : '') + '" style="background-image:url(&quot;' + (W._STU7?.sprite(n,'w') || './walk/' + encodeURIComponent(n + '_w') + '.webp') + '?v=' + ((W._CN_WALK_VER_OF ? W._CN_WALK_VER_OF(n) : W._CN_WALK_VER) || '3') + '&quot;);background-position:' + (f * 100 / 3).toFixed(3) + '% 100%' + _hs + '"></div>';
       }
       if(CH.indexOf(n) >= 0) return '<div class="tob-wk tob-wk-c" style="background-image:url(&quot;./chibiw/' + encodeURIComponent(n) + (W._lxpsWebpOK === false ? '.png' : '.webp') + '&quot;)' + _hs + '"></div>';
       /* ★ 12-25 老師「中間行動順序小怪的圖示」:小怪/BOSS 沒有走路小人,原本抓卡片裡的第一張圖,卡片右上角加了屬性圖示後就抓成屬性圖(每隻都一樣)。
@@ -75765,7 +75765,7 @@ window._twiBossBgmId = function(p2Names){
 };
 // ★ v5.850.0 老師 12-18 整批：台灣第一、二章 19 關專屬 BOSS 曲(Suno A 版，和幻境迷宮 tw01～tw20 同一首；玉山保留原曲、第三章六首不變)
 //   選到的 BOSS(或中斷恢復時用第二章 BOSS 名字兜底)才臨時建 <audio id="bgm-twa-<關卡id>">；對不到就回 null ⇒ 照舊台灣 BOSS 輪播。
-window._TWA_BGM = {changhua_braised:'台灣BOSS_tw01.m4a',taichung_pineapple:'台灣BOSS_tw02.m4a',shenkeng_tofu:'台灣BOSS_tw03.m4a',alishan_tree:'台灣BOSS_tw04.m4a',lanyu_octopus:'台灣BOSS_tw05.m4a',sanxia_indigo:'台灣BOSS_tw06.m4a',ximen_pearl:'台灣BOSS_tw07.m4a',sun_moon_mirror_boss:'台灣BOSS_tw08.m4a',taipei_101_warlord:'台灣BOSS_tw09.m4a',keelung_ghostport:'台灣BOSS_tw11.m4a',tamsui_sunset:'台灣BOSS_tw12.m4a',jiufen_goldmine:'台灣BOSS_tw13.m4a',tainan_anping:'台灣BOSS_tw14.m4a',kaohsiung_steel:'台灣BOSS_tw15.m4a',kenting_lighthouse:'台灣BOSS_tw16.m4a',taroko_marble:'台灣BOSS_tw17.m4a',yilan_turtle:'台灣BOSS_tw18.m4a',penghu_basalt:'台灣BOSS_tw19.m4a',kinmen_windlion:'台灣BOSS_tw20.m4a'};
+window._TWA_BGM = {kr_kimchi_jar:'韓國BOSS_辣白菜.m4a',kr_mask_joker:'韓國BOSS_笑哭郎.m4a',changhua_braised:'台灣BOSS_tw01.m4a',taichung_pineapple:'台灣BOSS_tw02.m4a',shenkeng_tofu:'台灣BOSS_tw03.m4a',alishan_tree:'台灣BOSS_tw04.m4a',lanyu_octopus:'台灣BOSS_tw05.m4a',sanxia_indigo:'台灣BOSS_tw06.m4a',ximen_pearl:'台灣BOSS_tw07.m4a',sun_moon_mirror_boss:'台灣BOSS_tw08.m4a',taipei_101_warlord:'台灣BOSS_tw09.m4a',keelung_ghostport:'台灣BOSS_tw11.m4a',tamsui_sunset:'台灣BOSS_tw12.m4a',jiufen_goldmine:'台灣BOSS_tw13.m4a',tainan_anping:'台灣BOSS_tw14.m4a',kaohsiung_steel:'台灣BOSS_tw15.m4a',kenting_lighthouse:'台灣BOSS_tw16.m4a',taroko_marble:'台灣BOSS_tw17.m4a',yilan_turtle:'台灣BOSS_tw18.m4a',penghu_basalt:'台灣BOSS_tw19.m4a',kinmen_windlion:'台灣BOSS_tw20.m4a'};
 /* ★ v5.851.0 老師 12-18：台灣關地圖 BOSS 選單改用 Codex 像素 BOSS 待機圖(img/tw_px/twNN.webp)取代縮小圓形立繪 */
 window._TW_PX = {changhua_braised:'tw01',taichung_pineapple:'tw02',shenkeng_tofu:'tw03',alishan_tree:'tw04',lanyu_octopus:'tw05',sanxia_indigo:'tw06',ximen_pearl:'tw07',sun_moon_mirror_boss:'tw08',taipei_101_warlord:'tw09',yushan_giant:'tw10',keelung_ghostport:'tw11',tamsui_sunset:'tw12',jiufen_goldmine:'tw13',tainan_anping:'tw14',kaohsiung_steel:'tw15',kenting_lighthouse:'tw16',taroko_marble:'tw17',yilan_turtle:'tw18',penghu_basalt:'tw19',kinmen_windlion:'tw20',twi_atayal_suns:'tw21',twi_bunun_flood:'tw22',twi_amis_giant:'tw23',twi_paiwan_ball:'tw24',twi_rukai_mist:'tw25',twi_tao_wave:'tw26'};
 function _getTaiwanBossPx(id){ const k = window._TW_PX && window._TW_PX[id]; return k ? 'img/tw_px/' + k + '.webp?v=1218' : ''; }
@@ -77248,7 +77248,7 @@ function _advGetStageDisplayName(stage, snap){
       const _twb = (snap && snap.battleState && snap.battleState.taiwanBoss)
                   || (snap && snap.taiwanBoss);
       if(_twb && typeof TAIWAN_BOSSES !== 'undefined' && TAIWAN_BOSSES[_twb]){
-        return TAIWAN_BOSSES[_twb].name + '(台灣關)';
+        var _asC = window._ASIA && window._ASIA.of(_twb); return TAIWAN_BOSSES[_twb].name + (_asC ? '(亞洲好鄰居・' + _asC.name + ')' : '(台灣關)');
       }
     }
     // 2) 日本關:從 battleState.p2[0] 取 BOSS 名稱
@@ -102054,3 +102054,180 @@ window._FM_DEFS = {
   X.S = S; X.statOn = statOn; X.mkCard = mkCard;
 })();
 // ★★★ 12-24 聖誕快遞員 戰鬥區塊 END ★★★
+
+// ★★★ 亞洲好鄰居・韓國 BOSS 新機制＋至寶(老師 2026-12-29)START ★★★
+//   泡菜甕將軍【發酵大甕】:每回合結束把我方最後用的那一招醃 2 回合;開甕後「入味」下一次 +40%。
+//   笑哭郎【四張假面】:每回合換面具並預告下一張(笑/怒/哭/睡)。
+//   至寶【慢慢入味】asPickle、【今日表情】asFaceHeal/asFaceDmg/asFaceDr。
+//   狀態掛 G._asia、綁戰鬥序號,換場歸零,不寫存檔。緊急關閉:window._ASIA_MECH_OFF = true。
+;(function(){
+  var W = window, JAR = '泡菜甕將軍・辣白菜', MASK = '百變假面・笑哭郎', LOCK = 2, FLV = 0.4;
+  var FACE = { smile:['😄','笑面','用普攻打!普攻 +50%,技能和爆發減半'], anger:['😡','怒面','放技能和爆發!+50%,普攻減半'], cry:['😭','哭面','不要打牠!打了會回血,快補血休息'], sleep:['😴','睡面','牠睡著了!受到的傷害 +30%,全力打'] };
+  var DAY = [['😄','笑臉'],['😡','怒臉'],['😭','哭臉']];
+  var alive = function(l){ return (l || []).filter(function(x){ return x && x.curHp > 0; }); };
+  var rd = function(){ return (typeof G !== 'undefined' && G && G.round) || 1; };
+  var bid = function(){ try{ return _cstBidD(); }catch(_){ return 0; } };
+  var say = function(m){ try{ log(m); }catch(_){} };
+  var ban = function(h, t, c, ms){ try{ bannerFX(h, t, c || '#ffd27a', ms || 1100); }catch(_){} };
+  /* ★ v5.930.0 專屬特效 fx/n4/kr_*.webp ＋ 音效 kr_sfx_*.mp3(Codex)：抓不到就安靜略過,不影響戰鬥 */
+  function fxOn(){ try{ return typeof _lxFxOk === 'function' && _lxFxOk() && !W._lxpsAnimOff && !document.hidden; }catch(_){ return false; } }
+  function fx(k, play){ if(!fxOn()) return; var t0 = Date.now(); try{ LXPS_FX.load('n4/kr_' + k, function(b){ if(b && fxOn() && Date.now() - t0 < 1500) try{ play('n4/kr_' + k); }catch(_){} }); }catch(_){} }
+  function onCard(k, h, big, ms){ if(h) fx(k, function(q){ LXPS_FX.cardFx(q, h, { k:big || 1.5, ms:ms || 1100 }); }); }
+  function onSide(k, side, ms){ fx(k, function(q){ LXPS_FX.sideFx(q, side, ms || 1400); }); }
+  function snd(k, v){ var id = 'sfx-kr-' + k; try{ if(!document.getElementById(id)){ var au = document.createElement('audio'); au.id = id; au.preload = 'auto'; au.src = './kr_sfx_' + k + '.mp3'; document.body.appendChild(au); } playSfx(id, v || 0.7); }catch(_){} }
+  try{ var EP = LXPS_FX.extraPre = LXPS_FX.extraPre || {};
+    EP[JAR] = ['pepper','stone','jarfest','pickle','open'].map(function(k){ return 'n4/kr_' + k; });
+    EP[MASK] = ['sleeve','cheer','parade','face_smile','face_anger','face_cry'].map(function(k){ return 'n4/kr_' + k; }); }catch(_){}
+  var HITFX = { '辣粉撲面':['pepper',1.6,'pepper'], '長袖甩舞':['sleeve',1.7,'sleeve'], '假面大會串':['parade',1.5,'','parade'] }, SIDEFX = { '重石壓甕':['stone','stone'], '開甕慶典':['jarfest','jarfest'], '滿場喝采':['cheer','cheer'] };
+  function S(){ var b = bid(); if(!G._asia || G._asia.bid !== b) G._asia = { bid:b, jar:[], flv:{}, last:null, r:0, bag:[], cur:null, next:null, cry:0 }; return G._asia; }
+  function boss(n){ try{ if(W._ASIA_MECH_OFF || !W._tw2InTaiwan || !W._tw2InTaiwan()) return null; return alive(G.p2).filter(function(h){ return h.name === n; })[0] || null; }catch(_){ return null; } }
+  function draw(s){ if(!s.bag.length){ s.bag = ['smile','anger','cry','sleep'].sort(function(){ return Math.random() - 0.5; }); if(s.bag[0] === s.next) s.bag.push(s.bag.shift()); } return s.bag.shift(); }
+  function mask(){ if(!boss(MASK)) return null; var s = S(); if(!s.cur){ s.bag = ['anger','cry','sleep'].sort(function(){ return Math.random() - 0.5; }); s.cur = 'smile'; s.next = draw(s); } return s.cur; }   // 第一回合固定笑面,讓大家先看懂
+  function locked(a, n){ try{ if(!a || a.side !== 'p1' || !n || !boss(JAR)) return 0; var j = S().jar.filter(function(x){ return x.who === a.name && x.n === n; })[0]; return j ? Math.max(1, j.until - rd() + 1) : 0; }catch(_){ return 0; } }
+  function flavored(a, n){ try{ return !!(a && a.side === 'p1' && boss(JAR) && S().flv[a.name + '|' + n]); }catch(_){ return false; } }
+
+  /* ---------- 每回合開始 ---------- */
+  function sayMask(b){ var s = S(), f = FACE[s.cur], x = FACE[s.next]; say('🎭 [' + b.name + '] 換上「' + f[1] + '」' + f[0] + ':' + f[2] + '!下一張是「' + x[1] + '」' + x[0]); ban(b, f[0] + ' ' + f[1] + '!', '#a8f0d8', 1500); if(s.cur !== 'sleep') onCard('face_' + s.cur, b, 1.5); snd('mask'); try{ renderCard(b); }catch(_){} }
+  function round(){
+    if(typeof G === 'undefined' || !G) return;
+    var s = S(); if(s.r === rd()) return; var first = !s.r; s.r = rd();
+    var j = boss(JAR), m = boss(MASK);
+    if(j){
+      s.jar = s.jar.filter(function(x){ if(x.until >= rd()) return true; s.flv[x.who + '|' + x.n] = 1; say('🏺✨ 開甕![' + x.who + '] 的〈' + x.n + '〉入味了,下一次使用效果 +40%!'); var h = alive(G.p1).filter(function(q){ return q.name === x.who; })[0]; if(h) { ban(h, '🏺 入味!+40%', '#ffd27a', 1200); onCard('open', h, 1.4); snd('open'); } return false; });
+      var l = s.last; s.last = null;
+      if(l && !s.jar.some(function(x){ return x.who === l.who && x.n === l.n; })){
+        s.jar.push({ who:l.who, n:l.n, until:rd() + LOCK - 1 });
+        say('🏺 [' + j.name + '] 把 [' + l.who + '] 上回合最後用的〈' + l.n + '〉醃進大甕!' + LOCK + ' 回合不能用,開甕後會變強!'); ban(j, '🏺 醃起來:' + l.n, '#ff9a6a', 1500); onCard('pickle', alive(G.p1).filter(function(q){ return q.name === l.who; })[0] || j, 1.4); snd('pickle');
+      }
+      if(first) say('🏺 [' + j.name + '] 的發酵大甕:每回合「最後用的那一招」會被醃 ' + LOCK + ' 回合,開甕後效果 +40%!');
+      try{ renderCard(j); }catch(_){}
+    }
+    if(m){ s.cry = 0; if(s.cur && !first){ s.cur = s.next; s.next = draw(s); } else mask(); sayMask(m); }
+  }
+  ['_twiRoundProc','_twiBattleStart'].forEach(function(k){ var f = W[k]; W[k] = function(){ var r = f ? f.apply(this, arguments) : undefined; try{ round(); }catch(e){ console.warn('[亞洲關 回合]', e); } return r; }; });
+
+  /* ---------- 技能:被醃的不能放;入味與陶甕加成 ---------- */
+  var _sc = skillCost;
+  var _draw = 0;   // 畫英雄卡時顯示原本的能量,不顯示 99
+  skillCost = function(s, a){ return !_draw && s && a && locked(a, s.n) ? 99 : _sc.apply(this, arguments); };
+  var _rc = renderCard; renderCard = function(){ _draw++; try{ return _rc.apply(this, arguments); } finally { _draw--; } };
+  var pk = function(h){ return (h && h._treasureEff && +h._treasureEff.asPickle) || 0; };
+  function layers(a, n){ if(!pk(a)) return 0; var p = a._asPk; if(!p || p.bid !== bid()) p = a._asPk = { bid:bid(), u:{} }; return Math.max(0, Math.min(3, rd() - (p.u[n] || 0) - 1)); }
+  function arm(a, sk){ if(!a) return; if(!sk || sk.p || !sk.n){ a._asCast = null; return; }
+    var m = 1, f = flavored(a, sk.n), l = layers(a, sk.n); if(f) m *= 1 + FLV; if(l) m *= 1 + pk(a) * l / 300; a._asCast = { n:sk.n, m:m, f:f, l:l, r:rd() }; }
+  function done(a){ var c = a && a._asCast; if(!c || c.done) return; c.done = 1; var s = S();
+    if(a.side === 'p1' && boss(JAR)){ s.last = { who:a.name, n:c.n }; if(c.f){ delete s.flv[a.name + '|' + c.n]; say('🏺 [' + a.name + '] 入味的〈' + c.n + '〉效果 +40%!'); } }
+    if(pk(a)){ layers(a, c.n); a._asPk.u[c.n] = c.r; if(c.l) say('🏺 [' + a.name + '] 越冬泡菜陶甕:〈' + c.n + '〉累積 ' + c.l + ' 層,效果 +' + Math.round(pk(a) * c.l / 3) + '%!'); } }
+  var _es = execSkill; execSkill = function(a, sk){ try{ arm(a, sk); }catch(_){} return _es.apply(this, arguments); };
+  var _au = aiUseSkill; aiUseSkill = function(a, sk){ try{ arm(a, sk); done(a); }catch(_){} return _au.apply(this, arguments); };   // 自動戰鬥沒有「取消選目標」,出手就算用掉
+  var _ea = execAtk; execAtk = function(a){ if(a) a._asCast = null; return _ea.apply(this, arguments); };
+  var _eb = execBurst; execBurst = function(sd, pos){ try{ var h = (G[sd] || []).filter(function(x){ return x && x.pos === pos; })[0]; if(h) h._asCast = null; }catch(_){} return _eb.apply(this, arguments); };
+  var _en = endAction; endAction = function(a){ try{ done(a); alive(G.p1).concat(alive(G.p2)).forEach(function(h){ if(h !== a && h._asCast) h._asCast = null; }); }catch(_){} return _en.apply(this, arguments); };
+  var castMul = function(a){ var c = a && a._asCast; return c && c.r === rd() ? c.m : 1; };
+
+  /* ---------- 今日表情(至寶) ---------- */
+  var face = function(){ return (rd() - 1) % 3; };
+  var te = function(h, k){ return (h && h._treasureEff && +h._treasureEff[k]) || 0; };
+
+  /* ---------- 傷害與治療 ---------- */
+  var _dd = doDmg;
+  doDmg = function(t, raw, o){
+    try{
+      if(t && raw > 0 && t.curHp > 0){
+        var op = o || {}, a = op.actor, dot = op.fixedDmg || op._fromBurn || op._isDot || op.isRebound, m = 1, nw = W._asiaNow;
+        if(nw && a === nw.a && a.side !== t.side && !dot) (function(f, h, d){ _pSetTimeout(function(){ onCard(f[0], h, f[1], 900); if(f[3]) snd(f[3]); }, d); })(nw.f, t, 260 * nw.n++);
+        if(!dot && a && a.side !== t.side){
+          if(op.isSkill) m *= castMul(a);
+          if(face() === 1 && te(a, 'asFaceDmg')) m *= 1 + te(a, 'asFaceDmg') / 100;
+        }
+        if(face() === 2 && te(t, 'asFaceDr') && a && a.side !== t.side) m *= Math.max(0.4, 1 - te(t, 'asFaceDr') / 100);
+        if(t.name === MASK && t.side === 'p2' && !dot && a && a.side !== t.side){
+          var k = mask(), skl = !!(op.isSkill || op.isBurst || W._lxBurstNow);
+          if(k === 'cry'){
+            var s = S();
+            if(s.cry < 3){ s.cry++; var v = Math.max(1, Math.floor(t.hp * 0.03)); t.curHp = Math.min(t.hp, t.curHp + v); try{ showPopup(t, '😭 +' + v, 'heal'); }catch(_){} say('😭 [' + t.name + '] 戴著哭面,被打反而恢復 ' + v + ' HP!這回合先補血休息吧!'); }
+            else { try{ showPopup(t, '😭 無效', 'miss'); }catch(_){} }
+            try{ renderCard(t); }catch(_){}
+            return 0;
+          }
+          if(k === 'sleep') m *= 1.3; else if(k === 'smile') m *= skl ? 0.5 : 1.5; else if(k === 'anger') m *= skl ? 1.5 : 0.5;
+        }
+        if(m !== 1){ var ar = Array.prototype.slice.call(arguments); ar[1] = Math.max(1, Math.floor(raw * m)); return _dd.apply(this, ar); }
+      }
+    }catch(e){ console.warn('[亞洲關 傷害]', e); }
+    return _dd.apply(this, arguments);
+  };
+  var _dh = doHeal;
+  doHeal = function(t, raw, o){
+    try{
+      if(t && raw > 0){ var a = o && o.actor, m = a && a.side === t.side ? castMul(a) : 1; if(face() === 0 && te(t, 'asFaceHeal')) m *= 1 + te(t, 'asFaceHeal') / 100;
+        if(m !== 1){ var ar = Array.prototype.slice.call(arguments); ar[1] = Math.max(1, Math.floor(raw * m)); return _dh.apply(this, ar); } }
+    }catch(_){}
+    return _dh.apply(this, arguments);
+  };
+
+  /* ---------- BOSS 招式:甕裡越多越痛、怒面加強 ---------- */
+  var _rf = W._cn2RunFx;
+  W._cn2RunFx = function(a, fxd){
+    try{ var nm = fxd && fxd.dmg && a && (a.name === JAR || a.name === MASK) ? (function(){ var b = W._ASIA.bosses.filter(function(x){ return x.name === a.name; })[0]; return [b.s1, b.s2, b.bu].filter(function(k){ return k.fx.banner === fxd.banner; }).map(function(k){ return k.n; })[0]; })() : '';
+      W._asiaNow = nm && HITFX[nm] ? { a:a, f:HITFX[nm], at:Date.now(), n:0 } : null;
+      if(nm && HITFX[nm] && HITFX[nm][2]) snd(HITFX[nm][2]);
+      if(nm && SIDEFX[nm]){ onSide(SIDEFX[nm][0], a.side === 'p1' ? 'p2' : 'p1'); snd(SIDEFX[nm][1]); } }catch(_){}
+    try{ if(a && fxd && fxd.dmg && (fxd.asJar || fxd.asMask)){ var p = fxd.dmg.p;
+      if(fxd.asJar && boss(JAR)) p = Math.round(p * (1 + S().jar.length * fxd.asJar / 100));
+      if(fxd.asMask && mask() === 'anger') p = fxd.asMask;
+      if(p !== fxd.dmg.p) arguments[1] = Object.assign({}, fxd, { dmg:Object.assign({}, fxd.dmg, { p:p }) }); } }catch(_){}
+    try{ return _rf.apply(this, arguments); } finally { W._asiaNow = null; }
+  };
+  /* 睡面:牠這回合不行動 */
+  var _ai = aiAct;
+  aiAct = function(a){
+    try{ if(a && a.side === 'p2' && a.name === MASK && a.curHp > 0 && !a.acted && !W._advRoundQuizPending && mask() === 'sleep'){
+      say('😴 [' + a.name + '] 戴著睡面呼呼大睡,這回合不行動!'); ban(a, '😴 呼嚕……', '#c8d8ff', 1200);
+      a.acted = true; updateUI(); _pSetTimeout(startTurn, 700); return; } }catch(e){ console.warn('[亞洲關 睡面]', e); }
+    return _ai.apply(this, arguments);
+  };
+
+  /* ---------- 畫面:BOSS 卡下方小標(點「?」看說明)、英雄技能鈕與今日表情 ---------- */
+  var chip = function(t, c){ return '<span style="display:inline-block;margin:1px 2px;padding:1px 7px;border-radius:10px;background:rgba(10,14,30,0.86);border:1.5px solid ' + c + ';color:' + c + ';font-size:18px;font-weight:900;line-height:1.35;">' + t + '</span>'; };
+  W._asiaTip = function(k){
+    var h = '';
+    if(k === 'jar'){ var s = S(); h = '<b style="font-size:1.25em">🏺 發酵大甕</b><br>每回合<b>最後用的那一招技能</b>會被醃起來,2 回合不能用。<br>開甕後那一招<b>入味</b>:下一次效果 +40%!<br><br>'
+      + (s.jar.length ? '現在甕裡:<br>' + s.jar.map(function(x){ return '・' + x.who + '〈' + x.n + '〉還要 ' + Math.max(1, x.until - rd() + 1) + ' 回合'; }).join('<br>') : '現在甕裡是空的。')
+      + (Object.keys(s.flv).length ? '<br><br>已經入味(+40%):<br>' + Object.keys(s.flv).map(function(x){ return '・' + x.replace('|', '〈') + '〉'; }).join('<br>') : ''); }
+    else h = '<b style="font-size:1.25em">🎭 四張假面</b><br>每回合換一張,下一張會先告訴你!<br>' + Object.keys(FACE).map(function(q){ return (q === mask() ? '<b style="color:#ffd34d">▶ ' : '・') + FACE[q][0] + ' ' + FACE[q][1] + ':' + FACE[q][2] + (q === mask() ? '</b>' : ''); }).join('<br>');
+    try{ W._lxpsAlert(h, { html:true, wide:true, okText:'知道了' }); }catch(_){}
+  };
+  var X = W._CN2X = W._CN2X || {}, _mo = X.markOrbit;
+  X.markOrbit = function(h){
+    var base = ''; try{ base = (typeof _mo === 'function' ? _mo.apply(this, arguments) : '') || ''; }catch(_){}
+    try{
+      if(!h || !(h.curHp > 0)) return base; var out = '', k = '';
+      if(h.side === 'p2' && h.name === JAR && boss(JAR)){ var s = S(); k = 'jar'; out = chip('🏺 醃了 ' + s.jar.length + ' 招', '#ffb48a'); }
+      else if(h.side === 'p2' && h.name === MASK && boss(MASK)){ var c = FACE[mask()], n = FACE[S().next]; k = 'mask'; out = chip(c[0] + ' ' + c[1], '#ffe07a') + chip('下一張 ' + n[0], '#a8d8ff'); }
+      else if(te(h, 'asFaceDmg')){ var f = face(); out = chip(DAY[f][0] + ' → ' + DAY[(f + 1) % 3][0], '#a8f0d8'); }
+      if(!out) return base;
+      if(k){   // 整排都能點;看不見的點擊範圍依畫面縮放補到至少 44px
+        var g = document.getElementById('gc'), z = g && g.offsetWidth ? g.getBoundingClientRect().width / g.offsetWidth : 1, pad = Math.max(0, Math.ceil((46 / (z || 1) - 32) / 2));
+        out = '<button type="button" onclick="event.stopPropagation();_asiaTip(\'' + k + '\')" style="position:relative;pointer-events:auto;border:0;background:none;padding:0;margin:0;cursor:pointer;font-family:inherit;">' + out + chip('?', '#ffd34d') + '<i style="position:absolute;left:0;right:0;top:-' + pad + 'px;bottom:-' + pad + 'px;"></i></button>';
+      }
+      return base + '<div class="as-chip" style="position:absolute;left:2px;right:2px;bottom:2px;text-align:center;pointer-events:none;z-index:4;">' + out + '</div>';
+    }catch(_){ return base; }
+  };
+  var _uu = updateUI;
+  updateUI = function(){
+    var r = _uu.apply(this, arguments);
+    try{
+      if(boss(JAR)){
+        var a = (G.p1 || []).filter(function(h){ return h && h.curHp > 0 && document.getElementById('b-s1') && document.getElementById('b-s1').innerHTML.indexOf(h.s1 && h.s1.n) >= 0; })[0];
+        if(a) ['s1','s2'].forEach(function(k){ var b = document.getElementById('b-' + k), sk = a[k]; if(!b || !sk) return; var l = locked(a, sk.n);
+          if(l){ b.innerHTML = b.innerHTML.replace(/🔷99/g, '🔷' + sk.c); b.setAttribute('data-lx-why', 'jar' + l); }
+          else if(flavored(a, sk.n) && b.innerHTML.indexOf('as-flv') < 0){ var t = b.querySelector('b'); if(t) t.insertAdjacentHTML('beforeend', ' <span class="as-flv" style="font-size:20px;color:#ffb04d;white-space:nowrap">🏺+40%</span>'); } });
+      }
+    }catch(_){}
+    return r;
+  };
+  try{ var st = document.createElement('style'); st.id = 'as-jar-css'; st.textContent = [1,2].map(function(n){ return 'html #action-panel .abtn[data-lx-why="jar' + n + '"]:not([data-lx-why=""])::after{content:"🏺 醃漬中・剩 ' + n + ' 回合";background:#a8522a}'; }).join(''); document.head.appendChild(st); }catch(_){}
+  W._ASIA_M = { S:S, mask:mask, locked:locked, flavored:flavored, layers:layers, round:round };
+})();
+// ★★★ 亞洲好鄰居・韓國 BOSS 新機制＋至寶 END ★★★
