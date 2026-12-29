@@ -12,7 +12,6 @@ const OFF=(()=>{try{return localStorage.mz_oc_off==='1'}catch(e){return false}})
 const MX=100,DRAIN=1,LOW=30,EAT=50,UPZ=120,UPV=55,BREATH=55;            /* 氣泡一顆 +50；水面換氣每秒 +55(約 2 秒滿) */
 const VT=9,VON=4,VR=44;                                                 /* 氣泡：每 9 秒冒 4 秒，走進 44 點內就吃到 */
 const CT=28,CWARN=4,CFLOW=6,CV=235,GR=92;                               /* 洋流：每 28 秒一次，預告 4 秒、流動 6 秒；抓得到的距離 92 */
-const VIM=new Image();VIM.src='../minigame/img/island_poi_bubble.webp';
 const rnd=(a,b)=>{const v=Math.sin((a+1)*127.1+(b+1)*311.7)*43758.5453;return v-Math.floor(v)};
 const st=()=>S0.oc||(S0.oc={c:0,s:1+Math.floor(Math.random()*997)});
 const on=()=>!!S0&&TREE==='ocean'&&!!L&&!S0.tut&&!drillKey&&!S0.won&&!S0.dead;
@@ -86,7 +85,7 @@ function meSwim(dt){const h=hero();if(!h)return;if(HOLD)HT+=dt;const can=h.alive
 /* ---------- 水中的浮力：跳 2 倍高、上下速度慢一半(高 2 倍×慢一半＝在空中的時間 4 倍)、空中越過障礙物(同飛行) ---------- */
 let JN=0;                                                               /* 玩家在水裡跳了幾次：電腦隊友看到就跟著跳 */
 {const f=doJump;doJump=function(){const h=hero(),a0=S0.air;f.apply(this,arguments);
- if(!h||S0.fly>0||!(S0.air>a0)||!wet(S0))return;if(!(a0>0)||!S0.flyOk)S0.flyOk={x:S0.x,y:S0.y};S0.jm=(S0.jm||1)*2;S0.air*=4;S0.airMax=S0.air;h.ocJ=1;if(ACT===null)JN++}}
+ if(!h||S0.fly>0||!(S0.air>a0)||!wet(S0))return;if(!(a0>0)||!S0.flyOk)S0.flyOk={x:S0.x,y:S0.y};S0.jm=(S0.jm||1)*2;S0.air*=4;S0.airMax=S0.air;h.ocJ=1;{const x=S0.x,y=S0.y,z=feet(S0);fxAdd('oc_swimjump',96,8,12,()=>[x,z-14,y])}if(ACT===null)JN++}}
 const over=h=>!!h&&h.ocJ&&S0.air>0&&!(S0.fly>0)&&on();
 {const f=tryMove0;tryMove0=function(){if(!over(hero()))return f.apply(this,arguments);S0.fly=1;try{return f.apply(this,arguments)}finally{S0.fly=0}}}
 /* 隊友落地：腳下是障礙物就回到最後能站的地方 */
@@ -104,7 +103,7 @@ function o2Tick(dt){const read=readingQuestion()||INB(),safe=dry();if(S0.air<=0)
   if(!t.alive){t.ocX=1;t.ocUp=0;t.ocZ=0;return}if(t.ocX){t.ocX=0;t.ox=MX}                                                              /* 被救起來：氧氣補滿 */
   if(!p||t.port)return;if(t.inTea||safe){t.ox=MX;return}if(landM(roomOf(p.x,p.y-4))){fill(t,BREATH*dt,p);t.ocB=0;return}                 /* 陸地有空氣：很快補滿，不扣氧 */
   if((p.z||0)>=UPZ-14&&!(p.fly>0)){if(!t.ocB){t.ocB=1;addTxt(p.x,p.y-p.z-104,'🌊 水面換氣！','#9ff0ff');if(me)try{advSfx('sfx-heal',.45)}catch(e){}}fill(t,BREATH*dt,p);return}t.ocB=0;
-  const m=roomOf(p.x,p.y-4);for(const v of vents(m)){const q=ventOn(v);if(!q||t.ox>=MX-1||(p.z||0)>40||dist(p.x,p.y,v.x,v.y)>VR)continue;const id=v.k*1000+q.n%1000;if(t.ocV===id)continue;t.ocV=id;fill(t,EAT,p,'🫧 氧氣 +'+EAT);if(me)try{advSfx('sfx-recharge',.6)}catch(e){}}
+  const m=roomOf(p.x,p.y-4);for(const v of vents(m)){const q=ventOn(v);if(!q||t.ox>=MX-1||(p.z||0)>40||dist(p.x,p.y,v.x,v.y)>VR)continue;const id=v.k*1000+q.n%1000;if(t.ocV===id)continue;t.ocV=id;fill(t,EAT,p,'🫧 氧氣 +'+EAT);fxAdd('oc_bubble_eat',128,8,14,()=>{const b=body(t,i);return b&&[b.x,feet(b)-40,b.y]});if(me)try{advSfx('sfx-recharge',.6)}catch(e){}}
   if(read)return;t.ox=Math.max(0,t.ox-DRAIN*dt);                                                                                       /* 讀題、開場演出時不扣氧 */
   if(me&&t.ox<LOW&&time>lowAt+9){lowAt=time;toast('🫧 快沒氣了！去吃冒出來的氣泡，或按住跳躍鍵浮上水面換氣',3000);try{chvTone(330,.25,.18,'triangle')}catch(e){}}
   if(t.ox>0||S0.mp===2)return;
@@ -115,15 +114,24 @@ function tick(dt){if(!S0)return;if(!on()){if(GRB)drop();DRF=0;return}st().c+=rea
  meSwim(dt);curTick(dt);o2Tick(dt)}
 {const f=lavaTick;lavaTick=function(dt){const r=f.apply(this,arguments);try{tick(dt)}catch(e){_mzErr('ocean',e)}return r}}
 /* ---------- 畫面：氣泡柱(荒島原圖)、腳下氧氣條、左上角與隊友欄的氧氣條 ---------- */
-let VL=null;
-function ventLay(){if(VL)return VL;const mk=(a,b)=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.drawImage(VIM,0,0,96,96);const l=g.createLinearGradient(0,a,0,b);l.addColorStop(0,'rgba(0,0,0,0)');l.addColorStop(1,'#000');g.globalCompositeOperation='destination-in';g.fillStyle=l;g.fillRect(0,0,96,96);return c};
- return VL=[mk(50,66),mk(66,46)]}                                                                                                       /* 同一張原圖分成「岩縫」「氣泡」兩層，交界淡出，不會有平切的邊 */
-function ventDraw(v){if(!VIM.complete||!VIM.naturalWidth)return;const [A,B]=ventLay(),q=ventT(v),w=78,x=v.x-w/2,y=v.y-hAt(v.x,v.y-4)*12-w*.88;
- ctx.drawImage(A,x,y,w,w);
- const o=q.t<VON?Math.min(1,q.t/.35,(VON-q.t)/.5):q.t>VT-1.2?.25+.2*Math.sin(time*12):0;if(o<=0)return;                                   /* 快冒泡前 1.2 秒先微微冒 */
- ctx.save();for(let j=0;j<2;j++){const u=((time*.55+j*.5+v.k*.13)%1);ctx.globalAlpha=Math.max(0,o*Math.sin(Math.PI*u));ctx.drawImage(B,x,y+10-u*28,w,w)}ctx.restore()}
+/* 12-29 Codex 交件 Ocean1229 的專屬圖(img/ocean_fx)：岩縫、冒泡、吃氣泡、水面波光、洋流、抓住、水中起跳、空氣穹頂 */
+const OI=n=>jgIm('ocean_fx/'+n);
+function strip(n,fw,k,x,y,al,rot,sc){const im=OI(n);if(!im||al<=0)return;const h=im.naturalHeight;ctx.save();ctx.globalAlpha*=Math.min(1,al);ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sc)ctx.scale(sc,sc);ctx.drawImage(im,k*fw,0,fw,h,-fw/2,-h/2,fw,h);ctx.restore()}
+const FXS=[];                                                              /* 只播一次的小特效：吃到氣泡、水中起跳 */
+const fxAdd=(n,fw,N,fps,get)=>{if(FXS.length>12)FXS.shift();FXS.push({n,fw,N,fps,get,t0:time,L})};
+function ventDraw(v){const q=ventT(v),x=v.x,y=v.y-hAt(v.x,v.y-4)*12-36;strip('oc_vent_idle',96,0,x,y,1);
+ const o=q.t<VON?Math.min(1,q.t/.35,(VON-q.t)/.5):q.t>VT-1.2?.35+.2*Math.sin(time*12):0;if(o>0)strip('oc_vent_on',96,Math.floor(time*8+v.k)%6,x,y,o)}   /* 快冒泡前 1.2 秒先微微冒 */
+const feet=(p,g)=>p.y-(g??p.gh??0)*12-(p.z||0);
+/* 洋流：水流線貼著世界座標、順著流向移動；預告用很淡的版本 */
+function flowDraw(q){const a=q.ph==='warn'?curA(q):flowA(q),al=q.ph==='warn'?.55+.25*Math.sin(time*5):Math.min(1,q.t/.4,q.left/.5)*.85,n=q.ph==='warn'?'oc_flow_warn':'oc_flow',c=Math.cos(a),d=Math.sin(a),mv=time*(q.ph==='warn'?70:230);
+ for(let j=0;j<9;j++){const u=((mv+j*173)%900)-450,w=(j%3-1)*150+((j*67)%60-30);strip(n,256,(Math.floor(time*10)+j)%8,S0.x+c*u-d*w,S0.y-40+d*u+c*w,al*Math.max(0,1-Math.abs(u)/450)*1.4,a)}}
 {const f=lavaQ;lavaQ=function(list){f.apply(this,arguments);if(!on()||dry())return;const s=new Set();for(const p of [S0,...S0.team.map(t=>t.ps)])if(p){const m=roomOf(p.x,p.y-4);if(m)for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const q=L.rooms[(m.ry+b)*RW+m.rx+a];if(q&&q.rx===m.rx+a&&q.ry===m.ry+b)s.add(q)}}
- for(const m of s)for(const v of vents(m))list.push({tile:false,x:v.x,y:v.y-6,f:()=>ventDraw(v)})}}
+ for(const m of s){for(const v of vents(m))list.push({tile:false,x:v.x,y:v.y-6,f:()=>ventDraw(v)});
+  if(landM(m)&&OI('oc_dome_fg')){const w=CW*T,h=CH*T;list.push({tile:false,x:m.rx*w+w/2,y:m.ry*h+h-1,f:()=>ctx.drawImage(OI('oc_dome_fg'),m.rx*w,m.ry*h,w,h)})}}   /* 陸地區外圈的空氣膜 */
+ S0.team.forEach((t,i)=>{const p=i===S0.ai?S0:t.ps;if(!p||!t.alive||t.port)return;if((p.z||0)>=UPZ-14&&!(p.fly>0)&&wet(p))list.push({tile:false,x:p.x,y:p.y+2,f:()=>strip('oc_surface',192,Math.floor(time*9+i)%8,p.x,feet(p)-38,.95)})});
+ if(GRB)list.push({tile:false,x:S0.x,y:S0.y+3,f:()=>strip('oc_grab',96,Math.floor(time*9)%6,S0.x+(S0.face||1)*22,feet(S0)-40,.95)});
+ for(let i=FXS.length-1;i>=0;i--){const e=FXS[i],k=Math.floor((time-e.t0)*e.fps);if(k>=e.N||k<0||e.L!==L){FXS.splice(i,1);continue}const p=e.get();if(p)list.push({tile:false,x:p[0],y:p[2]+4,f:()=>strip(e.n,e.fw,k,p[0],p[1],1)})}
+ const q=cur();if(q&&!calm(S0))list.push({tile:false,x:S0.x,y:S0.y+2000,f:()=>flowDraw(q)})}}
 const col=o=>o<LOW?(Math.sin(time*9)>0?'#ff7a6a':'#ffc2b8'):'#6fe3ff';
 {const f=folBar;folBar=function(){f.apply(this,arguments);if(!on()||dry())return;const h=hero(),o=h.ox??MX,bw=30,x=S0.x,y=S0.y-S0.gh*12+(S0.chant||S0.resc&&S0.resc.by===S0.ai?20:12);ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x-bw/2-1.5,y-1,bw+3,4);ctx.fillStyle=col(o);ctx.fillRect(x-bw/2,y,bw*o/MX,2)}}
 {const s=document.createElement('style');s.textContent='#moxB{position:relative;height:13px;margin-top:3px}#moxB i{display:block;height:100%;background:linear-gradient(#b8f6ff,#35b6e8)}#moxB.lo i{background:linear-gradient(#ffb0a4,#e0503f)}#moxB b{position:absolute;inset:0;text-align:center;font:700 10px/12px system-ui,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.slot .ob{position:absolute;left:44px;right:8px;bottom:0;height:3px;background:#0b2436;border-radius:2px;overflow:hidden}.slot .ob i{display:block;height:100%;background:#6fe3ff}.slot .ob.lo i{background:#ff7a6a}@media(max-height:520px){.slot .ob{left:36px;height:2px}}';document.head.appendChild(s)}
