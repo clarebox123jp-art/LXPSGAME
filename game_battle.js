@@ -91545,9 +91545,58 @@ function _showNewHeroAnnouncement(forceShow){
       + '</div>';
   };
 
+  // ★ v5.921.0(老師 2026-12-28「木柵新增強力隱藏 BOSS 普爾非力雅放到活動介紹，尤其是可以獲得 UR 靈魂碎片」)— 介紹卡；
+  //   次數、解鎖條件、獎勵數量全部直接讀 window._PUER／_SOUL_SHARD_DEF(game_adv.js)，那邊改了這裡跟著變；沒開放(且不是 GM)整張不列出。圖都是遊戲現有的。
+  const _puOn = (function(){ try{ return !!(window._PUER && typeof window._PUER.visible === 'function' && window._PUER.visible()); }catch(_){ return false; } })();
+  const buildPuerSection = function(){
+    try{
+      const P = window._PUER, R = P.REW || {}, g = (function(){ try{ return P.gate(); }catch(_){ return {}; } })();
+      const need = (typeof _SOUL_SHARD_DEF !== 'undefined' && _SOUL_SHARD_DEF.ur) ? _SOUL_SHARD_DEF.ur.need : 30;
+      const sealed = !(typeof window._urShardUnsealed === 'function' && window._urShardUnsealed());
+      const box = 'border-radius:16px;overflow:hidden;border:2px solid #c9a0ff;box-shadow:0 6px 20px rgba(0,0,0,.5);';
+      const hd = function(t){ return '<div style="font-size:23px;font-weight:900;color:#e7ccff;margin:18px 0 9px;text-shadow:0 2px 4px #000;">' + t + '</div>'; };
+      const ck = function(ok, t){ return '<div style="margin:3px 0;">' + (g.ch6 === undefined ? '🔸' : (ok ? '✅' : '❌')) + ' ' + t + '</div>'; };
+      const rw = function(img, emo, nm, n, note){ return '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(50,18,86,.8);border:1.5px solid rgba(190,130,255,.5);">'
+        + (img ? '<img src="' + img + '" alt="" style="width:44px;height:44px;object-fit:contain;flex:0 0 auto;">' : '<div style="width:44px;text-align:center;font-size:32px;flex:0 0 auto;">' + emo + '</div>')
+        + '<div style="font-size:17px;font-weight:900;color:#f3e8ff;line-height:1.3;">' + nm + ' ×' + n + (note ? '<div style="font-size:14px;font-weight:700;color:#cdb6ea;">' + note + '</div>' : '') + '</div></div>'; };
+      const bp = function(id){ try{ return (typeof window._bpItemImgUrl === 'function' && window._bpItemImgUrl(id)) || ''; }catch(_){ return ''; } };
+      return '<div style="flex:0 0 auto;">'
+        + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:12px 16px;' + box + 'background:radial-gradient(circle at 30% 40%,#4a1a80,#12041f 75%);">'
+        +   '<img src="./' + encodeURIComponent('普爾非力雅_去背.webp') + '" alt="" style="flex:0 1 250px;width:250px;max-width:44%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.7));">'
+        +   '<div style="flex:1 1 260px;padding:14px 16px;border-radius:14px;background:rgba(20,6,38,.84);color:#f3e8ff;font-size:19px;line-height:1.75;">'
+        +     '<b style="font-size:28px;color:#fff;">普爾非力雅</b><br><span style="display:inline-block;font-size:17px;font-weight:900;color:#ffd97a;white-space:nowrap;">難度 ★10・木柵隱藏 BOSS</span><br>'
+        +     '「我會讓你的夢想支離破碎。」<br>來自地獄的絕望收割者，是木柵最強的對手！<br>'
+        +     '<b style="color:#ff9fb8;">小心「絕望鏡像」：</b>對牠打出爆擊，那一整擊會彈回自己身上，護盾和減傷都擋不住。</div></div>'
+        + hd('💠 打贏就拿 UR 靈魂碎片！')
+        + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 16px;' + box + 'border-color:#ff8fc0;background:linear-gradient(135deg,rgba(255,94,156,.28),rgba(70,20,110,.5));">'
+        +   '<img src="./items/item_soul_shard_ur.webp" alt="" style="width:110px;height:110px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 14px rgba(255,140,200,.9));">'
+        +   '<div style="flex:1 1 260px;color:#fff3fa;font-size:19px;line-height:1.7;">每打贏一次，一定拿到 <b style="font-size:24px;color:#ffe08a;">UR 靈魂碎片 ×' + (R.ur || 1) + '</b><br>'
+        +     '集滿 <b style="color:#ffe08a;">' + need + ' 片</b>，就能在「召喚星空」合成 <b style="color:#ffe08a;">👑 UR 自選召喚卷</b>，自己挑一位 UR 英雄！'
+        +     (sealed ? '<div style="font-size:16px;color:#e9d2ff;margin-top:4px;">🔒 合成功能暫時封印中，碎片可以先收集起來，開放時間由老師公布。</div>' : '')
+        +   '</div></div>'
+        + hd('🎁 每次打贏的獎勵')
+        + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;">'
+        +   rw('./items/item_soul_shard_ur.webp', '', 'UR 靈魂碎片', R.ur || 1)
+        +   rw(bp('soul_shard_ssr'), '🔮', 'SSR 靈魂碎片', R.ssr || 2)
+        +   rw(bp('hero_exp_book_premium'), '📚', '豪華經驗書', R.book || 2)
+        +   rw(bp('summon_crystal'), '🔮', '召喚水晶', R.crystal || 3)
+        +   rw('./items/item_despair_core.webp', '', '絕望之核', R.core || 1, '可以賣 10000 知識幣')
+        + '</div>'
+        + hd('🔓 怎麼挑戰？')
+        + '<div style="padding:12px 16px;border-radius:14px;background:rgba(20,6,38,.7);border:1.5px solid rgba(190,130,255,.5);color:#f3e8ff;font-size:18px;line-height:1.7;">'
+        +   ck(g.ch6, '主線第六章打倒黑暗球')
+        +   ck((g.lv50 || 0) >= 4, '4 名英雄 Lv50 以上' + (g.lv50 !== undefined ? '（你目前 ' + g.lv50 + ' 名）' : ''))
+        +   '<div style="margin-top:6px;">📍 到冒險的「木柵」關卡，按 BOSS 隊伍旁的「換路線」就找得到牠。</div>'
+        +   '<div>🎟️ 每週可以挑戰 ' + (P.WEEK || 5) + ' 次，每週一補次數，沒用完可以累積，最多 ' + (P.CAP || 10) + ' 次。<b style="color:#ffe08a;">打輸不扣次數</b>，放心挑戰！</div>'
+        + '</div></div>';
+    }catch(_ePu){ console.warn('[v5.921.0 普爾非力雅介紹卡]', _ePu); return ''; }
+  };
+
   const _themes = [
     ...(_xmInfo ? [ { id:'xmas', emoji:'🎄', accent:'#ffcf6b', title:(_xmInfo.now ? 'NEW!聖誕節活動進行中' : '即將登場！聖誕節活動') + '（' + _xmInfo.days + '）', sub:'每日登入禮物 · 新英雄 SSR 聖誕快遞員 · 五個聖誕關卡',
       imgs:['./fest/xmas/cover_thumb.webp', './聖誕快遞員.webp', './fest/xmas/santa.webp'], detail: buildXmasSection() } ] : []),
+    ...(_puOn ? [ { id:'puer', emoji:'🕳️', accent:'#c9a0ff', title:'NEW!木柵隱藏 BOSS・普爾非力雅', sub:'難度 ★10 · 打贏必得 UR 靈魂碎片 · 集滿 ' + ((typeof _SOUL_SHARD_DEF !== 'undefined' && _SOUL_SHARD_DEF.ur) ? _SOUL_SHARD_DEF.ur.need : 30) + ' 片換 UR 自選召喚卷',
+      imgs:[_nwPortrait('普爾非力雅'), './items/item_soul_shard_ur.webp'], detail: buildPuerSection() } ] : []),
     // ★ v5.697.0 — 冒險手帳改版＋四種永久加成(最新內容置頂)
     { id:'mdlbook', emoji:'📖', accent:'#ffd36a', title:'NEW!冒險手帳・收集獎章拿永久加成', sub:'銅:經驗 +10% · 銀:知識幣 +10% · 金:超商 9 折 · 彩:十連抽只要 9 顆＋掉寶 ×1.2',
       imgs:['./ui/medal/cat_quiz.webp', './ui/medal/cat_adv.webp', './ui/medal/cat_arena.webp'], detail: buildMedalBookSection() },
