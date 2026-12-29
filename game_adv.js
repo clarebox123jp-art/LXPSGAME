@@ -24323,7 +24323,13 @@ const ADMIN_ALL_HEROES = [
           W._lxpsRemovedGuardLast = key;
           try{ console.warn('[收回後又出現防線] 已收回的英雄又出現在清單,不顯示、不存檔:', bad); }catch(_){}
           try{
-            if(typeof W._lxpsPolAlert === 'function'){
+            // ★ v5.928.0(12-29 錯誤回報主管)— 原本只在同一頁不重複,學生每次重開遊戲就再發一筆(同一人同一隻 5 天 7 筆)。
+            //   改成:同一帳號、同一台、同樣那幾隻、同一次收回 ⇒ 7 天只通知一次。只影響通知,「不顯示、不存檔」照擋。
+            var _dk = 'lxps_rmguard_told_' + uid, _sig = bad.slice().sort().map(function(n){ return n + '@' + (+((L.h[n] || {}).r) || 0); }).join('|'), _told = null;
+            try{ _told = JSON.parse(localStorage.getItem(_dk) || 'null'); }catch(_){ _told = null; }
+            var _skip = !!(_told && _told.s === _sig && Date.now() - (+_told.t || 0) < 7 * 86400000 && Date.now() >= (+_told.t || 0));
+            if(!_skip && typeof W._lxpsPolAlert === 'function'){
+              try{ localStorage.setItem(_dk, JSON.stringify({ s: _sig, t: Date.now() })); }catch(_){}
               var items = bad.slice(0, 40).map(function(n){ var e = L.h[n] || {}; var rar = ''; try{ rar = (typeof W._getHeroRarity === 'function') ? String(W._getHeroRarity(n) || '') : ''; }catch(_){} return { name: n, rarity: rar, removedAt: +e.r || 0, removedBy: String(e.rs || ''), lastGot: +e.l || 0 }; });
               W._lxpsPolAlert('removed-back', { verdict: 'blocked', sum: '已收回的英雄又出現(' + bad.length + ' 隻:' + bad.slice(0, 6).join('、') + (bad.length > 6 ? '…' : '') + '),已擋下不顯示、不存檔', ev: { items: items } });
             }
