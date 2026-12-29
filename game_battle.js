@@ -7032,11 +7032,11 @@ const BURST_UPGRADE_DEF = {
     [4,'敵單最大HP20%傷害(上限3000)+復活全隊&回滿HP+解除全體不利(含強力)+強力再生/強力減傷50%/預防不利狀態各3回合(MAX)'],
   ] },
   '魔劍姬‧伊莉雅': { rows: [
-    [0,'2回合:全屬性×2(攻擊×2.0)+免費技能+免疫所有(含強力)不利+不死(HP≥1)+使用後再行動1次'],
-    [1,'2回合:全屬性×2(攻擊×2.1)+免費技能+免疫所有不利+不死+再行動1次'],
-    [2,'2回合:全屬性×2(攻擊×2.2)+免費技能+免疫所有不利+不死+再行動1次'],
-    [3,'2回合:全屬性×2(攻擊×2.3)+免費技能+免疫所有不利+不死+再行動1次'],
-    [4,'3回合:全屬性×2(攻擊×2.4)+免費技能+免疫所有不利+不死+再行動1次(MAX)'],
+    [0,'2回合:全屬性×2(攻擊×2.0)+免費技能+免疫所有(含強力)不利+免死1次(HP剩1)+使用後再行動1次'],
+    [1,'2回合:全屬性×2(攻擊×2.1)+免費技能+免疫所有不利+免死1次+再行動1次'],
+    [2,'2回合:全屬性×2(攻擊×2.2)+免費技能+免疫所有不利+免死1次+再行動1次'],
+    [3,'2回合:全屬性×2(攻擊×2.3)+免費技能+免疫所有不利+免死1次+再行動1次'],
+    [4,'3回合:全屬性×2(攻擊×2.4)+免費技能+免疫所有不利+免死1次+再行動1次(MAX)'],
   ] },
   // ★ v3.14.27 / v3.15.60 — 主神奧汀(第三隻 UR,陳祈宏老師設計)爆發「諸神的黃昏」主動每升 +10%(乘算,_burstMult);被動全滅復活固定 ×600%(不隨等級)
   '主神奧汀': { rows: [
@@ -22741,6 +22741,7 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
       h.sp    = Math.floor(h.sp * 2);
       h.spd   = Math.floor(h.spd * 2);
     }
+    h._iliyaDlUsed = false;                         // ★ v5.922.0(老師 12-29)免死每次覺醒只發動 1 次;重新施放才重置
     h._iliyaBurstActive = true;                     // 免控 + 不死旗標(doDmg / addStatus 讀取)
     try{ window._cstIlB2Arm(h); }catch(_eCstIlB2a){}   // ✨ v5.273.0 命星 ⚙ 伊莉雅 b2 魔尊餘威(點亮才開始累計)
     addBuff(h, 'zeroCost', _iliyaBurstDur);         // 免費技能(skillCost 回傳 0)
@@ -22752,7 +22753,7 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
     try{ playSfx('sfx-powerup', 0.9); }catch(_){}
     renderCard(h);
     // ── 使用爆發後再行動 1 次(比照時空法師「極速閃燃」)──
-    log(`🗡️ [${h.name}] 魔尊覺醒!全屬性強化,免疫所有不利,不會倒下,立即再次行動!`);
+    log(`🗡️ [${h.name}] 魔尊覺醒!全屬性強化,免疫所有不利,免死 1 次,立即再次行動!`);
     window._burstCastActive = false;   // 結束爆發施放態,讓再行動視為正常行動
     h.acted = false;
     updateUI();
@@ -38098,7 +38099,7 @@ function doDmg(target, rawDmg, opts={}){
     try{
       if(rawDmg > 0 && target && target.curHp > 0 && (target.curHp - rawDmg) <= 0 && !opts.isHeal && !opts._ignoreDeathImmune){
         if(target.name==='武鬥家' && !hasStatus(target,'confused') && (function(){ var _sdR = Math.random(), _sdP = Math.min(1,0.30+_getTraitLv(target.name)*0.04); if(_sdR<_sdP) return true; try{ if(window._cstHasN(target,'t1','武鬥家') && (target._cstSdN||0)<2 && _sdR<Math.min(1,_sdP+0.10) && window._cstCap.trySurvive(target)) return true; }catch(_){} return false; })()){ _fxTsSave = 'sd'; }
-        else if(target._iliyaBurstActive && !_cstIlyExtNoUndying(target)){ _fxTsSave = 'il'; }   // ✨ 命星 伊莉雅 b1:延長回合不死失效(未點亮恆 false)
+        else if(target._iliyaBurstActive && !target._iliyaDlUsed && !_cstIlyExtNoUndying(target)){ _fxTsSave = 'il'; }   // ✨ 命星 伊莉雅 b1:延長回合不死失效(未點亮恆 false)
         else if(target.name==='炎火超少女' && typeof _yhHasFireGod==='function' && _yhHasFireGod(target)){ _fxTsSave = 'yh'; }
         else if(target.name==='死靈法師' && !hasStatus(target,'confused') && !target._necromancerSpiritUsed){ _fxTsSave = 'nc'; }
         else if(target.name==='阿蘇火山龍王' && !target._asoTenacityUsed && typeof _asoCheckTenacity==='function'){ _fxTsSave = 'aso'; }
@@ -38159,7 +38160,7 @@ function doDmg(target, rawDmg, opts={}){
           try{ renderCard(target); }catch(_){}
         } else if(_fxTsSave === 'il'){
           target.curHp = 1;
-          try{ log(`🗡️ [${target.name}] 魔尊覺醒:不會倒下,HP 保留 1!`); }catch(_){}
+          try{ log(`🗡️ [${target.name}] 魔尊覺醒:免死發動,HP 保留 1!(這次覺醒的免死已用掉)`); target._iliyaDlUsed = true; }catch(_){ target._iliyaDlUsed = true; }   /* ★ v5.922.0(老師 12-29)每次覺醒只免死 1 次 */
           try{ bannerFX(target,'🗡️ 不死!','#b048ff',900); }catch(_){}
           try{ playSfx('sfx-powerup',0.8); }catch(_){}
           try{ renderCard(target); }catch(_){}
@@ -42499,9 +42500,9 @@ function doDmg(target, rawDmg, opts={}){
     renderCard(target);
   }
   // ★ v3.13.76 — 魔劍姬‧伊莉雅 爆發「魔尊覺醒」期間:不會倒下(HP 至少保留 1)
-  if(target.curHp===0 && target._iliyaBurstActive && old>0 && !_cstIlyExtNoUndying(target)){   // ✨ 命星 伊莉雅 b1:延長回合不死失效(未點亮恆 false)
+  if(target.curHp===0 && target._iliyaBurstActive && !target._iliyaDlUsed && old>0 && !_cstIlyExtNoUndying(target)){   // ✨ 命星 伊莉雅 b1:延長回合不死失效(未點亮恆 false)
     target.curHp = 1;
-    try{ log(`🗡️ [${target.name}] 魔尊覺醒:不會倒下,HP 保留 1!`); }catch(_){}
+    try{ log(`🗡️ [${target.name}] 魔尊覺醒:免死發動,HP 保留 1!(這次覺醒的免死已用掉)`); target._iliyaDlUsed = true; }catch(_){ target._iliyaDlUsed = true; }   /* ★ v5.922.0(老師 12-29)每次覺醒只免死 1 次 */
     try{ bannerFX(target,'🗡️ 不死!','#b048ff',900); }catch(_){}
     try{ playSfx('sfx-powerup',0.8); }catch(_){}
     try{ renderCard(target); }catch(_){}
