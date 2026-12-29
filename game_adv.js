@@ -50363,7 +50363,21 @@ function _lxpsSumCss(){
     '@keyframes lxrbTw{0%,100%{opacity:0;transform:scale(.3) rotate(0deg);}50%{opacity:1;transform:scale(1.25) rotate(45deg);}}',
     'body.lxps-lite .lxsr2-rb .g{animation:none !important;}body.lxps-lite .lxsr2-rb .k{display:none;}',
     '@media (prefers-reduced-motion: reduce){.lxsr2-rb,.lxsr2-rb *,.lxsr2-rb::before{animation:none !important;}.lxsr2-rb .s,.lxsr2-rb .k{display:none;}}',
-    '.lxsr2-c.t-UR .lxsr2-gtag{background:linear-gradient(90deg,#ff5ea8,#ffb627,#33d6ff,#a06bff);}'
+    '.lxsr2-c.t-UR .lxsr2-gtag{background:linear-gradient(90deg,#ff5ea8,#ffb627,#33d6ff,#a06bff);}',
+    /* ★ v5.931.0 流暢模式輕量版(老師 12-29「先做輕量版」):模糊、每格重算的濾鏡、比卡片寬 4～5 倍的旋轉光芒全部拿掉;
+       卡片、角色圖、文字、稀有度顏色、翻牌、亮光卡、掃光、上升粒子都保留 */
+    'body.lxps-lite .lxsr2-au{filter:none !important;animation:lxsr2Au .7s ease-out calc(var(--d) + .3s) both !important;}',
+    'body.lxps-lite .t-UR .lxsr2-au{background:radial-gradient(ellipse 52% 48% at 50% 36%,rgba(255,255,255,.95),rgba(255,140,220,.7) 34%,rgba(90,215,255,.4) 60%,transparent 78%);-webkit-mask:none;mask:none;}',
+    'body.lxps-lite .lxsr2-c.fx .lxsr2-fr{animation:none !important;}',
+    'body.lxps-lite .lxsr2-pt i{box-shadow:none;}body.lxps-lite .lxsr2-pt i:nth-child(2n){display:none;}',
+    'body.lxps-lite .t-UR .lxsr2-pt i{animation:lxsr2Pt var(--du) ease-out calc(var(--d) + .6s + var(--dl)) infinite;}',
+    'body.lxps-lite .lxsr2-c.pop{animation:lxsr2PopLt .55s ease-out both;}',
+    '@keyframes lxsr2PopLt{0%{transform:scale(1);}45%{transform:scale(1.14);}100%{transform:scale(1.06);}}',
+    'body.lxps-lite .lxsr2-gl s{display:none;}body.lxps-lite .lxsr2-gl i{filter:none;}body.lxps-lite .lxsr2-gl b{animation:none;}',
+    'body.lxps-lite .lxsr2-c.t-UR .lxsr2-gl,body.lxps-lite #lxsr2-zoom.t-UR .lxsr2-gl{animation:none;}',
+    'body.lxps-lite .lxsr2-c.rv .lxsr2-in{animation:lxsr2Pop .4s ease-out both;}',
+    'body.lxps-lite .lxsr2-c.k-obj .lxsr2-img,body.lxps-lite .lxsr2-emo{filter:none;}',
+    'body.lxps-lite #lxsr2-new-ov,body.lxps-lite #lxsr2-new-ov *{filter:none !important;}'
   ].join('');
   (document.head || document.documentElement).appendChild(st);
 }
