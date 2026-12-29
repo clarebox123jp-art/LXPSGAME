@@ -2786,7 +2786,9 @@
         // ★ v3.16.24 — 硬性斷路器:同一分頁同帳號權威重載達 3 次後不再重載(防任何殘留迴圈·寧可手動重整也不卡死)。
         var _arCnt = 0;
         try{ _arCnt = window._lxpsArCnt(); }catch(_eAC){}
-        if(_cloudRA > 0 && _cloudRA > _seenRA && !window._authoritativeReloadTriggered && _arCnt < 3){
+        // ★ v5.920.0 是這一頁自己正在領獎(最多等 40 秒)⇒ 先讓它寫完(命星、已領紀錄),領獎畫面結束會自己重新整理
+        var _selfClaim = (Date.now() - (+window._lxpsGmClaimingAt || 0)) < 40000;
+        if(_cloudRA > 0 && _cloudRA > _seenRA && !window._authoritativeReloadTriggered && _arCnt < 3 && !_selfClaim){
           window._authoritativeReloadTriggered = true;
           _onAuthoritativeRestore(_cloudRA);
           return;
@@ -14907,9 +14909,8 @@
   //               沒值 ⇒ 隨機單號(GM 手動補償,同樣內容發兩次就是兩次)。
   //   寫法與 _fbAdminGrantConstellation 相同(三槽 cstGmGrants_s 追加,已存在的單號不覆寫);
   //   寫的是自己的帳號(學生端領獎)且命星資料已載入 ⇒ 立刻折進記憶體(_cstFoldGmGrants),不必等下次登入。
-  window._fbCstGrantMany = async function(uid, list, opt){
-    if(!_fbDb) throw new Error('Firestore 尚未就緒');
-    if(!uid) throw new Error('缺少 uid');
+  // ★ v5.920.0 命星發放單內容(純計算,不寫入)——補償主流程和 _fbCstGrantMany 共用,單號一定相同
+  window._lxpsCstSlips = function(list, opt){
     opt = opt || {};
     const _db = window.CONSTELLATION_DB || {};
     const _protag = window._PROTAG_SSR_NAME || '主角‧覺醒';
@@ -14925,6 +14926,13 @@
       if(!_k || _k === _protag || (!_isPick && _dbReady && !_db[_k])){ _skipped.push(_k); return; }   // ★ v5.314.0 R 卡也有命座(舊:|| _db[_k].r === 'R')
       _grants[_base + '_' + i] = { k: _k, n: _n, at: _now, by: String(opt.by || 'admin').slice(0, 80), why: String(opt.why || '').slice(0, 80) };
     });
+    return { grants: _grants, skipped: _skipped };
+  };
+  window._fbCstGrantMany = async function(uid, list, opt){
+    if(!_fbDb) throw new Error('Firestore 尚未就緒');
+    if(!uid) throw new Error('缺少 uid');
+    opt = opt || {};
+    const _sl = window._lxpsCstSlips(list, opt), _grants = _sl.grants, _skipped = _sl.skipped;
     const _ids = Object.keys(_grants);
     if(!_ids.length) return { ok: false, written: 0, skipped: _skipped, msg: '沒有可發放的命星' };
     const _gds = (typeof getDocFromServer === 'function') ? getDocFromServer : getDoc;
@@ -16728,6 +16736,7 @@
     }
     // ③ 已標記 → 以伺服器權威 reward 入帳(_fbCompensatePlayer 三槽 union/max,只增不減)
     let _gmcrCmp = null;   // ★ v5.689.0 帶回這次寫進三槽的券編號
+    window._lxpsGmClaimingAt = Date.now();   // ★ v5.920.0 領獎中:別讓「存檔被更新」的自動重新整理打斷後面幾步
     try{
       if(typeof window._fbCompensatePlayer !== 'function') throw new Error('_fbCompensatePlayer 未載入');
       _gmcrCmp = await window._fbCompensatePlayer(_uid, Object.assign({}, _rw.reward || {}, {
@@ -16821,6 +16830,33 @@
     'summon_ticket_sr_pick':       { ledger: '_heroUnlockHistory',     source: 'ticket_sr_pick',       label: 'SR自選召喚卷' },
     'summon_ticket_treasure_pick': { ledger: '_treasureUnlockHistory', source: 'treasure_pick_ticket', label: '自選至寶召喚卷' }
   };
+  // ★ v5.920.0 登入對帳:已領的老師獎勵裡有命星,但自己的存檔找不到那張發放單 ⇒ 補上(單號固定,補過或已入帳就不會再補)。
+  //   範圍:近 30 天、自己收件匣(老師發的)、主檔標記已領、老師沒停用的獎勵。
+  window._fbReconcileGmClassRewardStars = async function(inbox, pd, uid){
+    try{
+      if(typeof window._lxpsCstSlips !== 'function' || typeof window._fbCstGrantMany !== 'function') return 0;
+      var claimed = new Set(Array.isArray(pd._gmcrClaimed) ? pd._gmcrClaimed : []);
+      var todo = (inbox || []).filter(function(rw){
+        return rw && rw.id && claimed.has(rw.id) && rw.enabled !== false && rw.at && Date.now() - rw.at < 30 * 86400000
+          && rw.reward && Array.isArray(rw.reward.cstStars) && rw.reward.cstStars.length;
+      });
+      if(!todo.length) return 0;
+      var docs = [pd];
+      for(var s of ['live', 'safe']){ var sn = await getDocFromServer(doc(_fbDb, 'players', uid, 'saves', s)); if(sn.exists()) docs.push(sn.data() || {}); }
+      var have = window._lxpsCstMergeGm(docs.map(function(d){ return d.cstGmGrants_s; }));
+      var ga = window._lxpsCstMerge(docs.map(function(d){ return d.constellationData_s; }).concat([window._cstHydrated === true ? window._cstData : null])).ga;
+      var n = 0;
+      for(var rw of todo){
+        var by = 'gmClassReward:' + rw.id, o = { by: by, why: '課堂獎勵領取(補入帳)', idBase: 'c_' + by };
+        var miss = Object.keys(window._lxpsCstSlips(rw.reward.cstStars, o).grants).filter(function(id){ return !have[id] && !ga[id]; });
+        if(!miss.length) continue;
+        if(((window._fbUser && window._fbUser.uid) || window._gUserId) !== uid) return n;   // 途中換帳號
+        await window._fbCstGrantMany(uid, rw.reward.cstStars, o); n++;
+      }
+      if(n) console.log('[GM獎勵對帳 v5.920.0] 補入帳命星', n, '筆');
+      return n;
+    }catch(e){ console.warn('[GM獎勵對帳] 命星補入帳略過(下次登入再試)', e); return 0; }
+  };
   window._fbReconcileGmClassRewardTickets = async function(){
     try{
       var _uid = (window._fbUser && window._fbUser.uid) || window._gUserId || null;
@@ -16836,6 +16872,7 @@
       var _pd = {};
       try{ var _ps = await getDocFromServer(doc(_fbDb, 'players', _uid)); if(_ps.exists()) _pd = _ps.data() || {}; }
       catch(_ePd){ return; }
+      await window._fbReconcileGmClassRewardStars(_inbox, _pd, _uid);   // ★ v5.920.0 命星
       var _claimedSet = {};
       (Array.isArray(_pd._gmcrClaimed) ? _pd._gmcrClaimed : []).forEach(function(x){ _claimedSet[x] = 1; });
       var _recovered = (_pd._gmcrRecoveredTickets && typeof _pd._gmcrRecoveredTickets === 'object') ? Object.assign({}, _pd._gmcrRecoveredTickets) : {};
@@ -23062,6 +23099,17 @@
     payload._adminForceRestore = true;
     payload._lastAdminCompensateAt = _now;
 
+    // ★ v5.920.0(老師 12-29「前五名領到 SSR 命星,找不到哪裡有」)命星發放單改成和知識幣「同一次寫入」。
+    //   舊版:主檔寫完(蓋 _authoritativeRestoreAt)→ 學生自己的頁面偵測到存檔更新就自動重新整理
+    //        ⇒ 排在最後的命星發放單常常來不及寫(前五名 10 人已領、6 人沒有單) ⇒ 顯示已領、命星沒有入帳。
+    //   單號與後面 _fbCstGrantMany 完全相同(已存在的單號不覆寫) ⇒ 不會變兩份。
+    const _cstWant = Array.isArray(compensation.cstStars) && compensation.cstStars.length > 0;
+    const _cstBy = String(compensation.by || ''), _cstDet = /^(globalReward|redeem|gmClassReward):/.test(_cstBy);
+    const _cstBase = _cstWant ? (_cstDet ? ('c_' + _cstBy) : ('g' + _now.toString(36) + Math.random().toString(36).slice(2, 6))) : null;
+    const _cstSlips = _cstWant ? window._lxpsCstSlips(compensation.cstStars, { by: _cstBy || 'admin', why: compensation.reason, idBase: _cstBase }).grants : {};
+    const _cstPut = function(slot){ return Object.keys(_cstSlips).length ? JSON.stringify(window._lxpsCstMergeGm([slot && slot.cstGmGrants_s, _cstSlips])) : null; };
+    { const _cgM = _cstPut(existing); if(_cgM) payload.cstGmGrants_s = _cgM; }
+
     // (1) 主文件 — 照舊
     { const _lgM = _cmpLedger(existing); if(_lgM) payload.heroOwnLedger_s = _lgM; }   // ★ v5.281.0
     { const _tdM = _tkMergeInto(existing); if(_tdM) payload.ticketData_s = JSON.stringify(_tdM); }   // ★ v5.689.0 主檔只寫字串版(merge:true 對 map 會深度合併)
@@ -23174,6 +23222,7 @@
         _compensationHistory_s: JSON.stringify(_newHistory)
       });
       // 直接 setDoc(不走 _fbSaveLive 的健康度守門,因為這是管理員授權的補償操作)
+      { const _cgL = _cstPut(_existingLive); if(_cgL) _livePayload.cstGmGrants_s = _cgL; }   // ★ v5.920.0
       { const _lgL = _cmpLedger(_existingLive); if(_lgL) _livePayload.heroOwnLedger_s = _lgL; }   // ★ v5.281.0
       { const _tdL = _tkMergeInto(_existingLive); if(_tdL){ _livePayload.ticketData = _tdL; _livePayload.ticketData_s = JSON.stringify(_tdL); } }   // ★ v5.689.0 同一批券編號
       // ★ v5.523.0 — live 槽也蓋老師改動戳記(與主檔同值):本機過時的分頁之後想寫 live 會被 _lxpsStaleWriteBlocked 擋下
@@ -23298,6 +23347,7 @@
       });
       // ★ 強制 setDoc(不走 _fbWriteSafeIfHealthier 的健康度守門)
       //   理由:這是管理員授權的補償操作,且我們已經做了 max-merge 確保 safe 不會被弱化
+      { const _cgS = _cstPut(_existingSafe); if(_cgS) _safePayload.cstGmGrants_s = _cgS; }   // ★ v5.920.0
       { const _lgS = _cmpLedger(_existingSafe); if(_lgS) _safePayload.heroOwnLedger_s = _lgS; }   // ★ v5.281.0
       { const _tdS = _tkMergeInto(_existingSafe); if(_tdS){ _safePayload.ticketData = _tdS; _safePayload.ticketData_s = JSON.stringify(_tdS); } }   // ★ v5.689.0 同一批券編號
       if(typeof payload._authoritativeRestoreAt === 'number') _safePayload._authoritativeRestoreAt = payload._authoritativeRestoreAt;   // ★ v5.523.0
@@ -23325,14 +23375,12 @@
     //   學生端領獎(課堂/全體/序號)用 by 當固定單號 ⇒ 重領/重跑不會重複;GM 手動補償用隨機單號。
     //   失敗只記錄、不拋錯(上面的資源已經入帳,不能因為命星失敗讓呼叫端以為整筆沒發)。
     let _cstRes = null;
-    if(Array.isArray(compensation.cstStars) && compensation.cstStars.length){
-      const _cBy = String(compensation.by || '');
-      const _cDet = /^(globalReward|redeem|gmClassReward):/.test(_cBy);
+    if(_cstWant){
       try{
         if(typeof window._fbCstGrantMany !== 'function') throw new Error('_fbCstGrantMany 未載入');
-        _cstRes = await window._fbCstGrantMany(uid, compensation.cstStars, {
-          by: _cBy || 'admin', why: String(compensation.reason || '').slice(0, 80),
-          idBase: _cDet ? ('c_' + _cBy) : null, quiet: _cDet
+        _cstRes = await window._fbCstGrantMany(uid, compensation.cstStars, {   // ★ v5.920.0 單子已隨三槽寫好,這裡補漏掉的槽＋折進記憶體
+          by: _cstBy || 'admin', why: String(compensation.reason || '').slice(0, 80),
+          idBase: _cstBase, quiet: _cstDet
         });
       }catch(_eCst){
         console.error('🚨 [補償] 命星發放單寫入失敗(其他資源已入帳)', _eCst);

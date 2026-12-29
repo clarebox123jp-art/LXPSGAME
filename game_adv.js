@@ -95147,6 +95147,8 @@ function makeRadar(dims, size) {
    *   每個分頁只提醒一次。檢查項目:①CONSTELLATION_DB 有沒有資料 ②game_cloud.js 是否為含命星雲端合併的新版。 */
   /* ★ v5.278.0 GM 發放單折入(登入 _cstHydrate 與領獎當下 _cstFoldGmGrants 共用)。依單號冪等:ga[單號] 有值就跳過。
    *   角色命星而命座表還沒載入 ⇒ 這張單「先不折、不標記」,下次再試(舊版會標記已領卻發不出去 ⇒ 永久少一顆)。 */
+  /* ★ v5.920.0(老師 12-29「學生找不到命星在哪裡」)自選/虛無的命星 ⇒ 提示放在哪 */
+  function _starWhere(got){ return got.some(function(t){ return /自選命星|虛無的命星/.test(t); }) ? _T('\n到「召喚星空」左下角的「✨ 命星合成屋」使用', '\n請至「召喚星空」左下角「✨ 命星工坊」使用') : ''; }
   function _foldGm(gm){
     var got = [];
     if(!gm || typeof gm !== 'object') return got;
@@ -95173,7 +95175,7 @@ function makeRadar(dims, size) {
       if(got.length){
         _save();
         try{ W._cstGridStarsRefresh(); }catch(_){}
-        if(!(opt && opt.quiet) && W._cstOpenForMe()){ _toast(_T('✨ 老師送你命星!\n' + got.join('、'), '✨ 收到老師發放的命星\n' + got.join('、'))); }
+        if(!(opt && opt.quiet) && W._cstOpenForMe()){ _toast(_T('✨ 老師送你命星!\n' + got.join('、'), '✨ 收到老師發放的命星\n' + got.join('、')) + _starWhere(got), '', 6000); }
       }
       return got;
     }catch(e){ console.warn('[命座] 領獎折入例外(下次登入會補上)', e); return []; }
@@ -95225,7 +95227,7 @@ function makeRadar(dims, size) {
       W._cstHydratedUid = _uOwn || '';   // ★ v5.291.0
       try{ W._cstGridStarsRefresh(); }catch(_){}   // ★ v5.265.0 圖鑑已開著時,十字星跟著雲端資料更新
       if(got.length || swept){ setTimeout(_save, 1500); }
-      if(got.length && W._cstOpenForMe()){ setTimeout(function(){ _toast(_T('✨ 老師送你命星!\n' + got.join('、'), '✨ 收到老師發放的命星\n' + got.join('、'))); }, 2500); }
+      if(got.length && W._cstOpenForMe()){ setTimeout(function(){ _toast(_T('✨ 老師送你命星!\n' + got.join('、'), '✨ 收到老師發放的命星\n' + got.join('、')) + _starWhere(got), '', 6000); }, 2500); }
       try{ W._cstHealthCheck(); }catch(_){}   // ★ v5.277.0 命座檔案缺漏 GM 警示
     }catch(e){ console.warn('[命座] 雲端載入例外(保留記憶體資料)', e); if(W._cstHydrated !== true) W._cstHydrated = 'empty'; }
   };
