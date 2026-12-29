@@ -9276,7 +9276,7 @@ var _LXPS_HERO_SD = {
   var TW2 = window._TW2, CN2 = window._CN2;
   if(!TW2 || !CN2) return;
   var A = window._ASIA = { countries:{
-    korea:{ name:'韓國', icon:'🎎', title:'四季半島', map:'亞洲地圖_韓國.webp', ids:[], pins:{ kr_kimchi_jar:[30,30], kr_mask_joker:[63,61] } }
+    korea:{ name:'韓國', icon:'🎎', title:'四季半島', map:'亞洲地圖_韓國.webp', bgm:'韓國地圖BGM.m4a', ids:[], pins:{ kr_kimchi_jar:[30,30], kr_mask_joker:[63,61] } }
   } };
   A.bosses = [
     // ══════════ ★5 首爾・韓屋村(火)══════════

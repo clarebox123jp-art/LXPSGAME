@@ -75765,7 +75765,7 @@ window._twiBossBgmId = function(p2Names){
 };
 // ★ v5.850.0 老師 12-18 整批：台灣第一、二章 19 關專屬 BOSS 曲(Suno A 版，和幻境迷宮 tw01～tw20 同一首；玉山保留原曲、第三章六首不變)
 //   選到的 BOSS(或中斷恢復時用第二章 BOSS 名字兜底)才臨時建 <audio id="bgm-twa-<關卡id>">；對不到就回 null ⇒ 照舊台灣 BOSS 輪播。
-window._TWA_BGM = {changhua_braised:'台灣BOSS_tw01.m4a',taichung_pineapple:'台灣BOSS_tw02.m4a',shenkeng_tofu:'台灣BOSS_tw03.m4a',alishan_tree:'台灣BOSS_tw04.m4a',lanyu_octopus:'台灣BOSS_tw05.m4a',sanxia_indigo:'台灣BOSS_tw06.m4a',ximen_pearl:'台灣BOSS_tw07.m4a',sun_moon_mirror_boss:'台灣BOSS_tw08.m4a',taipei_101_warlord:'台灣BOSS_tw09.m4a',keelung_ghostport:'台灣BOSS_tw11.m4a',tamsui_sunset:'台灣BOSS_tw12.m4a',jiufen_goldmine:'台灣BOSS_tw13.m4a',tainan_anping:'台灣BOSS_tw14.m4a',kaohsiung_steel:'台灣BOSS_tw15.m4a',kenting_lighthouse:'台灣BOSS_tw16.m4a',taroko_marble:'台灣BOSS_tw17.m4a',yilan_turtle:'台灣BOSS_tw18.m4a',penghu_basalt:'台灣BOSS_tw19.m4a',kinmen_windlion:'台灣BOSS_tw20.m4a'};
+window._TWA_BGM = {kr_kimchi_jar:'韓國BOSS_辣白菜.m4a',kr_mask_joker:'韓國BOSS_笑哭郎.m4a',changhua_braised:'台灣BOSS_tw01.m4a',taichung_pineapple:'台灣BOSS_tw02.m4a',shenkeng_tofu:'台灣BOSS_tw03.m4a',alishan_tree:'台灣BOSS_tw04.m4a',lanyu_octopus:'台灣BOSS_tw05.m4a',sanxia_indigo:'台灣BOSS_tw06.m4a',ximen_pearl:'台灣BOSS_tw07.m4a',sun_moon_mirror_boss:'台灣BOSS_tw08.m4a',taipei_101_warlord:'台灣BOSS_tw09.m4a',keelung_ghostport:'台灣BOSS_tw11.m4a',tamsui_sunset:'台灣BOSS_tw12.m4a',jiufen_goldmine:'台灣BOSS_tw13.m4a',tainan_anping:'台灣BOSS_tw14.m4a',kaohsiung_steel:'台灣BOSS_tw15.m4a',kenting_lighthouse:'台灣BOSS_tw16.m4a',taroko_marble:'台灣BOSS_tw17.m4a',yilan_turtle:'台灣BOSS_tw18.m4a',penghu_basalt:'台灣BOSS_tw19.m4a',kinmen_windlion:'台灣BOSS_tw20.m4a'};
 /* ★ v5.851.0 老師 12-18：台灣關地圖 BOSS 選單改用 Codex 像素 BOSS 待機圖(img/tw_px/twNN.webp)取代縮小圓形立繪 */
 window._TW_PX = {changhua_braised:'tw01',taichung_pineapple:'tw02',shenkeng_tofu:'tw03',alishan_tree:'tw04',lanyu_octopus:'tw05',sanxia_indigo:'tw06',ximen_pearl:'tw07',sun_moon_mirror_boss:'tw08',taipei_101_warlord:'tw09',yushan_giant:'tw10',keelung_ghostport:'tw11',tamsui_sunset:'tw12',jiufen_goldmine:'tw13',tainan_anping:'tw14',kaohsiung_steel:'tw15',kenting_lighthouse:'tw16',taroko_marble:'tw17',yilan_turtle:'tw18',penghu_basalt:'tw19',kinmen_windlion:'tw20',twi_atayal_suns:'tw21',twi_bunun_flood:'tw22',twi_amis_giant:'tw23',twi_paiwan_ball:'tw24',twi_rukai_mist:'tw25',twi_tao_wave:'tw26'};
 function _getTaiwanBossPx(id){ const k = window._TW_PX && window._TW_PX[id]; return k ? 'img/tw_px/' + k + '.webp?v=1218' : ''; }
@@ -102062,6 +102062,16 @@ window._FM_DEFS = {
   var bid = function(){ try{ return _cstBidD(); }catch(_){ return 0; } };
   var say = function(m){ try{ log(m); }catch(_){} };
   var ban = function(h, t, c, ms){ try{ bannerFX(h, t, c || '#ffd27a', ms || 1100); }catch(_){} };
+  /* ★ v5.930.0 專屬特效 fx/n4/kr_*.webp ＋ 音效 kr_sfx_*.mp3(Codex)：抓不到就安靜略過,不影響戰鬥 */
+  function fxOn(){ try{ return typeof _lxFxOk === 'function' && _lxFxOk() && !W._lxpsAnimOff && !document.hidden; }catch(_){ return false; } }
+  function fx(k, play){ if(!fxOn()) return; var t0 = Date.now(); try{ LXPS_FX.load('n4/kr_' + k, function(b){ if(b && fxOn() && Date.now() - t0 < 1500) try{ play('n4/kr_' + k); }catch(_){} }); }catch(_){} }
+  function onCard(k, h, big, ms){ if(h) fx(k, function(q){ LXPS_FX.cardFx(q, h, { k:big || 1.5, ms:ms || 1100 }); }); }
+  function onSide(k, side, ms){ fx(k, function(q){ LXPS_FX.sideFx(q, side, ms || 1400); }); }
+  function snd(k, v){ var id = 'sfx-kr-' + k; try{ if(!document.getElementById(id)){ var au = document.createElement('audio'); au.id = id; au.preload = 'auto'; au.src = './kr_sfx_' + k + '.mp3'; document.body.appendChild(au); } playSfx(id, v || 0.7); }catch(_){} }
+  try{ var EP = LXPS_FX.extraPre = LXPS_FX.extraPre || {};
+    EP[JAR] = ['pepper','stone','jarfest','pickle','open'].map(function(k){ return 'n4/kr_' + k; });
+    EP[MASK] = ['sleeve','cheer','parade','face_smile','face_anger','face_cry'].map(function(k){ return 'n4/kr_' + k; }); }catch(_){}
+  var HITFX = { '辣粉撲面':['pepper',1.6], '長袖甩舞':['sleeve',1.7,'sleeve'], '假面大會串':['parade',1.5] }, SIDEFX = { '重石壓甕':['stone','stone'], '開甕慶典':['jarfest','open'], '滿場喝采':['cheer','sleeve'] };
   function S(){ var b = bid(); if(!G._asia || G._asia.bid !== b) G._asia = { bid:b, jar:[], flv:{}, last:null, r:0, bag:[], cur:null, next:null, cry:0 }; return G._asia; }
   function boss(n){ try{ if(W._ASIA_MECH_OFF || !W._tw2InTaiwan || !W._tw2InTaiwan()) return null; return alive(G.p2).filter(function(h){ return h.name === n; })[0] || null; }catch(_){ return null; } }
   function draw(s){ if(!s.bag.length){ s.bag = ['smile','anger','cry','sleep'].sort(function(){ return Math.random() - 0.5; }); if(s.bag[0] === s.next) s.bag.push(s.bag.shift()); } return s.bag.shift(); }
@@ -102070,17 +102080,17 @@ window._FM_DEFS = {
   function flavored(a, n){ try{ return !!(a && a.side === 'p1' && boss(JAR) && S().flv[a.name + '|' + n]); }catch(_){ return false; } }
 
   /* ---------- 每回合開始 ---------- */
-  function sayMask(b){ var s = S(), f = FACE[s.cur], x = FACE[s.next]; say('🎭 [' + b.name + '] 換上「' + f[1] + '」' + f[0] + ':' + f[2] + '!下一張是「' + x[1] + '」' + x[0]); ban(b, f[0] + ' ' + f[1] + '!', '#a8f0d8', 1500); try{ renderCard(b); }catch(_){} }
+  function sayMask(b){ var s = S(), f = FACE[s.cur], x = FACE[s.next]; say('🎭 [' + b.name + '] 換上「' + f[1] + '」' + f[0] + ':' + f[2] + '!下一張是「' + x[1] + '」' + x[0]); ban(b, f[0] + ' ' + f[1] + '!', '#a8f0d8', 1500); if(s.cur !== 'sleep') onCard('face_' + s.cur, b, 1.5); snd('mask'); try{ renderCard(b); }catch(_){} }
   function round(){
     if(typeof G === 'undefined' || !G) return;
     var s = S(); if(s.r === rd()) return; var first = !s.r; s.r = rd();
     var j = boss(JAR), m = boss(MASK);
     if(j){
-      s.jar = s.jar.filter(function(x){ if(x.until >= rd()) return true; s.flv[x.who + '|' + x.n] = 1; say('🏺✨ 開甕![' + x.who + '] 的〈' + x.n + '〉入味了,下一次使用效果 +40%!'); var h = alive(G.p1).filter(function(q){ return q.name === x.who; })[0]; if(h) ban(h, '🏺 入味!+40%', '#ffd27a', 1200); return false; });
+      s.jar = s.jar.filter(function(x){ if(x.until >= rd()) return true; s.flv[x.who + '|' + x.n] = 1; say('🏺✨ 開甕![' + x.who + '] 的〈' + x.n + '〉入味了,下一次使用效果 +40%!'); var h = alive(G.p1).filter(function(q){ return q.name === x.who; })[0]; if(h) { ban(h, '🏺 入味!+40%', '#ffd27a', 1200); onCard('open', h, 1.4); snd('open'); } return false; });
       var l = s.last; s.last = null;
       if(l && !s.jar.some(function(x){ return x.who === l.who && x.n === l.n; })){
         s.jar.push({ who:l.who, n:l.n, until:rd() + LOCK - 1 });
-        say('🏺 [' + j.name + '] 把 [' + l.who + '] 上回合最後用的〈' + l.n + '〉醃進大甕!' + LOCK + ' 回合不能用,開甕後會變強!'); ban(j, '🏺 醃起來:' + l.n, '#ff9a6a', 1500);
+        say('🏺 [' + j.name + '] 把 [' + l.who + '] 上回合最後用的〈' + l.n + '〉醃進大甕!' + LOCK + ' 回合不能用,開甕後會變強!'); ban(j, '🏺 醃起來:' + l.n, '#ff9a6a', 1500); onCard('pickle', alive(G.p1).filter(function(q){ return q.name === l.who; })[0] || j, 1.4); snd('pickle');
       }
       if(first) say('🏺 [' + j.name + '] 的發酵大甕:每回合「最後用的那一招」會被醃 ' + LOCK + ' 回合,開甕後效果 +40%!');
       try{ renderCard(j); }catch(_){}
@@ -102117,7 +102127,8 @@ window._FM_DEFS = {
   doDmg = function(t, raw, o){
     try{
       if(t && raw > 0 && t.curHp > 0){
-        var op = o || {}, a = op.actor, dot = op.fixedDmg || op._fromBurn || op._isDot || op.isRebound, m = 1;
+        var op = o || {}, a = op.actor, dot = op.fixedDmg || op._fromBurn || op._isDot || op.isRebound, m = 1, nw = W._asiaNow;
+        if(nw && a === nw.a && a.side !== t.side && !dot) (function(f, h, d){ _pSetTimeout(function(){ onCard(f[0], h, f[1], 900); }, d); })(nw.f, t, 260 * nw.n++);
         if(!dot && a && a.side !== t.side){
           if(op.isSkill) m *= castMul(a);
           if(face() === 1 && te(a, 'asFaceDmg')) m *= 1 + te(a, 'asFaceDmg') / 100;
@@ -102150,12 +102161,16 @@ window._FM_DEFS = {
 
   /* ---------- BOSS 招式:甕裡越多越痛、怒面加強 ---------- */
   var _rf = W._cn2RunFx;
-  W._cn2RunFx = function(a, fx){
-    try{ if(a && fx && fx.dmg && (fx.asJar || fx.asMask)){ var p = fx.dmg.p;
-      if(fx.asJar && boss(JAR)) p = Math.round(p * (1 + S().jar.length * fx.asJar / 100));
-      if(fx.asMask && mask() === 'anger') p = fx.asMask;
-      if(p !== fx.dmg.p) arguments[1] = Object.assign({}, fx, { dmg:Object.assign({}, fx.dmg, { p:p }) }); } }catch(_){}
-    return _rf.apply(this, arguments);
+  W._cn2RunFx = function(a, fxd){
+    try{ var nm = fxd && fxd.dmg && a && (a.name === JAR || a.name === MASK) ? (function(){ var b = W._ASIA.bosses.filter(function(x){ return x.name === a.name; })[0]; return [b.s1, b.s2, b.bu].filter(function(k){ return k.fx.banner === fxd.banner; }).map(function(k){ return k.n; })[0]; })() : '';
+      W._asiaNow = nm && HITFX[nm] ? { a:a, f:HITFX[nm], at:Date.now(), n:0 } : null;
+      if(nm && HITFX[nm] && HITFX[nm][2]) snd(HITFX[nm][2]);
+      if(nm && SIDEFX[nm]){ onSide(SIDEFX[nm][0], a.side === 'p1' ? 'p2' : 'p1'); snd(SIDEFX[nm][1]); } }catch(_){}
+    try{ if(a && fxd && fxd.dmg && (fxd.asJar || fxd.asMask)){ var p = fxd.dmg.p;
+      if(fxd.asJar && boss(JAR)) p = Math.round(p * (1 + S().jar.length * fxd.asJar / 100));
+      if(fxd.asMask && mask() === 'anger') p = fxd.asMask;
+      if(p !== fxd.dmg.p) arguments[1] = Object.assign({}, fxd, { dmg:Object.assign({}, fxd.dmg, { p:p }) }); } }catch(_){}
+    try{ return _rf.apply(this, arguments); } finally { W._asiaNow = null; }
   };
   /* 睡面:牠這回合不行動 */
   var _ai = aiAct;

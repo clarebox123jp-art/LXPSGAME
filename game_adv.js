@@ -11896,7 +11896,8 @@ window._showTaiwanMap = function(){
   W._showAsiaMap = function(k){
     var A = W._ASIA, c = A && A.countries[k]; if(!c) return W._showAsiaSelect();
     W._asiaMapCountry = k; home(false);
-    try{ if(typeof bgmFadeTo === 'function') bgmFadeTo('bgm-taiwan-intro', 700); }catch(_){}
+    try{ var bi = 'bgm-asia-' + k; if(c.bgm && !document.getElementById(bi)){ var au = document.createElement('audio'); au.id = bi; au.preload = 'none'; au.loop = true; au.src = './' + encodeURIComponent(c.bgm); document.body.appendChild(au); }
+      if(typeof bgmFadeTo === 'function') bgmFadeTo(c.bgm ? bi : 'bgm-taiwan-intro', 700); }catch(_){}
     var ov = open(c.icon + ' ' + c.name + '・' + c.title, function(){ W._showAsiaSelect(); }), m = document.createElement('div'); m.className = 'asia-m';
     var map = document.createElement('div'); map.className = 'asia-map'; map.style.backgroundImage = 'url("./' + encodeURIComponent(c.map) + '")';
     c.ids.forEach(function(id){
