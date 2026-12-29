@@ -102078,7 +102078,7 @@ window._FM_DEFS = {
   try{ var EP = LXPS_FX.extraPre = LXPS_FX.extraPre || {};
     EP[JAR] = ['pepper','stone','jarfest','pickle','open'].map(function(k){ return 'n4/kr_' + k; });
     EP[MASK] = ['sleeve','cheer','parade','face_smile','face_anger','face_cry'].map(function(k){ return 'n4/kr_' + k; }); }catch(_){}
-  var HITFX = { '辣粉撲面':['pepper',1.6], '長袖甩舞':['sleeve',1.7,'sleeve'], '假面大會串':['parade',1.5] }, SIDEFX = { '重石壓甕':['stone','stone'], '開甕慶典':['jarfest','open'], '滿場喝采':['cheer','sleeve'] };
+  var HITFX = { '辣粉撲面':['pepper',1.6,'pepper'], '長袖甩舞':['sleeve',1.7,'sleeve'], '假面大會串':['parade',1.5,'','parade'] }, SIDEFX = { '重石壓甕':['stone','stone'], '開甕慶典':['jarfest','jarfest'], '滿場喝采':['cheer','cheer'] };
   function S(){ var b = bid(); if(!G._asia || G._asia.bid !== b) G._asia = { bid:b, jar:[], flv:{}, last:null, r:0, bag:[], cur:null, next:null, cry:0 }; return G._asia; }
   function boss(n){ try{ if(W._ASIA_MECH_OFF || !W._tw2InTaiwan || !W._tw2InTaiwan()) return null; return alive(G.p2).filter(function(h){ return h.name === n; })[0] || null; }catch(_){ return null; } }
   function draw(s){ if(!s.bag.length){ s.bag = ['smile','anger','cry','sleep'].sort(function(){ return Math.random() - 0.5; }); if(s.bag[0] === s.next) s.bag.push(s.bag.shift()); } return s.bag.shift(); }
@@ -102135,7 +102135,7 @@ window._FM_DEFS = {
     try{
       if(t && raw > 0 && t.curHp > 0){
         var op = o || {}, a = op.actor, dot = op.fixedDmg || op._fromBurn || op._isDot || op.isRebound, m = 1, nw = W._asiaNow;
-        if(nw && a === nw.a && a.side !== t.side && !dot) (function(f, h, d){ _pSetTimeout(function(){ onCard(f[0], h, f[1], 900); }, d); })(nw.f, t, 260 * nw.n++);
+        if(nw && a === nw.a && a.side !== t.side && !dot) (function(f, h, d){ _pSetTimeout(function(){ onCard(f[0], h, f[1], 900); if(f[3]) snd(f[3]); }, d); })(nw.f, t, 260 * nw.n++);
         if(!dot && a && a.side !== t.side){
           if(op.isSkill) m *= castMul(a);
           if(face() === 1 && te(a, 'asFaceDmg')) m *= 1 + te(a, 'asFaceDmg') / 100;
