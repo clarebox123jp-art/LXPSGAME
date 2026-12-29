@@ -1,5 +1,6 @@
 /* ════════════════════════════════════════════════════════════════════
- *  live_quiz.js — ⚡ 搶答擂台(連線搶答模式)v5.904.0
+ *  live_quiz.js — ⚡ 搶答擂台(連線搶答模式)v5.918.0
+ *  ★ v5.918.0(2026-12-29・老師「第一題經常卡住按了常沒反應然後就逾時」)選項不重建(optsPaint)、按放同一顆就算(optsTap)、對時取範圍(syncRange)、搶答音樂進場先載
  *  ★ v5.904.0(2026-12-27)新增「🏃 自己的步調」場次與「📖 自己練習」,說明見檔案後段 SELF 區塊;⚠ 需發布新版 firestore.rules
  *  ★ v5.336.0(2026-11-03・老師「搶答擂台新增免登入模式,讓玩家自己輸入班級座號(只能輸入數字)。老師的班級選擇新增『現場加入』(不看名單)。
  *    排行榜出來可以留下記錄在 GM 端,再一併匯入獎勵」)
@@ -304,8 +305,19 @@ function bgmKing(){
   try{
     var cur = (typeof _curBgm !== 'undefined') ? _curBgm : '';
     if(KING_BGM.indexOf(cur) >= 0) return;
-    var id = KING_BGM[Math.floor(Math.random() * KING_BGM.length)];
+    var id = bgmPrime.on ? KING_BGM[0] : KING_BGM[Math.floor(Math.random() * KING_BGM.length)];
     if(typeof bgmFadeTo === 'function') bgmFadeTo(id, 500); else if(typeof bgmPlay === 'function') bgmPlay(id);
+  }catch(_){}
+}
+/* ★ v5.918.0 搶答音樂原本等第一題出現才開始下載(preload=none),而且 iPad 要等「下一次碰螢幕」才准播 ⇒
+   剛好就是學生按第一題答案的那一下在建播放器,畫面頓住。改成進場(加入/練習首頁)就先下載好。 */
+function bgmPrime(){
+  try{
+    if(bgmPrime.on) return; bgmPrime.on = true;
+    KING_BGM = [KING_BGM[Math.floor(Math.random() * KING_BGM.length)]].concat(KING_BGM); /* 第一格＝這次要播的 */
+    var el = document.getElementById(KING_BGM[0]);
+    if(el && el.readyState < 2 && el.paused){ el.preload = 'auto'; el.load(); }
+    var W = window._lxpsWaSfx; ['qStart', 'pick', 'timeUp'].forEach(function(k){ var a = document.getElementById(SND[k]); if(W && W.load && a) W.load(SND[k], a); });
   }catch(_){}
 }
 function bgmBack(){
@@ -970,6 +982,43 @@ function podiumHtml(top, anim, t0){
       + w + '<div class="blk">' + rk + '</div></div>';
   }).join('') + '</div>';
 }
+/* ★ v5.918.0(老師 12-29「第一題經常卡住,按了常沒反應然後就逾時」)選項按鈕共用:
+   ① 內容沒變就不拆掉重建(以前房間文件每變一次就整組重建,手指按著的那顆被換掉 ⇒ 那一下作廢);
+   ② 用「按下的那顆＋放開時還在同一顆」判定,手指滑一點也算(瀏覽器的 click 滑十幾像素就取消);click 留作備援(鍵盤/舊瀏覽器)。 */
+function optsPaint(o, key, list){   /* list:[{cls, dis, flag, letter, text}] */
+  if(o.getAttribute('data-k') !== key || o.children.length !== list.length || !o.querySelector('button[data-i]')){
+    o.setAttribute('data-k', key);
+    o.innerHTML = list.map(function(x, i){ return '<button data-i="' + i + '"><b>' + OPT_LETTER[i] + '</b><span>' + esc(x.text) + '</span></button>'; }).join('');
+  }
+  list.forEach(function(x, i){
+    var b = o.children[i], f = b.querySelector('.lq-hintflag');
+    if(b.className !== x.cls) b.className = x.cls;
+    if(b.disabled !== !!x.dis) b.disabled = !!x.dis;
+    if(x.flag && !f){ f = document.createElement('span'); f.className = 'lq-hintflag'; f.textContent = x.flag; b.insertBefore(f, b.firstChild); }
+    else if(!x.flag && f) f.remove();
+  });
+  /* 畫面不用捲的時候,手指在選項上滑動不當成捲動(不然瀏覽器會取消這一下) */
+  var bd = $('lq-body'), ta = bd && bd.scrollHeight > bd.clientHeight + 2 ? '' : 'none';
+  if(o.style.touchAction !== ta){ o.style.touchAction = ta; Array.prototype.forEach.call(o.children, function(b){ b.style.touchAction = ta; }); }
+}
+var _optEat = 0;
+function optsTap(o, cb){
+  o._lqCb = cb;
+  if(o._lqTap) return; o._lqTap = true;
+  var dn = null;
+  var idx = function(t){ var b = t && t.closest && t.closest('button[data-i]'); return b && o.contains(b) && !b.disabled ? +b.getAttribute('data-i') : -1; };
+  o.addEventListener('pointerdown', function(e){ if(e.button) return; var i = idx(e.target); dn = i < 0 ? null : { id: e.pointerId, i: i }; });
+  o.addEventListener('pointercancel', function(){ dn = null; });
+  o.addEventListener('pointerup', function(e){
+    var d = dn; dn = null; if(!d || d.id !== e.pointerId || !o._lqCb) return;
+    if(idx(document.elementFromPoint(e.clientX, e.clientY)) !== d.i) return;
+    _optEat = now() + 400; o._lqCb(d.i);
+  });
+  o.addEventListener('click', function(e){ var i = idx(e.target); if(i >= 0 && o._lqCb) o._lqCb(i); });
+}
+window.addEventListener('pointerdown', function(){ _optEat = 0; }, true);
+/* 放開時已經算過作答 ⇒ 瀏覽器隨後補發的那一下 click 吃掉(免得點到剛出現的「下一題」) */
+window.addEventListener('click', function(e){ if(_optEat && now() < _optEat && e.detail !== 0){ e.stopPropagation(); e.preventDefault(); } _optEat = 0; }, true);
 function setCtl(html){ var c = $('lq-ctl'); c.className = html ? 'lq-ctl' : ''; c.innerHTML = html || ''; return c; }
 function modal(html){
   closeModal();
@@ -1092,7 +1141,7 @@ var ST = {
   reset: function(){ this.stop(); this.pin = null; this.room = null; this.uid = null; this.curQ = -1; this.choice = null; this.pending = false;
     this.recvAt = 0; this.waitMs = 0; this.cutRm = -1; this.hintA = -1; this.used = { cut: false, hint: false }; this.pwWait = null;
     this.sfxQ = -1; this.streak = 0; this.priv = null; this.ans = {}; this.correctN = 0; this.lastStatus = ''; this.kicked = false;
-    this.offset = null; this.syncRtt = 1e9; this.syncS = 0; this.syncPend = null; this.timeUp = false;
+    this.offset = null; this.offLo = -Infinity; this.offHi = Infinity; this.syncS = 0; this.syncQ = []; this.syncN = 0; this.timeUp = false;
     this.endFx = false; this.endAt = 0; this.lastRank = null; this.lastLeft = 99; this.lastOk = 0; this.netBad = false; this.beatBusy = false; this.prevPin = null; this.rtt = 0; this.lagMax = 0; this.tickAt = 0;
     this.snapAt = 0; this.pollAt = 0; this.polling = false; this.staleN = 0; this.beatAt = 0; this.roomUn = null;
     this.guest = false; this.code = ''; this.gName = ''; this.prevCode = ''; this.reclaim = ''; this.self = null; },   /* ★ v5.336.0 免登入 */
@@ -1368,7 +1417,7 @@ async function studentEnter(pin, room, resumed){
   var ps = await F.getDoc(pref);
   /* ★ v5.318.0 甲:每次寫自己的參加者文件都順便帶 syncAt=伺服器時間 ⇒ 讀回後估出「本機時鐘 − 雲端時鐘」的差,
      倒數改用雲端時間算,畫面上的 0 秒＝真正截止(不會出現「我還有 1 秒卻不算」)。取來回時間最短的那次估計。 */
-  var t0 = now();
+  syncSent();
   if(ps.exists()){
     if(ps.data().kicked) throw new Error(T('老師請你先離開這個房間', '你已被主持人移出本房'));
     await playerWrite(pref, { lastSeen: now(), name: stLabel() }, false);
@@ -1381,7 +1430,7 @@ async function studentEnter(pin, room, resumed){
       ? gd
       : { uid: u.uid, name: myLabel(), account: myAccount(), email: myEmail(), joinedAt: now(), lastSeen: now(), kicked: false }, true);
   }
-  ST.syncPend = { t0: t0, t1: now() };
+  syncAcked(ST.syncQ[0]);
   ST.lastOk = now(); ST.netBad = false;
   saveLocal();
   snd('join', 0.5); vib(30);
@@ -1396,18 +1445,32 @@ async function studentEnter(pin, room, resumed){
     var d = s.data();
     if(d.kicked && !ST.kicked){ ST.kicked = true; studentKicked(); }
     try{
-      var S = tsMs(d.syncAt), P = ST.syncPend;
-      if(S && P && !(s.metadata && s.metadata.hasPendingWrites) && S !== ST.syncS){
+      var S = tsMs(d.syncAt);
+      if(S && !(s.metadata && s.metadata.hasPendingWrites) && S !== ST.syncS){
         ST.syncS = S;
-        var rtt = Math.max(0, P.t1 - P.t0);
-        if(ST.offset == null || rtt <= ST.syncRtt + 80){ ST.offset = S - (P.t0 + P.t1) / 2; ST.syncRtt = rtt; }
+        var P = ST.syncQ.shift();
+        if(P) syncRange(S - (P.t1 || now()), S - P.t0);
       }
     }catch(_){}
   }));
   ST.unsubs.push(live(sub(pin, 'private', u.uid), null, function(s){ ST.priv = s.exists() ? s.data() : null; applyPrivate(); }));
   ST.tick = setInterval(studentTick, 250);
+  bgmPrime(); setTimeout(function(){ if(ST.pin === pin) syncMore(); }, 50);
   studentRender();
 }
+/* ★ v5.918.0 對時改用「範圍」:雲端蓋時間的那一刻一定在「這台送出」和「這台收到回應」之間 ⇒ 時差的上下限都確定,
+   每次心跳把範圍取交集,越來越準。以前只取來回的中間點:剛加入時網路慢 6 秒就會差 3 秒 ⇒ 第一題選項太早/太晚出現、提早判逾時。 */
+function syncSent(){ var t = now(), e = { t0: t, t1: 0 }; ST.syncQ = ST.syncQ.filter(function(x){ return !x.t1 || t - x.t1 < 3000; }); ST.syncQ.push(e); return e; }
+function syncAcked(e){ if(e && !e.t1) e.t1 = now(); }
+function syncDrop(e){ var i = ST.syncQ.indexOf(e); if(i >= 0) ST.syncQ.splice(i, 1); }
+function syncRange(lo, hi){
+  if(hi < lo) return;
+  var a = Math.max(ST.offLo, lo), b = Math.min(ST.offHi, hi);
+  if(a > b + 60){ a = lo; b = hi; }   /* 兜不起來＝平板時鐘被改過 ⇒ 以最新這次為準 */
+  ST.offLo = a; ST.offHi = Math.max(a, b);
+  if(isFinite(a) && isFinite(ST.offHi)) ST.offset = ST.offHi - a > 800 ? a : (a + ST.offHi) / 2;   /* 範圍還很寬 ⇒ 取下限(下限會被「收到題目那一刻」墊高,最接近事實,也不會提早截止) */
+}
+function syncErr(){ return ST.offset == null ? 0 : Math.max(0, (ST.offHi - ST.offLo) / 2) || 0; }   /* 最多可能差幾毫秒 */
 /* ★ v5.332.0 房間監聽(可單獨重接);收到比畫面舊的狀態一律忽略 */
 function studentListenRoom(){
   if(ST.roomUn){ try{ ST.roomUn(); }catch(_){} ST.roomUn = null; }
@@ -1417,6 +1480,9 @@ function studentListenRoom(){
     if(!(s.metadata && s.metadata.fromCache)) ST.snapAt = now();
     var d = s.data();
     if(roomStage(d) < roomStage(ST.room)) return;
+    /* ★ v5.918.0 收到題目時,雲端時間一定不早於開題時間 ⇒ 順便修正對時 */
+    var sa = d.meta && d.meta.status === 'question' && d.current && tsMs(d.current.startAt);
+    if(sa && ST.offset != null && !(s.metadata && s.metadata.hasPendingWrites) && sa - now() > ST.offLo) syncRange(sa - now(), Math.max(ST.offHi, sa - now()));
     ST.room = d; studentRender();
   });
 }
@@ -1431,8 +1497,10 @@ function studentWatch(){
   var st = r.meta.status;
   var waiting = st === 'reveal' || st === 'ended' || (st === 'question' && (ST.timeUp || ST.choice != null || studentLeftMs(r) <= 0));
   if(st === 'self' && quiet < 45000) return;   /* ★ v5.904.0 各自作答時房間文件本來就很少變動,不用一直讀 */
-  if(quiet < (waiting ? 4000 : 9000)) return;
-  if(t - (ST.pollAt || 0) < (st === 'self' ? 45000 : (waiting ? 4000 : 8000))) return;
+  /* ★ v5.918.0 在等候室時心跳 2.5 秒沒回應或剛從休眠醒來 ⇒ 即時連線可能已經斷了,3 秒就問一次,不要等到第一題過了一半才出現 */
+  var stall = st === 'lobby' && (t < (ST.wakeTo || 0) || (ST.beatBusy && t - (ST.beatAt || 0) > 2500));
+  if(quiet < (stall ? 3000 : (waiting ? 4000 : 9000)) && !(stall && t < (ST.wakeTo || 0))) return;
+  if(t - (ST.pollAt || 0) < (st === 'self' ? 45000 : (stall ? 3000 : (waiting ? 4000 : 8000)))) return;
   ST.pollAt = t; ST.polling = true;
   var pin = ST.pin;
   restGetRoom(pin).then(function(d){
@@ -1495,13 +1563,14 @@ function devLabel(){
   }catch(_){ _lqDev = '?'; }
   return _lqDev;
 }
+function syncMore(){ if((ST.offset == null || syncErr() > 400) && ST.syncN < 5 && _lqLvl <= 1){ ST.syncN++; studentBeat(); } }
 function studentBeat(){
   if(!ST.pin || !ST.uid || ST.kicked) return;
   if(document.visibilityState === 'hidden') return;   /* 切到別的 App/分頁時,背景計時器不要把自己又標回「在線」 */
   /* ★ v5.332.0 丙:SDK 連線卡住時 Promise 永遠不回來,beatBusy 會一直是 true ⇒ 之後再也不送心跳。超過 20 秒就當作卡住,不再擋。 */
   if(ST.beatBusy && now() - (ST.beatAt || 0) < 20000) return;
   ST.beatBusy = true; ST.beatAt = now();
-  var a = now(), pin = ST.pin, uid0 = ST.uid;
+  var a = now(), pin = ST.pin, uid0 = ST.uid, sy = syncSent();
   /* ★ v5.332.0 丙:5 秒沒回應 ⇒ 用 REST 補送 lastSeen,主持台才不會把他當斷線、不等他作答;卡超過 12 秒就讓 SDK 重新連線 */
   setTimeout(function(){
     if(ST.pin !== pin || ST.beatAt !== a || !ST.beatBusy) return;
@@ -1515,10 +1584,12 @@ function studentBeat(){
     ST.beatBusy = false;
     if(ST.pin !== pin) return;
     ST.rtt = now() - a;
-    if(_lqLvl <= 1) ST.syncPend = { t0: a, t1: now() };
+    if(_lqLvl <= 1) syncAcked(sy); else syncDrop(sy);
+    /* ★ v5.918.0 對時還不夠準(剛加入時網路慢)⇒ 不等 10 秒,馬上再對幾次 */
+    if(_lqLvl <= 1) setTimeout(function(){ if(ST.pin === pin) syncMore(); }, 1200);
     ST.lastOk = now(); netChip();
   }).catch(function(e){
-    ST.beatBusy = false;
+    ST.beatBusy = false; syncDrop(sy);
     if(ST.pin !== pin) return;
     try{ console.warn('[LQ] 心跳失敗', e && (e.code || e.message)); }catch(_){}
     netChip();
@@ -1547,7 +1618,7 @@ function studentAway(){
 var _awayBound = false;
 function bindAway(){
   if(_awayBound) return; _awayBound = true;
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') studentAway(); else studentBeat(); });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') studentAway(); else { ST.wakeTo = now() + 9000; studentBeat(); } });
   window.addEventListener('pagehide', studentAway);
   window.addEventListener('pageshow', function(){ studentBeat(); });
 }
@@ -1658,30 +1729,26 @@ function drawStudentQuestion(){
   if(_pre > 0){
     var _oEl = $('lq-s-opts');
     _oEl.style.gridTemplateColumns = '';
-    _oEl.onclick = null;
+    _oEl._lqCb = null; _oEl.removeAttribute('data-k');
     _oEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:10px 0"><div class="lq-p" style="font-weight:900">' + T('看清楚題目,選項馬上出現!', '請先閱讀題目,選項即將開放') + '</div>'
       + '<div id="lq-s-pre" class="lq-big" data-n="' + Math.ceil(_pre / 1000) + '" style="font-size:clamp(48px,10vmin,110px);color:#ffd166">' + Math.ceil(_pre / 1000) + '</div></div>';
-    $('lq-s-pw').innerHTML = '';
+    setHtmlIfChanged($('lq-s-pw'), '');
     $('lq-s-msg').innerHTML = '';
     return;
   }
   /* 第一次看到這題選項的時間(作答秒數從「開放作答」與「自己看到選項」兩者較晚的那一刻起算) */
   if(ST.shownQ !== q){ ST.shownQ = q; ST.shownP = pnow(); ST.shownS = (ST.offset != null) ? now() + ST.offset : null; }
-  var h = '';
-  for(var i = 0; i < n; i++){
+  var o = $('lq-s-opts'), L = c.options.map(function(t, i){
     var cls = 'lq-opt ' + OPT_CLASS[i];
     if(i === ST.cutRm) cls += ' cut';
-    if(answered){ cls += (i === ST.choice ? ' pick' : ' dim'); }
+    if(answered) cls += (i === ST.choice ? ' pick' : ' dim');
     else if(ST.timeUp) cls += ' dim';
     else if(i === ST.hintA) cls += ' hint';
-    h += '<button class="' + cls + '" data-i="' + i + '"' + (locked || i === ST.cutRm ? ' disabled' : '') + '>'
-      + (i === ST.hintA && !answered ? '<span class="lq-hintflag">💡 ' + T('就是這個!', '天啟指引') + '</span>' : '')
-      + '<b>' + OPT_LETTER[i] + '</b><span>' + esc(c.options[i]) + '</span></button>';
-  }
-  var o = $('lq-s-opts');
+    return { cls: cls, dis: locked || i === ST.cutRm, flag: i === ST.hintA && !answered ? '💡 ' + T('就是這個!', '天啟指引') : '', text: t };
+  });
   o.style.gridTemplateColumns = n === 2 ? '1fr 1fr' : '';
-  o.innerHTML = h;
-  o.onclick = function(e){ var b = e.target.closest('button'); if(!b || b.disabled) return; studentAnswer(+b.getAttribute('data-i')); };
+  optsPaint(o, q + '|' + c.options.join('|'), L);
+  optsTap(o, studentAnswer);
   var pw = '';
   if(!locked){
     var cutOk = !ST.used.cut && c.kind !== 'tf';
@@ -1690,7 +1757,7 @@ function drawStudentQuestion(){
     var keep = (ST.used.cut ? 0 : 1) + (ST.used.hint ? 0 : 1);
     if(keep) pw += '<span style="align-self:center;font-size:clamp(12px,1.5vmin,16px);color:#ffe9a8;opacity:.85">⭐ ' + T('不用法寶總分 +', '保留加成 +') + (keep * POWER_BONUS_PCT) + '%</span>';
   }
-  $('lq-s-pw').innerHTML = pw;
+  setHtmlIfChanged($('lq-s-pw'), pw);
   if($('lq-pw-cut')) $('lq-pw-cut').onclick = function(){ askPower('cut'); };
   if($('lq-pw-hint')) $('lq-pw-hint').onclick = function(){ askPower('hint'); };
   var msg = '';
@@ -1731,7 +1798,9 @@ function studentTick(){
     return;
   }
   var ms = studentLeftMs(r);
-  if(ms <= 0 && !ST.timeUp && ST.choice == null){
+  /* ★ v5.918.0 對時還有誤差時,多留一點再判逾時(最多 1.5 秒,雲端本來就多收 6 秒) */
+  if(ms <= 0 && !ST.zeroAt) ST.zeroAt = pnow(); else if(ms > 0) ST.zeroAt = 0;
+  if(ms <= 0 && pnow() - ST.zeroAt >= Math.min(1500, syncErr()) && !ST.timeUp && ST.choice == null){
     ST.timeUp = true;
     if($('lq-pw-confirm')) closeModal();
     snd('timeUp', 0.5); vib(120); fxShake('bad');
@@ -2579,7 +2648,7 @@ function hostAttach(){
       if(sa && !s.metadata.hasPendingWrites && !H.startAt[q]){
         H.startAt[q] = tsMs(sa); saveSecret();
         /* ★ v5.318.0 甲:主持台也用雲端開題時間對時,截止時間跟學生畫面的 0 秒一致 */
-        if(H.askT && H.askT.q === q){ var off = H.startAt[q] - (H.askT.t0 + H.askT.t1) / 2; H.qLocal = H.startAt[q] - off + qLeadMs(H.room.current); }   /* ★ v5.334.0 ＋準備秒數 */
+        if(H.askT && H.askT.q === q){ H.qLocal = H.askT.t1 + qLeadMs(H.room.current); }   /* ★ v5.918.0 用「收到回應」的時刻:出題寫入慢時不會比學生早截止 */   /* ★ v5.334.0 ＋準備秒數 */
       }
     }
     H.awarded = H.room.awarded || {};
@@ -4022,22 +4091,21 @@ function spDraw(){
   var Q = S.qs[S.i], n = Q.o.length, o = $('lq-p-o'), pw = $('lq-p-pw'), msg = $('lq-p-msg'); if(!o) return;
   o.style.gridTemplateColumns = n === 2 ? '1fr 1fr' : '';
   if(S.ph === 'lead'){
-    o.onclick = null; pw.innerHTML = ''; msg.innerHTML = '';
+    o._lqCb = null; o.removeAttribute('data-k'); pw.innerHTML = ''; msg.innerHTML = '';
     o.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:10px 0"><div class="lq-p" style="font-weight:900">' + T('看清楚題目,選項馬上出現!', '請先閱讀題目,選項即將開放') + '</div>'
       + '<div id="lq-p-pre" class="lq-big" style="font-size:clamp(48px,10vmin,110px);color:#ffd166">' + LQ_LEAD_S + '</div></div>';
     return;
   }
   var K = S.ph === 'show' ? S.keys[S.i] : null, ask = S.ph === 'ask' && !S.busy;
-  o.innerHTML = Q.o.map(function(t, i){
+  optsPaint(o, S.i + '|' + Q.o.join('|'), Q.o.map(function(t, i){
     var c = 'lq-opt ' + OPT_CLASS[i];
     if(K) c += (i === K.a ? ' right' : ' dim') + (i === S.pick ? ' pick' : '');
     else if(i === S.rm) c += ' cut';
     else if(S.pick != null) c += i === S.pick ? ' pick' : ' dim';
     else if(i === S.hi) c += ' hint';
-    return '<button class="' + c + '" data-i="' + i + '"' + (ask && i !== S.rm ? '' : ' disabled') + '>' + (i === S.hi && ask ? '<span class="lq-hintflag">💡 ' + T('就是這個!', '天啟指引') + '</span>' : '')
-      + '<b>' + OPT_LETTER[i] + '</b><span>' + esc(t) + '</span></button>';
-  }).join('');
-  o.onclick = function(e){ var b = e.target.closest('button'); if(b && !b.disabled) spAnswer(+b.getAttribute('data-i')); };
+    return { cls: c, dis: !(ask && i !== S.rm), flag: i === S.hi && ask ? '💡 ' + T('就是這個!', '天啟指引') : '', text: t };
+  }));
+  optsTap(o, spAnswer);
   if(K){
     var ok = S.pick === K.a, last = S.i >= S.qs.length - 1;
     pw.innerHTML = '';
@@ -4289,7 +4357,7 @@ function practicePlay(set, back){
     } });
 }
 function practiceHome(){
-  spStop(); bgmBack();
+  spStop(); bgmBack(); bgmPrime();
   setTop('📖 ' + T('自己練習', '個人練習')); setCtl('<button class="lq-btn gray" id="lq-pr-out">⬅ ' + T('回搶答擂台', '返回擂台') + '</button>');
   $('lq-pr-out').onclick = function(){ if(stUser()) studentJoinScreen(); else screenNeedLogin(); };
   var saved = setList();
