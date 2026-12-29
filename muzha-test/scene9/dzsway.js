@@ -19,7 +19,7 @@ function get(sc){   // 圖載好才回傳，還沒好就先照舊用原圖
  let r=recs.get(sc)
  if(!r){r={sc,A,ready:false,used:now(),lt:-1,st:A.items.map(()=>({rot:0,dv:0})),cov:cover(A)};recs.set(sc,r)
   const im=r.a=new Image();im.decoding='async';const ok=()=>{r.ready=!!im.naturalWidth}
-  im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(ok,ok)};im.src=DIR+(sc[0]==='j'?'jg':sc[0]==='c'?'cv':sc[0]==='v'?'vc':'dz')+sc.slice(-1)+'.webp'+(root.MZ_TEST_VER?'?v='+encodeURIComponent(root.MZ_TEST_VER):'')}
+  im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(ok,ok)};im.src=DIR+(sc[0]==='j'?'jg':sc[0]==='c'?'cv':sc[0]==='v'?'vc':sc[0]==='o'?'oc':'dz')+sc.slice(-1)+'.webp'+(root.MZ_TEST_VER?'?v='+encodeURIComponent(root.MZ_TEST_VER):'')}
  r.used=now();return r.ready?r:null
 }
 function gc(all){const n=now();for(const [k,r] of [...recs])if(all||n-r.used>KEEP){recs.delete(k);r.a.onload=null;try{r.a.src=''}catch(e){}}}

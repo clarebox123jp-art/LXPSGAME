@@ -241,7 +241,7 @@ window.Realms=(()=>{
   return cv
  }
  function ocPiece(f,fg,m,ox,oy,w,h){   // 一塊景物(圖面原尺寸)，剪好羽化後記住
-  const sw=/^(desert|jungle|cave|volcano)/.test(m.sc)&&window.__mzDzSwayRec?window.__mzDzSwayRec(m.sc):null,mk=m.rx+','+m.ry+(sw?'~':'');if(f.c&&f.cs===fg&&f.cm===m&&f.ck===mk){const i=ocL.indexOf(f);if(i>=0&&i<ocL.length-1){ocL.splice(i,1);ocL.push(f)}return f.c}
+  const sw=/^(desert|jungle|cave|volcano|ocean)/.test(m.sc)&&window.__mzDzSwayRec?window.__mzDzSwayRec(m.sc):null,mk=m.rx+','+m.ry+(sw?'~':'');if(f.c&&f.cs===fg&&f.cm===m&&f.ck===mk){const i=ocL.indexOf(f);if(i>=0&&i<ocL.length-1){ocL.splice(i,1);ocL.push(f)}return f.c}
   const W=fg.naturalWidth,H=fg.naturalHeight;if(!W)return null
   const x=Math.max(0,Math.floor(f.l*W/100)-1),y=Math.max(0,Math.floor(f.u*H/100)-1);let r=0,b=0;for(let j=0;j<f.a.length;j+=2){r=Math.max(r,f.a[j]);b=Math.max(b,f.a[j+1])}
   const cv=document.createElement('canvas');cv.width=Math.max(1,Math.min(W,Math.ceil(r*W/100)+1)-x);cv.height=Math.max(1,Math.min(H,Math.ceil(b*H/100)+1)-y)
@@ -454,11 +454,11 @@ const atlas=new Image(),props=new Image()
  const timbers=new Map()
  // ★ T1218at Codex desert_v2 像素卡通橋(start/boards/post/end 四片)；新沙漠圖只在區域邊緣門口畫一段接橋，區內不再畫舊木棧道
  // ★ T1218at Codex 1219c 日輪石橋與棕櫚門(desert_bridge_v3)：照地圖 3/4 透視整張畫，ns＝上下通行、ew＝左右通行，不旋轉；原畫一大格 96px，畫時乘 T/96
- const RICH=new Set(['desert','jungle','cave','volcano'])
+ const RICH=new Set(['desert','jungle','cave','volcano','ocean'])
  const dzB3={}
  /* ★ 12-26 第三關叢林的牆、路障、門放 img/jungle_fx/ */
  const jgImg={}
- function wallImg(k,n){if(k==='desert')return dzB3Img(n.startsWith('gate')?n:'dz_'+n);const q=k==='cave'?'cv':k==='volcano'?'vc':'jg',id=q+n;let im=jgImg[id];if(!im){im=jgImg[id]=new Image();im.src='../muzha-test/img/'+(q==='jg'?'jungle':k)+'_fx/'+(n.startsWith('gate')?n:q+'_'+n)+'.webp?v='+(q==='jg'?'1226':'1227')}return im.complete&&im.naturalWidth?im:null}
+ function wallImg(k,n){if(k==='desert')return dzB3Img(n.startsWith('gate')?n:'dz_'+n);const q=k==='cave'?'cv':k==='volcano'?'vc':k==='ocean'?'oc':'jg',id=q+n;let im=jgImg[id];if(!im){im=jgImg[id]=new Image();im.src='../muzha-test/img/'+(q==='jg'?'jungle':k)+'_fx/'+(n.startsWith('gate')?n:q+'_'+n)+'.webp?v='+(q==='jg'?'1226':q==='oc'?'1229':'1227')}return im.complete&&im.naturalWidth?im:null}
  function dzB3Img(n){let im=dzB3[n];if(!im){im=dzB3[n]=new Image();im.src='../muzha-test/img/desert_fx/'+n+'.webp?v=1219c'}return im.complete&&im.naturalWidth?im:null}
  // ns：(X,Y)＝北端邊界中心；ew：(X,Y)＝西端邊界中心；N＝大格數
  function dzBridge3(c,T,ns,X,Y,N){

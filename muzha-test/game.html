@@ -1846,7 +1846,7 @@ const DZ_MOB=['scorpion','scarab','cobra','mummy','pharaoh','queen','armyant','b
 const DZB={scorpion:111,scarab:100,cobra:106,mummy:110,pharaoh:93,queen:112,armyant:110,boarking:113,caiman:72,poisonfrog:97,stranglevine:104,thunderbird:105,basilisk:109,batqueen:99,cavespider:107,golem:107,gorgonqueen:114,shadow:117,ashcrow:112,ember:110,lavacolossus:107,magmabeetle:99,salamander:106,ventember:114,crabking:107,giantsquid:95,jelly:109,lionfish:116,moray:111,puffer:114,frostwolf:106,icewisp:117,mammothking:109,snowball:98,walrus:95,yuki:113,abyssshadow:107,bull:111,clockwork:105,guardian:107,harpy:121,wraith:115};   /* 第三～八關用第 1 格寬高取大的(凱門鱷這類扁長的怪才不會被放太大) */function dzM(ty){return typeof ty==='string'&&ty.startsWith('rm_')&&DZ_MOB.includes(ty.slice(3))}function mspH(ty,h){const b=dzM(ty)&&DZB[ty.slice(3)];return b?h*112/b:h*1.12}   /* ★ 12-20 mob192：沙漠 6 隻戰鬥改用動作表(以前被立繪蓋掉，走路/攻擊/受擊/暈眩/倒下都同一張圖)；DZB＝走路第 1 格身高(128 座標)，畫成和原立繪同樣高，體型不變 */
 const FM192=['bamboo','bat','crab','fairy','goblin','hornet','mimic','mole','sapling','shroom','slime','stag','vine'];for(const m of FM192)IMVM['m_'+m+'_sp']='1220m';   /* ★ 12-20 Codex mob192：森林 13 隻小怪換 192 格新動作表(放 muzha-test/img，不動主遊戲 muzha/img 舊圖；腳底＝原 124×1.5，畫面大小照舊 128 座標換算不變大)；?v= 清舊快取 */
 /* ★ T1218ci 叢林/洞窟/火山/海底/冰原/古堡 六關 Codex *_v2 新場景圖 sc_<關>0～8(+_fg)，1248×1056(壓縮比照沙漠)；只在進那一關時才載(muzha-test/img)。緊急退回舊圖：window._mzRlOld=1 */
-const MZRICH=new Set(['desert','jungle','cave','volcano']);   /* ★ 12-26 第三關：水域可走進去、畫得出來的邊界圍牆、專屬門與寬門口，和沙漠同一套 */
+const MZRICH=new Set(['desert','jungle','cave','volcano','ocean']);   /* ★ 12-26 第三關：水域可走進去、畫得出來的邊界圍牆、專屬門與寬門口，和沙漠同一套 */
 const RL6=['jungle','cave','volcano','ocean','glacier','castle'];for(const k of RL6)for(let i=0;i<9;i++)for(const s of ['','_fg'])IMVM['sc_'+k+i+s]='1220r6';
 function rlLoad(k){if(!RL6.includes(k)||!window.MZ_RL3D?.[k])return;for(let i=0;i<9;i++)for(const s of ['','_fg']){const id='sc_'+k+i+s;if(IMG[id])continue;const im=new Image();im.decoding='async';im.src=imU(id);IMG[id]=im}}
 window.__mzRealmArt=(k,i,fg)=>{if(window._mzRlOld||!RL6.includes(k)||!window.MZ_RL3D?.[k])return null;if(!IMG['sc_'+k+'0'])rlLoad(k);return oImg('sc_'+k+i+(fg?'_fg':''))}
@@ -5126,7 +5126,7 @@ function darkDraw(k){if(!L||!L.dark||window._mzDarkOff)return;const W=cv.width,H
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(DKC,0,0,W,H);ctx.restore()}
 /* ★ T1218ah Codex 場景第 9 批(scene9/*.js)：場景圖來源、腳底水界、橋石側壁。3D 模式全部照舊不套用。 */
 function s9Src(key){
- if(/^(jungle|cave|volcano)\d$/.test(key))return ()=>{const n=window.__mzRealmArt(key.slice(0,-1),+key.slice(-1));return n?{img:n,sx:0,sy:0,sw:n.naturalWidth,sh:n.naturalHeight}:null}
+ if(/^(jungle|cave|volcano|ocean)\d$/.test(key))return ()=>{const n=window.__mzRealmArt(key.slice(0,-1),+key.slice(-1));return n?{img:n,sx:0,sy:0,sw:n.naturalWidth,sh:n.naturalHeight}:null}
  if(key.startsWith('desert'))return ()=>{{const n=window.__mzDesertArt(+key.slice(6));if(n)return {img:n,sx:0,sy:0,sw:n.naturalWidth,sh:n.naturalHeight}}const i=+key.slice(6),im=i?Realms.load('desert'):Realms.altar('desert');if(!im||!im.complete||!im.naturalWidth)return null;const a=im.naturalWidth/4,b=im.naturalHeight/2,c=i?i-1:0;return {img:im,sx:c%4*a+6,sy:(c>>2)*b+6,sw:a-12,sh:b-12}}
  return ()=>{const im=oImg('sc_'+key);return im?{img:im,sx:0,sy:0,sw:im.naturalWidth,sh:im.naturalHeight}:null}
 }
@@ -8993,7 +8993,7 @@ setInterval(()=>{if(itipWho==='gi'&&(paused||!S0))itipHide('gi')},250);
 /* ★ 12-14 老師：「靠近寶箱、npc、採集等的互動鍵提示要在靠近角色和該物件的位置而不是全部統一放最上方很難定位。」
    #actP：互動提示貼在「最近的可互動物件」正上方(跟著畫面位置)，電腦顯示 F 鍵、手機平板可以直接點；其他附近的可互動物件只畫小黃點(actDots)。
    不蓋主角的臉(會往上讓)、靠近畫面邊緣自動往內收。畫面頂端舊的 #actK 不再顯示。 */
-function actTop(o){const k=o.k||'';return k==='stele'?116:k==='resc'?22:k==='shop'&&!o.owl?90:k==='shop'||k==='npc'||k.slice(0,2)==='wq'?66:k==='chest'?28:k==='harv'?26:k==='dk8d'||k==='dk8t'||k==='dk8l'?96:32}   /* 太鼓、圖騰、燈籠：提示放在上方，不蓋住圖案 */
+function actTop(o){const k=o.k||'';return k==='stele'?116:k==='resc'?22:k==='shop'&&!o.owl?90:k==='shop'||k==='npc'||k.slice(0,2)==='wq'?66:k==='chest'?28:k==='harv'?26:k==='dk8d'||k==='dk8t'||k==='dk8l'||k==='dk8c'?96:32}   /* 太鼓、圖騰、燈籠：提示放在上方，不蓋住圖案 */
 function actXY(o){if(o.k==='resc'){const t=S0.team[o.i],q=t&&t.ps;return q?{x:q.x,y:q.y-(q.gh||0)*12}:{x:S0.x,y:S0.y}}const s=o.x==null&&o.q?o.q:o;return {x:s.x,y:s.y-hAt(s.x,s.y-12)*12}}   /* 採集物的位置在 o.q */
 function chestGuide(o){
  return o.k!=='chest'||(!o.open&&!o.gone&&playerStar('compass')>0)
@@ -11770,7 +11770,7 @@ function weakDraw(o,x,y){if(window.MZART&&MZART.img('o_weakstele_v2')){const pu=
  const pu=.5+.5*Math.sin(time*3),K=WK23_K;ctx.globalAlpha=1;if(!o.done){SC23.ring(ctx,x,y+2,(42+3*pu)*K,(42+3*pu)*.4*K,'#4cffc2',.5+.3*pu,true);SC23.beam(ctx,x-2,y,30,110,'#7fffd4',.26+.14*pu)}
  ctx.drawImage(o.done?WK23D:WK23,x-75*K,y-140*K,150*K,170*K);if(!o.done)SC23.glow(ctx,x-3,y-53*K,22,22,'#4cffc2',.2+.25*pu,true)}
 /* 壓力板：石板依關卡配色(沙漠染成砂岩色)；沒踩＝柔邊光環慢慢呼吸、踩著＝亮光＋短光柱、已打開＝綠色柔光 */
-function drawPlate(o){const im0=oImg('o_plate'),dz=TREE==='desert',jg=TREE==='jungle'||TREE==='cave'||TREE==='volcano',im=im0&&dz?oTint(im0,'sepia(.76) saturate(1.6) brightness(1.18)'):im0;const x=o.x,y=o.y-8,c=o.done?'#7dff7a':dz?'#ffc45a':'#ffe066',pu=.5+.5*Math.sin(time*(o.on?6:2.4)),pn='o_plate_'+(dz?'desert':jg&&MZART?.img('o_plate_'+TREE+'_v2')?TREE:'forest')+'_v2',p2=window.MZART&&MZART.img(pn);ctx.save();
+function drawPlate(o){const im0=oImg('o_plate'),dz=TREE==='desert',jg=TREE==='jungle'||TREE==='cave'||TREE==='volcano'||TREE==='ocean',im=im0&&dz?oTint(im0,'sepia(.76) saturate(1.6) brightness(1.18)'):im0;const x=o.x,y=o.y-8,c=o.done?'#7dff7a':dz?'#ffc45a':'#ffe066',pu=.5+.5*Math.sin(time*(o.on?6:2.4)),pn='o_plate_'+(dz?'desert':jg&&MZART?.img('o_plate_'+TREE+'_v2')?TREE:'forest')+'_v2',p2=window.MZART&&MZART.img(pn);ctx.save();
  if(o.done)scGlow(x,y,44,25,c,.5);else if(o.on){scGlow(x,y,48,28,c,.6+.3*pu,true);scRing(x,y,40,23,c,.7+.3*pu)}else scRing(x,y,37+2*pu,(37+2*pu)*.58,c,.3+.3*pu);
  if(p2)MZART.prop(ctx,pn,2,o.on||o.done?1:0,x,y+21,56);else if(im){ctx.drawImage(mzPix(im,54,34),x-27,y-17+(o.on&&!o.done?1.5:0),54,34)}
  if(o.on&&!o.done&&window.SC23)SC23.beam(ctx,x,y+2,40,50,c,.3+.2*pu);if(o.done)scGlow(x,y,24,13,c,.3,true);
@@ -12734,7 +12734,7 @@ function groveCovers(x,y){const m=roomOf(x,y);if(!m?.sc)return false;const q=dzS
    底圖畫好後就地貼上會搖的草木(接縫、外圍變暗照舊蓋在上面)；角色站在後面時，再用原本景物遮擋的濃度半透明蓋一次。
    只在 2D、非減少動態、畫質非最省時開；緊急關閉：window._mzDzSwayOff=1 */
 const dzSwayOk=()=>!!window.MzDzSway&&MZRICH.has(TREE)&&!v3active&&!MZ_RM&&MZQ<2&&!OP_FXOFF&&!window._mzFxOff&&!window._mzDzSwayOff&&!window._mzDzOld
-function dzSwayRec(sc){return sc&&/^(desert|jungle|cave|volcano)/.test(sc)&&dzSwayOk()?MzDzSway.get(sc):null}
+function dzSwayRec(sc){return sc&&/^(desert|jungle|cave|volcano|ocean)/.test(sc)&&dzSwayOk()?MzDzSway.get(sc):null}
 window.__mzDzSwayRec=dzSwayRec
 window.__mzDzSwayBase=(c,m,w,h)=>{if(!S9LIVE)return;const r=dzSwayRec(m.sc);if(!r)return;const X0=m.rx*CW*T,Y0=m.ry*CH*T,kx=r.A.w/w,ky=r.A.h/h
  const l=(cam.x-X0)*kx-30,t=(cam.y-Y0)*ky-30,R=l+VW/SC*kx+60,B=t+VH/SC*ky+60
@@ -12768,10 +12768,23 @@ function vcAniQueue(list,x0,y0,x1,y1){
   if(ff)for(let j=0;j<3;j++){const t=time*.35+sd+j*2.6,cx=X0+CW*T*[.2,.8,.5][j],cy=Y0+CH*T*[.3,.62,.2][j],x=cx+Math.sin(t)*70+Math.sin(t*2.3)*22,y=cy+Math.cos(t*.77)*40+Math.sin(t*3.7)*8,f=Math.floor(time*8+j*3)%4;list.push({tile:true,x,y:y+50,f:()=>sp(ff,4,f,x,y,26,26,Math.cos(t)<0)})}
  }
 }
+/* ★ 12-29 第六關海底：小海龜在深水上方慢慢來回游、兩隻小丑魚繞著珊瑚轉圈、三串小泡泡往上飄(只是裝飾，不擋路不能打) */
+function ocAniQueue(list,x0,y0,x1,y1){
+ const sp=(im,n,f,x,y,w,h,fl)=>{const W=im.naturalWidth/n;ctx.save();ctx.translate(x,y);if(fl)ctx.scale(-1,1);ctx.drawImage(im,f*W,0,W,im.naturalHeight,-w/2,-h,w,h);ctx.restore()}
+ const tu=jgIm('am_turtle'),cf=jgIm('am_clownfish'),bb=jgIm('am_bubble')
+ for(let ry=Math.max(0,Math.floor(y0/CH));ry<=Math.min(RH-1,Math.floor(y1/CH));ry++)for(let rx=Math.max(0,Math.floor(x0/CW));rx<=Math.min(RW-1,Math.floor(x1/CW));rx++){
+  const m=L.rooms[ry*RW+rx];if(!m||!/^ocean\d$/.test(m.sc||''))continue
+  const n=+m.sc.slice(5),X0=rx*CW*T,Y0=ry*CH*T,RWp=CW*T,RHp=CH*T,sd=rx*7.3+ry*3.1
+  if(tu&&n%2===0){const c=(time*.035+sd*.1)%2,u=c<1?c:2-c,x=X0+RWp*(.12+.76*u),y=Y0+RHp*(n%4?.86:.2)+Math.sin(time*.9+sd)*5,f=Math.floor(time*4+sd)%6;list.push({tile:true,x,y,f:()=>sp(tu,6,f,x,y,44,44,c>=1)})}
+  if(cf)for(let j=0;j<2;j++){const t=time*.7+sd+j*3.1,cx=X0+RWp*[.2,.8][j],cy=Y0+RHp*[.72,.3][j],x=cx+Math.cos(t)*30,y=cy+Math.sin(t)*12,f=Math.floor(time*7+j*2)%4;list.push({tile:true,x,y,f:()=>sp(cf,4,f,x,y,26,26,Math.sin(t)>0)})}
+  if(bb)for(let j=0;j<3;j++){const u=(time*.28+sd*.37+j*.41)%1,x=X0+RWp*[.14,.5,.87][j]+Math.sin(u*9+j)*5,y=Y0+RHp*[.6,.93,.4][j]-u*70,f=Math.min(3,Math.floor(u*4));list.push({tile:true,x,y:y+70,f:()=>sp(bb,4,f,x,y,18,18,false)})}
+ }
+}
 function jgAniQueue(list,x0,y0,x1,y1){
  if(window._mzJgAniOff)return
  if(TREE==='cave')return cvAniQueue(list,x0,y0,x1,y1)
  if(TREE==='volcano')return vcAniQueue(list,x0,y0,x1,y1)
+ if(TREE==='ocean')return ocAniQueue(list,x0,y0,x1,y1)
  if(TREE!=='jungle')return
  const sp=(im,n,f,x,y,w,h,fl)=>{const W=im.naturalWidth/n;ctx.save();ctx.translate(x,y);if(fl)ctx.scale(-1,1);ctx.drawImage(im,f*W,0,W,im.naturalHeight,-w/2,-h,w,h);ctx.restore()}
  const tu=jgIm('am_toucan'),mo=jgIm('am_morpho'),ma=jgIm('am_macaw')
@@ -14257,7 +14270,7 @@ function groveSeed(k,id='dateGlow'){
   const [hi,lo,outline,sigil]=jewel
   return `<svg class="sdS" viewBox="0 0 90 112" aria-hidden="true"><defs><radialGradient id="${id}" cx=".32" cy=".25" r=".73"><stop stop-color="#fffbd4"/><stop offset=".35" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></radialGradient></defs><path d="${outline}" fill="url(#${id})" stroke="${lo}" stroke-width="4"/><path d="${sigil}" stroke="#fff4b2" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="43" rx="5" ry="9" fill="white" opacity=".7"/></svg>`
  }
- if(k!=='desert')return '<img class="sdS" src="'+(k==='jungle'||k==='cave'||k==='volcano'?'../muzha-test/img/seed_'+k:'img/plant_seed')+'.webp" alt="">'
+ if(k!=='desert')return '<img class="sdS" src="'+(k==='jungle'||k==='cave'||k==='volcano'||k==='ocean'?'../muzha-test/img/seed_'+k:'img/plant_seed')+'.webp" alt="">'
  return `<svg class="sdS" viewBox="0 0 90 112" aria-hidden="true"><defs><radialGradient id="${id}" cx=".3" cy=".3" r=".72"><stop stop-color="#fff4a5"/><stop offset=".45" stop-color="#eda838"/><stop offset=".86" stop-color="#ad441d"/><stop offset="1" stop-color="#662c24"/></radialGradient></defs>
  <path d="M51 38Q34 20 50 4Q60 14 55 30Q64 7 88 10Q76 33 51 38" fill="#78c95c" stroke="#367449" stroke-width="3"/>
  <g transform="rotate(23 42 65)"><ellipse cx="42" cy="65" rx="30" ry="46" fill="url(#${id})" stroke="#7b421b" stroke-width="3"/>
@@ -14275,7 +14288,7 @@ function groveScene(k){
  // 僅門心顯示目的地。海外地圖集每列四格，第二格為各區代表景點。
  const vista=sc.querySelector('.gate i')
  if(Realms.trees[k]){
-  const q=k==='jungle'||k==='cave'||k==='volcano'   /* 第三～五關沒有舊圖集，直接用新的場景圖 */
+  const q=k==='jungle'||k==='cave'||k==='volcano'||k==='ocean'   /* 第三～六關沒有舊圖集，直接用新的場景圖 */
   vista.style.backgroundImage='url(../muzha-test/img/'+(q?'sc_'+k+'1.webp':'realm_'+k+'.png')+')'
   vista.style.backgroundSize=q?'cover':'400% 200%'
   vista.style.backgroundPosition=q?'center':'33.333333% 0'
