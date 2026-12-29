@@ -13800,7 +13800,7 @@ window._LXPS_PREP_REQ = {
   //         等級  S1/S2  爆發  至寶  裝備  寵物
   maokong: { lv:1,  sk:0, burst:0, tre:0, gear:0, pet:false, star:3 },
   taiwan:  { lv:15, sk:1, burst:0, tre:0, gear:2, pet:true,  star:5 },   // 至寶產地本身不要求至寶（首次進關必然沒有）
-  japan:   { lv:20, sk:2, burst:1, tre:1, gear:3, pet:true,  star:4 },
+  japan:   { lv:20, sk:2, burst:1, tre:1, gear:3, pet:true,  star:5 },
   egypt:   { lv:30, sk:3, burst:2, tre:1, gear:4, pet:true,  star:5 },
   china:   { lv:45, sk:4, burst:3, tre:1, gear:6, pet:true,  star:6 }    // lv45 對齊本關進場門檻（4 英雄 Lv45）
 };
@@ -36302,20 +36302,22 @@ function _wbContribUid(opts){
   //     ⇒ 上一輪的「依等級」已整合在這裡(等級只當保護門檻,加多少由戰力決定),沒有兩套相乘。
   //   p0 = 「打起來剛好」的戰力門檻(每個王不同);e = 戰力每多一倍血量乘幾次方(實測要 1.4～2.4 次方:強隊的招式是全體、多段,輸出漲得比面板快)。
   //   只動血量(整場預算,同場菁英/分身等比例);王的傷害、星數、獎勵、解鎖條件都不變 ⇒ 越強的隊還是越安全,只是不會三回合打完。
-  //   只作用在:木柵、日本的 BOSS 戰。小怪戰、台灣/埃及/中國/主線/龍王/鬥技場一律 ×1。訪客/沒有等級資料 ⇒ 當 Lv1 ⇒ ×1。
+  //   只作用在:木柵的 BOSS 戰(日本 v5.923.0 起改用下面的 asia 依等級加血)。小怪戰、台灣/埃及/中國/主線/龍王/鬥技場一律 ×1。訪客/沒有等級資料 ⇒ 當 Lv1 ⇒ ×1。
   //   係數來源:無頭瀏覽器自動戰鬥沙盤(12-23)。先關掉本功能、直接把血量放大 1～60 倍,量出每種隊伍「打 6 回合(黑暗球、八岐大蛇 9 回合)要幾倍血」,再反推 p0/e:
   //     戰力參考(沙盤隊伍):Lv1 新手 60、Lv20 無裝備 117、Lv50 無裝備 201、Lv50 無裝備 SSR 289、Lv30 有裝備 SSR 475、Lv50 有裝備 SSR 749、Lv50 頂配(滿詞條)1212。
   //     對應倍率(九尾空貓怪 / 大天狗):Lv20 無裝備 ×1.8 / ×1、Lv50 無裝備 ×3.8 / ×1、Lv30 有裝備 SSR ×12.8 / ×6.5、Lv50 有裝備 SSR ×24 / ×19、頂配 ×47 / ×58。
   //     日本關沒裝備的 R/SR 隊本來就要打 7～11 回合 ⇒ p0 訂得比他們高,維持 ×1(不加)。黑暗球、八岐大蛇同理。
-  //   緊急關閉:window._LXPS_SB.pw.on = false(全部關);或 _LXPS_SB.pw.st.maokong.on / st.japan.on = false(單一關卡關)⇒ 回到修改前的血量。
+  //   緊急關閉:window._LXPS_SB.pw.on = false(全部關);日本/亞洲:_LXPS_SB.asia.on = false⇒ 回到修改前的血量。
   if(!SB.pw) SB.pw = { on: true, max: 60, lvFree: 10, lvFull: 15, lvCap: 50, skK: 0.01, buK: 0.01, gearK: 0.35,
     rar: { R: 1, SR: 1, SSR: 1.2, UR: 1.2 },
     st: {
       maokong: { on: true, def: { p0: 77, e: 1.4 },
-        by: { apricot: { p0: 95, e: 1.4 }, darkorb: { p0: 240, e: 2.2 }, puer: { p0: 999999, e: 1 } /* ★ v5.876.0 普爾非力雅基礎血 30000 已經夠厚，不再依戰力加血 */ } },
-      japan: { on: true, def: { p0: 213, e: 2.34 },
-        by: { shutendoji: { p0: 302, e: 2.42 }, tamamo: { p0: 120, e: 1.53 }, yamata: { p0: 220, e: 2.2 } } }
+        by: { apricot: { p0: 95, e: 1.4 }, darkorb: { p0: 240, e: 2.2 }, puer: { p0: 999999, e: 1 } /* ★ v5.876.0 普爾非力雅基礎血 30000 已經夠厚，不再依戰力加血 */ } }
     } };
+  // ★ v5.923.0 亞洲好鄰居 BOSS 血量依「出戰隊伍平均等級」加(老師 12-29「全部亞洲關都根據玩家平均等級加血」)
+  //   倍率 = 1 +(平均等級 − lv0)× per;平均 lv0(20 級，進場門檻)以下不加，等級最多算到 50。只加 BOSS 戰血量，傷害、星級、獎勵不變。
+  //   日本關原本的「依戰力加血」(12-23)由這個取代。以後新的國家只要把關卡代號加進 st 就會生效;by 可以替單一 BOSS 訂不同加幅。
+  if(!SB.asia) SB.asia = { on: true, lv0: 20, per: 0.10, st: { japan: 1 }, by: { yamata: 0.03 } };
   if(!SB.fixHp) SB.fixHp = { '普爾非力雅': 1 };   // ★ v5.882.0 這些王不套星級血量，用自己的基礎血量(已乘隊伍等級／難度)
   // 出戰隊伍戰力(只讀面板,不改任何東西)
   function pwTeam(){
@@ -36351,11 +36353,16 @@ function _wbContribUid(opts){
   function pwHpMul(hasBoss){
     try{
       var M = SB.pw;
+      var A = SB.asia, stA = (typeof _adventureStage !== 'undefined') ? _adventureStage : '';
+      if(A && A.on && hasBoss && A.st[stA] && _adventureMode && !W._wbInWorldBossMode && !(typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive)){
+        var va = W._currentBossVariantInfo, pa = (va && A.by && A.by[va.id] != null) ? A.by[va.id] : A.per;
+        return Math.max(1, 1 + Math.max(0, pwAvgLv() - A.lv0) * pa);
+      }
       if(!M || !M.on || !hasBoss) return 1;
       if(typeof _adventureMode === 'undefined' || !_adventureMode) return 1;
       if(W._wbInWorldBossMode) return 1;
       var stg = (typeof _adventureStage !== 'undefined') ? _adventureStage : '';
-      var S = (stg === 'maokong' || stg === 'japan') ? (M.st && M.st[stg]) : null;   // 只認這兩關,表裡多寫別的關卡也不會生效
+      var S = (stg === 'maokong') ? (M.st && M.st[stg]) : null;   // 只認木柵
       if(!S || !S.on) return 1;
       if(typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive) return 1;
       var v = W._currentBossVariantInfo, c = (v && v.id && S.by && S.by[v.id]) || S.def;
@@ -77226,7 +77233,7 @@ window._STAGE_NAME_MAP = {
   maokong:    '木柵防衛戰(貓空)',
   yushan:     '玉山攻略',
   taiwan:     '台灣 BOSS 戰',
-  japan:      '日本冒險',
+  japan:      '亞洲好鄰居・日本',
   taiwan_arena:'台灣鬥技場',
   worldboss:  '世界 BOSS 戰',
   vesuvius:   '火山炎龍王',

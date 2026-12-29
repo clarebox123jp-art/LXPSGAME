@@ -6609,11 +6609,11 @@ const ADV_SCENES = {
 // ── 1. ADV_STAGES.japan:關卡資訊(4 顆星 / 中高難度,獎勵+20%) ──
 // ★ v1.1.0 — 玩家反映 5 星太勸退,降為 4 星(平衡感受)
 ADV_STAGES.japan = {
-  name:'✈ 日本探險(環遊世界 1-1)',
+  name:'🌏 亞洲好鄰居・日本(櫻花與妖怪之國)',
   emoji:'🗾⛩🦊',
   desc:'海風徐徐吹拂,遠方富士山頂雪白如鏡!小隊乘渡輪抵達日本,表參道祭典燈籠高掛,空氣中卻瀰漫不祥妖氣——原來三大妖魔「大天狗、酒吞童子、玉藻前」正暗中作亂!選擇路線,集齊三神器(草薙劍、八尺瓊勾玉、八咫鏡),揭開幕後黑手八岐大蛇的真相!',
-  stars:4,
-  starsRange:[3, 4],   // ★ v5.557.0 全關卡統一重算:大天狗/酒吞/玉藻 ★3、八岐大蛇 ★4
+  stars:5,
+  starsRange:[5, 7],   // ★ v5.923.0 對齊亞洲關卡：大天狗/酒吞 ★5、玉藻前 ★6、八岐大蛇 ★7
   objectives:[
     '🎯 選擇大天狗 / 酒吞童子 / 玉藻前 三大路線之一',
     '⚔ 擊敗菁英小怪後挑戰路線 BOSS',
@@ -6704,7 +6704,7 @@ const _JP_BG = {
   fujiYamata:      _JP_BG_BASE + encodeURIComponent('富士山火口 隱藏BOSS 八岐大蛇.png'),
 };
 ADV_SCENES.japan = {
-  name:'✈ 日本探險',
+  name:'🌏 亞洲好鄰居・日本',
   bossBg: _JP_BG.fujiBossPre,
   scenes:[
     {
@@ -10815,61 +10815,14 @@ function _japanTreasureCount(){
   return (t.tengu?1:0) + (t.shutendoji?1:0) + (t.tamamo?1:0);
 }
 
-// 點「日本探險」按鈕時檢查解鎖條件：貓空A評價+完整通關+英雄lv≥10+額外解鎖英雄
+// ★ v5.923.0（老師 12-29「日本關跟亞洲所有關卡對齊」）進入條件和台灣關、亞洲好鄰居一樣：4 名英雄達到 20 級(管理員可跳過)。
+//   舊條件(木柵 S 級完整通關＋4 名 Lv10＋初始 8 位以外的英雄)與「老玩家確認」按鈕取消；存檔裡的舊通關紀錄照樣保留。
+window._ASIA_ENTRY = { lv: 20, need: 4 };
 function _japanCheckUnlock(){
-  let maokongSFullClear = false;
-  try{
-    // 主要旗標：正規 S 完整通關才寫入
-    if(localStorage.getItem('adv_maokong_s_full_clear') === '1') maokongSFullClear = true;
-    // 老玩家回溯：手動確認旗標 (給老玩家的補救機制)
-    if(localStorage.getItem('adv_maokong_legacy_clear_confirmed') === '1') maokongSFullClear = true;
-    // 另一道備援：若從 gameCloudSave 發現有歷史 best_rank=S 紀錄也通過
-    if(localStorage.getItem('adv_maokong_best_rank') === 'S') maokongSFullClear = true;
-  }catch(_){}
-  // 統計 Lv≥10 的英雄數量
-  let lv10HeroCount = 0;
-  try{
-    const _counted = new Set();
-    // 來源 1：全域 _heroLevels (遊戲運行時即時)
-    if(typeof _heroLevels !== 'undefined' && _heroLevels && typeof _heroLevels === 'object'){
-      for(const k in _heroLevels){
-        if((_heroLevels[k]||1) >= 10 && !_counted.has(k)){
-          _counted.add(k);
-          lv10HeroCount++;
-        }
-      }
-    }
-    // 來源 2：備用 — 用 getHeroLevel() 搭配所有已解鎖的英雄（萬一 _heroLevels 沒載入）
-    if(lv10HeroCount === 0 && typeof getHeroLevel === 'function' && typeof HERO_DB !== 'undefined'){
-      Object.keys(HERO_DB).forEach(n => {
-        try{
-          if(getHeroLevel(n) >= 10 && !_counted.has(n)){
-            _counted.add(n);
-            lv10HeroCount++;
-          }
-        }catch(_){}
-      });
-    }
-  }catch(e){ console.warn('[日本關] Lv10統計失敗:', e); }
-  const hasEnoughLv10 = lv10HeroCount >= 4;
-  // ★ v1.0.20260421.3012 — 檢核：擁有初始 8 隻以外的任意英雄（通關 BOSS 才會解鎖）
-  let hasExtraHero = false;
-  let extraHeroCount = 0;
-  try{
-    const INIT_8 = (typeof ADV_HERO_POOL !== 'undefined' && ADV_HERO_POOL.maokong) ? ADV_HERO_POOL.maokong : [];
-    const unlocked = (typeof advGetUnlockedHeroes === 'function') ? advGetUnlockedHeroes() : [];
-    const extraList = unlocked.filter(n => !INIT_8.includes(n));
-    extraHeroCount = extraList.length;
-    hasExtraHero = extraHeroCount > 0;
-  }catch(e){ console.warn('[日本關] 額外英雄檢核失敗:', e); }
-  return {
-    maokongSFullClear,
-    lv10HeroCount,
-    hasEnoughLv10,
-    hasExtraHero,
-    extraHeroCount,
-    canEnter: maokongSFullClear && hasEnoughLv10 && hasExtraHero
-  };
+  const E = window._ASIA_ENTRY, lvs = (typeof _heroLevels === 'object' && _heroLevels) ? _heroLevels : {};
+  const count = Object.values(lvs).filter(lv => (lv||0) >= E.lv).length;
+  const admin = !!(typeof window._isAdminUser === 'function' && window._isAdminUser());
+  return { count, need: E.need, lv: E.lv, canEnter: admin || count >= E.need };
 }
 
 // 日本關獎勵 +20% 的加成倍率（供金幣/EXP 系統讀取）
@@ -12111,112 +12064,30 @@ function _showTaiwanBossDetail(bossId){
 }
 
 
-// ★ 日本關解鎖條件提示視窗（遊戲內樣式）
+// ★ 亞洲好鄰居(目前開放日本)解鎖條件提示視窗
 function _japanShowLockedModal(check){
-  // 避免重複彈出
   const old = document.getElementById('japan-locked-modal');
   if(old) old.remove();
-
-  const ok   = '✅';
-  const fail = '❌';
-  const c1   = check.maokongSFullClear ? ok : fail;
-  const c2   = check.hasEnoughLv10     ? ok : fail;
-  const c3   = check.hasExtraHero      ? ok : fail;
-  const c1Color = check.maokongSFullClear ? '#66ff88' : '#ff6666';
-  const c2Color = check.hasEnoughLv10     ? '#66ff88' : '#ff6666';
-  const c3Color = check.hasExtraHero      ? '#66ff88' : '#ff6666';
-  const _lv10Count = check.lv10HeroCount || 0;
-  const _extraCount = check.extraHeroCount || 0;
-
+  const n = check.count || 0, need = check.need, pct = Math.min(100, Math.round(n / need * 100));
   const modal = document.createElement('div');
   modal.id = 'japan-locked-modal';
-  modal.style.cssText = [
-    'position:absolute;inset:0;z-index:9860;',
-    'background:linear-gradient(135deg,rgba(6,0,2,0.94),rgba(10,2,4,0.94));',
-    'display:flex;align-items:center;justify-content:center;',
-    'backdrop-filter:blur(8px);padding:24px;',
-    'font-family:"M PLUS Rounded 1c","Nunito",sans-serif;',
-    'animation:japanLockIn 0.35s cubic-bezier(0.34,1.56,0.64,1);',
-  ].join('');
-
-  // keyframes 只注入一次
-  if(!document.getElementById('_japan-lock-kf')){
-    const kf = document.createElement('style');
-    kf.id = '_japan-lock-kf';
-    kf.textContent = '@keyframes japanLockIn{from{opacity:0;transform:scale(0.94)}to{opacity:1;transform:scale(1)}}';
-    document.head.appendChild(kf);
-  }
-
+  modal.style.cssText = 'position:absolute;inset:0;z-index:9860;background:linear-gradient(135deg,rgba(6,0,2,0.94),rgba(10,2,4,0.94));' +
+    'display:flex;align-items:center;justify-content:center;padding:24px;font-family:"M PLUS Rounded 1c","Nunito",sans-serif;';
   modal.innerHTML =
-    '<div style="background:linear-gradient(160deg,#10143a,#080c20);' +
-    'border:3px solid #ffaa44;border-radius:22px;' +
-    'padding:40px 56px;max-width:min(680px,92vw);text-align:center;' +
-    'box-shadow:0 0 60px rgba(255,180,80,0.35);">' +
-      // 鎖頭標題
-      '<div style="font-size:72px;margin-bottom:8px;">🔒</div>' +
-      '<div style="font-size:clamp(28px,3.2vw,42px);font-weight:900;color:#ffcc66;margin-bottom:6px;letter-spacing:3px;">尚未解鎖</div>' +
-      '<div style="font-size:clamp(24px,2.8vw,34px);font-weight:800;color:#ffddaa;margin-bottom:20px;letter-spacing:2px;">🗾 櫻花與妖怪之國 · 日本探險</div>' +
-      // 條件列表
-      '<div style="background:rgba(0,0,0,0.45);border:1.5px solid rgba(255,180,80,0.3);border-radius:14px;padding:22px 28px;margin-bottom:22px;text-align:left;">' +
-        '<div style="font-size:clamp(18px,2vw,24px);color:#aaccff;margin-bottom:12px;letter-spacing:2px;">📋 需要達成以下條件：</div>' +
-        `<div style="font-size:clamp(20px,2.3vw,28px);color:${c1Color};line-height:1.9;padding:6px 0;">${c1} 以 S 級評價完整通關木柵防衛戰任意 BOSS（不跳過小怪）</div>` +
-        `<div style="font-size:clamp(20px,2.3vw,28px);color:${c2Color};line-height:1.9;padding:6px 0;">${c2} 擁有 4 位以上 Lv.10 英雄（目前 ${_lv10Count} 位）</div>` +
-        `<div style="font-size:clamp(20px,2.3vw,28px);color:${c3Color};line-height:1.9;padding:6px 0;">${c3} 擁有初始 8 位以外的英雄（通關 BOSS 解鎖，目前 ${_extraCount} 位）</div>` +
+    '<div style="background:linear-gradient(160deg,#10143a,#080c20);border:3px solid #ffaa44;border-radius:22px;' +
+    'padding:48px 72px;max-width:1200px;text-align:center;box-shadow:0 0 60px rgba(255,180,80,0.35);">' +
+      '<div style="font-size:60px;font-weight:900;color:#ffcc66;margin-bottom:6px;letter-spacing:3px;">🔒 尚未解鎖</div>' +
+      '<div style="font-size:48px;font-weight:800;color:#ffddaa;margin-bottom:22px;">🌏 亞洲好鄰居・日本</div>' +
+      '<div style="background:rgba(0,0,0,0.45);border:1.5px solid rgba(255,180,80,0.3);border-radius:14px;padding:22px 28px;margin-bottom:24px;">' +
+        '<div style="font-size:42px;color:#fff;font-weight:800;margin-bottom:14px;">需要 <span style="color:#ffcc44;">' + need + ' 名英雄達到 ' + check.lv + ' 級</span></div>' +
+        '<div style="font-size:42px;color:#aaccff;margin-bottom:12px;">目前 ' + n + ' / ' + need + ' 名</div>' +
+        '<div style="height:24px;background:rgba(0,0,0,0.6);border-radius:9px;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#ffcc66,#44ddaa);"></div></div>' +
       '</div>' +
-      // 提示
-      '<div style="font-size:clamp(16px,1.8vw,22px);color:#bbb;margin-bottom:18px;line-height:1.6;">請先完成木柵防衛戰後再來挑戰！</div>' +
-      // ★ v1.0.20260421.1800 — 老玩家回溯確認按鈕：條件1未達成時才顯示
-      (!check.maokongSFullClear ?
-        '<div style="background:rgba(100,180,255,0.1);border:1.5px dashed rgba(100,180,255,0.5);border-radius:10px;padding:14px 18px;margin-bottom:18px;text-align:left;">' +
-          '<div style="font-size:clamp(14px,1.7vw,20px);color:#aaccff;line-height:1.7;">💡 <b>老玩家提醒：</b>若你在 v1600 之前通關過木柵防衛戰（S 級且未跳過小怪），系統可能未記錄。可點下方按鈕手動確認。</div>' +
-          '<button id="japan-legacy-confirm" style="margin-top:12px;padding:10px 24px;font-size:clamp(16px,1.8vw,22px);font-weight:700;background:rgba(100,180,255,0.2);border:2px solid #66aaff;color:#aaccff;border-radius:8px;cursor:pointer;font-family:inherit;">🗝️ 我已 S 級完整通關過（確認解鎖）</button>' +
-        '</div>' : '') +
-      // 關閉按鈕
-      '<button id="japan-locked-close" style="padding:14px 48px;font-size:clamp(20px,2.3vw,28px);' +
-      'font-weight:900;letter-spacing:3px;background:linear-gradient(135deg,rgba(255,180,80,0.25),rgba(255,140,40,0.25));' +
-      'border:2.5px solid #ffaa44;color:#ffdd99;border-radius:12px;cursor:pointer;font-family:inherit;' +
-      'box-shadow:0 4px 20px rgba(255,180,60,0.3);">✔ 我知道了</button>' +
+      '<button id="japan-locked-close" style="padding:14px 48px;min-height:96px;font-size:42px;font-weight:900;letter-spacing:3px;' +
+      'background:linear-gradient(135deg,rgba(255,180,80,0.25),rgba(255,140,40,0.25));border:2.5px solid #ffaa44;color:#ffdd99;border-radius:12px;cursor:pointer;font-family:inherit;">✔ 我知道了</button>' +
     '</div>';
-
   (document.getElementById('gc') || document.body).appendChild(modal);
-
-  // ★ v1.0.20260421.1800 — 老玩家確認按鈕事件
-  const legacyBtn = modal.querySelector('#japan-legacy-confirm');
-  if(legacyBtn){
-    legacyBtn.onclick = () => {
-      try{ playSfx('sfx-confirm', 0.8); }catch(_){}
-      // ★ v1.0.20260421.2700 — 改用遊戲內確認視窗
-      _customConfirm('你確定你曾經以 S 級評價完整通關（不跳過小怪）木柵貓空的 BOSS 嗎？\n\n不誠實的確認會影響遊戲平衡體驗，系統會記錄此次手動確認。', () => {
-        try{
-          localStorage.setItem('adv_maokong_legacy_clear_confirmed', '1');
-          localStorage.setItem('adv_maokong_legacy_clear_date', new Date().toISOString());
-        }catch(_){}
-        // ★ v1.0.20260422.0109 — 老玩家確認後即時同步到 Firebase
-        try{ if(typeof gameCloudSave === 'function') gameCloudSave().catch(()=>{}); }catch(_){}
-        modal.remove();
-        _showInGameToast('✨ 已確認老玩家通關紀錄，日本關已解鎖！', '#66ff99', 3500);
-        try{ playSfx('sfx-medal-unlock', 0.9); }catch(_){}
-      });
-    };
-    legacyBtn.onmouseover = () => { legacyBtn.style.background = 'rgba(100,180,255,0.4)'; legacyBtn.style.color = '#fff'; };
-    legacyBtn.onmouseout  = () => { legacyBtn.style.background = 'rgba(100,180,255,0.2)'; legacyBtn.style.color = '#aaccff'; };
-  }
-
-  const closeBtn = modal.querySelector('#japan-locked-close');
-  if(closeBtn){
-    closeBtn.onclick = () => {
-      try{ playSfx('sfx-sel', 0.65); }catch(_){}
-      modal.style.transition = 'opacity 0.25s';
-      modal.style.opacity = '0';
-      setTimeout(() => modal.remove(), 230);
-    };
-    closeBtn.onmouseover = () => { closeBtn.style.background = 'linear-gradient(135deg,rgba(255,180,80,0.45),rgba(255,140,40,0.45))'; closeBtn.style.color = '#fff'; };
-    closeBtn.onmouseout  = () => { closeBtn.style.background = 'linear-gradient(135deg,rgba(255,180,80,0.25),rgba(255,140,40,0.25))'; closeBtn.style.color = '#ffdd99'; };
-  }
-  // 點空白處也能關閉
-  modal.addEventListener('click', (e) => {
-    if(e.target === modal && closeBtn) closeBtn.click();
-  });
+  modal.querySelector('#japan-locked-close').onclick = () => { try{ playSfx('sfx-sel', 0.65); }catch(_){} modal.remove(); };
 }
 
 window._applyJapanYamataWeaken = function(){
@@ -23673,7 +23544,7 @@ async function advShowBattleResult(win) {
           html += `<span class="reward-tag reward-flash" style="color:#ffaa55;">⭐ 加強複習主題加成 +25%</span>`;
         }
         if(_rewardInfo.isJapan){
-          html += `<span class="reward-tag reward-flash" style="color:#ffcc66;">🗾 日本探險獎勵 +20%</span>`;
+          html += `<span class="reward-tag reward-flash" style="color:#ffcc66;">🗾 日本關獎勵 +20%</span>`;
         }
         html += `</div>`;
         // 知識幣
@@ -23884,7 +23755,7 @@ async function advShowBattleResult(win) {
             _lhtml += `<div class="reward-tag reward-flash" style="color:#ffaa55;margin:-2px 0 0 12px;line-height:1.4;">⭐ 加強複習主題加成 +25%</div>`;
           }
           if(_loseRewardInfo.isJapan){
-            _lhtml += `<div class="reward-tag reward-flash" style="color:#ffcc66;margin:-2px 0 0 12px;line-height:1.4;">🗾 日本探險獎勵 +20%</div>`;
+            _lhtml += `<div class="reward-tag reward-flash" style="color:#ffcc66;margin:-2px 0 0 12px;line-height:1.4;">🗾 日本關獎勵 +20%</div>`;
           }
           if(_losePartialCoins > 0){
             _lhtml += `<div class="adv-reward-row coin"><span class="ari">💰</span><span class="arn">知識幣</span><span class="arv">+${_losePartialCoins}</span></div>`;
@@ -79504,7 +79375,7 @@ function advFinishMiniBattle(win) {
             html += '<span class="reward-tag reward-flash" style="color:#ffaa55;">⭐ 加強複習主題加成 +25%</span>';
           }
           if(_miniRewardInfo.isJapan){
-            html += '<span class="reward-tag reward-flash" style="color:#ffcc66;">🗾 日本探險獎勵 +20%</span>';
+            html += '<span class="reward-tag reward-flash" style="color:#ffcc66;">🗾 日本關獎勵 +20%</span>';
           }
           html += '<span>💰 知識幣 <span style="color:#ffcc44;font-weight:900;">+'+_miniCoins+'</span></span>';
           // ★ v5.44.0 — 金蟾招財加成標示(僅攜帶時顯示)
@@ -82554,7 +82425,7 @@ window._fbSetPetSysSwitch = function(open){
 // ════════════════════════════════════════════════════════════════════════════
 window._STAGE_GATE_KEYS = ['maokong','taiwan','japan','egypt','china','worldboss','arena'];
 window._STAGE_GATE_LABEL = {
-  maokong:'🚲 木柵防衛戰', taiwan:'🚗 台灣環島歷險記', japan:'✈ 環遊世界・日本',
+  maokong:'🚲 木柵防衛戰', taiwan:'🚗 台灣環島歷險記', japan:'🌏 亞洲好鄰居・日本',
   egypt:'🔺 環遊世界・埃及', china:'📜 環遊世界・中國古代', worldboss:'🌍 世界 BOSS 討伐戰', arena:'⚔ 英雄鬥技場',
 };
 window._stageGates = null;   // null=雲端尚未載入(視為全開)
@@ -97907,7 +97778,7 @@ window._lxpsDropChipsHtml = function(drops){
 //   選難度只放大 BOSS HP(ADV_CONFIDENCE_HP_MULT 1.00/1.25/1.50)⇒ 分數 + log2(倍率),★ = floor(分數),上限 ★10。
 ;(function(){
   var W = window;
-  W._LXPS_STAR_SCORE = {"maokong": {"cat9tail": 1.96, "apricot": 2.18, "darkorb": 3.82, "puer": 10}, "japan": {"tengu": 3.88, "shutendoji": 3.88, "tamamo": 3.88, "yamata": 4.55}, "egypt": {"pharaoh": 7.96}, "china": {"fengshen": 8.99, "xiyou": 8.86, "sanguo": 9.36, "caocao": 9.73, "chiyou": 10.35, "chentang": 9.06, "jielong": 9.17, "baihu": 9.06, "shituo": 9.28, "chibi": 9.09, "nanzhong": 9.03}, "taiwan": {"changhua_braised": 4.44, "taichung_pineapple": 4.74, "shenkeng_tofu": 5.03, "alishan_tree": 5.29, "lanyu_octopus": 5.53, "sanxia_indigo": 5.74, "ximen_pearl": 5.96, "sun_moon_mirror_boss": 6.18, "taipei_101_warlord": 6.37, "yushan_giant": 6.62, "keelung_ghostport": 3.74, "tamsui_sunset": 4.04, "jiufen_goldmine": 4.77, "tainan_anping": 5.15, "kaohsiung_steel": 5.67, "kenting_lighthouse": 6.0, "taroko_marble": 6.38, "yilan_turtle": 6.45, "penghu_basalt": 6.91, "kinmen_windlion": 7.21, "twi_atayal_suns": 9.75, "twi_bunun_flood": 9.73, "twi_amis_giant": 9.69, "twi_paiwan_ball": 9.77, "twi_rukai_mist": 9.71, "twi_tao_wave": 9.74}};
+  W._LXPS_STAR_SCORE = {"maokong": {"cat9tail": 1.96, "apricot": 2.18, "darkorb": 3.82, "puer": 10}, "japan": {"tengu": 5.3, "shutendoji": 5.6, "tamamo": 6.2, "yamata": 7.2}, "egypt": {"pharaoh": 7.96}, "china": {"fengshen": 8.99, "xiyou": 8.86, "sanguo": 9.36, "caocao": 9.73, "chiyou": 10.35, "chentang": 9.06, "jielong": 9.17, "baihu": 9.06, "shituo": 9.28, "chibi": 9.09, "nanzhong": 9.03}, "taiwan": {"changhua_braised": 4.44, "taichung_pineapple": 4.74, "shenkeng_tofu": 5.03, "alishan_tree": 5.29, "lanyu_octopus": 5.53, "sanxia_indigo": 5.74, "ximen_pearl": 5.96, "sun_moon_mirror_boss": 6.18, "taipei_101_warlord": 6.37, "yushan_giant": 6.62, "keelung_ghostport": 3.74, "tamsui_sunset": 4.04, "jiufen_goldmine": 4.77, "tainan_anping": 5.15, "kaohsiung_steel": 5.67, "kenting_lighthouse": 6.0, "taroko_marble": 6.38, "yilan_turtle": 6.45, "penghu_basalt": 6.91, "kinmen_windlion": 7.21, "twi_atayal_suns": 9.75, "twi_bunun_flood": 9.73, "twi_amis_giant": 9.69, "twi_paiwan_ball": 9.77, "twi_rukai_mist": 9.71, "twi_tao_wave": 9.74}};
   W._LXPS_STAR_SCORE.worldboss = { _all: 10.35 };
   var ORDER = { '沒自信':0, '普通':1, '我很會':2 };
   var LABEL = { '沒自信':'😰 沒自信', '普通':'😎 普通', '我很會':'🔥 我很會' };
