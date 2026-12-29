@@ -987,7 +987,7 @@ function podiumHtml(top, anim, t0){
    ② 用「按下的那顆＋放開時還在同一顆」判定,手指滑一點也算(瀏覽器的 click 滑十幾像素就取消);click 留作備援(鍵盤/舊瀏覽器)。 */
 function optsPaint(o, key, list){   /* list:[{cls, dis, flag, letter, text}] */
   if(o.getAttribute('data-k') !== key || o.children.length !== list.length || !o.querySelector('button[data-i]')){
-    o.setAttribute('data-k', key);
+    o.setAttribute('data-k', key); o._lqAt = pnow();
     o.innerHTML = list.map(function(x, i){ return '<button data-i="' + i + '"><b>' + OPT_LETTER[i] + '</b><span>' + esc(x.text) + '</span></button>'; }).join('');
   }
   list.forEach(function(x, i){
@@ -1002,21 +1002,32 @@ function optsPaint(o, key, list){   /* list:[{cls, dis, flag, letter, text}] */
   if(o.style.touchAction !== ta){ o.style.touchAction = ta; Array.prototype.forEach.call(o.children, function(b){ b.style.touchAction = ta; }); }
 }
 var _optEat = 0;
+/* ★ v5.919.0 防誤觸(老師「連續多題按正確答案卻跳出錯誤」):12-28～12-29 三場紀錄,選項出現 0.6 秒內就按下的 60 筆只對 33%(亂猜水準),
+   1 秒後才按的對 82% ⇒ 倒數時就在點的手指,會被當成剛冒出來的那個選項。
+   現在:① 選項出現 0.6 秒後才收;② 倒數時或太早點過 ⇒ 停手 0.6 秒後才收(一直連點不會被算進去);③ 用手指真正碰到螢幕的時刻判斷,平板卡住後補送的點擊也擋得掉。 */
+var TAP_GUARD_MS = 600, _tapEarly = -1e9, _tapTip = 0;
+function tapAt(e){ var n = pnow(), s = e && e.timeStamp; return s > 0 && s <= n && n - s < 60000 ? s : n; }
+function tapTooEarly(o, at){
+  if(at >= (o._lqAt || 0) + TAP_GUARD_MS && at - _tapEarly >= TAP_GUARD_MS) return false;
+  _tapEarly = at;
+  if(pnow() - _tapTip > 1500){ _tapTip = pnow(); toast('✋ ' + T('太快囉!先看清楚選項,再按一次', '點擊過早,請看清選項後再按'), 1300); }
+  return true;
+}
 function optsTap(o, cb){
   o._lqCb = cb;
   if(o._lqTap) return; o._lqTap = true;
-  var dn = null;
+  var dn = null, ok = -1;   /* ok=這次手指「按下」時就在的選項;瀏覽器自己補的 click 不算數 */
   var idx = function(t){ var b = t && t.closest && t.closest('button[data-i]'); return b && o.contains(b) && !b.disabled ? +b.getAttribute('data-i') : -1; };
-  o.addEventListener('pointerdown', function(e){ if(e.button) return; var i = idx(e.target); dn = i < 0 ? null : { id: e.pointerId, i: i }; });
+  o.addEventListener('pointerdown', function(e){ if(e.button) return; var i = idx(e.target); ok = -1; dn = null; if(i < 0 || tapTooEarly(o, tapAt(e))) return; ok = i; dn = { id: e.pointerId, i: i }; });
   o.addEventListener('pointercancel', function(){ dn = null; });
   o.addEventListener('pointerup', function(e){
     var d = dn; dn = null; if(!d || d.id !== e.pointerId || !o._lqCb) return;
     if(idx(document.elementFromPoint(e.clientX, e.clientY)) !== d.i) return;
     _optEat = now() + 400; o._lqCb(d.i);
   });
-  o.addEventListener('click', function(e){ var i = idx(e.target); if(i >= 0 && o._lqCb) o._lqCb(i); });
+  o.addEventListener('click', function(e){ var i = idx(e.target), k = ok; ok = -1; if(i >= 0 && o._lqCb && (e.detail === 0 || i === k)) o._lqCb(i); });
 }
-window.addEventListener('pointerdown', function(){ _optEat = 0; }, true);
+window.addEventListener('pointerdown', function(e){ _optEat = 0; if($('lq-s-pre') || $('lq-p-pre')) _tapEarly = tapAt(e); }, true);
 /* 放開時已經算過作答 ⇒ 瀏覽器隨後補發的那一下 click 吃掉(免得點到剛出現的「下一題」) */
 window.addEventListener('click', function(e){ if(_optEat && now() < _optEat && e.detail !== 0){ e.stopPropagation(); e.preventDefault(); } _optEat = 0; }, true);
 function setCtl(html){ var c = $('lq-ctl'); c.className = html ? 'lq-ctl' : ''; c.innerHTML = html || ''; return c; }
@@ -1976,7 +1987,7 @@ function studentReveal(){
   /* ★ v5.318.0 乙:讓學生看到自己這題的秒數與得分 */
   var secTxt = (rk && rk[5] != null && rk[5] >= 0) ? ('⏱ ' + T('這題用了 ', '本題作答 ') + fmtSec(rk[5]) + ' ' + T('秒', '秒') + '・') : '';
   var gain = rk && mine != null && !lost ? '<div class="lq-p" style="font-size:1.35em;font-weight:900;color:' + (ok ? '#7dffb0' : '#ffb3b3') + '">' + secTxt
-      + (ok ? '+' + fmtPts(rk[3]) + ' ' + T('分', '分') : T('答錯 0 分', '答錯 0 分')) + '</div>'
+      + (ok ? '+' + fmtPts(rk[3]) + ' ' + T('分', '分') : T('你按的是 ', '你的作答 ') + OPT_LETTER[mine] + '・' + T('答錯 0 分', '答錯 0 分')) + '</div>'
       + (ok ? '<div class="lq-p" style="font-size:13px;opacity:.7">' + T('答對 500 分＋速度分 ', '基本 500＋速度 ') + fmtPts(Math.max(0, (rk[3] || 0) - BASE_PTS)) + '</div>' : '') : '';
   var my = rk ? '<div class="lq-p" style="margin-top:6px">' + T('你現在是第', '目前排名第') + ' <b style="color:#ffd166;font-size:1.3em">' + rk[0] + '</b> ' + T('名', '名')
       + (rk[2] != null ? '・' + T('總分', '總分') + ' <b style="color:#ffd166">' + fmtPts(rk[2]) + '</b>' : '') + '・' + T('答對', '答對') + ' <b>' + rk[1] + '</b> ' + T('題', '題')
@@ -4123,7 +4134,7 @@ function spDraw(){
     var ok = S.pick === K.a, last = S.i >= S.qs.length - 1;
     pw.innerHTML = '';
     msg.innerHTML = '<b style="font-size:1.3em;color:' + (ok ? '#7dffb0' : '#ffb3b3') + '">' + (ok ? '✔ ' + T('答對了!', '正確!') + ' +' + fmtPts(S.gain) + ' 分(' + fmtSec(S.ms) + ' 秒)' : (S.pick < 0 ? '⌛ ' + T('時間到,這題沒有作答', '本題逾時未作答') : '✘ ' + T('差一點點,下一題加油!', '答錯')))
-      + '</b>' + (ok && S.streak >= 2 ? ' <span class="lq-streak">🔥 ' + S.streak + T(' 連對!', ' 連續答對') + '</span>' : '')
+      + '</b>' + (!ok && S.pick >= 0 ? '<br>' + T('你按的是 ', '你的作答 ') + '<b>' + OPT_LETTER[S.pick] + '. ' + esc(Q.o[S.pick]) + '</b> → ' + T('正確答案 ', '正解 ') + '<b style="color:#7dffb0">' + OPT_LETTER[K.a] + '. ' + esc(Q.o[K.a]) + '</b>' : '') + (ok && S.streak >= 2 ? ' <span class="lq-streak">🔥 ' + S.streak + T(' 連對!', ' 連續答對') + '</span>' : '')
       + (K.w ? '<br>💬 ' + esc(K.w) : '') + '<div class="lq-row"><button class="lq-btn gold" id="lq-p-next">' + (last ? '🏆 ' + T('看成績', '查看成績') : '▶ ' + T('下一題', '下一題')) + '</button></div>';
     $('lq-p-next').onclick = spNext;
     $('lq-p-next').scrollIntoView({ block: 'nearest' });
