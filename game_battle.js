@@ -78806,15 +78806,22 @@ window.addEventListener('load',()=>{
     raf=requestAnimationFrame(loop);
   }
   function stop(){ if(raf){cancelAnimationFrame(raf);raf=null;} if(ctx) ctx.clearRect(0,0,W,H); }
+  /* ★ v5.931.0 流暢模式:封面被關卡頁整頁蓋住時停畫火星、畫布縮成 1×1 還記憶體;回首頁再畫 */
+  function sleepSync(){
+    const ov=document.getElementById('overlay');
+    if(window._lxpsCoverAsleep){ stop(); if(canvas){ canvas.width=1; canvas.height=1; } }
+    else if(ov && ov.style.display!=='none') setup();
+  }
+  window.addEventListener('lxps-cover-sleep', sleepSync);
   const observer=new MutationObserver(()=>{
     const ov=document.getElementById('overlay');
     if(!ov) return;
-    if(ov.style.display==='none') stop(); else setup();
+    if(ov.style.display==='none' || window._lxpsCoverAsleep) stop(); else setup();
   });
   window.addEventListener('load',()=>{
     const ov=document.getElementById('overlay');
     if(ov) observer.observe(ov,{attributes:true,attributeFilter:['style']});
-    setTimeout(setup,100);
+    setTimeout(()=>{ if(!window._lxpsCoverAsleep) setup(); },100);
   });
 })();
 
