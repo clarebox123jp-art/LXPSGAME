@@ -5200,6 +5200,8 @@ window.islDirectVeilOff = function(){
 #isl-char.jump.power .sp.flip,#isl-char.jump.power .isl-pixchar.flip,#isl-camp-char.jump.power .sp.flip,#isl-camp-char.jump.power .isl-pixchar.flip{animation:islJumpHopPowerFlip .65s linear;}
 #isl-char.jump.rock-step .sp,#isl-char.jump.rock-step .shadow{animation:none!important}
 #isl-char.rock-step .shadow{visibility:hidden}
+@keyframes islJumpSwim{0%{transform:translateY(-0px)}15%{transform:translateY(-97px)}30%{transform:translateY(-157px)}45%{transform:translateY(-176px)}60%{transform:translateY(-157px)}75%{transform:translateY(-97px)}90%,100%{transform:translateY(-0px)}}@keyframes islJumpSwimFlip{0%{transform:scaleX(-1) translateY(-0px)}15%{transform:scaleX(-1) translateY(-97px)}30%{transform:scaleX(-1) translateY(-157px)}45%{transform:scaleX(-1) translateY(-176px)}60%{transform:scaleX(-1) translateY(-157px)}75%{transform:scaleX(-1) translateY(-97px)}90%,100%{transform:scaleX(-1) translateY(-0px)}}
+#isl-char.jump.swimj:not(.power) .sp,#isl-char.jump.swimj:not(.power) .isl-pixchar,#isl-char.jump.swimj:not(.power) .sp.rjfull{animation:islJumpHopPower 2.6s linear !important}#isl-char.jump.swimj:not(.power) .sp.flip,#isl-char.jump.swimj:not(.power) .isl-pixchar.flip,#isl-char.jump.swimj:not(.power) .sp.rjfull.flip{animation:islJumpHopPowerFlip 2.6s linear !important}#isl-char.jump.swimj.power .sp,#isl-char.jump.swimj.power .isl-pixchar,#isl-char.jump.swimj.power .sp.rjfull{animation:islJumpSwim 2.6s linear !important}#isl-char.jump.swimj.power .sp.flip,#isl-char.jump.swimj.power .isl-pixchar.flip,#isl-char.jump.swimj.power .sp.rjfull.flip{animation:islJumpSwimFlip 2.6s linear !important}#isl-char.jump.swimj .shadow{animation-duration:2.6s!important}   /* 海底洞穴跳躍：高 2 倍、上下慢一半(與幻境迷宮珊瑚海底同步) */
 @keyframes islJumpShadow{0%,18%{transform:scale(1)}50%{transform:scale(.55)}82%,100%{transform:scale(1)}}
 @keyframes islJumpShadowPower{0%{transform:scale(1)}45%{transform:scale(.4)}90%,100%{transform:scale(1)}}
 #isl-char.jump .shadow,#isl-camp-char.jump .shadow{animation:islJumpShadow .65s linear;}   /* ★ v1.568.0 跳躍時影子留在地面、越高越小 */
@@ -29232,10 +29234,14 @@ function islJumpBlob(x, y){
   return { size: sc._jb.size[i], edge: sc._jb.edge[i] };
 }
 var ISL_JUMP_LOW_MAX = 8;   /* 矮障礙:4 連通 ≤ 8 格的獨立小塊 */
+/* 老師 12-29「水下區域跳躍高度 2 倍、可以越過障礙物、升起和掉落慢 50%」：荒島海底洞穴與幻境迷宮同步 */
+function islUnderwater(){ var z = _IS.zone && islSeaZoneDef(_IS.zone); return !!(z && z.isle === 'deep'); }
 function islJumpPlan(running){
+  var swim = islUnderwater();
   var cx = Math.floor(_IS.cx / 64), cy = Math.floor(_IS.cy / 64), dx = 0, dy = 0, k, x, y, c, lead = 0, gap = 0, hasRock = false, hasWater = false, high = false, bl, maxW, maxR, land = null, from;
   if(_IS.dir === 'l') dx = -1; else if(_IS.dir === 'r') dx = 1; else if(_IS.dir === 'u') dy = -1; else dy = 1;
   maxW = running ? 3 : 1; maxR = running ? 2 : 1;
+  if(swim) maxW = maxR = 6;
   for(k = 1; k <= 8; k++){
     x = cx + dx * k; y = cy + dy * k; c = islMaskAt(x, y);
     if(gap === 0 && islCellOpen(x, y)){ if(lead >= 1) return { ok: false, why: 'none' }; lead++; continue; }   /* ① 起跳前最多 1 格平地 */
@@ -29247,7 +29253,7 @@ function islJumpPlan(running){
     if(gap > maxW) break;
   }
   if(!gap) return { ok: false, why: 'none' };
-  if(high) return { ok: false, why: 'high' };
+  if(high && !swim) return { ok: false, why: 'high' };
   if(!land) return { ok: false, why: hasRock ? 'wide' : 'water' };
   if(hasRock && gap > maxR) return { ok: false, why: 'wide' };
   if(!hasRock && gap > maxW) return { ok: false, why: 'water' };
@@ -29261,10 +29267,10 @@ function islJump(rootId, user){
   var inCamp = (rootId === 'isl-camp-char');
   if(!_IS.on || (inCamp ? _IS.screen !== 'camp' : _IS.screen !== 'zone')) return;
   if(!inCamp && _IS.jumpHop) return;   /* ★ v1.568.0 野外飛越中不能再起跳 */
-  var now = islNow(); if(now - _islJumpAt < 500) return; _islJumpAt = now;
+  var now = islNow(), swim = !inCamp && islUnderwater(); if(now - _islJumpAt < (swim ? 2650 : 500)) return; _islJumpAt = now;
   var el = $(rootId); if(!el) return;
   var running = islRunningNow(rootId), power = false, plan;
-  el.classList.remove('jump'); el.classList.remove('power'); void el.offsetWidth;
+  el.classList.remove('jump'); el.classList.remove('power'); el.classList.toggle('swimj', swim); void el.offsetWidth;
   if(inCamp && user){   /* ★ v1.544.0 營地:面前是矮的裝飾/設施就跳過去(高的照樣原地跳) */
     try{ plan = islCampJumpPlan(running); }catch(_cjp){ plan = null; }
     if(plan && plan.ok){
@@ -29283,9 +29289,9 @@ function islJump(rootId, user){
       power = true;
       /* ★ v1.568.0(老師「讓荒島主角可以真正跳過低矮障礙物或高低差」)— 舊版是當場瞬移到落點、原地播跳躍動畫;
          改成記下起點與落點,由 islTick 在 0.59 秒內沿直線移過去(高度弧線由 CSS 的奮力跳動畫負責),看起來就是真的飛過障礙。 */
-      _IS.jumpHop = { sx: _IS.cx, sy: _IS.cy, tx: plan.land.x * 64 + 32, ty: plan.land.y * 64 + 40, t0: islNow(), dur: 590 };
+      _IS.jumpHop = { sx: _IS.cx, sy: _IS.cy, tx: plan.land.x * 64 + 32, ty: plan.land.y * 64 + 40, t0: islNow(), dur: swim ? 2360 : 590 };
       _IS.path = null; _IS.pathRun = false;   /* ★ v1.370.0 跳過去之後,舊的點地路徑(從起跳前位置算的)作廢,不然會被拉回去走原路 */
-      var step=islRockStep(plan,running);
+      var step=swim ? null : islRockStep(plan,running);
       if(step){
         _IS.jumpHop.step=step; _IS.jumpHop.dur=900;
         el.classList.add('rock-step');
@@ -29304,14 +29310,14 @@ function islJump(rootId, user){
     }
   }
   el.classList.add('jump'); if(power) el.classList.add('power');
-  try{ _mgSfxStamp = Date.now(); mgSyn('hop', power ? 0.55 : 0.4); setTimeout(function(){ mgSyn('land', 0.4); }, step ? 900 : power ? 600 : 420); }catch(_jsf){}   /* ★ v1.555.0 跳躍/落地音效 */
+  try{ _mgSfxStamp = Date.now(); mgSyn('hop', power ? 0.55 : 0.4); setTimeout(function(){ mgSyn('land', 0.4); }, swim ? 2400 : step ? 900 : power ? 600 : 420); }catch(_jsf){}   /* ★ v1.555.0 跳躍/落地音效 */
   /* ★ v1.262.0 老師回報「跳躍沒有播放跳躍圖片,只看到角色直立上升後落下」— 位移是純 CSS keyframes(不靠迴圈,所以看得到),
      但「換成跳躍姿勢的那張圖」是在每幀迴圈裡畫的(islCharPaint → islSpFrame → islRjPaint),迴圈一死就永遠停在站立圖。
      這裡①先確保營地迴圈是活的 ②當場先畫一幀跳躍姿勢,不必等下一幀,按下去就看得到。 */
   try{ if(inCamp){ islCampRafStart(); islCharPaint('idle', 'isl-camp-char', true); } else islCharPaint('idle'); }catch(_jp){}
   try{ islSfx('jump'); }catch(_j){}
   el._jumpAt=now;
-  setTimeout(function(){ if(el._jumpAt===now){ el.classList.remove('jump'); el.classList.remove('power'); } }, step ? 910 : 660);   /* ★ v1.237.0 老師「跳躍的高度和距離再提升+100%」— CSS 動畫時長跟著從 .45s 拉到 .65s(配合高度加倍的弧線需要更多時間才自然),這裡移除 class 的等待時間要跟著同步拉長,不然動畫還沒播完 class 就被拔掉,跳到一半瞬間卡回站立姿勢 */
+  setTimeout(function(){ if(el._jumpAt===now){ el.classList.remove('jump'); el.classList.remove('power'); el.classList.remove('swimj'); } }, swim ? 2610 : step ? 910 : 660);   /* ★ v1.237.0 老師「跳躍的高度和距離再提升+100%」— CSS 動畫時長跟著從 .45s 拉到 .65s(配合高度加倍的弧線需要更多時間才自然),這裡移除 class 的等待時間要跟著同步拉長,不然動畫還沒播完 class 就被拔掉,跳到一半瞬間卡回站立姿勢 */
 }
 /* 點地板走過去:BFS 找路(格級,8 方向禁斜穿牆)。
    ★ v1.198.0 新增 run 參數(老師需求「連續點擊地面兩下可以切換成往該位置跑步移動」):
@@ -30137,7 +30143,7 @@ function islRjPaint(sp, body, row, kind, t){
       else { col = Math.floor(t / 90) % fc; }   /* 序列算失敗的備援,退回直接照格序播放(欄數也改吃 fc,不寫死 6) */
     }
     else if(kind === 'sit' || kind === 'lie'){ col = (sp._anim === 'pat') ? 0 : islDecoActCol(t); }   /* ★ v1.553.0 摸摸 = 側面蹲姿 */   /* ★ v1.454.0 營地裝飾互動動作圖(4 欄同基準,full.v2 零校正) */
-    else { el = Math.max(0, t - _islJumpAt); col = el < 130 ? 0 : (el < 290 ? 1 : (el < 520 ? 2 : 3)); }   /* ★ v1.237.0 老師「跳躍的高度和距離再提升+100%」— 落地時間點依新的 .65s(660ms)總時長等比拉長(原 90/200/360,對應舊 .45s/450ms 生命週期),不是照高度直接翻倍到 720ms(那樣會超過下面 setTimeout 660ms 就把 .jump class 拔掉的時間點,落地姿勢永遠播不到) */
+    else { el = Math.max(0, t - _islJumpAt) / (islUnderwater() ? 4 : 1); col = el < 130 ? 0 : (el < 290 ? 1 : (el < 520 ? 2 : 3)); }   /* ★ v1.237.0 老師「跳躍的高度和距離再提升+100%」— 落地時間點依新的 .65s(660ms)總時長等比拉長(原 90/200/360,對應舊 .45s/450ms 生命週期),不是照高度直接翻倍到 720ms(那樣會超過下面 setTimeout 660ms 就把 .jump class 拔掉的時間點,落地姿勢永遠播不到) */
     /* ★ v1.237.0(老師回報「主角跑步跳躍時的圖片會縮小」)— 逐格量測全髮型跑跳圖(768×384/512×384)
        與走路基底圖(base_<body>_s0,同樣 768×384)的角色像素高度才發現:雖然 background-size/position
        的換算本身沒有算錯(兩邊都是 6/4 格×128px 原圖縮到 64px 顯示格,比例一致),但「跑步」圖裡畫的
@@ -30201,7 +30207,7 @@ function islRjPaint(sp, body, row, kind, t){
   if(sp.classList.contains('rjfull')) sp.classList.remove('rjfull');
   if(w.style.transform){ w.style.transform = ''; w.style.transformOrigin = ''; }   /* ★ v1.237.0 舊版換頭疊圖路徑不吃 full 模式的放大修正,退回這條路時要清掉,否則殘留上一次 full 模式的縮放 */
   if(kind === 'run') col = Math.floor(t / 90) % 4;
-  else { el = Math.max(0, t - _islJumpAt); col = el < 158 ? 0 : (el < 490 ? 1 : 2); }   /* ★ v1.237.0 舊版換頭疊圖退路,timing 比照上面全身圖路徑同步等比拉長,配合 .jump class 660ms 生命週期 */
+  else { el = Math.max(0, t - _islJumpAt) / (islUnderwater() ? 4 : 1); col = el < 158 ? 0 : (el < 490 ? 1 : 2); }   /* ★ v1.237.0 舊版換頭疊圖退路,timing 比照上面全身圖路徑同步等比拉長,配合 .jump class 660ms 生命週期 */
   b = w.firstChild; u = w.lastChild;
   if(w._key !== body + row + JSON.stringify(ISL.char)){   /* 換方向或換造型才重建上半身 */
     w._key = body + row + JSON.stringify(ISL.char);
