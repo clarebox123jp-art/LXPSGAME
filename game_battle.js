@@ -75765,7 +75765,7 @@ window._twiBossBgmId = function(p2Names){
 };
 // ★ v5.850.0 老師 12-18 整批：台灣第一、二章 19 關專屬 BOSS 曲(Suno A 版，和幻境迷宮 tw01～tw20 同一首；玉山保留原曲、第三章六首不變)
 //   選到的 BOSS(或中斷恢復時用第二章 BOSS 名字兜底)才臨時建 <audio id="bgm-twa-<關卡id>">；對不到就回 null ⇒ 照舊台灣 BOSS 輪播。
-window._TWA_BGM = {kr_kimchi_jar:'韓國BOSS_辣白菜.m4a',kr_mask_joker:'韓國BOSS_笑哭郎.m4a',changhua_braised:'台灣BOSS_tw01.m4a',taichung_pineapple:'台灣BOSS_tw02.m4a',shenkeng_tofu:'台灣BOSS_tw03.m4a',alishan_tree:'台灣BOSS_tw04.m4a',lanyu_octopus:'台灣BOSS_tw05.m4a',sanxia_indigo:'台灣BOSS_tw06.m4a',ximen_pearl:'台灣BOSS_tw07.m4a',sun_moon_mirror_boss:'台灣BOSS_tw08.m4a',taipei_101_warlord:'台灣BOSS_tw09.m4a',keelung_ghostport:'台灣BOSS_tw11.m4a',tamsui_sunset:'台灣BOSS_tw12.m4a',jiufen_goldmine:'台灣BOSS_tw13.m4a',tainan_anping:'台灣BOSS_tw14.m4a',kaohsiung_steel:'台灣BOSS_tw15.m4a',kenting_lighthouse:'台灣BOSS_tw16.m4a',taroko_marble:'台灣BOSS_tw17.m4a',yilan_turtle:'台灣BOSS_tw18.m4a',penghu_basalt:'台灣BOSS_tw19.m4a',kinmen_windlion:'台灣BOSS_tw20.m4a'};
+window._TWA_BGM = {th_tomyum_king:'泰國BOSS_酸辣湯.m4a',th_tuktuk_king:'泰國BOSS_跳錶大王.m4a',vn_puppet_master:'越南BOSS_竹竿爺.m4a',vn_owl_blackfeather:'越南BOSS_黑羽.m4a',kr_kimchi_jar:'韓國BOSS_辣白菜.m4a',kr_mask_joker:'韓國BOSS_笑哭郎.m4a',changhua_braised:'台灣BOSS_tw01.m4a',taichung_pineapple:'台灣BOSS_tw02.m4a',shenkeng_tofu:'台灣BOSS_tw03.m4a',alishan_tree:'台灣BOSS_tw04.m4a',lanyu_octopus:'台灣BOSS_tw05.m4a',sanxia_indigo:'台灣BOSS_tw06.m4a',ximen_pearl:'台灣BOSS_tw07.m4a',sun_moon_mirror_boss:'台灣BOSS_tw08.m4a',taipei_101_warlord:'台灣BOSS_tw09.m4a',keelung_ghostport:'台灣BOSS_tw11.m4a',tamsui_sunset:'台灣BOSS_tw12.m4a',jiufen_goldmine:'台灣BOSS_tw13.m4a',tainan_anping:'台灣BOSS_tw14.m4a',kaohsiung_steel:'台灣BOSS_tw15.m4a',kenting_lighthouse:'台灣BOSS_tw16.m4a',taroko_marble:'台灣BOSS_tw17.m4a',yilan_turtle:'台灣BOSS_tw18.m4a',penghu_basalt:'台灣BOSS_tw19.m4a',kinmen_windlion:'台灣BOSS_tw20.m4a'};
 /* ★ v5.851.0 老師 12-18：台灣關地圖 BOSS 選單改用 Codex 像素 BOSS 待機圖(img/tw_px/twNN.webp)取代縮小圓形立繪 */
 window._TW_PX = {changhua_braised:'tw01',taichung_pineapple:'tw02',shenkeng_tofu:'tw03',alishan_tree:'tw04',lanyu_octopus:'tw05',sanxia_indigo:'tw06',ximen_pearl:'tw07',sun_moon_mirror_boss:'tw08',taipei_101_warlord:'tw09',yushan_giant:'tw10',keelung_ghostport:'tw11',tamsui_sunset:'tw12',jiufen_goldmine:'tw13',tainan_anping:'tw14',kaohsiung_steel:'tw15',kenting_lighthouse:'tw16',taroko_marble:'tw17',yilan_turtle:'tw18',penghu_basalt:'tw19',kinmen_windlion:'tw20',twi_atayal_suns:'tw21',twi_bunun_flood:'tw22',twi_amis_giant:'tw23',twi_paiwan_ball:'tw24',twi_rukai_mist:'tw25',twi_tao_wave:'tw26'};
 function _getTaiwanBossPx(id){ const k = window._TW_PX && window._TW_PX[id]; return k ? 'img/tw_px/' + k + '.webp?v=1218' : ''; }
@@ -102166,6 +102166,12 @@ window._FM_DEFS = {
     return _dh.apply(this, arguments);
   };
 
+  /* ★ v5.935.0 魔王機制的加減傷:星級平衡會把招式傷害拉回標準值,倍率要乘在平衡之後才有感(只管同一次行動) */
+  W._asiaBoost = function(a, m){ if(a) a._asBoost = m && m !== 1 ? { m:m, q:(G._actSeq || 0), b:bid() } : null; };
+  var _sbr = W._lxpsStarBalRaw;
+  W._lxpsStarBalRaw = function(t, raw, o){ var v = typeof _sbr === 'function' ? _sbr.apply(this, arguments) : raw;
+    try{ var a = o && o.actor, x = a && a._asBoost; if(x && raw > 0 && t && t.side !== a.side && !o._asB && !o.fixedDmg && !o.isRebound && !o._isDot && !o._fromBurn && x.q === (G._actSeq || 0) && x.b === bid()){ o._asB = 1; v = Math.max(1, Math.round(v * x.m)); } }catch(_){}
+    return v; };
   /* ---------- BOSS 招式:甕裡越多越痛、怒面加強 ---------- */
   var _rf = W._cn2RunFx;
   W._cn2RunFx = function(a, fxd){
@@ -102173,10 +102179,10 @@ window._FM_DEFS = {
       W._asiaNow = nm && HITFX[nm] ? { a:a, f:HITFX[nm], at:Date.now(), n:0 } : null;
       if(nm && HITFX[nm] && HITFX[nm][2]) snd(HITFX[nm][2]);
       if(nm && SIDEFX[nm]){ onSide(SIDEFX[nm][0], a.side === 'p1' ? 'p2' : 'p1'); snd(SIDEFX[nm][1]); } }catch(_){}
-    try{ if(a && fxd && fxd.dmg && (fxd.asJar || fxd.asMask)){ var p = fxd.dmg.p;
-      if(fxd.asJar && boss(JAR)) p = Math.round(p * (1 + S().jar.length * fxd.asJar / 100));
-      if(fxd.asMask && mask() === 'anger') p = fxd.asMask;
-      if(p !== fxd.dmg.p) arguments[1] = Object.assign({}, fxd, { dmg:Object.assign({}, fxd.dmg, { p:p }) }); } }catch(_){}
+    try{ if(a && fxd && fxd.dmg && (fxd.asJar || fxd.asMask)){ var p = 1;
+      if(fxd.asJar && boss(JAR)) p = 1 + S().jar.length * fxd.asJar / 100;
+      if(fxd.asMask && mask() === 'anger') p = fxd.asMask / fxd.dmg.p;
+      W._asiaBoost(a, p); } }catch(_){}
     try{ return _rf.apply(this, arguments); } finally { W._asiaNow = null; }
   };
   /* 睡面:牠這回合不行動 */
@@ -102231,3 +102237,235 @@ window._FM_DEFS = {
   W._ASIA_M = { S:S, mask:mask, locked:locked, flavored:flavored, layers:layers, round:round };
 })();
 // ★★★ 亞洲好鄰居・韓國 BOSS 新機制＋至寶 END ★★★
+
+// ★★★ 亞洲好鄰居・泰國、越南 BOSS 新機制＋至寶(老師 2026-12-30「繼續做泰國關和越南關」)START ★★★
+//   酸辣湯【今日食譜】每回合 3 味,湊齊⇒下回合牠停 1 回合、我方 +3 能量;沒湊齊⇒牠下一招 +30%。
+//   跳錶大王【一直跳錶】普攻/技能 +1、休息 −1,滿 8 格付車資(4 能量或全隊各 20% 目前 HP)。
+//   竹竿爺【木偶學你】下回合開始照演 40%(打你、幫 BOSS 補血、休息)。  黑羽【古城熄燈】不同屬性點燈。
+//   至寶 thMix(三味一體)、thRide(順路載你)、vnReplay(再演一次)、vnLight(五彩點燈)。
+//   狀態掛 G._as2、綁戰鬥序號,換場歸零,不寫存檔。緊急關閉:window._ASIA_MECH_OFF = true。
+;(function(){
+  var W = window, SOUP = '冬蔭功鍋王・酸辣湯', TUK = '飆風嘟嘟車・跳錶大王', POLE = '水上木偶師・竹竿爺', OWL = '熄燈夜梟・黑羽';
+  var FULL = 8, PAY = 4, COPY = 0.4, COPYCAP = 0.2, HEALCAP = 0.05;
+  var TASTE = { atk:['🌶️','辣味','普通攻擊'], skill:['🍋','酸味','放技能'], rest:['🦐','鮮味','休息或用物品'] };
+  var EL = { fire:'🔥', water:'💧', grass:'🌿', wind:'🪽', earth:'🪨', light:'⭐', dark:'🌙' };
+  var DOLL = [['farmer','農夫'],['carp','鯉魚'],['buffalo','水牛'],['duck','鴨子']];
+  var alive = function(l){ return (l || []).filter(function(x){ return x && x.curHp > 0; }); };
+  var rd = function(){ return (typeof G !== 'undefined' && G && G.round) || 1; };
+  var bid = function(){ try{ return _cstBidD(); }catch(_){ return 0; } };
+  var say = function(m){ try{ log(m); }catch(_){} };
+  var ban = function(h, t, c, ms){ try{ bannerFX(h, t, c || '#ffd27a', ms || 1100); }catch(_){} };
+  var card = function(h){ try{ renderCard(h); }catch(_){} };
+  /* 專屬特效 fx/n4/th_*、vn_* ＋ 音效 th_sfx_*、vn_sfx_*(Codex)：抓不到就安靜略過,不影響戰鬥 */
+  function fxOn(){ try{ return typeof _lxFxOk === 'function' && _lxFxOk() && !W._lxpsAnimOff && !document.hidden; }catch(_){ return false; } }
+  function fx(k, play){ if(!fxOn()) return; var t0 = Date.now(); try{ LXPS_FX.load('n4/' + k, function(b){ if(b && fxOn() && Date.now() - t0 < 1500) try{ play('n4/' + k); }catch(_){} }); }catch(_){} }
+  function onCard(k, h, big, ms){ if(h) fx(k, function(q){ LXPS_FX.cardFx(q, h, { k:big || 1.5, ms:ms || 1050 }); }); }
+  function onSide(k, side, ms){ fx(k, function(q){ LXPS_FX.sideFx(q, side, ms || 1200); }); }
+  function snd(k, v){ var id = 'sfx-' + k; try{ if(!document.getElementById(id)){ var au = document.createElement('audio'); au.id = id; au.preload = 'auto'; au.src = './' + k.replace('_', '_sfx_') + '.mp3'; document.body.appendChild(au); } playSfx(id, v || 0.7); }catch(_){} }
+  var HITFX = { '青檸酸彈':['th_lime',1.6], '甩尾急轉':['th_drift',1.7], '鑽小巷':['th_alley',1.6], '長竿橫掃':['vn_pole',1.7], '黑羽飛刃':['vn_feather',1.6] };
+  var SIDEFX = { '香茅熱湯':'th_broth', '滾滾大鍋':'th_bigpot', '夜市狂飆':'th_rush', '水花四濺':'vn_splash', '群偶大戲':'vn_show', '拍翅吹燈':'vn_wing', '無光之夜':'vn_dark' };
+  try{ var EP = LXPS_FX.extraPre = LXPS_FX.extraPre || {}, n4 = function(p, l){ return l.map(function(k){ return 'n4/' + p + k; }); };
+    EP[SOUP] = n4('th_', ['lime','broth','bigpot','recipe','boil']); EP[TUK] = n4('th_', ['drift','alley','rush','meter','fare']);
+    EP[POLE] = n4('vn_', ['pole','splash','show','farmer','carp','buffalo','duck']); EP[OWL] = n4('vn_', ['feather','wing','dark','lampon','lampoff']); }catch(_){}
+
+  function S(){ var b = bid(); if(!G._as2 || G._as2.bid !== b) G._as2 = { bid:b, r:0, need:null, prev:'', boil:0, cool:0, hot:0, fail:0, fare:0, pay:'en', acts:{}, show:{}, lamps:[], ride:{}, team:{ p1:{}, p2:{} } }; return G._as2; }
+  function boss(n){ try{ if(W._ASIA_MECH_OFF || !W._tw2InTaiwan || !W._tw2InTaiwan()) return null; return alive(G.p2).filter(function(h){ return h.name === n; })[0] || null; }catch(_){ return null; } }
+  var te = function(h, k){ return (h && h._treasureEff && +h._treasureEff[k]) || 0; };
+  var wearer = function(side, k){ return alive(G[side]).filter(function(h){ return te(h, k); }).sort(function(x, y){ return te(y, k) - te(x, k); })[0] || null; };
+
+  /* ---------- 食譜 ---------- */
+  function newNeed(s, first){
+    var n = Math.min(3, Math.max(1, alive(G.p1).length)), ks = ['atk','skill','rest'], l, key, i = 0;
+    do{ l = first ? ks.slice(0, n) : []; while(l.length < n){ var k = ks[Math.floor(Math.random() * 3)]; if(l.filter(function(x){ return x === k; }).length < 2) l.push(k); }
+      l.sort(function(x, y){ return ks.indexOf(x) - ks.indexOf(y); }); key = l.join(); } while(key === s.prev && ++i < 30);
+    s.prev = key; return l.map(function(x){ return { k:x, ok:0 }; });
+  }
+  var needText = function(s){ return s.need.map(function(x){ return x.ok ? '✅' : TASTE[x.k][0]; }).join(' '); };
+  /* ---------- 車資 ---------- */
+  function payFare(b, cost){
+    var s = S(), en = Math.max(0, (G.energy.p1 || 0) - (cost || 0)); s.fare = 0;
+    if(s.pay === 'en' && en >= PAY){ G.energy.p1 = Math.max(0, G.energy.p1 - PAY); say('🧾 計費表跳滿了!我們付了 ' + PAY + ' 點能量當車資,錶歸零。'); ban(b, '🧾 車資 −' + PAY + ' 能量', '#ffd34d', 1400); }
+    else { say('🧾 計費表跳滿了!' + (s.pay === 'en' ? '能量不夠,改用 HP 付車資:' : '') + '全隊各扣目前 HP 的 20%,錶歸零。'); ban(b, '🧾 車資 −20% HP', '#ff9a7a', 1400);
+      alive(G.p1).forEach(function(h){ var v = Math.min(h.curHp - 1, Math.floor(h.curHp * 0.2)); if(v > 0){ h.curHp -= v; try{ showPopup(h, v, 'dmg'); }catch(_){} card(h); } }); }
+    onCard('th_fare', b, 1.6); snd('th_fare');
+  }
+  /* ---------- 木偶照演 ---------- */
+  function perform(b, list){
+    var i = 0, heal = 0;
+    (G.p1 || []).forEach(function(h, idx){
+      var c = h && list[h.name]; if(!c || !(h.curHp > 0)) return; var d = DOLL[idx % 4], at = 220 * i++;
+      if(c.d > 0){ var v = Math.max(1, Math.min(Math.floor(c.d * COPY), Math.floor(h.hp * COPYCAP)));
+        _pSetTimeout(function(){ onCard('vn_' + d[0], h, 1.5); snd('vn_' + d[0], 0.55); }, at);
+        say('🪆 木偶' + d[1] + '學 [' + h.name + '] 上次的攻擊,打回來!');
+        try{ doDmg(h, v, { actor:b, fixedDmg:true, isSkill:true, isRebound:true, noCounter:true, noReflect:true, _asDoll:1 }); }catch(e){ console.warn('[木偶]', e); } card(h); }
+      if(c.h > 0) heal += c.h * COPY;
+    });
+    if(heal > 0 && b.curHp > 0 && b.curHp < b.hp){ var g = Math.max(1, Math.min(Math.floor(heal), Math.floor(b.hp * HEALCAP))); b.curHp = Math.min(b.hp, b.curHp + g); try{ showPopup(b, '+' + g, 'heal'); }catch(_){} say('🪆 木偶學你們補血,幫 [' + b.name + '] 恢復 ' + g + ' HP!'); card(b); }
+  }
+  /* ---------- 點燈 ---------- */
+  function blow(b, n, why){ var s = S(), c = 0; while(n-- > 0 && s.lamps.length){ s.lamps.shift(); c++; } if(c){ say('🌬️ [' + b.name + '] ' + why + '吹熄了 ' + c + ' 盞燈!還亮著 ' + s.lamps.length + ' 盞。'); onCard('vn_lampoff', b, 1.5); snd('vn_lampoff', 0.6); card(b); } }
+  var lampMul = function(n){ return n >= 5 ? 1.2 : 0.5 + n * 0.1; };
+
+  /* ---------- 每回合開始 ---------- */
+  function round(){
+    if(typeof G === 'undefined' || !G) return;
+    var s = S(); if(s.r === rd()) return; var first = !s.r; s.r = rd(); var b;
+    if(!first) ['p1','p2'].forEach(function(sd){
+      var t = s.team[sd], w = wearer(sd, 'thMix');
+      if(w && t.atk && t.skill && t.rest){ var pc = Math.min(12, te(w, 'thMix')); say('🥣 [' + w.name + '] 香茅石臼:普攻、技能、休息三味都有了,全體恢復 ' + pc + '% HP!'); ban(w, '🥣 三味一體!', '#c8f08a', 1200);
+        alive(G[sd]).forEach(function(h){ try{ doHeal(h, Math.max(1, Math.floor(h.hp * pc / 100)), { actor:w, isHeal:true, noDice:true }); }catch(_){} card(h); }); }
+      alive(G[sd]).forEach(function(h){ var p = h._asRp; if(!p || p.bid !== s.bid) return; h._asRp = null; if(!te(h, 'vnReplay')) return;
+        var x = p.l.filter(function(q){ return q.t && q.t.curHp > 0 && q.d > 0; }).sort(function(m, n){ return n.d - m.d; })[0]; if(!x) return;
+        say('🎋 [' + h.name + '] 水木偶長竿:小木偶對 [' + x.t.name + '] 再演一次!'); ban(h, '🎋 再演一次!', '#ffd27a', 1000);
+        try{ doDmg(x.t, Math.max(1, Math.floor(x.d * Math.min(30, te(h, 'vnReplay')) / 100)), { actor:h, fixedDmg:true, isRebound:true, noCounter:true, noReflect:true, _asDoll:1 }); }catch(_){} card(x.t); });
+    });
+    s.team = { p1:{}, p2:{} };
+    if((b = boss(SOUP))){
+      s.fail = 0; var was = s.need; s.need = null;
+      if(was && was.every(function(x){ return x.ok; })){ s.boil = rd(); s.cool = rd() + 1; s.hot = 0; G.energy.p1 = Math.min(10, (G.energy.p1 || 0) + 3); say('🍲 湯滾了!味道剛剛好,[' + b.name + '] 忙著喝湯,這回合不能行動,我方 +3 能量!'); ban(b, '🍲 湯滾了!', '#ffb04d', 1500); onCard('th_boil', b, 1.7); snd('th_boil'); }
+      else {
+        if(was){ s.hot = 1; s.fail = 1; say('💢 食譜沒有湊齊![' + b.name + '] 生氣了,下一招傷害 +30%!'); ban(b, '💢 少一味!下一招 +30%', '#ff8a6a', 1400); }
+        if(s.cool < rd()){ s.need = newNeed(s, first); say('📜 [' + b.name + '] 今日食譜:' + s.need.map(function(x){ return TASTE[x.k][0] + TASTE[x.k][1] + '(' + TASTE[x.k][2] + ')'; }).join('、') + '。這回合一起湊齊吧!'); if(!was) ban(b, '📜 ' + needText(s), '#ffe07a', 1500); onCard('th_recipe', b, 1.5); snd('th_recipe'); }
+      }
+      card(b);
+    }
+    if(first && (b = boss(TUK))){ say('🧾 [' + b.name + '] 開始跳錶:普攻和技能 +1 格、休息 −1 格,滿 ' + FULL + ' 格要付車資!點牠的小標可以選怎麼付。'); ban(b, '🧾 開始跳錶!', '#ffd34d', 1300); }
+    if((b = boss(POLE))){
+      if(first) say('🪆 [' + b.name + '] 的木偶正盯著你們:你這回合做什麼,下回合木偶就學什麼!');
+      else { s.show = s.acts; s.acts = {}; perform(b, s.show); }
+      card(b);
+    }
+    if((b = boss(OWL))){ if(first) say('🏮 [' + b.name + '] 把街上的燈全吹熄了!用不同屬性打牠就能點燈,燈越亮打得越痛!'); else blow(b, 1, '張開翅膀,'); card(b); }
+  }
+  ['_twiRoundProc','_twiBattleStart'].forEach(function(k){ var f = W[k]; W[k] = function(){ var r = f ? f.apply(this, arguments) : undefined; try{ round(); }catch(e){ console.warn('[亞洲關 泰越 回合]', e); } return r; }; });
+
+  /* ---------- 記下每個人這次做了什麼(一次行動只記一次) ---------- */
+  var noted = '', pend = null;
+  function note(a, kind, cost){
+    if(!a || typeof G === 'undefined' || !G || !G.p1) return; var key = bid() + '|' + (G._actSeq || 0) + '|' + a.side + a.pos; if(noted === key) return; noted = key; pend = null;
+    var s = S(), rest = kind === 'rest' || kind === 'item', b; s.team[a.side][rest ? 'rest' : kind] = 1;
+    var rp = s.ride[a.side];
+    if(rp && rp !== a.name && kind === 'skill'){ s.ride[a.side] = ''; say('🛺 [' + a.name + '] 搭上順風車,這招少花 1 點能量!'); }
+    if(te(a, 'thRide') && !(a._asRide && a._asRide.bid === s.bid && rd() < a._asRide.next)){ a._asRide = { bid:s.bid, next:rd() + 3 }; s.ride[a.side] = a.name; say('🛺 [' + a.name + '] 順路載你:下一位放技能的隊友少花 1 點能量!'); ban(a, '🛺 順路載你!', '#ffd34d', 1000); }
+    if(a.side !== 'p1') return;
+    if((b = boss(SOUP)) && s.need){ var q = s.need.filter(function(x){ return !x.ok && x.k === (rest ? 'rest' : kind); })[0];
+      if(q){ q.ok = 1; var all = s.need.every(function(x){ return x.ok; }); say('📜 加入' + TASTE[q.k][0] + TASTE[q.k][1] + '!' + (all ? '食譜湊齊了,下回合湯就會滾!' : '')); ban(b, all ? '📜 湊齊了!' : TASTE[q.k][0] + ' OK!', '#c8f08a', 1000); card(b); } }
+    if((b = boss(TUK))){
+      if(kind === 'rest'){ if(s.fare > 0) s.fare--; }
+      else if(kind !== 'item'){ s.fare++; if(s.fare >= FULL) payFare(b, cost); else { onCard('th_meter', b, 1.2, 800); snd('th_meter', 0.45); if(s.fare === FULL - 2) say('🧾 計費表快滿了!再 2 格就要付車資,可以讓一個人休息。'); } }
+      card(b);
+    }
+    if(boss(POLE) && rest) s.acts[a.name] = s.acts[a.name] || { d:0, h:0 };
+  }
+  var _es = execSkill; execSkill = function(a, sk, cost){ try{ pend = sk && !sk.p ? { a:a, c:cost } : null; }catch(_){} return _es.apply(this, arguments); };   // 手動:選完目標、行動結束才算數
+  var _au = aiUseSkill; aiUseSkill = function(a, sk, cost){ try{ if(!sk || sk.p || !_monaLocked(a, sk.n, sk)) note(a, 'skill', cost); }catch(_){} return _au.apply(this, arguments); };
+  var _ea = execAtk; execAtk = function(a, t, dmg, o){
+    try{ if(a && !(o && o.isSkill) && !W._burstCastActive && G.activeChar === a){ note(a, 'atk'); }
+      if(a && a.side === 'p2' && a.name === SOUP && boss(SOUP) && S().hot){ S().hot = 0; W._asiaBoost(a, 1.3); say('💢 [' + a.name + '] 氣到冒煙,這一下傷害 +30%!'); } }catch(_){}
+    return _ea.apply(this, arguments); };
+  var _re = _restEffects; _restEffects = function(a){ try{ if(!_monaLocked(a, '休息')) note(a, 'rest'); }catch(_){} return _re.apply(this, arguments); };
+  var _it = applyItemOnTarget; applyItemOnTarget = function(it, a){ try{ if(a && G.activeChar === a && !W._burstCastActive) note(a, 'item'); }catch(_){} return _it.apply(this, arguments); };
+  var _en = endAction; endAction = function(a, cost){ try{ if(pend && pend.a === a) note(a, 'skill', cost); pend = null; noted = ''; }catch(_){} return _en.apply(this, arguments); };
+  var _sc = skillCost; skillCost = function(sk, a){ var c = _sc.apply(this, arguments); try{ if(c > 0 && c < 90 && a && a.side && sk && !sk.p && typeof G !== 'undefined' && G && G.p1 && G._as2){ var r = S().ride[a.side]; if(r && r !== a.name) return c - 1; } }catch(_){} return c; };
+
+  /* ---------- 傷害與治療 ---------- */
+  var _dd = doDmg;
+  doDmg = function(t, raw, o){
+    var op = o || {}, a = op.actor, hit = false, hp0 = 0, args = arguments;
+    try{
+      hit = !!(t && raw > 0 && t.curHp > 0 && a && a.side !== t.side && !op.isHeal && !op._asDoll && !op.fixedDmg && !op._fromBurn && !op._isDot && !op._isDotTick && !op.isRebound);
+      if(hit){
+        hp0 = t.curHp; var m = 1, nw = W._asiaNow2, v = te(a, 'vnLight');
+        if(nw && a === nw.a) (function(f, h, d){ _pSetTimeout(function(){ onCard(f[0], h, f[1], 950); if(d) snd(f[0]); }, d); })(nw.f, t, 260 * nw.n++);
+        if(v){ var seen = t._asEl && t._asEl.b === bid() && t._asEl.r === rd() ? t._asEl.l : [], n = seen.filter(function(x){ return x.s === a.side && x.n !== a.name && x.e !== a.element; }).map(function(x){ return x.e; }).filter(function(x, i, l){ return l.indexOf(x) === i; }).length; if(n) m *= 1 + Math.min(3, n) * v / 100; }
+        if(t.side === 'p2' && t.name === OWL && boss(OWL)){
+          var s = S(), e = null; try{ e = _ur4ElemOf(op); }catch(_){} if(!e) e = a.element;
+          if(e && EL[e] && s.lamps.indexOf(e) < 0 && s.lamps.length < 5){ s.lamps.push(e); say('🏮 ' + EL[e] + ' 屬性點亮了一盞燈!現在 ' + s.lamps.length + ' 盞' + (s.lamps.length === 5 ? ',全亮了!對牠的傷害 +20%!' : '')); onCard('vn_lampon', t, 1.4); snd('vn_lampon', 0.6); }
+          m *= lampMul(s.lamps.length);
+        }
+        if(m !== 1){ args = Array.prototype.slice.call(arguments); args[1] = Math.max(1, Math.floor(raw * m)); }
+      }
+    }catch(e1){ console.warn('[亞洲關 泰越 傷害]', e1); }
+    var r = _dd.apply(this, args);
+    try{
+      if(hit){
+        var d = Math.max(0, hp0 - Math.max(0, t.curHp));
+        if(!t._asEl || t._asEl.b !== bid() || t._asEl.r !== rd()) t._asEl = { b:bid(), r:rd(), l:[] };
+        if(a.element) t._asEl.l.push({ s:a.side, n:a.name, e:a.element });
+        if(d && te(a, 'vnReplay')){ var p = a._asRp && a._asRp.bid === bid() ? a._asRp : (a._asRp = { bid:bid(), l:[] }), q = p.l.filter(function(x){ return x.t === t; })[0]; if(!q) p.l.push(q = { t:t, d:0 }); q.d += d; }
+        if(d && a.side === 'p1' && t.name === POLE && t.side === 'p2' && !op.isBurst && !W._burstCastActive && !W._lxBurstNow && boss(POLE)){ var ac = S().acts, c = ac[a.name] = ac[a.name] || { d:0, h:0 }; c.d += d; }
+      }
+    }catch(_){}
+    return r;
+  };
+  var _dh = doHeal;
+  doHeal = function(t, raw, o){
+    var h0 = t ? t.curHp : 0, r = _dh.apply(this, arguments);
+    try{ var a = o && o.actor; if(a && t && a.side === 'p1' && t.side === 'p1' && t.curHp > h0 && G.activeChar === a && pendOrSkill(a) && boss(POLE)){ var ac = S().acts, c = ac[a.name] = ac[a.name] || { d:0, h:0 }; c.h += t.curHp - h0; } }catch(_){}
+    return r;
+  };
+  var pendOrSkill = function(a){ return !W._burstCastActive && (!!(pend && pend.a === a) || (S().team[a.side].skill && noted.slice(-(a.side + a.pos).length) === a.side + a.pos)); };   // 休息自己回的血不算「補血」
+
+  /* ---------- BOSS 招式 ---------- */
+  var NAMES = [SOUP, TUK, POLE, OWL];
+  var _rf = W._cn2RunFx;
+  W._cn2RunFx = function(a, fxd){
+    var after = null;
+    try{
+      if(a && fxd && NAMES.indexOf(a.name) >= 0){
+        var def = W._ASIA.bosses.filter(function(x){ return x.name === a.name; })[0], nm = [def.s1, def.s2, def.bu].filter(function(k){ return k.fx.banner === fxd.banner; }).map(function(k){ return k.n; })[0], opp = a.side === 'p1' ? 'p2' : 'p1';
+        W._asiaNow2 = nm && HITFX[nm] ? { a:a, f:HITFX[nm], n:0 } : null; if(W._asiaNow2) snd(HITFX[nm][0]);
+        if(nm && SIDEFX[nm]){ onSide(SIDEFX[nm], opp); snd(SIDEFX[nm]); }
+        if(fxd.dmg && boss(a.name) === a){
+          var s = S(), p = 1, foe = fxd.foe;
+          if(a.name === SOUP){ if(s.hot){ s.hot = 0; p *= 1.3; say('💢 [' + a.name + '] 氣到冒煙,這一招傷害 +30%!'); } if(fxd.thBurn && s.fail) foe = (foe || []).concat([{ st:'hellfire', d:fxd.thBurn }]); }
+          if(fxd.thFare) p *= 1 + s.fare * fxd.thFare / 100;
+          if(fxd.vnDark) p *= Math.max(0.2, 1 - s.lamps.length * fxd.vnDark / 100);
+          W._asiaBoost(a, p); if(foe !== fxd.foe) arguments[1] = Object.assign({}, fxd, { foe:foe });
+          if(fxd.vnBlow) after = function(){ blow(a, fxd.vnBlow, '用力拍翅膀,'); };
+          if(fxd.vnShow) after = function(){ var l = Object.assign({}, s.show, s.acts); if(Object.keys(l).length){ say('🪆 木偶們把學會的動作再演一次!'); perform(a, l); } };
+        }
+      }
+    }catch(e){ console.warn('[亞洲關 泰越 招式]', e); }
+    try{ return _rf.apply(this, arguments); } finally { W._asiaNow2 = null; if(after) try{ if(a.curHp > 0) after(); }catch(e2){ console.warn('[亞洲關 泰越 招式後]', e2); } }
+  };
+  /* 湯滾了:牠這回合不行動 */
+  var _ai = aiAct;
+  aiAct = function(a){
+    try{ if(a && a.side === 'p2' && a.name === SOUP && a.curHp > 0 && !a.acted && !W._advRoundQuizPending && boss(SOUP) && S().boil === rd()){
+      say('🍲 [' + a.name + '] 忙著喝湯,這回合不行動!'); ban(a, '🍲 咕嚕咕嚕……', '#ffd27a', 1200);
+      a.acted = true; updateUI(); _pSetTimeout(startTurn, 700); return; } }catch(e){ console.warn('[亞洲關 湯滾]', e); }
+    return _ai.apply(this, arguments);
+  };
+
+  /* ---------- 畫面:BOSS 卡下方小標(整排可點看說明) ---------- */
+  var chip = function(t, c){ return '<span style="display:inline-block;margin:1px 2px;padding:1px 7px;border-radius:10px;background:rgba(10,14,30,0.86);border:1.5px solid ' + c + ';color:' + c + ';font-size:18px;font-weight:900;line-height:1.35;">' + t + '</span>'; };
+  var T1 = function(t){ return '<b style="font-size:1.25em">' + t + '</b><br>'; };
+  W._asiaTip2 = function(k){
+    var s = S(), h = '', o = { html:true, wide:true, okText:'知道了' };
+    if(k === 'fare'){
+      h = T1('🧾 一直跳錶　現在 ' + s.fare + '／' + FULL + ' 格') + '普通攻擊或放技能:<b>+1 格</b>,休息:<b>−1 格</b>,用物品:不變。<br>滿 ' + FULL + ' 格就要付車資,付完歸零。錶越多,牠的爆發越痛!<br><br>想用什麼付車資?現在選的是<b style="color:#ffd34d">' + (s.pay === 'en' ? '⚡ ' + PAY + ' 點能量' : '❤️ 全隊各 20% HP') + '</b><br>(選能量但能量不夠時,會改扣 HP)';
+      try{ Promise.resolve(W._lxpsConfirm(h, { html:true, wide:true, okText:'⚡ 付 ' + PAY + ' 能量', cancelText:'❤️ 付 20% HP' })).then(function(v){ try{ S().pay = v ? 'en' : 'hp'; var b = boss(TUK); if(b) card(b); }catch(_){} }); }catch(_){}
+      return;
+    }
+    if(k === 'recipe') h = T1('📜 今日食譜') + Object.keys(TASTE).map(function(q){ return TASTE[q][0] + ' ' + TASTE[q][1] + ' = ' + TASTE[q][2]; }).join('<br>') + '<br><br>這回合湊齊:下回合牠<b>不能行動</b>,我方 <b>+3 能量</b>!<br>沒湊齊:牠的下一招傷害 +30%。爆發不算食材。<br><br>' + (s.need ? '這回合要:' + s.need.map(function(x){ return (x.ok ? '✅' : '⬜') + TASTE[x.k][0] + TASTE[x.k][1]; }).join('　') : '現在沒有食譜,放心出招吧!');
+    else if(k === 'doll') h = T1('🪆 木偶學你') + '你這回合做的事,木偶<b>下回合開始</b>時照演 40%:<br>⚔️ 你打牠 → 木偶打你(最多扣最大 HP 的 20%)<br>💚 你補血 → 木偶幫 BOSS 補血<br>💤 你休息 → 木偶也休息<br>爆發的傷害牠學不會。血少的人先休息!<br><br>已經學到:<br>' + (Object.keys(s.acts).map(function(n){ var c = s.acts[n]; return '・' + n + ':' + (c.d ? '⚔️ 攻擊 ' : '') + (c.h ? '💚 補血 ' : '') + (!c.d && !c.h ? '💤 休息' : ''); }).join('<br>') || '還沒有');
+    else h = T1('🏮 古城熄燈　亮 ' + s.lamps.length + '／5 盞') + '每一種<b>不同的屬性</b>打中牠,就點亮 1 盞燈。<br>全暗:對牠的傷害 −50%;每亮 1 盞少減 10%;5 盞全亮:<b>+20%</b>!<br>每回合結束牠會吹熄 1 盞。先用普攻點燈,再放大招!<br><br>現在亮著:' + (s.lamps.map(function(e){ return EL[e]; }).join(' ') || '沒有') + '　對牠的傷害 ' + (function(m){ return (m >= 0 ? '+' : '−') + Math.abs(m) + '%'; })(Math.round((lampMul(s.lamps.length) - 1) * 100));
+    try{ W._lxpsAlert(h, o); }catch(_){}
+  };
+  var X = W._CN2X = W._CN2X || {}, _mo = X.markOrbit;
+  X.markOrbit = function(h){
+    var base = ''; try{ base = (typeof _mo === 'function' ? _mo.apply(this, arguments) : '') || ''; }catch(_){}
+    try{
+      if(!h || !(h.curHp > 0) || h.side !== 'p2' || NAMES.indexOf(h.name) < 0 || !boss(h.name)) return base; var s = S(), out = '', k = '';
+      if(h.name === SOUP){ k = 'recipe'; out = s.boil === rd() ? chip('🍲 湯滾了!', '#ffb04d') : (s.need ? chip('📜 ' + needText(s), '#ffe07a') : chip('📜 休息中', '#cfd8e8')); if(s.hot) out += chip('💢+30%', '#ff8a6a'); }
+      else if(h.name === TUK){ k = 'fare'; out = chip('🧾 ' + s.fare + '／' + FULL, s.fare >= FULL - 2 ? '#ff8a6a' : '#ffe07a') + chip(s.pay === 'en' ? '付 ⚡' : '付 ❤️', '#a8d8ff'); }
+      else if(h.name === POLE){ k = 'doll'; out = chip('🪆 學了 ' + Object.keys(s.acts).length + ' 招', '#ffd0a0'); }
+      else { k = 'lamp'; var n = s.lamps.length; out = chip('🏮 ' + n + '／5', '#ffcf6a') + chip(n >= 5 ? '傷害 +20%' : '傷害 −' + (50 - n * 10) + '%', n >= 5 ? '#a8f0b8' : '#c8b8ff'); }
+      var g = document.getElementById('gc'), z = g && g.offsetWidth ? g.getBoundingClientRect().width / g.offsetWidth : 1, pad = Math.max(0, Math.ceil((50 / (z || 1) - 32) / 2));
+      return base + '<div class="as-chip" style="position:absolute;left:2px;right:2px;bottom:2px;text-align:center;pointer-events:none;z-index:4;"><button type="button" onclick="event.stopPropagation();_asiaTip2(\'' + k + '\')" style="position:relative;pointer-events:auto;border:0;background:none;padding:0;margin:0;cursor:pointer;font-family:inherit;">' + out + chip('?', '#ffd34d') + '<i style="position:absolute;left:0;right:0;top:-' + pad + 'px;bottom:-' + pad + 'px;"></i></button></div>';
+    }catch(_){ return base; }
+  };
+  W._ASIA_M2 = { S:S, round:round, note:note, perform:perform, lampMul:lampMul, boss:boss };
+})();
+// ★★★ 亞洲好鄰居・泰國、越南 BOSS 新機制＋至寶 END ★★★

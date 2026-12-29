@@ -63316,6 +63316,10 @@ const _TAIWAN_TREASURE_EFFECT_LABEL = {
   asFaceHeal:            '笑臉回合受到治療',
   asFaceDmg:             '怒臉回合造成傷害',
   asFaceDr:              '哭臉回合受到傷害減少',
+  thMix:                 '三味一體:普攻、技能、休息都有時,回合結束全隊回血',
+  thRide:                '順路載你:每3回合1次,下一位放技能的隊友少花1能量',
+  vnReplay:              '再演一次:下回合開始再打同目標,本回合傷害的',
+  vnLight:               '五彩點燈:每種不同屬性隊友打過同目標,傷害',
   cleanseRound:          '每回合解除不利狀態機率',
   debuffHealPct:         '被施加不利狀態時回復 HP',
 };
@@ -63324,7 +63328,7 @@ const _TAIWAN_TREASURE_EFFECT_LABEL = {
 function _formatTreasureEff(effObj){
   if(!effObj || typeof effObj !== 'object') return [];
   // ★ v3.12.0(2026-05-29)— immuneBurn 加入旗標白名單(跟 _getTaiwanTreasureEffectBonus 同步)
-  const _flagKeys = new Set(['debuffDurCut', 'buffDurPlus', 'buffStrongUp', 'healPurifyOne','immuneBurn', 'immuneHealBlock', 'atkRampPerRound', 'healRampPerRound', 'immuneStun', 'immuneStatDown', 'dmgReduceRampPerRound', 'immuneNoatk', 'immuneSleep', 'immunePoison', 'immuneParalyze', 'immuneSlow', 'immuneReflect', 'immuneFreeze', 'immuneNosell', 'immuneDeathmark', 'immuneSeal', 'immuneBlind', 'immuneCharm', 'immuneTaunt', 'spdRampPerRound', 'hpMaxRampPerRound', 'skillCostReducePerRound', 'blockRateFlat', 'dodgeRateFlat']);  // ★ v3.15.17;★ v3.15.51 +5 龍王至寶免疫/遞減旗標;★ v5.154.0 +2 金箍棒固定格擋/迴避(不隨等級成長)
+  const _flagKeys = new Set(['thRide', 'debuffDurCut', 'buffDurPlus', 'buffStrongUp', 'healPurifyOne','immuneBurn', 'immuneHealBlock', 'atkRampPerRound', 'healRampPerRound', 'immuneStun', 'immuneStatDown', 'dmgReduceRampPerRound', 'immuneNoatk', 'immuneSleep', 'immunePoison', 'immuneParalyze', 'immuneSlow', 'immuneReflect', 'immuneFreeze', 'immuneNosell', 'immuneDeathmark', 'immuneSeal', 'immuneBlind', 'immuneCharm', 'immuneTaunt', 'spdRampPerRound', 'hpMaxRampPerRound', 'skillCostReducePerRound', 'blockRateFlat', 'dodgeRateFlat']);  // ★ v3.15.17;★ v3.15.51 +5 龍王至寶免疫/遞減旗標;★ v5.154.0 +2 金箍棒固定格擋/迴避(不隨等級成長)
   const out = [];
   Object.keys(effObj).forEach(k => {
     const label = _TAIWAN_TREASURE_EFFECT_LABEL[k] || k;
@@ -97866,7 +97870,7 @@ window._lxpsDropChipsHtml = function(drops){
 //   選難度只放大 BOSS HP(ADV_CONFIDENCE_HP_MULT 1.00/1.25/1.50)⇒ 分數 + log2(倍率),★ = floor(分數),上限 ★10。
 ;(function(){
   var W = window;
-  W._LXPS_STAR_SCORE = {"maokong": {"cat9tail": 1.96, "apricot": 2.18, "darkorb": 3.82, "puer": 10}, "japan": {"tengu": 5.3, "shutendoji": 5.6, "tamamo": 6.2, "yamata": 7.2}, "egypt": {"pharaoh": 7.96}, "china": {"fengshen": 8.99, "xiyou": 8.86, "sanguo": 9.36, "caocao": 9.73, "chiyou": 10.35, "chentang": 9.06, "jielong": 9.17, "baihu": 9.06, "shituo": 9.28, "chibi": 9.09, "nanzhong": 9.03}, "taiwan": {"changhua_braised": 4.44, "taichung_pineapple": 4.74, "shenkeng_tofu": 5.03, "alishan_tree": 5.29, "lanyu_octopus": 5.53, "sanxia_indigo": 5.74, "ximen_pearl": 5.96, "sun_moon_mirror_boss": 6.18, "taipei_101_warlord": 6.37, "yushan_giant": 6.62, "kr_kimchi_jar": 5.35, "kr_mask_joker": 6.45, "keelung_ghostport": 3.74, "tamsui_sunset": 4.04, "jiufen_goldmine": 4.77, "tainan_anping": 5.15, "kaohsiung_steel": 5.67, "kenting_lighthouse": 6.0, "taroko_marble": 6.38, "yilan_turtle": 6.45, "penghu_basalt": 6.91, "kinmen_windlion": 7.21, "twi_atayal_suns": 9.75, "twi_bunun_flood": 9.73, "twi_amis_giant": 9.69, "twi_paiwan_ball": 9.77, "twi_rukai_mist": 9.71, "twi_tao_wave": 9.74}};
+  W._LXPS_STAR_SCORE = {"maokong": {"cat9tail": 1.96, "apricot": 2.18, "darkorb": 3.82, "puer": 10}, "japan": {"tengu": 5.3, "shutendoji": 5.6, "tamamo": 6.2, "yamata": 7.2}, "egypt": {"pharaoh": 7.96}, "china": {"fengshen": 8.99, "xiyou": 8.86, "sanguo": 9.36, "caocao": 9.73, "chiyou": 10.35, "chentang": 9.06, "jielong": 9.17, "baihu": 9.06, "shituo": 9.28, "chibi": 9.09, "nanzhong": 9.03}, "taiwan": {"changhua_braised": 4.44, "taichung_pineapple": 4.74, "shenkeng_tofu": 5.03, "alishan_tree": 5.29, "lanyu_octopus": 5.53, "sanxia_indigo": 5.74, "ximen_pearl": 5.96, "sun_moon_mirror_boss": 6.18, "taipei_101_warlord": 6.37, "yushan_giant": 6.62, "kr_kimchi_jar": 5.35, "kr_mask_joker": 6.45, "th_tomyum_king": 5.35, "th_tuktuk_king": 6.45, "vn_puppet_master": 5.45, "vn_owl_blackfeather": 6.6, "keelung_ghostport": 3.74, "tamsui_sunset": 4.04, "jiufen_goldmine": 4.77, "tainan_anping": 5.15, "kaohsiung_steel": 5.67, "kenting_lighthouse": 6.0, "taroko_marble": 6.38, "yilan_turtle": 6.45, "penghu_basalt": 6.91, "kinmen_windlion": 7.21, "twi_atayal_suns": 9.75, "twi_bunun_flood": 9.73, "twi_amis_giant": 9.69, "twi_paiwan_ball": 9.77, "twi_rukai_mist": 9.71, "twi_tao_wave": 9.74}};
   W._LXPS_STAR_SCORE.worldboss = { _all: 10.35 };
   var ORDER = { '沒自信':0, '普通':1, '我很會':2 };
   var LABEL = { '沒自信':'😰 沒自信', '普通':'😎 普通', '我很會':'🔥 我很會' };
