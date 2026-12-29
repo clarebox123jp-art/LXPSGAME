@@ -12,6 +12,7 @@ const OFF=(()=>{try{return localStorage.mz_oc_off==='1'}catch(e){return false}})
 const MX=100,DRAIN=1,LOW=30,EAT=50,UPZ=120,UPV=55,BREATH=55;            /* 氣泡一顆 +50；水面換氣每秒 +55(約 2 秒滿) */
 const VT=9,VON=4,VR=44;                                                 /* 氣泡：每 9 秒冒 4 秒，走進 44 點內就吃到 */
 const CT=28,CWARN=4,CFLOW=6,CV=235,GR=92;                               /* 洋流：每 28 秒一次，預告 4 秒、流動 6 秒；抓得到的距離 92 */
+const ocS=(n,v)=>{try{fileSfx('../sfx2/oc_sfx_'+n+'.mp3',v)}catch(e){}};   /* ★ 老師 12-29 鐵則：新關卡專屬音效(Codex 製作) */
 const rnd=(a,b)=>{const v=Math.sin((a+1)*127.1+(b+1)*311.7)*43758.5453;return v-Math.floor(v)};
 const st=()=>S0.oc||(S0.oc={c:0,s:1+Math.floor(Math.random()*997)});
 const on=()=>!!S0&&TREE==='ocean'&&!!L&&!S0.tut&&!drillKey&&!S0.won&&!S0.dead;
@@ -58,13 +59,13 @@ function drop(){GRB=0}
 function curTick(dt){const q=cur(),h=hero();DRF=0;
  if(!q||dry()){if(GRB)drop();return}
  const quiet=!h||!h.alive||h.inTea||calm(S0);
- if(q.ph==='warn'){if(said!==q.n&&!quiet){said=q.n;toast('🌊 洋流要來了 '+arw(curA(q))+'　快靠近大石頭或珊瑚，按「抓住」！',3600);try{advSfx('sfx-windchime',.6)}catch(e){}}}
- else if(flowN!==q.n&&!quiet){flowN=q.n;if(!GRB)toast('🌊 被洋流沖走了！靠近大石頭、珊瑚可以按「抓住」',2400);try{fileSfx('../minigame/audio/海浪聲.mp3',.5);}catch(e){}}
+ if(q.ph==='warn'){if(said!==q.n&&!quiet){said=q.n;toast('🌊 洋流要來了 '+arw(curA(q))+'　快靠近大石頭或珊瑚，按「抓住」！',3600);ocS('warn',.7);}}
+ else if(flowN!==q.n&&!quiet){flowN=q.n;if(!GRB)toast('🌊 被洋流沖走了！靠近大石頭、珊瑚可以按「抓住」',2400);ocS('flow',.6);}
  if(GRB&&(S0.roll>0||S0.air>0||ctrlLocked(h)||dist(S0.x,S0.y,GRB.sx,GRB.sy)>40))drop();
  if(q.ph!=='flow')return;
  if(!quiet&&!GRB&&!S0.leap&&!(S0.fly>0)){DRF=1;drift(q,dt)}
  if(S0.mp!==2)S0.team.forEach((t,i)=>{if(i===S0.ai||!t.alive||t.port||t.net||t.inTea||!t.ps||t.ocUp||GRB&&dist(t.ps.x,t.ps.y,S0.x,S0.y)<230||calm(t.ps))return;withActor(i,()=>drift(q,dt))})}   /* 電腦隊友：你有抓住時，旁邊的隊友也會跟著抓好 */
-function grab(){if(GRB){drop();addTxt(S0.x,S0.y-104,'放開','#cfe9ff');return}const a=anchor(S0.x,S0.y);if(!a)return;GRB={sx:S0.x,sy:S0.y};S0.moving=0;S0.face=a.x>=S0.x?1:-1;addTxt(S0.x,S0.y-104,'✊ 抓緊了！','#ffe066');try{advSfx('sfx-gentle',.6)}catch(e){}}
+function grab(){if(GRB){drop();addTxt(S0.x,S0.y-104,'放開','#cfe9ff');return}const a=anchor(S0.x,S0.y);if(!a)return;GRB={sx:S0.x,sy:S0.y};S0.moving=0;S0.face=a.x>=S0.x?1:-1;addTxt(S0.x,S0.y-104,'✊ 抓緊了！','#ffe066');ocS('grab',.7);}
 {const f=findNear;findNear=function(){if(on()&&!dry()&&hero()?.alive){const q=cur();if(q&&!calm(S0)&&S0.air<=0){if(GRB)return {k:'ocG',x:S0.x,y:S0.y};const a=anchor(S0.x,S0.y);if(a)return {k:'ocG',x:S0.x+(a.x-S0.x)*.6,y:S0.y+(a.y-S0.y)*.6}}}return f.apply(this,arguments)}}
 {const f=actLabel;actLabel=function(o){return o&&o.k==='ocG'?(GRB?'放開':'✊ 抓住'):f.apply(this,arguments)}}
 {const f=interact;interact=function(){if(near&&near.k==='ocG'){if(!paused&&!readingQuestion())grab();return}return f.apply(this,arguments)}}
@@ -102,10 +103,10 @@ function o2Tick(dt){const read=readingQuestion()||INB(),safe=dry();if(S0.air<=0)
  S0.team.forEach((t,i)=>{if(t.ox===undefined)t.ox=MX;const p=body(t,i),me=i===S0.ai;
   if(!t.alive){t.ocX=1;t.ocUp=0;t.ocZ=0;return}if(t.ocX){t.ocX=0;t.ox=MX}                                                              /* 被救起來：氧氣補滿 */
   if(!p||t.port)return;if(t.inTea||safe){t.ox=MX;return}if(landM(roomOf(p.x,p.y-4))){fill(t,BREATH*dt,p);t.ocB=0;return}                 /* 陸地有空氣：很快補滿，不扣氧 */
-  if((p.z||0)>=UPZ-14&&!(p.fly>0)){if(!t.ocB){t.ocB=1;addTxt(p.x,p.y-p.z-104,'🌊 水面換氣！','#9ff0ff');if(me)try{advSfx('sfx-heal',.45)}catch(e){}}fill(t,BREATH*dt,p);return}t.ocB=0;
-  const m=roomOf(p.x,p.y-4);for(const v of vents(m)){const q=ventOn(v);if(!q||t.ox>=MX-1||(p.z||0)>40||dist(p.x,p.y,v.x,v.y)>VR)continue;const id=v.k*1000+q.n%1000;if(t.ocV===id)continue;t.ocV=id;fill(t,EAT,p,'🫧 氧氣 +'+EAT);fxAdd('oc_bubble_eat',128,8,14,()=>{const b=body(t,i);return b&&[b.x,feet(b)-40,b.y]});if(me)try{advSfx('sfx-recharge',.6)}catch(e){}}
+  if((p.z||0)>=UPZ-14&&!(p.fly>0)){if(!t.ocB){t.ocB=1;addTxt(p.x,p.y-p.z-104,'🌊 水面換氣！','#9ff0ff');if(me)ocS('surface',.6);}fill(t,BREATH*dt,p);return}t.ocB=0;
+  const m=roomOf(p.x,p.y-4);for(const v of vents(m)){const q=ventOn(v);if(!q||t.ox>=MX-1||(p.z||0)>40||dist(p.x,p.y,v.x,v.y)>VR)continue;const id=v.k*1000+q.n%1000;if(t.ocV===id)continue;t.ocV=id;fill(t,EAT,p,'🫧 氧氣 +'+EAT);fxAdd('oc_bubble_eat',128,8,14,()=>{const b=body(t,i);return b&&[b.x,feet(b)-40,b.y]});if(me)ocS('bubble',.7);}
   if(read)return;t.ox=Math.max(0,t.ox-DRAIN*dt);                                                                                       /* 讀題、開場演出時不扣氧 */
-  if(me&&t.ox<LOW&&time>lowAt+9){lowAt=time;toast('🫧 快沒氣了！去吃冒出來的氣泡，或按住跳躍鍵浮上水面換氣',3000);try{chvTone(330,.25,.18,'triangle')}catch(e){}}
+  if(me&&t.ox<LOW&&time>lowAt+9){lowAt=time;toast('🫧 快沒氣了！去吃冒出來的氣泡，或按住跳躍鍵浮上水面換氣',3000);ocS('lowair',.7);}
   if(t.ox>0||S0.mp===2)return;
   withActor(i,()=>{addTxt(S0.x,S0.y-104,'缺氧！','#ff8a7a');hurtHero(t,t.hp*4+20,{dot:1,self:1,o2:1})});if(t.alive)t.ox=15})}                /* 有保命、不倒下效果的人撐住這一次，留 15 點氧氣 */
 function tick(dt){if(!S0)return;if(!on()){if(GRB)drop();DRF=0;return}st().c+=readingQuestion()||INB()?0:dt;
