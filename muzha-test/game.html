@@ -20,9 +20,9 @@ if(drillKey){
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218hc"></script>
+<script src="../muzha-test/tea.js?v=T1218hd"></script>
 <script src="../muzha-test/lab_gear.js?v=T1218fj"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218gg"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218hb"></script><script src="../burst_voice_db.js?v=T1218fn"></script><script src="../muzha-test/mz_set.js?v=T1218hb"></script><script src="../muzha-test/mz_unlock.js?v=T1218gg"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218hc';
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218hd';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -1276,7 +1276,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218hc"></script>
+<script src="../muzha-test/pack-list.js?v=T1218hd"></script>
 <script src="../muzha-test/pack-start.js?v=T1218fj"></script>
 <div id="load">載入中…</div>
 <style>
@@ -1827,7 +1827,7 @@ const HI192=/^h_(alchboy|alchem|ama|aquar|archer|aries|aso|assn|astro|astron|ath
 for(const k of 'alchem|ama|aquar|archer|aries|assn|astro|athena|bajie|bard|bomber|bullking|bunai|cancer|capri|catbunny|catchief|cg|chef|chiyou|cleo|cloud|clown|coder|crimson|cyborg|dancer|detainer|detect|dmage|dolphin|dragcall|drama|flamegirl|flute|fmage|gemini|ghostfox|guanyu|guard|gunner|hacker|hadesch|hellg|hexdoll|holynec|hotgirl|idol|image|inventor|itteach|jiang|kinder|lava|lavas|leo|libra|liubei|lmage|locklord|lubu|magician|match|mayaw|mazu|mech|medhorse|mermaid|miko|milin|mjj|mona|monk|mooncap|nail|necro|nerd|nezha|nico|odin|oniking|onmyo|paladin|pharaoh|phoenix|pisces|priest|protag|puppet|qiongqi|reaper|redp|robo2|sagit|samurai|scholar|sci|scorpio|sheriff|shroomgirl|shuten|slimeman|smith|solfall|steam|strat|striker|strong|tamamo|tangseng|taurus|tengu|thief|timemage|tmage|track|trex|tsuk|twin|ugod|vamp|viking|violin|virgo|voidgod|windmage|wood|wspirit|wujing|wukong|xiaoli|xue|yangjian|youyou|zeus|zhangfei|zhaoyun|zhuge|zhuyue|zoo'.split('|'))for(const m of ['walk','run','jump'])for(const l of ['','_left'])IMVM['h_'+k+'_'+m+l]='1219i'
 const WIN_T=new Set(['h_hexdoll_win','h_locklord_win','h_mona_win','h_mooncap_win','h_solfall_win','h_striker_win','h_voidgod_win']);   /* ★ 12-19 試玩資料夾只有這幾張勝利圖，其他英雄的勝利圖借正式版 ../muzha/img(原本試玩版線上 404，小劇團員謝幕、偶像唱歌看不到勝利姿勢) */
 /* ★ 12-23 新英雄蕾歐娜的圖：正式圖放 muzha-test/img/h_leona_*.webp；測試(未開放)時暫用主遊戲走路小人(玩家看不到，開關在 mz_wip.js) */
-function leoImU(k){const s=k.slice(8);if(window.MZ_WIP&&window.MZ_WIP.tmpArt('leona')){const m={walk:'w',run:'r',jump:'j',roll:'j',atk:'atk',chant:'chant',hit:'hit',win:'win',sit:'w'}[s];if(m)return '../walk/'+encodeURIComponent('大小姐·蕾歐娜_'+m)+'.webp'}return '../muzha-test/img/'+k+'.webp?v='+(s==='sit'?'1225s8':'1223nh')}
+function leoImU(k){const s=k.slice(8);if(window.MZ_WIP&&window.MZ_WIP.tmpArt('leona')){const m={walk:'w',run:'r',jump:'j',roll:'j',atk:'atk',chant:'chant',hit:'hit',win:'win',sit:'w'}[s];if(m)return '../walk/'+encodeURIComponent('大小姐·蕾歐娜_'+m)+'.webp'}return '../muzha-test/img/'+k+'.webp?v='+(s==='sit'?'1225s8':/^(walk|run|jump)/.test(s)?'1230sh':'1223nh')}
 /* ★ 12-24 四位新英雄：正式圖放 muzha-test/img/h_<代號>_*.webp；測試(未開放)時暫用現成英雄 px 的動作圖(玩家看不到) */
 const N4P={angking:{n:'天使王守護者',px:'angel'},dartman:{n:'飛鏢客',px:'assn'},luarmor:{n:'陸・戰甲型態',px:'samurai'},elfsup:{n:'輔助精靈',px:'priest'}},N4RE=/^h_(angking|dartman|luarmor|elfsup)_(.+)$/;
 /* ★ 12-24 聖誕快遞員：正式圖放 muzha-test/img/h_xmasboy_*.webp；測試(未開放)時暫用祭司的動作圖(玩家看不到，開關在 mz_wip.js) */
@@ -20864,7 +20864,14 @@ if(MZF_ON&&!window.__mzLabOn){window.__mzLabOn=1;{const e=document.createElement
 try{/* ★ 12-15 知識幣合併：正式模式茶館/倉庫的知識幣一律問主遊戲。主遊戲橋接要提供 kcGet()→數字、kcSpend(數量,原因,操作編號)→{ok}、kcGive(領取記號,數量,原因)→{ok}(都要等雲端存好才回 ok；同一個編號/記號只算一次)。
    主遊戲還沒提供時 ready() 是 false：商店說「還沒開放」，不扣也不給。這裡不直接碰任何存檔。 */
 window.__mzKc={ready(){try{return !!(MZF_ON&&BR&&typeof BR.kcGet==='function'&&typeof BR.kcSpend==='function'&&typeof BR.kcGive==='function'&&BR.kcGet()!=null)}catch(e){return false}},get(){try{return Math.max(0,Math.floor(+BR.kcGet()||0))}catch(e){return 0}},
- spend(n,why,id0,retry){n=Math.max(0,Math.round(+n||0));if(!n||!this.ready()||(!retry&&this.get()<n))return Promise.resolve(false);const id=(typeof id0==='string'&&id0)||('mzs_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));   /* ★ 12-23 id0＝呼叫端自己保管的操作編號(同一筆重送用同一個，主遊戲只算一次)；retry＝重送時不先比餘額(上一次可能其實已經扣成功) */return _to(_p(()=>BR.kcSpend(n,String(why||''),id)),15000).then(o=>!!(o&&o.ok===true)).catch(()=>false)},
+ /* ★ T1218hd 老師 12-28「放寬單筆購買上限」：kind＝付款種類('forge'＝茶老伯的研磨劑／洗鍊劑)，主遊戲 v5.938.0 起依種類放寬單筆上限；cap(kind)＝這個種類一筆最多扣多少(舊版主遊戲沒有 ⇒ 3000) */
+ cap(kind){try{const c=typeof BR.kcSpendCap==='function'?Math.floor(+BR.kcSpendCap(kind)):0;return c>=3000?c:3000}catch(e){return 3000}},
+ /* ★ T1218hd 老師 12-28「加保護」：茶館買東西改用 pay()——呼叫端自己保管操作編號，回傳文字：'ok'＝扣成功(或這個編號以前就扣過)；'unk'＝不確定(逾時、出錯)；其他＝主遊戲說的原因(short 不夠、busy 忙…)。
+    不先比餘額(重送時上一次可能其實已經扣成功)。sess()＝主遊戲這次開啟的記號(主遊戲重新整理就會換)。 */
+ uid(){try{return String((BR.info()||{}).uid||'')}catch(e){return ''}},
+ sess(){try{if(!BR.__mzTeaSess)BR.__mzTeaSess=Date.now().toString(36)+Math.random().toString(36).slice(2,8);return String(BR.__mzTeaSess)}catch(e){return ''}},
+ pay(id,n,why,kind){n=Math.max(0,Math.round(+n||0));if(!n||!id||!this.ready())return Promise.resolve('state');return Promise.race([_p(()=>BR.kcSpend(n,String(why||''),String(id),kind)).then(o=>o&&o.ok===true?'ok':String(o&&o.reason||'unk')),new Promise(r=>setTimeout(()=>r('unk'),32000))]).catch(()=>'unk')},
+ spend(n,why,id0,retry,kind){n=Math.max(0,Math.round(+n||0));if(!n||!this.ready()||(!retry&&this.get()<n))return Promise.resolve(false);const id=(typeof id0==='string'&&id0)||('mzs_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));   /* ★ 12-23 id0＝呼叫端自己保管的操作編號(同一筆重送用同一個，主遊戲只算一次)；retry＝重送時不先比餘額(上一次可能其實已經扣成功) */return _to(_p(()=>BR.kcSpend(n,String(why||''),id,kind)),15000).then(o=>!!(o&&o.ok===true)).catch(()=>false)},
  give(id,n,why){n=Math.max(0,Math.round(+n||0));if(!n||!id||!this.ready())return Promise.resolve(false);return _to(_p(()=>BR.kcGive(String(id),n,String(why||''))),15000).then(o=>!!(o&&o.ok===true)).catch(()=>false)}};
 window.__mzMode={MZT_ON,MZF_ON,MPK_ON,WH_ON,PAY,GUEST,get own(){return OWN?OWN.slice():null}};[6000,30000].forEach(ms=>setTimeout(()=>{try{leoOweFlush()}catch(e){}},ms))   /* ★ 12-23 上次沒扣完的大小姐花費(中途關視窗、斷線)，進迷宮時補扣 */}catch(e){}   /* 給測試看目前是哪一種模式(只有真假值) */
 useSkill=hadjWrap(null,useSkill);useBurst=hadjWrap('bu',useBurst);useSkill=dadjWrap(null,useSkill);useBurst=dadjWrap('bu',useBurst);   /* ★ T1218ad 迷宮治療倍率：放技能／爆發期間(含延遲效果)治療乘 HEAL_ADJ */

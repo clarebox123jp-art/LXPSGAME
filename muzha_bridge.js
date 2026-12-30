@@ -335,7 +335,15 @@
   //   ・照主遊戲原本的做法扣(改 _knowledgeCoins＋記知識幣帳目 _logCoinTx)，馬上存檔並等雲端確認(_lxpsSaveNow)才回 {ok:true}；
   //     沒存好 ⇒ 把錢退回、回 {ok:false}，並把「已登記但還沒扣」記在這台裝置(lxps_mzkc_unpaid，最多 20 筆)，同一編號再送來時直接補扣，不會變成免費。
   //   ・餘額不夠 ⇒ 拒絕(不會扣成負數)。一次只處理一筆。
-  var KC_SPEND_MAX = 3000, _kcBusy = false, _kcPaid = {};
+  // ★ v5.938.0 老師 12-28「放寬單筆購買上限」：3000 是防迷宮那邊算錯／出錯時一次扣掉一大筆(金額是學生裝置算的)，所以一般付款維持 3000 不動；
+  //   只有茶老伯賣的研磨劑、洗鍊劑(每週各限 50 個，可以一次買好幾個)另外給一個上限：種類 'forge' 一筆最多 75,000(＝最貴的研磨劑 1500 × 每週 50 個)。
+  //   迷宮要在 kcSpend 第 4 個參數明講種類才適用；沒講、或講了不認得的種類，一律照 3000。
+  var KC_SPEND_MAX = 3000, KC_SPEND_KIND = { forge: 75000 }, _kcBusy = false, _kcPaid = {};
+  // ★ v5.938.0 老師 12-28「加保護」(扣過款就自動補發)：扣成功的操作編號也記在這台裝置(lxps_mzkc_paid，最多 40 筆)。
+  //   以前只記在記憶體，重新整理後同一個編號再送來，如果餘額已經不夠會先回「不夠」，幻境就不知道其實扣過了、東西補不回來。
+  function _kcPaidLoad(){ try{ var o = JSON.parse(localStorage.getItem('lxps_mzkc_paid') || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(_){ return {}; } }
+  function _kcPaidMark(pk){ _kcPaid[pk] = 1; try{ var o = _kcPaidLoad(); o[pk] = Date.now(); var ks = Object.keys(o).sort(function(a, b){ return o[a] - o[b]; }); while(ks.length > 40){ delete o[ks.shift()]; } localStorage.setItem('lxps_mzkc_paid', JSON.stringify(o)); }catch(_){} }
+  function _kcSpendCap(kind){ return (typeof kind === 'string' && Object.prototype.hasOwnProperty.call(KC_SPEND_KIND, kind)) ? KC_SPEND_KIND[kind] : KC_SPEND_MAX; }
   function _kcOk(){
     try{
       var u = W._gUserId;
@@ -350,21 +358,21 @@
   }
   function _kcUnpaidLoad(){ try{ var o = JSON.parse(localStorage.getItem('lxps_mzkc_unpaid') || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }catch(_){ return {}; } }
   function _kcUnpaidStore(o){ try{ var ks = Object.keys(o); while(ks.length > 20){ delete o[ks.shift()]; } localStorage.setItem('lxps_mzkc_unpaid', JSON.stringify(o)); }catch(_){} }
-  async function _kcSpend(n, why, id){
+  async function _kcSpend(n, why, id, kind){
     try{
-      if(typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1 || n > KC_SPEND_MAX) return { ok:false, reason:'amount' };
+      if(typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1 || n > _kcSpendCap(kind)) return { ok:false, reason:'amount' };
       if(typeof id !== 'string' || !/^[A-Za-z0-9_]{8,40}$/.test(id)) return { ok:false, reason:'id' };
       if(!_kcOk() || typeof W._fbClaimEvent !== 'function' || typeof W._lxpsSaveNow !== 'function') return { ok:false, reason:'state' };
       if(_kcBusy) return { ok:false, reason:'busy' };
       var uid = W._gUserId, pk = uid.slice(0, 12) + '|' + id;
-      if(_kcPaid[pk]) return { ok:true, dup:true };
+      if(_kcPaid[pk] || _kcPaidLoad()[pk]){ _kcPaid[pk] = 1; return { ok:true, dup:true }; }
       _kcBusy = true;
       try{
         var un = _kcUnpaidLoad(), redo = un[pk] === n;
         if(!redo){
           if((Number(_knowledgeCoins) || 0) < n) return { ok:false, reason:'short' };
           var c = await W._fbClaimEvent('mzKcSpend', id, 14);
-          if(c && c.already){ _kcPaid[pk] = 1; return { ok:true, dup:true }; }
+          if(c && c.already){ _kcPaidMark(pk); return { ok:true, dup:true }; }
           if(!(c && c.ok)) return { ok:false, reason:'claim' };
           if(W._gUserId !== uid || !_kcOk()){ un[pk] = n; _kcUnpaidStore(un); return { ok:false, reason:'switched' }; }
         }
@@ -379,8 +387,8 @@
           return { ok:false, reason:'save' };
         }
         if(un[pk] != null){ delete un[pk]; _kcUnpaidStore(un); }
-        _kcPaid[pk] = 1;
-        try{ if(typeof W._logActivity === 'function') W._logActivity('muzha', { kcSpend: n, op: id, why: String(why || '').slice(0, 40) }); }catch(_){}
+        _kcPaidMark(pk);
+        try{ if(typeof W._logActivity === 'function') W._logActivity('muzha', { kcSpend: n, op: id, why: String(why || '').slice(0, 40), kind: (typeof kind === 'string' && _kcSpendCap(kind) !== KC_SPEND_MAX) ? kind : '' }); }catch(_){}
         try{ _syncCoinsDisplay(); }catch(_){}
         return { ok:true };
       }finally{ _kcBusy = false; }
@@ -782,7 +790,8 @@
     },
     // ★ v5.872.0 迷宮花主遊戲知識幣(說明在上面 _kcSpend)。kcGet：現在有多少(還不能用時回 null)。
     kcGet: function(){ try{ if(!_kcOk()) return null; return Math.max(0, Math.floor(Number(_knowledgeCoins) || 0)); }catch(_){ return null; } },
-    kcSpend: function(n, why, id){ return _kcSpend(n, why, id); },
+    kcSpend: function(n, why, id, kind){ return _kcSpend(n, why, id, kind); },
+    kcSpendCap: function(kind){ return _kcSpendCap(kind); },   // ★ v5.938.0 這個種類一筆最多可以扣多少(迷宮用來決定一次最多買幾個)
     kcGiveOpen: true,   // ★ v5.873.0 開放入帳(說明在上面 _kcGive)
     kcRoom: function(){ try{ return _kcOk() ? _kcRoom() : null; }catch(_){ return null; } },
     kcGive: function(id, n, why, kind){ return _kcGive(id, n, why, kind); },
