@@ -35458,17 +35458,8 @@
             // 雲端已標記領過
             return null;
           }
-          // 檢查本地旗標
-          const _localFlag = 'lxps_wq_claimed_' + _pending.weekKey;
-          try{
-            if(localStorage.getItem(_localFlag) === '1'){
-              // 本地已標,可能上次寫雲端失敗,再寫一次雲端旗標
-              await setDoc(PLAYER_DOC(window._gUserId), {
-                weeklyQuizPendingAward: Object.assign({}, _pending, { claimedAt: Date.now() })
-              }, { merge: true });
-              return null;
-            }
-          }catch(_){}
+          /* ★ v5.936.0 拿掉平板記號 lxps_wq_claimed_*(沒有分帳號 ⇒ 同一台平板第二位同學被誤標已領、沒入帳,同龍王排名獎勵)。
+             防重複只靠下面 transaction 的 claimedAt。 */
 
           // 用 transaction 領獎(防多 tab 同時觸發)
           var _gEnd = window._lxpsGrantBegin ? window._lxpsGrantBegin() : function(){};   // ★ 12-15 領獎守門:雲端加完、記憶體補好前不打包存檔
@@ -35496,8 +35487,6 @@
           });
 
           if(_result){
-            // 寫本地旗標
-            try{ localStorage.setItem(_localFlag, '1'); }catch(_){}
             // 同步本地遊戲狀態(玩家當下也要看到變化)
             try{
               if(typeof _knowledgeCoins !== 'undefined' && _result.coins){
@@ -36331,7 +36320,7 @@
       }
 
       // ── 領取自己的排名獎勵(自助:讀 settlement 包 → 領到自己文件) ──
-      function _claimedLocalKey(wk){ return 'lxps_arena_rank_claimed_' + wk; }
+      function _claimedLocalKey(wk){ return 'lxps_arena_rank_claimed_' + window._gUserId + '_' + wk; }   // ★ v5.936.0 分帳號(原本同一台平板第二位同學會被跳過)
       async function claimMyAward(){
         if(!window._gUserId) return null;
         try{ await _lxpsStatsEnsure('arena'); }catch(_){}   // ★ v5.338.0
@@ -36358,7 +36347,7 @@
             const snap = await tx.get(PLAYER_DOC(uid));
             const data = snap.exists() ? (snap.data() || {}) : {};
             const claimedMap = (data.arenaRankClaimed && typeof data.arenaRankClaimed === 'object') ? data.arenaRankClaimed : {};
-            if(claimedMap[targetWk]) return null;  // 已領
+            if(claimedMap[targetWk]) return { already: true };  // 已領
             const curCoins = data.knowledgeCoins || 0;
             const curBp = window._lxpsBpFromDoc(data);   // ★ v5.684.0 以 _s 為準(map 可能是舊的)
             const newBp = Object.assign({}, curBp);
@@ -36374,6 +36363,7 @@
             return Object.assign({ weekKey: targetWk }, myAward);
           });
 
+          if(result && result.already){ _gEnd(false); try{ localStorage.setItem(_claimedLocalKey(targetWk), '1'); }catch(_){} return null; }   // ★ v5.936.0 記下來,下次改看更早的週次
           if(result){
             try{ localStorage.setItem(_claimedLocalKey(targetWk), '1'); }catch(_){}
             try{
@@ -37294,6 +37284,16 @@
     (function _setupWbSettlementV1(){
       const STATS_DOC = () => _lxpsStatsDoc('wb');   // ★ v5.338.0 龍王結算欄位搬到 stats/worldBoss(原 stats/global)
       const PLAYER_DOC = (uid) => doc(_fbDb, 'players', uid);
+      /* ★ v5.936.0 寫新一輪 pending 一律經過這裡:merge 寫入會留下「上一輪」的領獎記號(補發過/已補償/入帳階段/實發清單),
+         新一輪就被誤認成已處理過、自動補救跳過。先把舊記號清成 null。 */
+      const _wbFresh = (award, extra) => Object.assign({}, award, {
+        claimedAt: null, grantedManifest: null, treasureCompClaimedAt: null,
+        _claimStage: null, _claimSid: null, _claimSavedAt: null, _claimSavedBy: null, _reclaimFrom: null,
+        _gmCompensatedAt: null, _gmCompensatedNote: null, _selfHealed: null, _fromBackup: null, _misflagHealed: null
+      }, extra || {});
+      // 老師補發過「這一輪」才算數(補發時間要晚於這一輪發獎時間;上一輪殘留的不算)
+      const _wbGmDone = (p) => !!(p && p._gmCompensatedAt && !(+p.createdAt > 0 && +p._gmCompensatedAt < +p.createdAt));
+      const _WB_MISFLAG_FROM = 1798560000000;   // 2026-12-30 00:00(台灣):這之後才自動補救「被誤標已領」
 
       // ── 計算「BOSS 倒下後的下一個台灣時區 8:00」時間戳 ──
       //   bossDownAt = 5/31 23:30 → settleAt = 6/1 08:00
@@ -37579,19 +37579,13 @@
                 const _trimmedBackup = _backup.slice(-5);
                 await setDoc(PLAYER_DOC(_uid), {
                   wbPendingAwardBackup: _trimmedBackup,
-                  wbPendingAward: Object.assign({}, _awards[_uid], {
-                    createdAt: Date.now(),
-                    claimedAt: null,
-                  })
+                  wbPendingAward: _wbFresh(_awards[_uid], { createdAt: Date.now() })
                 }, { merge: true });
                 console.log('  ⚠ ' + _uid + ' 舊輪未領 pending 移到 backup,寫新 pending (rank ' + _awards[_uid].rank + ')');
               } else {
                 // D(或舊輪已領)— 正常寫
                 await setDoc(PLAYER_DOC(_uid), {
-                  wbPendingAward: Object.assign({}, _awards[_uid], {
-                    createdAt: Date.now(),
-                    claimedAt: null,
-                  })
+                  wbPendingAward: _wbFresh(_awards[_uid], { createdAt: Date.now() })
                 }, { merge: true });
                 console.log('  ✅ ' + _uid + ' 第' + _awards[_uid].rank + '名');
               }
@@ -37690,16 +37684,10 @@
           const _peek = (_peekSnap.data() || {}).wbPendingAward;
           if(!_peek) return null;
           if(_peek.claimedAt) return null;
-          const _localFlag = 'lxps_wb_claimed_' + _peek.bossId + '_' + _peek.roundKey;
-          try{
-            if(localStorage.getItem(_localFlag) === '1'){
-              // 本地已標 → 補寫雲端旗標,不重發
-              await setDoc(PLAYER_DOC(window._gUserId), {
-                wbPendingAward: Object.assign({}, _peek, { claimedAt: Date.now() })
-              }, { merge: true });
-              return null;
-            }
-          }catch(_){}
+          /* ★ v5.936.0(老師 12-30「光龍王的排名獎勵,學生沒有收到」)— 拿掉平板上的「本輪已領」記號 lxps_wb_claimed_*:
+             鍵名沒帶帳號,靠 index.html 的分帳號層自動加 @@uid;電腦 Chrome 有效,但 12-30 實際資料顯示平板上沒生效(兩位受害者用的平板,同一輪都有別的同學先領過)
+             ⇒ 同一台平板第二位按領取就被直接標成已領、什麼都沒入帳。⚠ 新的「已領」記號一律自己把 uid 寫進鍵名,不要只靠那一層。
+             防重複領取只靠下面雲端 transaction 的 claimedAt(本來就夠)。舊記號留在平板上也不再讀。 */
 
           // Transaction 領獎:寫入幣/水晶/書到 players/{uid},機率部分後面在 UI 端決定
           //   注意:火龍王之牙 + 至寶機率 + 稱號發放走 window._taiwanTreasureData 等本地狀態,
@@ -37739,7 +37727,6 @@
           });
 
           if(_result){
-            try{ localStorage.setItem(_localFlag, '1'); }catch(_){}
             // 同步本地遊戲狀態,讓玩家當下看到變化
             try{
               if(_result.coins > 0 && typeof _knowledgeCoins !== 'undefined'){
@@ -37991,9 +37978,8 @@
             }
           }
           await setDoc(PLAYER_DOC(targetUid), {
-            wbPendingAward: Object.assign({}, _award, {
+            wbPendingAward: _wbFresh(_award, {
               createdAt: Date.now(),
-              claimedAt: null,
               _adminForced: true,
               _adminForcedAt: Date.now(),
               _adminForcedBy: window._gUserId,
@@ -38087,7 +38073,17 @@
           // ★ v5.677.0(學生回報主管「無限洗資源」)領獎那一頁「之後」自己又成功存過整份存檔(主檔 savedAt 比領獎晚、寫入者就是領獎那一頁)
           //   ⇒ 獎勵已經跟著存進去了(只是領完 15 秒內那次立即存檔沒成功)⇒ 補標 'saved',不可重開。
           //   舊版一律重開 ⇒ 領完馬上斷網、之後自動存檔把獎勵存進去,10 分鐘後重整就再領一次(可無限循環)。
-          if(p && p.claimedAt && p._claimStage === 'tx' && !p._gmCompensatedAt){
+          // (E) ★ v5.936.0 被平板記號誤標「已領」:真的領過一定有這次的入帳階段(_claimStage)或實發清單;兩個都沒有(或只有上一輪留下的)⇒ 沒入帳 ⇒ 重新開放領取
+          if(p && p.claimedAt >= _WB_MISFLAG_FROM && !_wbGmDone(p) && p._claimStage !== 'tx'
+             && !(p._claimStage === 'saved' && +p._claimSavedAt >= p.claimedAt - 1000)
+             && !(p.grantedManifest && +p.grantedManifest.at >= p.claimedAt - 5000)
+             && (now0 - p.claimedAt) > 60000 && (now0 - p.claimedAt) < 45 * 86400000){
+            const np = _wbFresh(p, { _misflagHealed: now0, _reclaimFrom: p.claimedAt });
+            await setDoc(PLAYER_DOC(uid), { wbPendingAward: np }, { merge: true });
+            console.log('[v5.936.0 龍王獎勵] 之前被誤標已領、沒有入帳 ⇒ 重新開放領取:' + p.roundKey + ' 第' + p.rank + '名');
+            return np;
+          }
+          if(p && p.claimedAt && p._claimStage === 'tx' && !_wbGmDone(p)){
             const _svSid = String(data._saveSid || '').slice(0, 48), _clSid = String(p._claimSid || '').slice(0, 48);
             if(_clSid && _svSid === _clSid && (+data.savedAt || 0) > p.claimedAt + 1000){
               await setDoc(PLAYER_DOC(uid), { wbPendingAward: { _claimStage: 'saved', _claimSavedAt: +data.savedAt || now0, _claimSavedBy: 'hk664' } }, { merge: true });
@@ -38095,18 +38091,17 @@
               console.log('[v5.677.0 龍王獎勵] 領獎後那一頁已存過檔 ⇒ 確認入帳,不重開:' + p.roundKey);
             }
           }
-          if(p && p.claimedAt && p._claimStage === 'tx' && !p._gmCompensatedAt
+          if(p && p.claimedAt && p._claimStage === 'tx' && !_wbGmDone(p)
              && (now0 - p.claimedAt) > 10 * 60000 && (now0 - p.claimedAt) < 45 * 86400000){
             const np = Object.assign({}, p, { claimedAt: null, _claimStage: null, _reclaimFrom: p.claimedAt });
             await setDoc(PLAYER_DOC(uid), { wbPendingAward: np }, { merge: true });
-            try{ localStorage.removeItem('lxps_wb_claimed_' + p.bossId + '_' + p.roundKey); }catch(_){}
             console.log('[v5.451.0 龍王獎勵] 上次領獎入帳中斷 ⇒ 重新開放領取:' + p.roundKey + ' 第' + p.rank + '名');
             return np;
           }
           // (A) 已領過 ⇒ 補記到「最近獲得」(固定 id,重複呼叫不會重複記)
           //   ★ v5.451.0 只補記「確定有入帳」的:新版 _claimStage==='saved';舊版看 grantedManifest.at 不早於 claimedAt
           //     (舊版入帳中斷時 manifest 沒寫到 ⇒ 不可記成「已獲得」,卓秉均就是被這樣誤記);GM 補發過的不記(補發有自己的紀錄)
-          if(p && p.claimedAt && !p._gmCompensatedAt){
+          if(p && p.claimedAt && !_wbGmDone(p)){
             const mf = p.grantedManifest || {};
             const okDone = (p._claimStage === 'saved') || (!p._claimStage && mf.at && mf.at >= p.claimedAt - 5000);
             if(okDone) _wbAwardLogGain(p, p.claimedAt, { cstPick: mf.cstPickSsr ? 1 : 0 });
@@ -38118,7 +38113,7 @@
           const bi = backup.findIndex(function(b){ return b && !b.claimedAt && b.roundKey && (!p || b.roundKey !== p.roundKey) && (now - (Number(b._backupAt || b.createdAt) || 0)) < 45 * DAY; });
           if(bi >= 0){
             const nb = backup.slice(); const pick = nb.splice(bi, 1)[0];
-            const np = Object.assign({}, pick, { createdAt: now, claimedAt: null, _fromBackup: true });
+            const np = _wbFresh(pick, { createdAt: now, _fromBackup: true });
             delete np._backupAt;
             await setDoc(PLAYER_DOC(uid), { wbPendingAward: np, wbPendingAwardBackup: nb }, { merge: true });
             console.log('[v5.449.0 龍王獎勵] 備份裡沒領的獎勵升回 pending:' + np.roundKey + ' 第' + np.rank + '名');
@@ -38140,7 +38135,7 @@
                          || backup.some(function(b){ return b && b.roundKey === a.roundKey; });
             if(written) continue;
             {
-              const np = Object.assign({}, a, { createdAt: now, claimedAt: null, _selfHealed: true });
+              const np = _wbFresh(a, { createdAt: now, _selfHealed: true });
               const patch = { wbPendingAward: np };
               if(p && !p.claimedAt){ patch.wbPendingAwardBackup = backup.concat([Object.assign({}, p, { _backupAt: now })]).slice(-5); }
               await setDoc(PLAYER_DOC(uid), patch, { merge: true });
@@ -38410,8 +38405,9 @@
         //   根因—原本補償領取後「從未寫任何已補償旗標」,只靠下次登入 _owned() 判斷是否缺件;
         //   但登入早期 _taiwanTreasureData 尚未載入,或補回 id 與實際擁有 id 對不上 → 誤判仍缺 → 每次重跳。
         //   修法—補償領取完成即寫持久旗標(雲端 wbPendingAward.treasureCompClaimedAt + 本地),此處開頭先檢查,已補償過就不再跳。
-        var _compDoneKey = 'lxps_wb_treas_comp_done_' + (_p.bossId || 'wb') + '_' + (_p.roundKey || 'r');
-        if(_p.treasureCompClaimedAt) return;                                     // 雲端權威:已補償過 → 不再跳
+        var _compDoneKey = 'lxps_wb_treas_comp_done_' + window._gUserId + '_' + (_p.bossId || 'wb') + '_' + (_p.roundKey || 'r');   // ★ v5.936.0 分帳號
+        // ★ v5.936.0 12-30 之後發的獎:補償記號早於這次領獎 = 上一輪留下的,不算
+        if(_p.treasureCompClaimedAt && !(+_p.createdAt >= 1798560000000 && +_p.treasureCompClaimedAt < +_p.claimedAt)) return;                                   // 雲端權威:已補償過 → 不再跳
         try{ if(localStorage.getItem(_compDoneKey) === '1') return; }catch(_){}   // 本地保險(同裝置)
         // ════ ★ v3.14.19 補償 v2:證據導向「逐件精準比對」════
         //   舊版兩大盲點(5408 第 2 名學生災情):
@@ -38489,7 +38485,7 @@
         for(let _k = _items.length - 1; _k >= 0; _k--){ const _x = _items[_k]; if(_x && _x.id && _delAfterClaim(_x.id)) _items.splice(_k, 1); }
         if(_items.length === 0 && _notices.length === 0) return;
         // 純說明(無補發)→ 一次性,本地旗標守門(換裝置最多多看一次,無發放故無風險)
-        const _noticeFlag = 'lxps_wb_prob_notice_' + (_p.bossId || 'wb') + '_' + (_p.roundKey || 'r');
+        const _noticeFlag = 'lxps_wb_prob_notice_' + window._gUserId + '_' + (_p.bossId || 'wb') + '_' + (_p.roundKey || 'r');
         if(_items.length === 0){
           try{ if(localStorage.getItem(_noticeFlag) === '1') return; }catch(_){}
         }
