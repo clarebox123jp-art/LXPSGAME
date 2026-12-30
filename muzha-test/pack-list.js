@@ -2243,7 +2243,7 @@ self.MZ_PACK=[
 ["muzha-test/img/n_food_veg.webp", 25486, "acc4a4716a3f5d6eb0335655"],
 ["muzha-test/img/n_food_yam.webp", 34172, "897129300af033d39b02615f"],
 ["muzha-test/img/lobby-shrine-T1216h.webp", 410346, "1d72dcff3f91f198580d6125"],
-["adv_quiz_db.js", 2011170, "5d221c90204ce1f83e3651e4"],
+["adv_quiz_db.js", 2039037, "cf4ef29872372afee8525e5e"],
 ["minigame/audio/瀑布.mp3", 56539, "b3ea7a6b3390ba0627bc2bc6"],
 ["avatar_parts/macc_clover.webp", 3614, "a02829eb6d027475b24a00d7"],
 ["minigame/img/island_res_leaf.webp", 6378, "716c4629cb47b1bd5ecba02f"],
