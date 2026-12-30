@@ -288,7 +288,7 @@ function kcG(){try{return !kcF()&&window.__mzTeaKc.canGive()?window.__mzTeaKc:nu
 /* 今天賣東西／成就／信箱還能入帳多少(主遊戲設每日上限)；不夠就先不賣、不領，東西不會不見 */
 function kcFull(T,n){var o=T.room();if(!o||n<=Math.max(0,o.etc-T.pend('etc')))return false;var l=Math.max(0,o.etc-T.pend('etc'));A.toast(l>0?'今天賣東西和領獎還能入帳 '+l+' 幻境知識幣，這次超過了。少賣一點，或明天再來':'今天賣東西和領獎的幻境知識幣已經達到上限，明天再來',3600);return true}
 function kcUndo(w,n){var T=kcG();if(T)T.undo(n);else w.kc-=n}
-function payGive(w,g){if(!g)return;if(g.t==='i')w.i[g.k]=(w.i[g.k]|0)+1;else if(g.t==='f'){w.food=w.food||{};w.food[g.k]=(w.food[g.k]|0)+1}else if(g.t==='g'){var f=fgWk(w);if(g.k==='g'){f.g+=1;f.bg+=1}else{f.r+=1;f.br+=1}}else if(g.t==='p'){try{A.potReset(g.k)}catch(e){}}}
+function payGive(w,g){if(!g)return;if(g.t==='fu'){fuApply(w,g);return}if(g.t==='i')w.i[g.k]=(w.i[g.k]|0)+1;else if(g.t==='f'){w.food=w.food||{};w.food[g.k]=(w.food[g.k]|0)+1}else if(g.t==='g'){var f=fgWk(w);if(g.k==='g'){f.g+=1;f.bg+=1}else{f.r+=1;f.br+=1}}else if(g.t==='p'){try{A.potReset(g.k)}catch(e){}}}
 var payT=0,payT2=0;
 function payResume(){try{if(kcF()||kcBusy||window.__mzTeaKc.link()!=='real')return;var w=W(),o=w.teaPay,T=window.__mzTeaKc;if(!o||typeof o!=='object')return;
   if(!(o.n>0)||!o.id||Date.now()-(+o.at||0)>13*864e5){delete w.teaPay;save();return}   /* 主遊戲的操作編號只保留 14 天，過期不可再送(會變成重扣) */
@@ -309,7 +309,11 @@ function kcGain(w,n,id,why,done){if(!kcF()){var T=kcG();if(T){if(!(n>0)){done();
  K.give(id,n,why).then(function(ok){kcBusy=0;if(ok)done();else A.toast('幻境知識幣沒有領成功，請再試一次',2800)},function(){kcBusy=0;A.toast('幻境知識幣沒有領成功，請再試一次',2800)})}
 function save(){A.whStore()}
 function css(){if($('teaCss'))return;var s=document.createElement('style');s.id='teaCss';s.textContent=
- '#tea{position:fixed;inset:0;z-index:19;background:#0d1a14;display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit}'
+ /* ★ T1218hc 工作台在手機(矮螢幕)：標題收起、頁籤排成一列可左右滑、按鈕縮矮，清單才看得到 */
+ '@media(max-height:480px){#mbox.fgBox>h2{display:none}#mbox.fgBox>.fgTabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch}#mbox.fgBox>.fgTabs>.mb{flex:0 0 auto;width:auto;min-width:0;white-space:nowrap}#mbox.fgBox>.row>.mb{font-size:14px!important;min-height:44px!important;padding:4px 10px!important;margin:0!important;line-height:1.2}#mbox.fgBox>.row{margin:4px 0!important;gap:6px}#mbox.fgBox>.fuOd br{display:none}#mbox.fgBox>.fuOd b:nth-of-type(2){margin-left:18px}#mbox.fgBox>p,#mbox.fgBox>#fgP p{margin:2px 0!important;font-size:14px!important}#mbox.fgBox>.teaScr{max-height:none!important;min-height:96px}}'
++'@media(min-width:900px){#mbox.fgBox{width:min(840px,94vw)!important;max-width:min(840px,94vw)!important}}#mbox.fgBox>#fuS{min-height:150px}#mbox.fgBox>.fgTabs{scrollbar-width:none}#mbox.fgBox>.fgTabs::-webkit-scrollbar{display:none}@media(max-height:480px){#mbox.fgBox>.row:not(.fgTabs){flex-wrap:nowrap}#mbox.fgBox>.row:not(.fgTabs)>.mb{flex:1 1 auto!important;min-width:0!important;width:auto!important}#mbox.fgBox>#fuS{min-height:110px}#mbox.fgBox>.fuNo{display:none}}'
++'#mbox.fgBox .fuOd{font-size:16px;line-height:1.6;margin:6px 0}'
++'#tea{position:fixed;inset:0;z-index:19;background:#0d1a14;display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit}'
 +'#teaS{position:relative;background:linear-gradient(#9fd6ff 0,#cfeeff 18%,#7fae6a 19%,#caa46a 30%,#b98d55 70%,#7fb56a 78%,#6aa35a 100%);overflow:hidden}'
 +'#teaS.nt{background:linear-gradient(#0b1638 0,#1c2a5a 18%,#2a4a3a 19%,#6a5238 30%,#5a442e 70%,#2f5a3a 78%,#264a30 100%)}'
 +'#teaVer{position:absolute;right:.6%;bottom:.6%;z-index:9;pointer-events:none;color:#fff5cf;font-weight:800;font-size:clamp(11px,1.5vmin,15px);background:#082820c8;border-radius:99px;padding:.2em .9em;white-space:nowrap}'   /* ★ T1218o 老師 12-18：茶館右下角顯示版本號(同幻境首頁) */
@@ -1601,10 +1605,10 @@ function gemWelcome(){
  gemLesson(0)
 }
 function openForge(){var w=W(),f=fgBag(w);if(!f.gift){f.gift=1;f.g+=1;f.r+=1;save();FG.msg='🎁 第一次來工作桌：送你 研磨劑 ×1、洗鍊劑 ×1！'}
- FG.gid='';FG.sel=-1;FG.pend=null;FG.busy=0;fgList()}
+ FG.gid='';FG.sel=-1;FG.pend=null;FG.busy=0;FU.pick=[];FU.keep=[];FU.st=0;FU.out=null;fgList()}
 function fgHead(w){var f=fgBag(w),h='<h2>🛠️ 工作台 · 裝備整備</h2>'+(FG.msg?'<p id="fgMsg" style="color:#2e7d32;font-weight:700;margin:2px 0">'+FG.msg+'</p>':'');FG.msg='';
- return h+'<div class="row" style="margin:4px 0"><button class="mb" id="fgGems">💎 鑲嵌寶石</button><button class="mb'+(FG.m==='g'?' pri':'')+' fgM" data-m="g">🧪 研磨（有 '+f.g+' 個）</button><button class="mb'+(FG.m==='r'?' pri':'')+' fgM" data-m="r">🎲 洗鍊（有 '+f.r+' 個）</button><button class="mb'+(FG.m==='e'?' pri':'')+' fgM" data-m="e">⚒️ 強化（材料 '+enPts(w)+' 點）</button><button class="mb'+(FG.m==='c'?' pri':'')+' fgM" data-m="c">🔁 轉換</button><button class="mb'+(FG.m==='x'?' pri':'')+' fgM" data-m="x">📚 經驗書（'+(f.x|0)+'＋'+(f.b|0)+' 本）</button></div>'}
-function fgBindHead(){$('fgGems').onclick=()=>{if(FG.busy)return;if(FG.pend)fgKeep();forgeGems()};[].forEach.call($('mbox').querySelectorAll('.fgM'),function(b){b.onclick=function(){if(FG.busy)return;if(FG.pend)fgKeep();FG.m=b.dataset.m;FG.sel=-1;if(FG.m==='c')return fgConv();if(FG.m==='x')return fgXb();FG.gid?fgGear():fgList()}})}
+ return h+'<div class="row fgTabs" style="margin:4px 0"><button class="mb" id="fgGems">💎 鑲嵌寶石</button><button class="mb'+(FG.m==='g'?' pri':'')+' fgM" data-m="g">🧪 研磨（有 '+f.g+' 個）</button><button class="mb'+(FG.m==='r'?' pri':'')+' fgM" data-m="r">🎲 洗鍊（有 '+f.r+' 個）</button><button class="mb'+(FG.m==='e'?' pri':'')+' fgM" data-m="e">⚒️ 強化（材料 '+enPts(w)+' 點）</button><button class="mb'+(FG.m==='c'?' pri':'')+' fgM" data-m="c">🔁 轉換</button><button class="mb'+(FG.m==='f'?' pri':'')+' fgM" data-m="f">🔥 融合</button><button class="mb'+(FG.m==='x'?' pri':'')+' fgM" data-m="x">📚 經驗書（'+(f.x|0)+'＋'+(f.b|0)+' 本）</button></div>'}
+function fgBindHead(){$('mbox').classList.add('fgBox');try{var on=$('mbox').querySelector('.fgTabs .pri'),tb=on&&on.parentNode;if(tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=on.offsetLeft-tb.offsetLeft-60}catch(e){}$('fgGems').onclick=()=>{if(FG.busy)return;if(FG.pend)fgKeep();forgeGems()};[].forEach.call($('mbox').querySelectorAll('.fgM'),function(b){b.onclick=function(){if(FG.busy)return;if(FG.pend)fgKeep();FG.m=b.dataset.m;FG.sel=-1;if(FG.m==='c')return fgConv();if(FG.m==='x')return fgXb();if(FG.m==='f'){FU.pick=[];FU.keep=[];FU.st=0;return fgFuse()}FG.gid?fgGear():fgList()}})}
 /* ★ T1218er 老師 12-23「工作台新增【轉換】分頁，可以把【幻境】洗鍊劑和【幻境】研磨劑轉換成主遊戲用的。(1 天只能轉換 1 次，每次不限轉換數量，可以兩個同時轉換，
    最多到幻境或是主遊戲的持有上限，不可超過)轉換時確認幻境和主遊戲的持有數量增減要正確且避免換裝置或共用平板造成複製」：記帳與防複製在 game.html __mzFgConv＋主遊戲 muzha_bridge.js _fgGive */
 function fgConv(res){var C=window.__mzFgConv,w=W(),h=fgHead(w),e=A.esc,st=C?C.state():'maze',XB=A.xb||{N:'【幻境】豪華經驗書'};
@@ -1635,13 +1639,13 @@ function fgXb(msg){var w=W(),h=fgHead(w),XB=A.xb,e=A.esc;if(!XB){modal(h+'<div c
  h+='<div class="row"><button class="mb pri" id="teaX" style="min-height:48px">離開工作桌</button></div>';modal(h);fgBindHead();closeBtn('teaX');
  [].forEach.call($('mbox').querySelectorAll('.fgSU'),function(b){b.onclick=function(){var n=+b.dataset.n|0,k=b.dataset.k;if(n>1&&!b._ask){b._ask=1;b.textContent='確定用 '+n+' 本？';return}var sc=($('mbox').querySelector('.fgXL')||{}).scrollTop|0,r=SB.use(k,b.dataset.s,n);if(r&&r.ok){try{A.sfx(r.L1>r.L0?'sfx-level-up':'sfx-powerup',.6)}catch(er){}var nm=(L.filter(function(o){return o.k===k})[0]||{}).n||'';fgXb('📗 '+e(nm)+'「'+e(r.sn)+'」用了 '+r.n+' 本：技能經驗 +'+r.g+(r.L1>r.L0?'，升到 <b>Lv.'+r.L1+'</b>！':'（Lv.'+r.L1+'）'));var x=$('mbox').querySelector('.fgXL');if(x)x.scrollTop=sc}else A.toast(r&&r.why==='cap'?'這一招已經滿級了':'沒有用成，書沒有減少',2600)}});
  [].forEach.call($('mbox').querySelectorAll('.fgXU'),function(b){b.onclick=function(){var n=+b.dataset.n|0,k=b.dataset.k;if(n>1&&!b._ask){b._ask=1;b.textContent='確定用 '+n+' 本？';return}var sc=($('mbox').querySelector('.fgXL')||{}).scrollTop|0,r=XB.use(k,n);if(r&&r.ok){try{A.sfx(r.L1>r.L0?'sfx-level-up':'sfx-powerup',.6)}catch(er){}hud();var nm=(L.filter(function(o){return o.k===k})[0]||{}).n||'';fgXb('📚 '+e(nm)+' 用了 '+r.n+' 本：幻境經驗 +'+r.g+(r.L1>r.L0?'，升到 <b>Lv.'+r.L1+'</b>！':'（Lv.'+r.L1+'）'));var x=$('mbox').querySelector('.fgXL');if(x)x.scrollTop=sc}else A.toast(r&&r.why==='cap'?'這位英雄已經滿級了':r&&r.why==='run'?'探險中不能用，回茶館再用':'沒有用成，書沒有減少',2600)}})}
-function fgList(){if(FG.m==='c')return fgConv();if(FG.m==='x')return fgXb();var w=W(),e=A.esc,m=FG.m,gs=w.g.slice().sort(function(a,b){return (fgCan(b,m)?1:0)-(fgCan(a,m)?1:0)||(FG_R[b.r]|0)-(FG_R[a.r]|0)});
+function fgList(){if(FG.m==='c')return fgConv();if(FG.m==='x')return fgXb();if(FG.m==='f')return fgFuse();var w=W(),e=A.esc,m=FG.m,gs=w.g.slice().sort(function(a,b){return (fgCan(b,m)?1:0)-(fgCan(a,m)?1:0)||(FG_R[b.r]|0)-(FG_R[a.r]|0)});
  var h=fgHead(w)+'<p style="margin:2px 0 6px;font-size:13px">'+(m==='e'?'<b>強化</b>：用魔物材料把裝備從 +0 升到 +5，每 +1 這件裝備所有詞條數值 +20%。':m==='g'?'<b>研磨</b>：選 1 條詞條，把數值磨高（80% 成功、20% 大成功，不會失敗），每次用掉 1 個研磨劑。':'<b>洗鍊</b>：選 1 條詞條，重新抽一種新的；抽完可以選「保留原有」或「換成新的」，每次用掉 1 個洗鍊劑。')+'</p><div class="teaScr" style="text-align:left">';
  if(!gs.length)h+='<p style="text-align:center;color:#777;margin:18px 0">個人倉庫裡還沒有裝備。<br>去迷宮打到裝備帶回來，就可以在這裡研磨、洗鍊。</p>';
  gs.forEach(function(g){var ok=fgCan(g,m);h+='<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;min-width:0">'+A.gfCard(g,-1,g.on?A.esc(g.on)+' 穿著':'')+'</div><button class="mb fgG" data-g="'+e(g.gid)+'" style="min-width:86px;min-height:44px"'+(ok?'':' disabled style="opacity:.5"')+'>'+(ok?(m==='e'?'⚒️ +'+(g.en|0)+' 強化':m==='g'?'🧪 研磨':'🎲 洗鍊'):(m==='e'?'已經 +5':'已經最強'))+'</button></div>'});
  h+='</div><p style="font-size:12px;color:#777;margin:6px 0 0">研磨劑、洗鍊劑可以到 🍵 茶老伯的櫃台用幻境知識幣買（每週各 '+FG_WEEK+' 個）。</p><div class="row"><button class="mb pri" id="teaX">離開工作桌</button></div>';modal(h);fgBindHead();
  [].forEach.call($('mbox').querySelectorAll('.fgG'),function(b){b.onclick=function(){FG.gid=b.dataset.g;FG.sel=-1;fgGear()}});closeBtn('teaX')}
-function fgGear(){if(FG.m==='c')return fgConv();if(FG.m==='x')return fgXb();var w=W(),f=fgBag(w),g=fgFind(w,FG.gid),m=FG.m,e=A.esc;if(!g){FG.gid='';return fgList()}if(m==='e')return fgEnGear(g);
+function fgGear(){if(FG.m==='c')return fgConv();if(FG.m==='x')return fgXb();if(FG.m==='f')return fgFuse();var w=W(),f=fgBag(w),g=fgFind(w,FG.gid),m=FG.m,e=A.esc;if(!g){FG.gid='';return fgList()}if(m==='e')return fgEnGear(g);
  var h=fgHead(w)+'<div style="text-align:left">'+A.gfCard(g,FG.pend?-1:'all',g.on?A.esc(g.on)+' 穿著':'')+'</div><div id="fgP" style="min-height:92px;margin:4px 0">',n=m==='g'?f.g:f.r,nm=FG_N[m],sel=FG.sel,ef=sel>=0?g.fx[sel]:null,dis='';
  if(FG.pend){h+=A.gfChoices([FG.pend.old,FG.pend.nw],'🎲 洗鍊出新的詞條了！選 1 個留下：')+'<p style="font-size:12px;color:#777;margin:4px 0 0">沒有選就離開，會保留原有的詞條。</p>'}
  else if(!ef){h+='<p class="tgQ">👆 先點上面一條發亮的詞條</p>';dis='先選詞條'}
@@ -1664,6 +1668,59 @@ function fgChoose(rep){var w=W(),p=FG.pend;if(!p||FG.busy)return;var g=fgFind(w,
  var cur=g.fx[p.i];if(rep&&cur.k===p.old.k&&cur.v===p.old.v){g.fx[p.i]={k:p.nw.k,v:p.nw.v};A.whLog('洗鍊（換成新的）',g,A.effTxt(p.old)+' → '+A.effTxt(p.nw));FG.msg='🎲 換成新的詞條：'+A.effTxt(p.nw)}
  else{A.whLog('洗鍊（保留原有）',g,A.effTxt(p.old)+'；沒換成 '+A.effTxt(p.nw));FG.msg='保留原有的詞條：'+A.effTxt(p.old)}
  save();A.sfx('sfx-sel',.5);FG.sel=-1;fgGear()}
+/* ★ T1218hc 老師 12-30「幻境迷宮新增裝備(不含至寶)融合系統，一樣在工作台」：
+   ・三件相同品質的任意裝備(部位、種類可以混)＋幻境知識幣(稀有 200／史詩 500／傳說 1000／神話 2000)，不用材料。
+   ・成功 75%＝隨機 1 件相同品質；大成功 25%＝隨機 1 件高一階品質。強化值＝三件平均(無條件捨去)。
+   ・可以從三件裡勾最多 2 條舊詞條保留：保留的放進新裝備，新裝備自己的詞條同種類先讓位，其餘補滿到原本條數(不會越合越多條)。
+   ・神話已經最高：成品一定是神話，強化值＝平均＋1(大成功＋2)；超過 +5 的部分改成詞條數值提高，每超過 1 級約 +10%(至少 +1)，最多到該詞條最高值的 1.5 倍。
+   ・穿著中、上鎖(愛心)、探險中、待確認、鑲著寶石的裝備不能選。先抽好結果再「扣款＋拿走三件＋放進新裝備」同一次存檔，存檔失敗全部還原。 */
+var FU={r:'',pick:[],keep:[],st:0,out:null,help:0},FU_PR={rare:200,epic:500,legend:1000,mythic:2000},FU_RN={rare:'稀有',epic:'史詩',legend:'傳說',mythic:'神話'},FU_C={rare:'#1f8fb5',epic:'#7a3fd0',legend:'#b86a00',mythic:'#c21fc2'},FU_UP={rare:'epic',epic:'legend',legend:'mythic',mythic:'mythic'},FU_BIG=.25,FU_OV=.1,FU_CAP=1.5;
+function fuNo(g){if(!FU_PR[g.r]||g.tut||g.tre)return 'x';if(g.on)return 'on';if(g.fav)return 'fav';if(g.out||g.hold||g.lk)return 'out';if(A.gearGem(g))return 'gem';return ''}
+function fuAvg(gs){return Math.floor(gs.reduce(function(a,g){return a+Math.max(0,Math.min(EN_MAX,g.en|0))},0)/gs.length)}
+function fuUpV(e,n){var top=FG_TOP[e.k],v=+e.v||0;if(!top||e.k==='openEnergy')return v;var cap=Math.max(v,Math.floor(top*FU_CAP));for(var i=0;i<n;i++)v=Math.min(cap,v+Math.max(1,Math.round(v*FU_OV)));return v}
+/* 只算結果，不動倉庫 */
+function fuRoll(gs,keep){var r=gs[0].r,big=Math.random()<FU_BIG,nr=big?FU_UP[r]:r,d=A.fusePick(nr);if(!d)return null;
+ var en=fuAvg(gs)+(r==='mythic'?(big?2:1):0),ov=Math.max(0,en-EN_MAX),K=keep.slice(0,2).map(function(q){return {k:q.k,v:q.v}}),nat=(d.fx||[]).map(function(q){return {k:q.k,v:q.v}}),n=Math.max(nat.length,K.length);
+ var fx=K.concat(nat.filter(function(q){return !K.some(function(z){return z.k===q.k})})).slice(0,n);if(ov)fx.forEach(function(q){q.v=fuUpV(q,ov)});
+ d.gid='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);d.fx=fx;d.en=Math.min(EN_MAX,en);d.src='融合';d.t=Date.now();if(gs.some(function(g){return g.gr}))d.gr=1;
+ return {t:'fu',ids:gs.map(function(g){return g.gid}),q:A.gearMk(d),big:big?1:0,ov:ov,p:FU_PR[r],r:r}}
+/* 拿走三件、放進新的；三件少了任何一件就完全不動 */
+function fuApply(w,o){var gs=o.ids.map(function(id){return fgFind(w,id)});if(gs.some(function(g){return !g})||fgFind(w,o.q.gid))return false;
+ w.g=w.g.filter(function(g){return o.ids.indexOf(g.gid)<0});w.g.push(o.q);gs.forEach(function(g){A.whLog('融合用掉',g,(g.fx||[]).map(A.effTxt).join('、')+((g.en|0)?'；+'+g.en:''))});
+ A.whLog(o.big?'融合（大成功）':'融合（成功）',o.q,(o.q.fx||[]).map(A.effTxt).join('、')+((o.q.en|0)?'；+'+o.q.en:'')+'；'+kcNm()+' -'+o.p);return true}
+function fuHelp(){return '<div id="fuH" class="tgQ" style="text-align:left;font-size:16px;line-height:1.6">・選 <b>三件一樣品質</b>的裝備，合成 <b>1 件</b>新裝備（部位、種類隨機）。<br>・<b>成功 75%</b>：相同品質。<b>大成功 25%</b>：高一階品質。<br>・強化值＝三件的平均（小數捨去）。<br>・最多保留 <b>2 條</b>舊詞條。<br>・神話已經最高：強化值＝平均 +1，大成功 +2；超過 +5 就改成<b>詞條數值變高</b>。<br>・穿著、上鎖 💗、鑲著寶石的裝備不能選，至寶不能融合。</div>'}
+function fgFuse(){var w=W(),e=A.esc,h=fgHead(w),hb='<button class="mb" id="fuQ" aria-label="融合規則" style="min-height:44px;min-width:44px">❓ 規則</button>',by={},no=0;
+ w.g.forEach(function(g){var n=fuNo(g);if(n){if(n!=='x')no++;return}(by[g.r]=by[g.r]||[]).push(g)});
+ var gs=FU.pick.map(function(id){return fgFind(w,id)}).filter(function(g){return g&&!fuNo(g)&&g.r===FU.r});if(gs.length!==FU.pick.length){FU.pick=gs.map(function(g){return g.gid});FU.keep=[];if(FU.st===1)FU.st=0}
+ if(!FU.r||!by[FU.r]&&!FU.pick.length){FU.r=['rare','epic','legend','mythic'].filter(function(r){return (by[r]||[]).length>=3})[0]||['rare','epic','legend','mythic'].filter(function(r){return by[r]})[0]||'rare'}
+ var leave=function(){$('teaX').onclick=function(){if(FG.busy)return;A.closeModal();hud()};$('fuQ').onclick=function(){if(FG.busy)return;FU.help=!FU.help;fgFuse()}};
+ if(FU.st===2&&FU.out){var o=FU.out;h+='<div style="text-align:center;font-size:24px;font-weight:900;margin:6px 0;color:'+(o.big?'#c2410c':'#2d5a1e')+'">'+(o.big?'✨ 大成功！':'🔥 融合成功！')+'</div><div id="fuR" style="text-align:left">'+A.gfCard(o.q,-1)+'</div>'+(o.ov?'<p class="tgQ">強化已經到 +5，多出來的 '+o.ov+' 級讓詞條數值變高了</p>':'')+'<p style="font-size:16px;margin:6px 0">新裝備已經放進個人倉庫。</p><div class="row"><button class="mb pri" id="fuAg" style="min-height:48px;font-size:18px">🔥 再融合一次</button>'+hb+'<button class="mb" id="teaX" style="min-height:48px">離開工作桌</button></div>'+(FU.help?fuHelp():'');
+  modal(h);fgBindHead();leave();$('fuAg').onclick=function(){FU.st=0;FU.out=null;fgFuse()};return}
+ var p=FU_PR[FU.r],kc=kcHave(w);
+ if(FU.st===1&&gs.length===3){var av=fuAvg(gs),my=FU.r==='mythic',en=function(n){return '<b>+'+Math.min(EN_MAX,n)+'</b>'+(n>EN_MAX?'，詞條數值再提高 '+(n-EN_MAX)+' 級':'')},dis=kc<p?'幻境知識幣不夠（要 '+p+'，你有 '+kcTxt(w)+'）':'';
+  h+='<div id="fgP"><p style="font-size:17px;margin:4px 0;font-weight:700">👆 點詞條可以保留到新裝備（'+FU.keep.length+' / 2，不選也可以）</p></div><div class="teaScr" id="fuS" style="text-align:left;max-height:34vh">'+gs.map(function(g,i){return '<div class="fuG" data-i="'+i+'">'+A.gfCard(g,'all')+'</div>'}).join('')+'</div>';
+  h+='<p class="fuOd">'+(my?'成功 75% → 神話 '+en(av+1)+'<br><b style="color:#c2410c">大成功 25%</b> → 神話 '+en(av+2):'成功 75% → '+FU_RN[FU.r]+' '+en(av)+'<br><b style="color:#c2410c">大成功 25%</b> → <b style="color:'+FU_C[FU_UP[FU.r]]+'">'+FU_RN[FU_UP[FU.r]]+'</b> '+en(av))+'</p>';
+  h+='<div class="row"><button class="mb pri" id="fuGo" style="min-height:48px;font-size:18px'+(dis?';opacity:.5" disabled':'"')+'>'+(dis||'🔥 融合（'+p+' '+kcNm()+'）')+'</button><button class="mb" id="fuBk" style="min-height:48px">↩ 重選</button>'+hb+'<button class="mb" id="teaX" style="min-height:48px">離開工作桌</button></div>'+(FU.help?fuHelp():'');
+  var y=($('fuS')||{}).scrollTop|0;modal(h);$('fuS').scrollTop=y;fgBindHead();leave();
+  [].forEach.call($('mbox').querySelectorAll('.fuG'),function(d){var gi=+d.dataset.i;[].forEach.call(d.querySelectorAll('.tgA.pk'),function(a){var id=gi+'_'+a.dataset.a,at=FU.keep.indexOf(id);a.style.cssText+=';font-size:16px;padding:8px 10px;margin:3px;min-height:26px;display:inline-block;cursor:pointer';if(at>=0){a.style.background='#ffd27a';a.style.borderColor='#e8590c';a.textContent='✔ '+a.textContent}
+   a.onclick=function(){if(FG.busy)return;if(at>=0)FU.keep.splice(at,1);else if(FU.keep.length>=2){A.toast('最多保留 2 條，先取消一條再選',2000);return}else FU.keep.push(id);A.sfx('sfx-sel',.4);fgFuse()}})});
+  $('fuBk').onclick=function(){if(FG.busy)return;FU.st=0;FU.keep=[];fgFuse()};var go=$('fuGo');if(!dis)go.onclick=function(){if(FG.busy)return;if(!go._ask){go._ask=1;go.textContent='三件會消失，確定融合？再按一次';return}fuGo()};return}
+ h+='<div class="row" style="margin:4px 0">'+['rare','epic','legend','mythic'].map(function(r){return '<button class="mb fuT'+(FU.r===r?' pri':'')+'" data-r="'+r+'" style="min-height:44px">'+FU_RN[r]+'（'+(by[r]||[]).length+'）</button>'}).join('')+hb+'</div>'+(FU.help?fuHelp():'');
+ var L=(by[FU.r]||[]).slice().sort(function(a,b){return (a.en|0)-(b.en|0)||(a.slot<b.slot?-1:a.slot>b.slot?1:0)});
+ h+='<p style="font-size:17px;margin:4px 0"><b>選 3 件'+FU_RN[FU.r]+'裝備</b>，每次 '+p+' '+kcNm()+'</p><div class="teaScr" id="fuS" style="text-align:left;max-height:42vh">'+(L.length?L.map(function(g){var on=FU.pick.indexOf(g.gid)>=0;return '<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;min-width:0">'+A.gfCard(g,-1)+'</div><button class="mb fuP'+(on?' pri':'')+'" data-g="'+e(g.gid)+'" style="min-width:86px;min-height:44px">'+(on?'✔ 已選':'選這件')+'</button></div>'}).join(''):'<p style="text-align:center;color:#777;margin:18px 0">沒有可以融合的'+FU_RN[FU.r]+'裝備。</p>')+'</div>';
+ if(no)h+='<p class="fuNo" style="font-size:14px;color:#777;margin:4px 0">🔒 另有 '+no+' 件穿著、上鎖、探險中或鑲著寶石，不能選。</p>';
+ var ok=FU.pick.length===3;h+='<div class="row"><button class="mb pri" id="fuNx" style="min-height:48px;font-size:18px'+(ok?'"':';opacity:.5" disabled')+'>'+(ok?'下一步 ▶':'已選 '+FU.pick.length+' / 3')+'</button><button class="mb" id="teaX" style="min-height:48px">離開工作桌</button></div>';
+ var y0=($('fuS')||{}).scrollTop|0;modal(h);$('fuS').scrollTop=y0;fgBindHead();leave();
+ [].forEach.call($('mbox').querySelectorAll('.fuT'),function(b){b.onclick=function(){if(b.dataset.r===FU.r)return;FU.r=b.dataset.r;FU.pick=[];FU.keep=[];fgFuse();$('fuS').scrollTop=0}});
+ [].forEach.call($('mbox').querySelectorAll('.fuP'),function(b){b.onclick=function(){var id=b.dataset.g,i=FU.pick.indexOf(id);if(i>=0)FU.pick.splice(i,1);else if(FU.pick.length>=3){A.toast('已經選 3 件了，先取消一件再選',2000);return}else FU.pick.push(id);FU.keep=[];A.sfx('sfx-sel',.4);fgFuse()}});
+ if(ok)$('fuNx').onclick=function(){FU.st=1;fgFuse()}}
+function fuGo(){var w=W(),gs=FU.pick.map(function(id){return fgFind(w,id)});if(FG.busy||kcBusy||gs.length!==3||gs.some(function(g){return !g||fuNo(g)||g.r!==FU.r}))return fgFuse();if(LT){A.toast('你正在和別人交易，交易完再融合',2400);return}
+ var p=FU_PR[FU.r];if(kcHave(w)<p)return fgFuse();var keep=FU.keep.map(function(s){var a=s.split('_'),g=gs[+a[0]];return g&&g.fx[+a[1]]}).filter(Boolean),o=fuRoll(gs,keep);if(!o){A.toast('裝備資料還沒準備好，等一下再試',2400);return}
+ var g0=w.g,kc0=w.kc,log0=Array.isArray(w.log)?w.log.slice():w.log,loc=!kcF()&&kcR()==='maze';
+ kcPay(w,p,'工作台融合裝備',function(){var w=W();if(!fuApply(w,o)){if(loc)w.kc=kc0;FU.st=0;FU.pick=[];FU.keep=[];fgFuse();return}
+  if(A.whStore()===false&&loc){w.g=g0;w.kc=kc0;w.log=log0;fgFuse();return}
+  FU.pick=[];FU.keep=[];FU.out=o;FU.st=2;FG.busy=1;A.sfx('sfx-recharge',.5);hud();
+  fgFx(o.big?'✨ 大成功！':'🔥 融合成功',(o.q.rn?o.q.rn+'・':'')+o.q.n+((o.q.en|0)?' +'+o.q.en:''),!!o.big,function(){FG.busy=0;A.sfx(o.big?'sfx-level-up':'sfx-summon-reveal',.6);if($('fgP'))fgFuse()})},{t:'fu',ids:o.ids,q:o.q,big:o.big,ov:o.ov,p:o.p,r:o.r},'融合裝備')}
 function fgFx(t,s,big,done){var bx=$('fgP');if(!bx){done();return}bx.innerHTML='<div style="text-align:center;padding:10px 0;animation:fgShake .5s"><div style="font-size:22px;font-weight:900;color:'+(big?'#c2410c':'#2d5a1e')+'">'+t+'</div><div style="font-size:16px;font-weight:700;margin-top:4px">'+A.esc(s)+'</div></div>';
  [].forEach.call($('mbox').querySelectorAll('button'),function(b){b.disabled=true});setTimeout(done,900)}
 /* 茶老伯的櫃台：研磨劑、洗鍊劑(限購數量不變) */
@@ -2066,7 +2123,7 @@ function mailGet(id){var w=W(),x=(w.mail||[]).filter(function(q){return q.id===i
   A.whLog('信箱領取',{n:x.title},at.join('、'));save();hud();return at.join('、')}
 /* ---------- 第一次來：茶老伯帶著看一圈(全畫面變暗、亮圈和手指指到位置) ---------- */
 var TUT=[[null,'歡迎來到<b>冒險者茶館</b>！我是茶老伯。進迷宮探險之前，大家都先在這裡準備。我帶你看一圈！'],
- ['shop','這裡是我的<b>櫃台</b>。用幻境知識幣可以買補血藥水、提示卡，還有做料理的食材。'],['forge','個人倉庫右下方、欄杆旁的<b>工作台</b>可以鑲嵌技能寶石，也能把裝備<b>研磨</b>（數值變高）、<b>洗鍊</b>（換一條詞條）。這些都要在茶館完成。'],['stove','<b>爐灶</b>可以做料理。備料、烹調、起鍋都要抓準金色甜蜜點，三次命中兩次就能做出效果多 50% 的優質料理！'],
+ ['shop','這裡是我的<b>櫃台</b>。用幻境知識幣可以買補血藥水、提示卡，還有做料理的食材。'],['forge','個人倉庫右下方、欄杆旁的<b>工作台</b>可以鑲嵌技能寶石，也能把裝備<b>研磨</b>（數值變高）、<b>洗鍊</b>（換一條詞條），或把三件一樣品質的裝備<b>融合</b>成一件新的。這些都要在茶館完成。'],['stove','<b>爐灶</b>可以做料理。備料、烹調、起鍋都要抓準金色甜蜜點，三次命中兩次就能做出效果多 50% 的優質料理！'],
  ['meal','料理做好會放在<b>出菜窗台</b>。全隊吃了，下一場探險一開始就多一個祝福。'],['wh','<b>個人倉庫</b>有 100 格，探險帶回來的裝備、道具、至寶和幻境知識幣都放這裡，也在這裡決定誰穿什麼、帶什麼去。'],
  ['log','書桌上的<b>冒險日誌</b>記著你的成就，完成目標可以領幻境知識幣。'],['dex','牆上是<b>英雄照片牆</b>，可以選英雄圖鑑或魔物圖鑑。'],
  ['mail','門外的<b>信箱</b>之後可以收好友寄來的信和物品。'],['exit','準備好了，就從這條路<b>出發去迷宮</b>：選好隊伍、全員準備好，再種下種子就能開始。祝你們探險順利！']];
