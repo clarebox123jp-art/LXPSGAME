@@ -11167,18 +11167,46 @@
       }, function(err){ console.warn('[救援即時提醒] 監聽失敗', err); try{ onChange(-1); }catch(_){} });
     }catch(e){ console.warn('[救援即時提醒] 啟動失敗', e); return null; }
   };
+  /* ★ 12-30 老師「每天看到這些很煩」— 系統自動送的診斷紀錄不算「待處理的錯誤回報」。
+     版本關卡彙總(vergate，學生自己按「回報給老師」的除外)、登入足跡(login_trail)、小遊戲登入異常(minigame-auth)
+     這三種都是學生「已經進到遊戲之後」裝置自己補送的紀錄,不是學生寫的,也不需要老師回覆;
+     12-28～12-30 三天 90 則裡學生自己寫的是 0 則,鈴鐺卻一直亮。紀錄照樣存在雲端(後台清單與主管查核都看得到),只是不再算進鈴鐺。
+     保留一個大量警示:15 分鐘內有 15 個以上不同帳號送出這類紀錄 ⇒ 鈴鐺出現一行提醒(可能是全班連不上)。 */
+  window._lxpsBugIsSysDiag = function(r){
+    try{
+      var p = String((r && r.page) || '');
+      if(p === 'vergate') return !(r.manual === true);
+      return p === 'login_trail' || p === 'minigame-auth';
+    }catch(_){ return false; }
+  };
+  window._lxpsBugSysMass = function(rows, now){
+    try{
+      var seen = {}, n = 0, last = 0;
+      (rows || []).forEach(function(r){
+        var t = +r.timestamp || 0;
+        if(t < now - 15 * 60000 || t > now + 60000) return;
+        var k = String(r.uid || r.dev || '');
+        if(!k || seen[k]) return;
+        seen[k] = 1; n++; if(t > last) last = t;
+      });
+      return n >= 15 ? { n: n, t: last } : null;
+    }catch(_){ return null; }
+  };
   // 監聽未回覆錯誤回報(沒有 adminReply = 老師還沒回)
   window._fbWatchBugReportsUnhandled = function(onChange){
     try{
       return onSnapshot(collection(_fbDb, 'bugReports'), function(snap){
-        var _n = 0, _items = [];
+        var _n = 0, _items = [], _sys = [];
         snap.forEach(function(d){
           var _r = d.data() || {};
           if(!_r.adminReply && !_r.handledAt){   // ★ 12-14 「只標已處理(不回覆)」也算處理過
+            if(window._lxpsBugIsSysDiag(_r)){ _sys.push(_r); return; }   // ★ 12-30 系統診斷紀錄不算待處理
             _n++;
             _items.push({ t: +_r.timestamp || 0, who: String(_r.email || _r.uid || ''), em: String(_r.email || ''), txt: String(_r._userText || '').slice(0, 80), page: String(_r.page || '') });
           }
         });
+        var _mass = window._lxpsBugSysMass(_sys, Date.now());
+        if(_mass){ _n++; _items.push({ t: _mass.t, who: '⚠ 系統提醒', em: '', txt: '15 分鐘內有 ' + _mass.n + ' 個帳號進遊戲前被擋過或登入失敗,可能是整班連不上', page: 'sys-mass' }); }
         _items.sort(function(a, b){ return b.t - a.t; });
         try{ onChange(_n, _items.slice(0, 6)); }catch(_){}
       }, function(err){ console.warn('[錯誤回報即時提醒] 監聽失敗', err); try{ onChange(-1); }catch(_){} });

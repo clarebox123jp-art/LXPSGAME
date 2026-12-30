@@ -25539,16 +25539,32 @@ window._lxpsSlotSplitOf = function(_main, _live, _safe){
   var mk = function(s){ return (s && typeof s === 'object') ? { coins: (typeof s.knowledgeCoins === 'number' ? s.knowledgeCoins : null), bp: bpT(s), savedAt: (+s.savedAt || 0), rev: (+s._rev || 0), ra: (+s._authoritativeRestoreAt || 0) } : null; };
   var S = { main: mk(_main), live: mk(_live), safe: mk(_safe) }, why = [];
   if(!S.main) return { why: why, slots: S };
+  /* ★ 12-30 老師「每天看到這些很煩」— 這一槽比主檔「舊」時,多出來的通常只是學生之後花掉、用掉的(備份槽本來就比較舊)。
+     12-20～12-29 的 13 筆這類警報逐筆查過,全部都是這種情況,沒有一位學生有損失。
+     ・知識幣:這一槽存檔之後,主檔帳本裡的支出加起來 ≥ 差額的七成 ⇒ 是自己花掉的,不通知。帳本對不上才通知。
+     ・背包:沒有逐件使用紀錄可對 ⇒ 這一槽比主檔舊(早 1 分鐘以上)就不通知;同時間或比主檔新卻比較多,照舊通知。
+     真的會出事的情況(兩槽同一時間存、數字卻差很多;較新的那槽比較多卻沒被採用)都還是會通知。 */
+  var _older = function(o){ return o.savedAt > 0 && S.main.savedAt > 0 && o.savedAt < S.main.savedAt - 60000; };
+  var _spentSince = function(t){
+    var sum = 0;
+    try{
+      var tx = (_main && typeof _main._coinTransactions_s === 'string') ? JSON.parse(_main._coinTransactions_s) : (_main && _main._coinTransactions);
+      if(tx && !Array.isArray(tx) && Array.isArray(tx.list)) tx = tx.list;
+      if(Array.isArray(tx)) tx.forEach(function(x){ var a = x ? +x.amount : 0; if(x && +x.at > t && a < 0) sum += -a; });
+    }catch(_){ sum = 0; }
+    return sum;
+  };
   [['live', '即時槽'], ['safe', '備份槽']].forEach(function(p){
     var o = S[p[0]]; if(!o) return;
+    var _old = _older(o);
     if(typeof o.coins === 'number' && typeof S.main.coins === 'number'){
       // ★ 12-14 晚 只報「這一槽比主檔多很多」。比主檔少是正常的(備份槽本來就比較舊、主檔剛領到老師的獎勵…),
       //   上線當天就誤報一筆(備份槽 24 萬／主檔 36 萬,學生完全正常)。會出事的是「較多的那份沒被採用」,只有那種要老師看。
       var d = o.coins - S.main.coins;
-      if(d >= 50000 && d >= o.coins * 0.3) why.push(p[1] + '知識幣 ' + o.coins + ' ／主檔 ' + S.main.coins);
+      if(d >= 50000 && d >= o.coins * 0.3 && !(_old && _spentSince(o.savedAt) >= d * 0.7)) why.push(p[1] + '知識幣 ' + o.coins + ' ／主檔 ' + S.main.coins);
     }
     if(o.bp >= 0 && S.main.bp >= 0){
-      if(o.bp - S.main.bp >= 20 && S.main.bp < o.bp * 0.5) why.push(p[1] + '背包 ' + o.bp + ' 個／主檔 ' + S.main.bp + ' 個');
+      if(o.bp - S.main.bp >= 20 && S.main.bp < o.bp * 0.5 && !_old) why.push(p[1] + '背包 ' + o.bp + ' 個／主檔 ' + S.main.bp + ' 個');
     }
   });
   return { why: why, slots: S };
