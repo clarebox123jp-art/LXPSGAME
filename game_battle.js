@@ -5945,10 +5945,10 @@ function _codexRefreshBurstAnimBtn(name, isUnlocked){
     var _btn = document.getElementById('hero-detail-anim-btn');
     if(!_btn) return;
     // 換英雄時收掉可能殘留的動畫覆蓋層與提示
-    try{ var _ov=document.getElementById('hero-detail-anim-overlay'); if(_ov){ var _pv=_ov.querySelector('video'); if(_pv){ try{_pv.pause();}catch(__){} try{_pv.removeAttribute('src'); _pv.load();}catch(__){} } _ov.style.display='none'; _ov.innerHTML=''; } }catch(__){}
+    try{ var _ov=document.getElementById('hero-detail-anim-overlay'); try{ if(_ov && _ov._lxStop) _ov._lxStop(); }catch(__){} if(_ov){ var _pv=_ov.querySelector('video'); if(_pv){ try{_pv.pause();}catch(__){} try{_pv.removeAttribute('src'); _pv.load();}catch(__){} } _ov.style.display='none'; _ov.innerHTML=''; } }catch(__){}
     try{ var _nt=document.getElementById('hero-detail-anim-notice'); if(_nt) _nt.remove(); }catch(__){}
     _btn.style.display = 'flex';
-    _btn.dataset.hero = name || '';
+    _btn.dataset.hero = name || ''; _btn.dataset.monurl = '';   /* ★ v5.935.0 魔物詳情自己填 */
     // ★ v4.41.0 — 「播放動畫」按鈕上移到「收錄記錄帶(#hero-detail-unlock-record)」上方,避免被蓋住。
     //   收錄帶高度依內容(來源/時間/辨識鈕)動態變化(v3.16.69 放大約2倍),故量測其 offsetHeight 再往上讓位,
     //   而非寫死一個 bottom。收錄帶在本函式之前於 _renderHeroCodexUnlockBar 已渲染(_renderHeroDetail 順序)。
@@ -6012,7 +6012,7 @@ function _codexOnAnimBtnClick(){
       _codexAnimNotice(_cute ? '要先收錄這個英雄,才能看牠的動畫喔! 😊' : '收錄此英雄後即可解鎖「動畫欣賞」。');
       return;
     }
-    var _url = _codexVideoUrlFor(name);
+    var _url = _btn.dataset.monurl || _codexVideoUrlFor(name);
     if(!_url){
       try{ playSfx('sfx-sel', 0.5); }catch(_){}
       _codexAnimNotice(_cute ? '這個英雄的動畫還在畫,敬請期待! 🎬' : '此英雄的動畫尚未開放,敬請期待! 🎬');
@@ -6124,6 +6124,7 @@ function _codexPlayHeroAnim(name, url){
     try{ if(window._lxpsBvWhiteOut) window._lxpsBvWhiteOut(v, ov); }catch(_eWo){}   /* ★ v5.496.0 最後 0.3 秒飛白 */
     var _cdVc = { stop: function(){} };   /* ★ v5.745.0 圖鑑欣賞也播爆發語音＋台詞字幕(同戰鬥 window._lxpsBvVoice;按 ✕ 才 stop) */
     try{ if(window._lxpsBvVoice) _cdVc = window._lxpsBvVoice.attach(_rawUrl, v, ov); }catch(_eCdVc){}
+    ov._lxStop = function(){ ov._lxStop = null; try{ _cdVc.stop(); }catch(_){} if(!_closed) _close(); };   /* ★ v5.935.0 播到一半翻頁/關閉:語音和字幕一起收(原本字幕會留在下一位身上) */
     var _x = document.createElement('div');
     _x.textContent = '✕';
     _x.style.cssText = 'position:absolute;right:12px;top:12px;z-index:32;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.6);border:2px solid rgba(255,255,255,0.7);color:#fff;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;';

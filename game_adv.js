@@ -63851,6 +63851,7 @@ function heroDetailNext() {
   _renderHeroDetail(_heroDetailList[_heroDetailIdx], document.getElementById('hero-detail-content'));
 }
 function closeHeroDetail() {
+  try{ const _av = document.getElementById('hero-detail-anim-overlay'); if(_av && _av._lxStop) _av._lxStop(); }catch(_){}   // ★ v5.935.0 關閉詳情時一起停掉動畫、語音、字幕
   try{ if(window._lxpsExpBookModalClose) window._lxpsExpBookModalClose(); }catch(_){}   // ★ v5.315.0 經驗書視窗跟著關
   document.getElementById('hero-detail-overlay').style.display = 'none';
   // ★ v1.0.20260501.5060 — 關閉英雄詳細視窗時,清空所有 pending 待投資點數
@@ -64008,6 +64009,7 @@ function _renderHeroDetail(name, box) {
   }catch(_){}
   const img = typeof HERO_IMGS !== 'undefined' ? (HERO_IMGS[name]||'') : '';
   const av  = typeof AVATARS !== 'undefined' ? (AVATARS[name]||'⚔') : '⚔';
+  try{ document.getElementById('hero-detail-overlay').classList.remove('lx-mondetail'); }catch(_){}   // ★ v5.935.0 回到英雄詳情:放回英雄專用標籤
   // 更新左側立繪
   const imgEl = document.getElementById('hero-detail-full-img');
   const avEl  = document.getElementById('hero-detail-av-fallback');
@@ -85721,6 +85723,23 @@ function openMonsterDetail(name) {
   const ov = document.getElementById('hero-detail-overlay');
   const box = document.getElementById('hero-detail-content');
   if(!ov||!box) return;
+
+  /* ★ v5.935.0(老師 12-30「主遊戲的魔物圖鑑移除所有的稀有度標籤」)— 英雄和魔物共用這個視窗,先看英雄再看魔物時,
+     上一位英雄的稀有度標籤、收錄紀錄、播放動畫、命座等會殘留在魔物大圖上(河童被標成 SSR、播出大天狗的動畫)。
+     魔物模式只留大圖、備用頭像、可愛/精美切換;「播放動畫」只有自己真的有影片的魔王才顯示;其他一律不顯示;之後新增的英雄專用按鈕也自動適用。 */
+  ov.classList.add('lx-mondetail');
+  if(!document.getElementById('lx-mondetail-css')){
+    const _st = document.createElement('style'); _st.id = 'lx-mondetail-css';
+    _st.textContent = '#hero-detail-overlay.lx-mondetail #hero-detail-img-side > :not(#hero-detail-full-img):not(#hero-detail-av-fallback):not(#hero-detail-portrait-switcher):not(#hero-detail-anim-overlay):not(#hero-detail-anim-notice):not(.lx-monvid){display:none !important}';
+    document.head.appendChild(_st);
+  }
+
+  try{   // 先收掉上一隻正在播的動畫,再依「這隻魔物自己的影片」決定要不要顯示按鈕(固定播原版,不跟玩家的英雄皮膚)
+    const _ab = document.getElementById('hero-detail-anim-btn');
+    const _mv = (window._BURST_VIDEO_DB && window._BURST_VIDEO_DB[name] && window._BURST_VIDEO_DB[name].url) || '';
+    if(typeof _codexRefreshBurstAnimBtn === 'function') _codexRefreshBurstAnimBtn(name, true);
+    if(_ab){ _ab.classList.toggle('lx-monvid', !!_mv); _ab.dataset.monurl = _mv; }
+  }catch(_){}
 
   const imgEl = document.getElementById('hero-detail-full-img');
   const avEl  = document.getElementById('hero-detail-av-fallback');
