@@ -67,7 +67,7 @@ html #mzSetW .mzs-pzh{grid-column:1/-1;margin:0;font-size:.85em;color:#6b4a20;te
 const groups={
  畫面:{mapView:'',lite:'',fs:'',autoFs:'',blur:'遠景柔焦',fade:'遮擋淡化',loot:'寶箱動畫',fxOff:''},
  環境:{grass:'草地互動',wind:'植被擺動',particles:'花瓣、落葉與螢火蟲',water:'水波反光'},
- 戰鬥:{autoAim:'攻擊鍵自動瞄準最近的怪',preview:'技能範圍',danger:'首領預警倒數',sTele:'地面預警',colors:'屬性傷害顏色',impact:'命中停頓（單人）',slow:'完美閃避慢動作（單人）',sMsg:'',sDmg:'',sHeal:''},
+ 戰鬥:{fxMate:'其他角色特效',fxEasy:'簡化特效',autoAim:'攻擊鍵自動瞄準最近的怪',preview:'技能範圍',danger:'首領預警倒數',sTele:'地面預警',colors:'屬性傷害顏色',impact:'命中停頓（單人）',slow:'完美閃避慢動作（單人）',sMsg:'',sDmg:'',sHeal:''},
  冒險:{sSkill:'技能名稱常駐',sIntro:'遇敵開場演出',sTalk:'怪物說話',allyTalk:'AI 隊友說話',sAssist:'輔助模式'},
  隊伍:{sFollow:'隊友自動戰鬥',sAuto:'',ping:'隊訊與標記',rescue:'救援指引',status:'隊友狀態',report:'貢獻表'},
  音效:{snd:'',voiceOff:'',sAmb:'環境音',steps:'腳步聲'}
@@ -132,6 +132,8 @@ function open(host){var D=document;if(D.getElementById('mzSetW')||!host)return;
    if(btn('autoAim'))btn('autoAim').innerHTML+='<small>按鍵盤或手把的普攻、技能、爆發鍵時，自動朝最近的怪出手（滑鼠點畫面攻擊照舊朝滑鼠方向；鎖定的目標優先）</small>'
    if(btn('autoAtk'))btn('autoAtk').innerHTML+='<small>先按一下攻擊，之後同一區有敵人就自動連續普攻；沒敵人 4 秒後停；知識戰、教學關不會自動</small>'
   }
+  if(btn('fxMate'))btn('fxMate').innerHTML+='<small>關掉後看不到隊友的招式特效，幫到自己的照樣看得到</small>'
+  if(btn('fxEasy'))btn('fxEasy').innerHTML+='<small>特效變淡、畫面不震動，答題時更淡</small>'
   for(const k of ['voiceOff','fxOff'])btn(k).setAttribute('aria-pressed',String(!g(k)))
   var snd=g('snd')!==false;w.querySelector('.mzs-n').textContent=typeof host.note==='function'?host.note():host.note||'';
   ['bgmVol','sfxVol'].forEach(function(k){var r=w.querySelector('[data-s="'+k+'"]'),v=Math.max(0,Math.min(100,+g(k)));if(isNaN(v))v=100;r.classList.toggle('off',!snd);if(D.activeElement!==r.querySelector('input'))r.querySelector('input').value=v;r.querySelector('i').textContent=v?v+'%':'靜音'});
