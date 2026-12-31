@@ -1,5 +1,6 @@
 /* ════════════════════════════════════════════════════════════════════
- *  live_quiz.js — ⚡ 搶答擂台(連線搶答模式)v5.918.0
+ *  live_quiz.js — ⚡ 搶答擂台(連線搶答模式)v5.940.0
+ *  ★ v5.940.0(2026-12-31・老師「擂台賽時,禁止任何龍王獎勵或登入獎勵之類的通知出現,影響答題時間」)擂台開著時,掛在 body 的通知/領獎視窗一律藏起來、音效不播,離開擂台才出現(focusMode)
  *  ★ v5.918.0(2026-12-29・老師「第一題經常卡住按了常沒反應然後就逾時」)選項不重建(optsPaint)、按放同一顆就算(optsTap)、對時取範圍(syncRange)、搶答音樂進場先載
  *  ★ v5.904.0(2026-12-27)新增「🏃 自己的步調」場次與「📖 自己練習」,說明見檔案後段 SELF 區塊;⚠ 需發布新版 firestore.rules
  *  ★ v5.336.0(2026-11-03・老師「搶答擂台新增免登入模式,讓玩家自己輸入班級座號(只能輸入數字)。老師的班級選擇新增『現場加入』(不看名單)。
@@ -141,7 +142,7 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
 function $(id){ return document.getElementById(id); }
 function now(){ return Date.now(); }
 function pnow(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
-function sfx(id, v){ try{ if(typeof playSfx === 'function') playSfx(id, v == null ? 0.6 : v); }catch(_){} }
+function sfx(id, v){ _sfxMine = true; try{ if(typeof playSfx === 'function') playSfx(id, v == null ? 0.6 : v); }catch(_){} _sfxMine = false; }
 /* ───────── ★ v5.318.0 比賽趣味感:音效表 / 震動 / 畫面特效(全部用遊戲既有的音效檔,不新增素材) ───────── */
 var SND = {
   join: 'sfx-confirm',            /* 學生加入成功 */
@@ -576,6 +577,10 @@ var CSS = [
 /* ★ v5.323.0 乙 比賽專心模式:背後的遊戲本體不繪製、動畫暫停 */
 'body.lq-focus #_gc_wrapper{visibility:hidden !important;}',
 'body.lq-focus #_gc_wrapper *{animation-play-state:paused !important;}',
+/* ★ v5.940.0 擂台中不准任何通知/領獎視窗蓋上來:body 底下除了擂台自己(id 以 lq- 開頭)、防休眠影片與登入/帳號安全/版本關卡,全部不顯示;
+   視窗還在,只是藏著 ⇒ 離開擂台(focusMode(false))就照常出現,獎勵不會不見。新的安全視窗要放行就加進這份 :not() 名單。 */
+'body.lq-focus > ' + ['#_gc_wrapper','[id^="lq-"]','[title="keep-awake"]','#rotate-device-overlay','#lxps-dlg-ov','#lxvg-ov','#_kicked-notice','#_idle-logout-warn','#_idle-logout-done','#_logout-confirm','#_login-error-tip','#_auto-login-blocked','#_auto-login-confirm','#_lxps-pw-gate-overlay'].map(function(x){ return ':not(' + x + ')'; }).join('') + '{display:none !important;}',
+'body.lq-focus:not(.lq-dlg) > #lxps-dlg-ov{display:none !important;}',   /* 共用確認視窗:只有擂台自己開的(lq-dlg)才顯示 */
 /* ★ v5.323.0 甲 連線診斷表 */
 '.lq-diag{width:100%;border-collapse:collapse;font-size:clamp(12px,1.5vmin,15px);}',
 '.lq-diag th,.lq-diag td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.12);text-align:center;white-space:nowrap;}',
@@ -862,14 +867,27 @@ function ensureRoot(){
   return r;
 }
 /* ★ v5.323.0 乙 比賽專心模式:擂台開著時,把後面的冒險遊戲畫面隱藏、動畫暫停(舊 iPad 不用再一邊畫背後的首頁/關卡動畫),
-   關掉擂台立刻恢復。只動 #_gc_wrapper(遊戲本體);閒置登出提醒、登入視窗等掛在 body 的彈窗不受影響。
+   關掉擂台立刻恢復。遊戲本體(#_gc_wrapper)隱藏;★ v5.940.0 起掛在 body 的通知也藏起來,只留登入/帳號安全類(名單在 CSS)。
    window._lxpsLiveQuizFocus = true 供主遊戲其他背景工作日後判斷要不要暫停。 */
 function focusMode(on){
   try{
     window._lxpsLiveQuizFocus = !!on;
     document.body.classList.toggle('lq-focus', !!on);
   }catch(_){}
+  quietSfx(!!on);
   keepAwake(on);   /* ★ v5.334.0 擂台開著時螢幕不休眠 */
+}
+/* ★ v5.940.0 擂台中只放擂台自己的音效(sfx() 播放時 _sfxMine=true);藏起來的獎勵通知不可以發出聲音干擾答題 */
+var _sfxMine = false, _sfxOrig = null, _sfxGate = null;
+function quietSfx(on){
+  try{
+    if(on){
+      if(_sfxGate || typeof window.playSfx !== 'function') return;
+      _sfxOrig = window.playSfx;
+      _sfxGate = function(){ if(_sfxMine || !window._lxpsLiveQuizFocus) return _sfxOrig.apply(this, arguments); };
+      window.playSfx = _sfxGate;
+    }else if(_sfxGate && window.playSfx === _sfxGate){ window.playSfx = _sfxOrig; _sfxGate = null; }
+  }catch(_){}
 }
 /* ★ v5.334.0(老師「遊玩搶答擂台時,螢幕還是會休眠導致離線,請修正」)— 擂台開著時讓螢幕保持亮著(主持台與學生都適用)
    ① 支援的瀏覽器用 Screen Wake Lock(navigator.wakeLock),切回前景自動重新要;
@@ -1038,6 +1056,11 @@ function modal(html){
   document.body.appendChild(m); return m;
 }
 function closeModal(){ var m = $('lq-modal'); if(m) m.remove(); }
+/* ★ v5.940.0 擂台自己要用共用確認視窗時才放行(平常擂台中藏著) */
+async function ownConfirm(msg){
+  document.body.classList.add('lq-dlg');
+  try{ return await window._lxpsConfirm(msg); }finally{ document.body.classList.remove('lq-dlg'); }
+}
 function confirmBox(msg, okTxt, cb){
   var m = modal('<div class="lq-p" style="text-align:left">' + msg + '</div><div class="lq-row"><button class="lq-btn gray" id="lq-cf-no">取消</button><button class="lq-btn gold" id="lq-cf-ok">' + esc(okTxt || '確定') + '</button></div>');
   $('lq-cf-no').onclick = closeModal;
@@ -2577,7 +2600,7 @@ function hostSetup(){
         if(b.hasAttribute('data-load')){
           D.qs = (x.d.qs || []).map(unpackQ).slice(0, MAX_Q); D.title = x.d.name || D.title;
           closeModal(); hostSetup(); toast('已載入「' + x.d.name + '」');
-        }else if((await window._lxpsConfirm('刪除題組「' + x.d.name + '」?'))){
+        }else if((await ownConfirm('刪除題組「' + x.d.name + '」?'))){
           try{ await F.deleteDoc(F.doc(db(), 'liveQuizSets', id)); b.closest('.lq-qi').remove(); }catch(err){ toast('刪除失敗'); }
         }
       };
