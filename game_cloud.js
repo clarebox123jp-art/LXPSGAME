@@ -16666,6 +16666,49 @@
     return { ok: true, id: _ref.id };
   };
 
+  /* ★ v5.942.0(老師 12-31「登入時重複跳出已經領過的 GM 獎勵,按領取又顯示網路不穩」)
+     「領過了沒」一律看四份紀錄的聯集:主檔已領編號 _gmcrClaimed、領取紀錄 _gmcrClaimLog、入帳紀錄 _compensationHistory、永久認領文件。
+     舊版只看第一份:那份少記一筆(舊版本留下、或入帳其實成功但回應斷線而被撤掉)⇒ 每次登入都當成沒領過再跳出來。 */
+  function gmcrDoneSet(pd){
+    const s = new Set();
+    try{
+      pd = pd || {};
+      (Array.isArray(pd._gmcrClaimed) ? pd._gmcrClaimed : []).forEach(function(x){ if(x) s.add(String(x)); });
+      (Array.isArray(pd._gmcrClaimLog) ? pd._gmcrClaimLog : []).forEach(function(e){ if(e && e.rewardId) s.add(String(e.rewardId)); });
+      gmcrHist(pd).forEach(function(e){ s.add(String(e.by).slice('gmClassReward:'.length)); });
+    }catch(_){}
+    return s;
+  }
+  // 主檔裡「課堂獎勵」的入帳紀錄(陣列版＋字串版都看)
+  function gmcrHist(pd){
+    let h = Array.isArray(pd && pd._compensationHistory) ? pd._compensationHistory.slice() : [];
+    try{ if(pd && typeof pd._compensationHistory_s === 'string' && pd._compensationHistory_s){ const a = JSON.parse(pd._compensationHistory_s); if(Array.isArray(a)) h = h.concat(a); } }catch(_){}
+    return h.filter(function(e){ return e && typeof e.by === 'string' && e.by.indexOf('gmClassReward:') === 0; });
+  }
+  // 看起來還沒領的幾筆,再各查一次永久認領文件;查到的回傳編號(查不到或讀失敗 ⇒ 當成還沒領,按領取時仍會再擋)
+  async function gmcrClaimDocs(uid, ids){
+    const hit = [];
+    await Promise.all((ids || []).slice(0, 40).map(async function(id){
+      try{ const s = await getDocFromServer(doc(_fbDb, 'gmClassRewardClaims', uid + '_' + id)); if(s.exists()) hit.push(id); }catch(_){}
+    }));
+    return hit;
+  }
+  // 已領記號少記的補回主檔(只加不減;只補自己的帳號)
+  async function gmcrHealMark(uid, ids){
+    try{
+      if(!ids || !ids.length || !window._fbAuth?.currentUser || window._fbAuth.currentUser.uid !== uid) return false;
+      const ref = doc(_fbDb, 'players', uid);
+      await runTransaction(_fbDb, async (tx) => {
+        const s = await tx.get(ref);
+        if(!s.exists()) return;
+        const c = Array.isArray((s.data() || {})._gmcrClaimed) ? s.data()._gmcrClaimed : [];
+        const add = ids.filter(function(x){ return c.indexOf(x) < 0; });
+        if(add.length) tx.set(ref, { _gmcrClaimed: add.concat(c).slice(-300) }, { merge: true });
+      });
+      return true;
+    }catch(e){ console.warn('[GM獎勵] 補回已領記號失敗(下次再補)', e); return false; }
+  }
+
   // 玩家:讀自己收件箱「尚未領取」的有效獎勵(供「🎁 GM獎勵」收件區 + 鈕上方標籤)。回傳待領陣列(新→舊)。
   window._fbReadMyGmClassRewards = async function(){
     const _uid = (window._fbUser && window._fbUser.uid) || window._gUserId || null;
@@ -16680,24 +16723,28 @@
     }
     if(!_all.length) return [];
     // 讀玩家主檔「已領快取」_gmcrClaimed → 過濾已領(權威仍是認領文件,快取只是省領取重試/避免顯示已領)
-    let _claimedCache = [];
+    let _claimedSet = new Set();
     try{
       const _ps = await window._lxpsMainDocRecent(_uid);   // ★ v5.523.2 登入 30 秒內沿用剛讀到的主檔(只是預篩,領取時 transaction 仍擋重複)
-      if(_ps.exists()){
-        const _pd = _ps.data() || {};
-        if(Array.isArray(_pd._gmcrClaimed)) _claimedCache = _pd._gmcrClaimed.slice();
-      }
-    }catch(_eRd){ /* 讀不到快取就不過濾,領取時 transaction 仍會擋重複 */ }
-    const _claimedSet = new Set(_claimedCache);
+      if(_ps.exists()) _claimedSet = gmcrDoneSet(_ps.data() || {});
+    }catch(_eRd){
+      /* ★ v5.942.0 讀不到已領紀錄(網路不穩)⇒ 這次不提醒。舊版在這裡把「全部」獎勵當成沒領過 ⇒ 領過的整批跳出來。 */
+      console.warn('[GM獎勵] 讀不到已領紀錄 ⇒ 這次不顯示待領提醒', _eRd);
+      const _unk = []; _unk.unknown = true; return _unk;
+    }
     const _now = Date.now();
-    const _pending = [];
+    let _pending = [];
     _all.forEach(function(rw){
       if(!rw.id) return;
       if(rw.enabled === false) return;
       { const _ex = window._lxpsNvEffExp(rw); if(_ex && _now > _ex) return; }   // ★ 新版專用看 nvExpiresAt
-      if(_claimedSet.has(rw.id)) return;
+      if(_claimedSet.has(rw.id) || (window._gmcrDoneIds && window._gmcrDoneIds[rw.id])) return;
       _pending.push(rw);
     });
+    if(_pending.length){   // ★ v5.942.0 再對永久認領文件;領過的不再跳,並把少記的已領記號補回去
+      const _hit = await gmcrClaimDocs(_uid, _pending.map(function(r){ return r.id; }));
+      if(_hit.length){ _pending = _pending.filter(function(r){ return _hit.indexOf(r.id) < 0; }); gmcrHealMark(_uid, _hit); }
+    }
     _pending.sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
     return _pending;
   };
@@ -16745,6 +16792,17 @@
     const _uid = (window._fbUser && window._fbUser.uid) || window._gUserId || null;
     if(!_uid || !_fbDb) return { ok: false, reason: '尚未連線,請稍後再試' };
     if(!rewardId) return { ok: false, reason: '獎勵代碼錯誤' };
+    /* ★ v5.942.0 先看「是不是早就領過」,再檢查網路/存檔。舊版順序相反 ⇒ 領過的獎勵按下去卻顯示存檔或網路的錯誤。 */
+    try{
+      const _p0 = await getDocFromServer(doc(_fbDb, 'players', _uid));
+      const _d0 = _p0.exists() ? (_p0.data() || {}) : {};
+      let _was = gmcrDoneSet(_d0).has(rewardId);
+      if(!_was) _was = (await gmcrClaimDocs(_uid, [rewardId])).length > 0;
+      if(_was){
+        if(!(Array.isArray(_d0._gmcrClaimed) && _d0._gmcrClaimed.indexOf(rewardId) >= 0)) await gmcrHealMark(_uid, [rewardId]);
+        return { ok: false, already: true, reason: '這筆獎勵已經領過了' };
+      }
+    }catch(_e0){ return { ok: false, reason: '網路不穩,讀不到你的領取紀錄。獎勵還在信箱裡,請稍後再按一次。' }; }
     // ① 伺服器重讀該獎勵(權威來源,不信任 client 傳入的 reward 內容,防竄改 UR/數量)
     let _rw;
     try{
@@ -16834,17 +16892,24 @@
       _gmcrCmp = await window._fbCompensatePlayer(_uid, Object.assign({}, _rw.reward || {}, {
         reason: '課堂獎勵領取',
         summary: '課堂獎勵' + (_rw.merit ? ('（' + _rw.merit + '）') : '') + (_itemsLabel.length ? ('：' + _itemsLabel.join('、')) : ''),
-        by: 'gmClassReward:' + rewardId,
+        by: 'gmClassReward:' + rewardId, onceBy: true,   // ★ v5.942.0 同一筆只入帳一次
       }));
+      if(_gmcrCmp && _gmcrCmp.already){ await gmcrHealMark(_uid, [rewardId]); return { ok: false, already: true, reason: '這筆獎勵已經領過了' }; }
     }catch(e){
       // ★ 發獎失敗 → 回滾標記(把 rewardId 從 _gmcrClaimed 移除),讓學生可重新領取,避免「標記了卻沒入帳」永久卡住
       console.error('[GM獎勵] 入帳失敗·回滾 _gmcrClaimed 標記 rid=' + rewardId, e);
+      let _landed = null;
       try{
-        const _rb = await getDocFromServer(_playerRef);
-        let _rbCache = [];
-        if(_rb.exists()){ const _rbd = _rb.data() || {}; if(Array.isArray(_rbd._gmcrClaimed)) _rbCache = _rbd._gmcrClaimed.slice(); }
-        const _rolled = _rbCache.filter(function(x){ return x !== rewardId; });
-        await setDoc(_playerRef, { _gmcrClaimed: _rolled }, { merge: true });
+        /* ★ v5.942.0 根因:寫入其實成功、只是回應斷線時也會走到這裡。舊版一律撤掉已領記號 ⇒ 東西已入帳,獎勵卻再跳出來。
+           改成先看入帳紀錄:有這一筆 ⇒ 當作領取成功;沒有才撤(交易內讀改寫,不蓋掉同時領的別筆)。 */
+        _landed = await runTransaction(_fbDb, async (tx) => {
+          const _rb = await tx.get(_playerRef);
+          const _rbd = _rb.exists() ? (_rb.data() || {}) : {};
+          const _h = gmcrHist(_rbd).filter(function(x){ return x.by === 'gmClassReward:' + rewardId; });
+          if(_h.length) return _h[_h.length - 1];
+          tx.set(_playerRef, { _gmcrClaimed: (Array.isArray(_rbd._gmcrClaimed) ? _rbd._gmcrClaimed : []).filter(function(x){ return x !== rewardId; }) }, { merge: true });
+          return null;
+        });
       }catch(_eRb){
         console.error('[GM獎勵] 回滾標記也失敗 ⇒ 改記補發佇列 rid=' + rewardId, _eRb);
         /* ★ v5.305.0 — 標記撤不掉(收件匣已隱藏這筆)⇒ 記進補發佇列,下次登入自動補發 */
@@ -16855,7 +16920,8 @@
         if(_enq) return { ok: false, reason: '網路忙碌,獎勵已收下,會在你下次登入時自動補發。' };
         return { ok: false, reason: '入帳發生異常,請截圖找老師補發' };
       }
-      return { ok: false, reason: '入帳發生異常,請稍後再試(已回復·可再領)' };
+      if(!_landed) return { ok: false, reason: '網路不穩,這次沒有領成功。獎勵還在信箱裡,請稍後再按一次。' };
+      _gmcrCmp = { tkInst: _landed.tkInst || null };   // 已入帳 ⇒ 照成功往下走
     }
     // ③.5 ★ v5.305.0 入帳成功後才建立永久認領文件(最佳努力跨裝置去重;規則未部署則靜默略過,主檔 _gmcrClaimed 已把關)
     try{
@@ -17078,8 +17144,13 @@
       const _ps = await getDocFromServer(doc(_fbDb, 'players', _uid));
       if(_ps.exists()) _pd = _ps.data() || {};
     }catch(e){ console.warn('[GM獎勵信箱] 讀主檔失敗', e); return { ok: false }; }
-    const _claimed = Array.isArray(_pd._gmcrClaimed) ? _pd._gmcrClaimed.slice() : [];
-    const _cSet = new Set(_claimed);
+    // ★ v5.942.0 已領＝四份紀錄聯集(見 gmcrDoneSet);看起來沒領的再對永久認領文件,少記的補回去
+    const _cSet = gmcrDoneSet(_pd);
+    {
+      const _hit = await gmcrClaimDocs(_uid, _items.filter(function(r){ return r && r.id && r.enabled !== false && !_cSet.has(r.id); }).map(function(r){ return r.id; }));
+      if(_hit.length){ _hit.forEach(function(x){ _cSet.add(x); }); gmcrHealMark(_uid, _hit); }
+    }
+    const _claimed = Array.from(_cSet);
     const _log = Array.isArray(_pd._gmcrClaimLog) ? _pd._gmcrClaimLog.slice() : [];
     const _logSet = new Set(_log.map(function(e){ return e && e.rewardId; }));
     let _hist = null;

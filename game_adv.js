@@ -44318,6 +44318,11 @@ async function _renderGmClassRewardInbox(){
   } else {
     var list = [], claimed = [];
     try{ if(typeof window._fbReadMyGmClassRewards === 'function') list = await window._fbReadMyGmClassRewards(); }catch(e){ list = []; }
+    if(list && list.unknown){   /* ★ v5.942.0 讀不到領取紀錄 ⇒ 不要把領過的列成待領,請學生稍後重讀 */
+      box.innerHTML = '<div class="gmx-empty gmx-panel" style="line-height:1.7;">📶 網路不太穩，讀不到你的領取紀錄。<br>獎勵都還在，請等一下再按。<br>'
+        + '<button type="button" onclick="_gmcrRefreshInbox(this)" style="margin-top:14px;padding:14px 34px;font-size:34px;font-weight:900;border-radius:14px;border:2px solid #9fd0ff;background:#2b5fa8;color:#fff;cursor:pointer;font-family:inherit;">🔄 重新整理</button></div>';
+      return;
+    }
     try{ if(typeof window._fbReadMyGmClassRewardLog === 'function') claimed = await window._fbReadMyGmClassRewardLog(); }catch(_e){ claimed = []; }
     logArr = claimed || [];
     (list || []).forEach(function(rw){ src.push({ id: rw.id, at: rw.at || 0, merit: rw.merit || '', termName: rw.termName || '', itemsLabel: rw.itemsLabel || [], backpack: (rw.reward && rw.reward.backpack) || {}, _pending: true }); });

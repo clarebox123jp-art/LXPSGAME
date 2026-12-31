@@ -36316,7 +36316,10 @@ function _wbContribUid(opts){
     rar: { R: 1, SR: 1, SSR: 1.2, UR: 1.2 },
     st: {
       maokong: { on: true, def: { p0: 77, e: 1.4 },
-        by: { apricot: { p0: 95, e: 1.4 }, darkorb: { p0: 240, e: 2.2 }, puer: { p0: 999999, e: 1 } /* ★ v5.876.0 普爾非力雅基礎血 30000 已經夠厚，不再依戰力加血 */ } }
+        by: { apricot: { p0: 95, e: 1.4 }, darkorb: { p0: 240, e: 2.2, lo: { p0: 130, e: 1.5 } } /* ★ v5.942.0 lo＝中段隊伍的加血曲線(取兩條較高的)：原本戰力 240 以下完全不加 ⇒ Lv45 隊選我很會只有 402 血，比九尾空貓怪還少 */, puer: { p0: 999999, e: 1 } /* ★ v5.876.0 普爾非力雅基礎血 30000 已經夠厚，不再依戰力加血 */ } },
+      /* ★ v5.942.0 台灣關第一、二章(原本血量固定，練再強都一樣 ⇒ 三四回合打完)：依星級選曲線 [星級上限, 門檻戰力, 次方]。
+         第三章部族傳說(twi_，血量已 18000 以上)與韓/泰/越(依等級加血)不套用。沒裝備的隊伍打 5 星以上不變。 */
+      taiwan: { on: true, tab: [[4.2, 110, 1.2], [5.1, 170, 1.25], [99, 240, 1.3]] }
     } };
   // ★ v5.923.0 亞洲好鄰居 BOSS 血量依「出戰隊伍平均等級」加(老師 12-29「全部亞洲關都根據玩家平均等級加血」)
   //   倍率 = 1 +(平均等級 − lv0)× per;平均 lv0(20 級，進場門檻)以下不加，等級最多算到 50。只加 BOSS 戰血量，傷害、星級、獎勵不變。
@@ -36366,15 +36369,24 @@ function _wbContribUid(opts){
       if(typeof _adventureMode === 'undefined' || !_adventureMode) return 1;
       if(W._wbInWorldBossMode) return 1;
       var stg = (typeof _adventureStage !== 'undefined') ? _adventureStage : '';
-      var S = (stg === 'maokong') ? (M.st && M.st[stg]) : null;   // 只認木柵
+      var S = (stg === 'maokong' || stg === 'taiwan') ? (M.st && M.st[stg]) : null;   // 只認木柵、台灣第一二章
       if(!S || !S.on) return 1;
       if(typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive) return 1;
       var v = W._currentBossVariantInfo, c = (v && v.id && S.by && S.by[v.id]) || S.def;
+      if(stg === 'taiwan'){
+        var tid = String(W._advSelectedTaiwanBoss || ''), tsc = W._LXPS_STAR_SCORE && W._LXPS_STAR_SCORE.taiwan && W._LXPS_STAR_SCORE.taiwan[tid];
+        if(!tid || tid.indexOf('twi_') === 0 || !(tsc > 0)) return 1;
+        var row = (S.tab || []).filter(function(x){ return tsc < x[0]; })[0]; c = row ? { p0: row[1], e: row[2] } : null;
+      }
       if(!c || !(c.p0 > 0)) return 1;
       var lv0 = M.lvFree >= 1 ? M.lvFree : 10, lv1 = M.lvFull > lv0 ? M.lvFull : lv0 + 5;
       var ramp = Math.max(0, Math.min(1, (pwAvgLv() - lv0) / (lv1 - lv0)));
       if(!(ramp > 0)) return 1;          // 新手保護:平均 Lv10 以下完全不變
-      var raw = Math.pow(pwTeam() / c.p0, c.e > 0 ? c.e : 1);
+      var tp = pwTeam(), raw = Math.pow(tp / c.p0, c.e > 0 ? c.e : 1);
+      if(c.lo && c.lo.p0 > 0){   // 依難度加:我很會全加、普通加一半、沒自信不加(沙盤:沒裝備的 SR 隊在低難度會從能贏變打不過)
+        var dk = String((typeof _advPlayerDifficulty !== 'undefined' && _advPlayerDifficulty) || ''), lk = dk.indexOf('我很會') === 0 ? 1 : (dk.indexOf('沒自信') === 0 ? 0 : 0.5);
+        raw = Math.max(raw, 1 + (Math.pow(tp / c.lo.p0, c.lo.e || 1) - 1) * lk);
+      }
       if(!(raw > 1) || !isFinite(raw)) return 1;
       var m = 1 + (raw - 1) * ramp;
       return Math.max(1, Math.min(M.max > 0 ? M.max : 12, m));
