@@ -19,7 +19,7 @@
      所有滑桿 touch-action:none(筆拖滑桿不再被瀏覽器當成捲動面板)。 */
 (function(){
 'use strict';
-var K = { ver: 'v1.4.6' };   /* ★ v1.4.5(2026-12-10・老師「設計師和自由創作功能雙向同步」)對稱/透視/三分法輔助 K.symT/K.perspDir/K.perspProj/K.guideDraw/K.perspHit、換色範圍 K.rcMask(從創藝工坊搬來共用,美術設計師也有了) */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點筆頭 K.dab/K.dabLine、彩虹筆/霓虹筆 K.lineFx、👆 塗抹 K.smudgeSeg(從創藝工坊搬來共用,美術設計師也有了) */ void 'v1.4.3';   /* ★ v1.4.3(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)液化引擎 K.liqField/K.liqRender/K.liqUnion(從設計師 v1.3.2 搬來共用)、毛筆 K.inkSeg、平頭麥克筆 K.flatSeg */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-10・老師)直式粗細/透明度滑桿 K.vsHtml/K.vsBind/K.vsSync(畫布最左邊緣常駐) */   /* ★ v1.4.1 長按變形狀秒數可調 K.qsSet/K.qsRow */   /* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)筆壓時間平滑+個人化校正 K.prCal、各筆刷手感表 K.FEEL/K.feel */   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
+var K = { ver: 'v1.4.7' };   /* ★ v1.4.5(2026-12-10・老師「設計師和自由創作功能雙向同步」)對稱/透視/三分法輔助 K.symT/K.perspDir/K.perspProj/K.guideDraw/K.perspHit、換色範圍 K.rcMask(從創藝工坊搬來共用,美術設計師也有了) */ void 'v1.4.4';   /* ★ v1.4.4(2026-12-10・老師「設計師和自由創作功能雙向同步」)炭筆/粉彩圓點筆頭 K.dab/K.dabLine、彩虹筆/霓虹筆 K.lineFx、👆 塗抹 K.smudgeSeg(從創藝工坊搬來共用,美術設計師也有了) */ void 'v1.4.3';   /* ★ v1.4.3(2026-12-10・老師「美術設計師所有功能都要同步做到自由創作」)液化引擎 K.liqField/K.liqRender/K.liqUnion(從設計師 v1.3.2 搬來共用)、毛筆 K.inkSeg、平頭麥克筆 K.flatSeg */ void 'v1.4.2';   /* ★ v1.4.2(2026-12-10・老師)直式粗細/透明度滑桿 K.vsHtml/K.vsBind/K.vsSync(畫布最左邊緣常駐) */   /* ★ v1.4.1 長按變形狀秒數可調 K.qsSet/K.qsRow */   /* ★ v1.4.0(2026-12-10・老師「優化所有的筆刷…感應筆觸壓力更精準」)筆壓時間平滑+個人化校正 K.prCal、各筆刷手感表 K.FEEL/K.feel */   /* ★ v1.3.2 滑桿防手掌(畫一畫粗細/防抖突然變 100) */   /* ★ v1.3.1 QuickShape 停 1 秒 */   /* ★ v1.3.0(2026-12-07・老師「創藝工坊全修，用 Procreate 的質量比較」)扭曲確定改逐像素精確取樣(無格狀細線)、模糊重用緩衝+只算選取外框+K.blurPreview、面板防手掌 0.2 秒+↶↷/色票不擋、扭曲後拉角=扭曲、筆補按防重複、色輪 cancel 送 final/三角形快取、彈出選色器 click 才關、colorDrag.destroy 清乾淨;QuickShape 0.6 秒+第二指吸正圓/正方/45°+弧線、混色筆圓點貼圖、K.predict 預測筆跡、K.recent 最近 10 色、K.grainBrush 鉛筆/蠟筆顆粒、K.timelapse 縮時骨架 */ void 'v1.2.9';   /* ★ v1.2.9 混色筆不卡:取色改成分格讀一次存記憶體 */ void 'v1.2.8';   /* ★ v1.2.8 筆一直回報壓力 0(Mac 繪圖板常見)時照常畫,不再細到看不見 */ void 'v1.2.7';   /* ★ v1.2.7 iPad 不用接觸面大小判斷手掌(K.isPad) */ void 'v1.2.6';   /* ★ v1.2.6 面板防手掌自救(卡住的「按著」紀錄 4 秒自動清、筆懸停=放開、大接觸面只在用過筆時判斷) */ void 'v1.2.5';   /* ★ v1.2.5(2026-12-03・老師「PC 版無法用繪圖板的觸控筆點擊左右面板的功能」「新增移動功能,剪下的物體可以自由移動,有確認/取消」)— K.penOwn:筆自己帶出來的觸碰/點擊不再被面板防手掌擋掉(補按的點擊也不擋);變形列多「✋ 移動」模式(拖哪裡都是移動、沒有縮放把手),✅ 完成改叫 ✅ 確認 */ void 'v1.2.4';   /* ★ v1.2.4 iPad 多視窗:工具列讓開系統視窗按鈕+↶↷浮動鈕(K.winCtl)、多指輕點備用判斷(K.multiTap/K.tapOnce)、面板防手掌卡住自救 */ void 'v1.2.3';   /* ★ v1.2.3 防抖改「拉繩+慢追」更有感(K.stroke o.scr) */ void 'v1.2.2';   /* ★ v1.2.2 圖層透明度放大調節條 K.opPop */
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 function now(){ return Date.now(); }
 
@@ -1267,10 +1267,16 @@ K.dock = function(host, area, onRe){
   K._dk = D; return D; };
 /* 圖層 ⋯ 選單放在右側面板裡(面板寬、貼著那一列),不伸到畫布上 */
 K.menuIn = function(m, row, panel){
-  var r = row.getBoundingClientRect(), p = panel.getBoundingClientRect(), H = window.innerHeight, top = Math.max(4, p.top), bot = Math.min(H - 4, p.bottom), w = Math.max(120, p.width - 6), h, y;
+  /* ★ 2026-12-31(老師「圖層設定視窗會跑到畫面外」)① 電腦版整頁放大(zoom)時,量到的是放大後的位置、寫進 style 的卻會再放大一次 ⇒ 一律除以實際倍率 k
+     ② iPad 直拿時那一列可能捲到面板外面 ⇒ 先夾回面板看得到的範圍,最後再夾一次,保證整個視窗在畫面裡 */
+  var k = 1; try{ var mb0 = m.getBoundingClientRect().width; if(m.offsetWidth > 0 && mb0 > 0) k = mb0 / m.offsetWidth; }catch(e0){}
+  var r0 = row.getBoundingClientRect(), p0 = panel.getBoundingClientRect(), H = window.innerHeight / k, W = window.innerWidth / k, p = { left: p0.left / k, top: p0.top / k, bottom: p0.bottom / k, width: p0.width / k },
+    top = Math.max(4, p.top), bot = Math.min(H - 4, p.bottom), w = Math.min(W - 8, Math.max(120, p.width - 6)), h, y, x,
+    r = { top: Math.min(bot, Math.max(top, r0.top / k)), bottom: Math.min(bot, Math.max(top, r0.bottom / k)) };
   m.style.width = Math.round(w) + 'px'; m.style.maxHeight = Math.round(Math.max(90, bot - top)) + 'px'; m.style.overflowY = 'auto'; h = m.offsetHeight;
-  y = r.bottom + 2; if(y + h > bot) y = r.top - h - 2; if(y < top) y = Math.max(top, bot - h);
-  m.style.left = Math.round(p.left + 3) + 'px'; m.style.top = Math.round(y) + 'px'; m.style.visibility = 'visible'; };
+  y = r.bottom + 2; if(y + h > bot) y = r.top - h - 2; if(y < top || y + h > bot) y = Math.max(top, bot - h);
+  x = Math.max(4, Math.min(p.left + 3, W - w - 4));
+  m.style.left = Math.round(x) + 'px'; m.style.top = Math.round(y) + 'px'; m.style.visibility = 'visible'; };
 /* ══ ★ v1.2.2(2026-12-02 10:01・老師「IPAD 版的圖層調整透明度的長條太短無法調整,改成點了後浮現放大尺寸的透明度調節條」)══
    K.opPop({ find, label, min, max }):在螢幕下方浮出一條放大的調節條(滑桿高 12vmin、圓鈕 9vmin、左右 −/＋ 各 5%、大字顯示百分比、完成鈕),
    手指在 iPad 上好拉;點空白處或「完成」收起。它不自己改資料:每次拖動就把數值寫回圖層選單裡那根(隱藏的)原本滑桿並送出 input / change 事件,
