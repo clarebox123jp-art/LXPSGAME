@@ -1775,7 +1775,7 @@ function _advShowBossRouteSelector(onConfirm){
       color:    '#cc88ff',
       glow:     'rgba(200,140,255,0.55)',
       badge:    '挑戰',
-      difficulty: 5,                   // ★ 難度 5 星
+      difficulty: 6,                   // ★ 難度 6 星(v5.943.0 老師 12-31「能得到 SSR 碎片，至少要六星以上」)
       rareDrop: 'student_design',      // ★ 此 BOSS 卡片底下要顯示「極稀有英雄(❓ 查看名單)」
       // ★ v3.13.12(2026-06-01) — 解鎖獎勵顯示資訊
       unlockTier: 'ssr',
@@ -97910,7 +97910,7 @@ window._lxpsDropChipsHtml = function(drops){
 //   選難度只放大 BOSS HP(ADV_CONFIDENCE_HP_MULT 1.00/1.25/1.50)⇒ 分數 + log2(倍率),★ = floor(分數),上限 ★10。
 ;(function(){
   var W = window;
-  W._LXPS_STAR_SCORE = {"maokong": {"cat9tail": 1.96, "apricot": 2.18, "darkorb": 3.82, "puer": 10}, "japan": {"tengu": 5.3, "shutendoji": 5.6, "tamamo": 6.2, "yamata": 7.2}, "egypt": {"pharaoh": 7.96}, "china": {"fengshen": 8.99, "xiyou": 8.86, "sanguo": 9.36, "caocao": 9.73, "chiyou": 10.35, "chentang": 9.06, "jielong": 9.17, "baihu": 9.06, "shituo": 9.28, "chibi": 9.09, "nanzhong": 9.03}, "taiwan": {"changhua_braised": 4.44, "taichung_pineapple": 4.74, "shenkeng_tofu": 5.03, "alishan_tree": 5.29, "lanyu_octopus": 5.53, "sanxia_indigo": 5.74, "ximen_pearl": 5.96, "sun_moon_mirror_boss": 6.18, "taipei_101_warlord": 6.37, "yushan_giant": 6.62, "kr_kimchi_jar": 5.35, "kr_mask_joker": 6.45, "th_tomyum_king": 5.35, "th_tuktuk_king": 6.45, "vn_puppet_master": 5.45, "vn_owl_blackfeather": 6.6, "keelung_ghostport": 3.74, "tamsui_sunset": 4.04, "jiufen_goldmine": 4.77, "tainan_anping": 5.15, "kaohsiung_steel": 5.67, "kenting_lighthouse": 6.0, "taroko_marble": 6.38, "yilan_turtle": 6.45, "penghu_basalt": 6.91, "kinmen_windlion": 7.21, "twi_atayal_suns": 9.75, "twi_bunun_flood": 9.73, "twi_amis_giant": 9.69, "twi_paiwan_ball": 9.77, "twi_rukai_mist": 9.71, "twi_tao_wave": 9.74}};
+  W._LXPS_STAR_SCORE = {"maokong": {"cat9tail": 1.96, "apricot": 2.18, "darkorb": 6.2, "puer": 10}, "japan": {"tengu": 5.3, "shutendoji": 5.6, "tamamo": 6.2, "yamata": 7.2}, "egypt": {"pharaoh": 7.96}, "china": {"fengshen": 8.99, "xiyou": 8.86, "sanguo": 9.36, "caocao": 9.73, "chiyou": 10.35, "chentang": 9.06, "jielong": 9.17, "baihu": 9.06, "shituo": 9.28, "chibi": 9.09, "nanzhong": 9.03}, "taiwan": {"changhua_braised": 4.44, "taichung_pineapple": 4.74, "shenkeng_tofu": 5.03, "alishan_tree": 5.29, "lanyu_octopus": 5.53, "sanxia_indigo": 5.74, "ximen_pearl": 5.96, "sun_moon_mirror_boss": 6.18, "taipei_101_warlord": 6.37, "yushan_giant": 6.62, "kr_kimchi_jar": 5.35, "kr_mask_joker": 6.45, "th_tomyum_king": 5.35, "th_tuktuk_king": 6.45, "vn_puppet_master": 5.45, "vn_owl_blackfeather": 6.6, "keelung_ghostport": 3.74, "tamsui_sunset": 4.04, "jiufen_goldmine": 4.77, "tainan_anping": 5.15, "kaohsiung_steel": 5.67, "kenting_lighthouse": 6.0, "taroko_marble": 6.38, "yilan_turtle": 6.45, "penghu_basalt": 6.91, "kinmen_windlion": 7.21, "twi_atayal_suns": 9.75, "twi_bunun_flood": 9.73, "twi_amis_giant": 9.69, "twi_paiwan_ball": 9.77, "twi_rukai_mist": 9.71, "twi_tao_wave": 9.74}};
   W._LXPS_STAR_SCORE.worldboss = { _all: 10.35 };
   var ORDER = { '沒自信':0, '普通':1, '我很會':2 };
   var LABEL = { '沒自信':'😰 沒自信', '普通':'😎 普通', '我很會':'🔥 我很會' };
