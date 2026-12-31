@@ -5169,27 +5169,35 @@
     if(!rear.length) presets.forEach(function(pt){ if(rear.length || pt === firstPt || !ptOk(pt)) return; (pt.heroes || []).forEach(function(n, i){ addTo(rear, n, (pt.elems || [])[i] || null); }); });
     if(!front.length){ var dn = _msResolveTeamNames(team); dn.forEach(function(n, i){ if(own.indexOf(n) < 0 && team.protagFb) n = team.protagFb; addTo(front, n, team.elems[i]); }); }
     if(!rear.length){ (team.rear || []).forEach(function(n, i){ addTo(rear, n, (team.rearElems || [])[i]); }); }
+    /* ★ v5.941.0(老師 12-31「聖誕活動關卡配隊,ipad 上稍微縮小兩個隊伍的欄位和圖文,把下方可選角色區域放大可以看到更多層」)
+       平板(觸控、短邊 600 以上)用緊湊版:兩隊欄位縮小並排、留白變少,省下的高度全給英雄清單;電腦照舊。
+       手機(短邊不到 600)原本「出發」鈕掉到畫面外按不到 ⇒ 也用緊湊版,整張卡可以上下捲,「出發」固定貼在底部。 */
+    var tab = false, ph = Math.min(window.innerWidth, window.innerHeight) < 600;
+    try{ tab = Math.min(window.innerWidth, window.innerHeight) >= 600 && ((navigator.maxTouchPoints || 0) > 1 || !!(window.matchMedia && matchMedia("(pointer:coarse)").matches)); }catch(_){}
+    if(ph) tab = true;
     var card = document.createElement("div");
     card.id = "ms-free-pick";
     card.style.cssText = "max-width:1080px;width:96vw;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;box-sizing:border-box;margin:0 10px;padding:22px 22px 16px;border-radius:26px;"
       + "background:linear-gradient(135deg,rgba(18,26,54,0.97),rgba(30,20,60,0.97));border:3px solid rgba(255,205,110,0.8);color:#fff;text-align:center;";
+    if(tab) card.style.cssText += ";max-width:1180px;width:98vw;height:97vh;height:97dvh;max-height:97vh;max-height:97dvh;margin:0;padding:10px 12px;";
+    if(ph) card.style.cssText += ";overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:0;";
     host.appendChild(card);
     var cellHtml = function(n, slotTag){
       var src = n ? _msHeroImgSrc(n) : "";
-      return "<div data-slot=\"" + slotTag + "\" style=\"width:" + (slotTag[0] === "p" ? "clamp(76px,9.8vw,114px)" : "23%;max-width:114px") + ";box-sizing:border-box;display:inline-block;margin:" + (slotTag[0] === "p" ? "4px" : "2px 1%") + ";vertical-align:top;cursor:pointer;\">"
-        + "<div style=\"width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:rgba(255,255,255,0.08);border:2.5px " + (n ? "solid rgba(160,200,255,0.6)" : "dashed rgba(255,255,255,0.3)") + ";display:flex;align-items:center;justify-content:center;font-size:30px;\">"
+      return "<div data-slot=\"" + slotTag + "\" style=\"width:" + (slotTag[0] === "p" ? (tab ? "clamp(80px,8.6vw,104px)" : "clamp(76px,9.8vw,114px)") : "23%;max-width:114px") + ";box-sizing:border-box;display:inline-block;margin:" + (slotTag[0] === "p" ? "4px" : "2px 1%") + ";vertical-align:top;cursor:pointer;\">"
+        + "<div style=\"width:100%;" + (tab && slotTag[0] !== "p" ? "max-width:76px;margin:0 auto;" : "") + "aspect-ratio:1;border-radius:14px;overflow:hidden;background:rgba(255,255,255,0.08);border:2.5px " + (n ? "solid rgba(160,200,255,0.6)" : "dashed rgba(255,255,255,0.3)") + ";display:flex;align-items:center;justify-content:center;font-size:30px;\">"
         + (n ? (src ? "<img src=\"" + src + "\" style=\"width:100%;height:100%;object-fit:cover;\">" : "🦸") : "＋") + "</div>"
-        + "<div style=\"font-size:clamp(16px,1.75vw,20px);font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">" + (n ? String(_msDispHeroName(n)).replace(/[<>&"]/g, "") : "") + "</div></div>";
+        + "<div style=\"font-size:" + (tab ? "16px;line-height:1.25" : "clamp(16px,1.75vw,20px)") + ";font-weight:800;margin-top:" + (tab ? 1 : 3) + "px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">" + (n ? String(_msDispHeroName(n)).replace(/[<>&"]/g, "") : "") + "</div></div>";
     };
     var render = function(){
-      var h = "<div style=\"font-size:clamp(24px,3vw,34px);font-weight:900;color:#ffe08a;letter-spacing:2px;\">🛡 " + (team.pickTitle || _msT("最終決戰・自由派隊伍", "最後一戰・自己選隊伍")) + "</div>"
-        + "<div style=\"font-size:clamp(17px,1.9vw,22px);color:#cfe4ff;margin:4px 0 8px;\">" + _msT("點下面的英雄加入隊伍；點隊伍裡的英雄可以拿掉。前鋒全倒時，後衛會自動接力上場。", "點英雄加進隊伍，再點一次可以拿掉！前鋒倒了，後衛會接力！") + "</div>"
-        ;
+      var h = (tab ? "<div style=\"flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;margin-bottom:5px;\">" : "")
+        + "<div style=\"flex:none;font-size:" + (tab ? "24px;line-height:1.2" : "clamp(24px,3vw,34px)") + ";font-weight:900;color:#ffe08a;letter-spacing:2px;\">🛡 " + (team.pickTitle || _msT("最終決戰・自由派隊伍", "最後一戰・自己選隊伍")) + "</div>"
+        + "<div style=\"flex:none;color:#cfe4ff;" + (tab ? "font-size:17px;line-height:1.25;margin:0;" : "font-size:clamp(17px,1.9vw,22px);margin:4px 0 8px;") + "\">" + _msT("點下面的英雄加入隊伍；點隊伍裡的英雄可以拿掉。前鋒全倒時，後衛會自動接力上場。", "點英雄加進隊伍，再點一次可以拿掉！前鋒倒了，後衛會接力！") + "</div>" + (tab ? "</div>" : "");
       // 兩隊各自一個有底色的框:前鋒金色、後衛藍色;快速帶入的按鈕放進各自的框裡
-      var chip = function(attr, txt, c){ return "<button " + attr + " style=\"border:2px solid " + c + ";border-radius:12px;background:rgba(0,0,0,.42);color:#fff;font:inherit;font-weight:800;font-size:clamp(16px,1.6vw,20px);min-height:44px;padding:4px 12px;cursor:pointer;touch-action:manipulation;white-space:nowrap;\">" + txt + "</button>"; };
+      var chip = function(attr, txt, c){ return "<button " + attr + " style=\"border:2px solid " + c + ";border-radius:12px;background:rgba(0,0,0,.42);color:#fff;font:inherit;font-weight:800;font-size:" + (tab ? "16px" : "clamp(16px,1.6vw,20px)") + ";min-height:44px;padding:4px " + (tab ? 8 : 12) + "px;cursor:pointer;touch-action:manipulation;white-space:nowrap;\">" + txt + "</button>"; };
       var box = function(ttl, sub, n, c, bg, chips, cells){
-        return "<div style=\"flex:1 1 440px;max-width:530px;min-width:0;box-sizing:border-box;padding:6px 6px 8px;border-radius:20px;border:4px solid " + c + ";background:" + bg + ";box-shadow:0 0 18px " + c + "66, inset 0 0 26px rgba(0,0,0,.28);\">"
-          + "<div style=\"display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;\"><span style=\"background:" + c + ";color:#1b1430;border-radius:12px;padding:1px 16px;font-weight:900;font-size:clamp(20px,2.3vw,28px);white-space:nowrap;\">" + ttl + " " + n + "/4</span><span style=\"font-weight:800;font-size:clamp(16px,1.6vw,19px);color:#fff;white-space:nowrap;\">" + sub + "</span></div>"
+        return "<div style=\"" + (tab ? "flex:1 1 320px;max-width:580px;padding:4px 5px 5px;" : "flex:1 1 440px;max-width:530px;padding:6px 6px 8px;") + "min-width:0;box-sizing:border-box;border-radius:20px;border:4px solid " + c + ";background:" + bg + ";box-shadow:0 0 18px " + c + "66, inset 0 0 26px rgba(0,0,0,.28);\">"
+          + "<div style=\"display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:" + (tab ? 2 : 4) + "px;\"><span style=\"background:" + c + ";color:#1b1430;border-radius:12px;padding:1px 16px;font-weight:900;font-size:" + (tab ? "19px" : "clamp(20px,2.3vw,28px)") + ";white-space:nowrap;\">" + ttl + " " + n + "/4</span><span style=\"font-weight:800;font-size:clamp(16px,1.6vw,19px);color:#fff;white-space:nowrap;\">" + sub + "</span></div>"
           + "<div style=\"display:flex;flex-wrap:nowrap;justify-content:center;\">" + cells + "</div>"
           + (chips ? "<div style=\"display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px;\">" + chips + "</div>" : "") + "</div>";
       };
@@ -5201,15 +5209,16 @@
       });
       for(var i = 0; i < 4; i++) hf += cellHtml(front[i], "f" + i);
       for(var j = 0; j < 4; j++) hr += cellHtml(rear[j], "r" + j);
-      h += "<div style=\"flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;\">"
+      h += "<div style=\"flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:" + (tab ? "6px 8px" : "10px 14px") + ";\">"
         + box("⚔️ " + _msT("前鋒", "前鋒"), _msT("先上場", "先上場"), front.length, "#ffc94d", "linear-gradient(180deg,rgba(150,88,14,.88),rgba(92,44,10,.88))", cf, hf)
         + box("🛡 " + _msT("後衛", "後衛"), _msT("接力上場", "接力上場"), rear.length, "#6fc3ff", "linear-gradient(180deg,rgba(18,84,150,.88),rgba(12,44,100,.88))", cr, hr);
-      h += "</div><div id=\"ms-fp-pool\" style=\"flex:1 1 auto;min-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px;padding:6px;border-radius:14px;background:rgba(0,0,0,0.25);\">";
+      h += "</div><div id=\"ms-fp-pool\" style=\"" + (ph ? "flex:none;" : "flex:1 1 auto;min-height:120px;overflow-y:auto;") + "-webkit-overflow-scrolling:touch;margin-top:" + (tab ? 6 : 8) + "px;padding:" + (tab ? 4 : 6) + "px;border-radius:14px;background:rgba(0,0,0,0.25);\">";
       own.forEach(function(n){ if(front.indexOf(n) >= 0 || rear.indexOf(n) >= 0) return; h += cellHtml(n, "p:" + n); });
-      h += "</div><div class=\"ms-tp-btns\" style=\"margin-top:10px;\"><button id=\"ms-fp-go\" class=\"ms-tp-btn go\"" + (front.length ? "" : " disabled style=\"opacity:.5\"") + ">⚔️ " + _msT("出戰！", "出發！") + "</button></div>";
+      h += "</div><div class=\"ms-tp-btns\" style=\"flex:none;margin-top:" + (tab ? 5 : 10) + "px;" + (ph ? "position:sticky;bottom:0;z-index:2;justify-content:flex-end;padding:5px 10px;background:rgba(24,22,56,.94);" : "") + "\"><button id=\"ms-fp-go\" class=\"ms-tp-btn go\"" + (front.length ? "" : " disabled style=\"opacity:.5\"") + ">⚔️ " + _msT("出戰！", "出發！") + "</button></div>";
       /* ★ v5.908.0(老師 12-28「每點一個角色選單就跑到最上面」)整張卡重畫前先記住英雄清單捲到哪,畫完放回去 */
-      var _fpOld = card.querySelector("#ms-fp-pool"), _fpTop = _fpOld ? _fpOld.scrollTop : 0;
+      var _fpOld = card.querySelector("#ms-fp-pool"), _fpTop = _fpOld ? _fpOld.scrollTop : 0, _cdTop = card.scrollTop;
       card.innerHTML = h;
+      if(ph && _cdTop) card.scrollTop = _cdTop;
       if(_fpTop){ var _fpNew = card.querySelector("#ms-fp-pool"); if(_fpNew){ _fpNew.scrollTop = _fpTop; try{ requestAnimationFrame(function(){ if(_fpNew.isConnected && Math.abs(_fpNew.scrollTop - _fpTop) > 2) _fpNew.scrollTop = _fpTop; }); }catch(_){} } }
       card.querySelectorAll("[data-slot]").forEach(function(c){
         c.onclick = function(){
