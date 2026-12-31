@@ -20,9 +20,9 @@ if(drillKey){
 <script src="../adv_quiz_db.js?v=T1216h"></script>
 <script src="../muzha-test/tea_books.js?v=T1218ad"></script>
 <script src="../muzha-test/tea_library.js?v=T1218ad"></script>
-<script src="../muzha-test/tea.js?v=T1218hd"></script>
-<script src="../muzha-test/lab_gear.js?v=T1218fj"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218gg"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218hb"></script><script src="../burst_voice_db.js?v=T1218fn"></script><script src="../muzha-test/mz_set.js?v=T1218hb"></script><script src="../muzha-test/mz_unlock.js?v=T1218gg"></script>
-<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218hd';
+<script src="../muzha-test/tea.js?v=T1218he"></script>
+<script src="../muzha-test/lab_gear.js?v=T1218fj"></script><script src="../muzha-test/emote.js?v=T1218co"></script><script src="../muzha-test/mz_name.js?v=T1218gg"></script><script src="../muzha-test/mz_social.js?v=T1218ep"></script><script src="../muzha-test/mz_prefs.js?v=T1218hb"></script><script src="../burst_voice_db.js?v=T1218fn"></script><script src="../muzha-test/mz_set.js?v=T1218hb"></script><script src="../muzha-test/mz_unlock.js?v=T1218he"></script>
+<script>/* 試玩版版本(錯誤回報會帶上) */window.MZ_TEST_VER='T1218he';
 /* 試玩版存檔跟正式版分開:這一頁所有 localStorage 的鍵都自動加上 mzT_ 前綴(正式版用的是沒有前綴的鍵,互不影響) */
 (function(){try{var P='mzT_';/* ★ 12-15 轉正式版第 1 批：新的正式模式(主遊戲橋接 info().mzf)這台裝置上的存檔用「mzF_帳號代號_」前綴，和公開版(mzT_)完全分開，兩邊的倉庫、續玩存檔互相看不到 */try{var b0=parent!==window&&parent._mzBridge,i0=b0&&b0.info&&b0.info();if(i0&&i0.mzf&&!i0.trial)P='mzF_'+String(i0.uid||'x').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)+'_'}catch(e0){}var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,L=window.localStorage;
 const account=!drillKey&&parent!==window&&parent.MZTrialAccount
@@ -217,12 +217,12 @@ body.touch #mzSub{bottom:26vh;max-width:52vw}#mzSub.on{opacity:1}#mzSub.out{opac
 .tutt{display:flex;gap:8px;justify-content:center;margin:0 0 10px}.tutt .mb{flex:1;max-width:220px}
 .tutg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 12px;margin:4px 0 10px}
 .tutg div{display:flex;align-items:center;gap:8px;background:#fffaf0;border:2px solid #ead9ad;border-radius:12px;padding:6px 8px;font-size:15px;color:#2b2418}
-.tutg kbd{flex:none;min-width:58px;text-align:center;font:900 14px 'M PLUS Rounded 1c','Huninn',system-ui;color:#fff;background:linear-gradient(#3b4470,#1f2440);border:2px solid #f2b632;border-radius:9px;padding:5px 8px;box-shadow:0 3px 0 #0c0e1a}
+.tutg kbd{flex:none;min-width:58px;text-align:center;font:900 14px 'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#fff;background:linear-gradient(#3b4470,#1f2440);border:2px solid #f2b632;border-radius:9px;padding:5px 8px;box-shadow:0 3px 0 #0c0e1a}
 @media (max-width:620px){.tutg{grid-template-columns:1fr}}
 .kpow{position:fixed;inset:0;z-index:9;pointer-events:none;display:flex;align-items:flex-start;justify-content:center;padding-top:max(92px,15vh);animation:kpFade 2.2s ease both}
 .kpow i{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,235,.2) 0%,var(--kc2,rgba(255,214,90,.16)) 30%,rgba(255,180,40,0) 60%);animation:kpFlash .6s ease-out both}
 .kpow b small.kpc{display:flex;align-items:center;justify-content:center;gap:.6em;width:max-content;max-width:min(88vw,660px);margin:.55em auto 0;padding:.3em 1.1em .3em .35em;border-radius:999px;background:linear-gradient(rgba(43,51,88,.93),rgba(26,29,46,.93));border:2px solid var(--kc,#f2b632);box-shadow:0 3px 0 #0c0e1a;font-size:clamp(12px,1.9vw,19px);text-shadow:0 1px 0 #000;text-align:left}.kpow b small.kpc img{width:2.3em;height:2.3em;flex:none;border-radius:50%}.kpow b small.kpc u{text-decoration:none;color:var(--kc,#ffe27a)}
-.kpow b{position:relative;font:900 clamp(24px,4.4vw,46px)/1 'Huninn','M PLUS Rounded 1c',system-ui;color:#fff;text-shadow:1.8px 0 .5px #8a5a12,1.663px 0.689px .5px #8a5a12,1.273px 1.273px .5px #8a5a12,0.689px 1.663px .5px #8a5a12,0 1.8px .5px #8a5a12,-0.689px 1.663px .5px #8a5a12,-1.273px 1.273px .5px #8a5a12,-1.663px 0.689px .5px #8a5a12,-1.8px 0 .5px #8a5a12,-1.663px -0.689px .5px #8a5a12,-1.273px -1.273px .5px #8a5a12,-0.689px -1.663px .5px #8a5a12,0 -1.8px .5px #8a5a12,0.689px -1.663px .5px #8a5a12,1.273px -1.273px .5px #8a5a12,1.663px -0.689px .5px #8a5a12,0 0 18px #ffd54a,0 6px 0 #8a5a12;letter-spacing:4px;animation:kpTxt 2.2s cubic-bezier(.18,1.6,.4,1) both}
+.kpow b{position:relative;font:900 clamp(24px,4.4vw,46px)/1 'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#fff;text-shadow:1.8px 0 .5px #8a5a12,1.663px 0.689px .5px #8a5a12,1.273px 1.273px .5px #8a5a12,0.689px 1.663px .5px #8a5a12,0 1.8px .5px #8a5a12,-0.689px 1.663px .5px #8a5a12,-1.273px 1.273px .5px #8a5a12,-1.663px 0.689px .5px #8a5a12,-1.8px 0 .5px #8a5a12,-1.663px -0.689px .5px #8a5a12,-1.273px -1.273px .5px #8a5a12,-0.689px -1.663px .5px #8a5a12,0 -1.8px .5px #8a5a12,0.689px -1.663px .5px #8a5a12,1.273px -1.273px .5px #8a5a12,1.663px -0.689px .5px #8a5a12,0 0 18px #ffd54a,0 6px 0 #8a5a12;letter-spacing:4px;animation:kpTxt 2.2s cubic-bezier(.18,1.6,.4,1) both}
 .kpow b small.kpc i.kpi{position:static;inset:auto;flex:none;width:2em;height:2em;animation:none;background:url(../muzha-test/img/fx_kpow_v2.webp?v=1225fh) 0 0/800% 100% no-repeat}
 @keyframes kpFade{0%,80%{opacity:1}100%{opacity:0}}@keyframes kpFlash{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.5)}}
 @keyframes kpTxt{0%{transform:scale(2.4);opacity:0}18%{transform:scale(1);opacity:1}100%{transform:scale(1.06);opacity:1}}
@@ -262,7 +262,7 @@ table.rw.hlpRw td:last-child{white-space:normal;text-align:left}table.rw.hlpRw t
 #sts button.bad{border-color:#ff6a5a}#sts button.more{border-color:#cfd6e6;font-size:12px;font-weight:700}#sts button.on{box-shadow:0 0 0 2px #ffe066,0 1px 3px rgba(0,0,0,.6)}
 body.touch #sts button{width:34px;height:34px}@media (max-height:520px){#sts{top:38px!important}}
 #sts button.own{width:auto;padding:0 6px 0 3px;display:inline-flex;align-items:center;gap:3px;border-color:#ffd36a}#sts button.own img,#stsP .r i img{width:20px;height:20px;object-fit:contain;display:block}#sts button.own b{color:#ff6b5e;font-size:14px;font-weight:900;white-space:nowrap}#stsP .r em.pay{color:#ff6b5e;font-size:16px;font-weight:900}
-#stsP{position:fixed;z-index:46;display:none;width:min(280px,72vw);max-height:56vh;overflow:auto;scrollbar-width:none;background:rgba(14,20,36,.96);border:2px solid #f2b632;border-radius:12px;padding:6px 8px 8px;color:#fff;font:14px/1.45 'M PLUS Rounded 1c',Huninn,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55);pointer-events:auto}
+#stsP{position:fixed;z-index:46;display:none;width:min(280px,72vw);max-height:56vh;overflow:auto;scrollbar-width:none;background:rgba(14,20,36,.96);border:2px solid #f2b632;border-radius:12px;padding:6px 8px 8px;color:#fff;font:14px/1.45 'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.55);pointer-events:auto}
 #stsP .hd{display:flex;align-items:center;justify-content:space-between;font-weight:800;color:#ffe066;margin-bottom:2px}#stsP .hd button{min-width:56px;height:36px;border-radius:9px;border:1px solid #f2b632;background:#2a3350;color:#fff;font-weight:700;cursor:pointer}
 #stsP .r{display:grid;grid-template-columns:26px 1fr auto;column-gap:6px;align-items:start;padding:5px 4px;border-radius:8px;border-top:1px solid rgba(255,255,255,.12)}#stsP .r.on{background:rgba(255,224,102,.16)}#stsP .r i{font-style:normal;font-size:18px;text-align:center}#stsP .r b{color:#9ff0b0}#stsP .r.bad b{color:#ffa79c}#stsP .r small{display:block;font-size:12.5px;opacity:.92}#stsP .r em{font-style:normal;font-size:12.5px;white-space:nowrap;color:#ffe9a8}
 #topR{right:8px;top:40px;text-align:right;pointer-events:auto}
@@ -502,7 +502,7 @@ body.touch #qb{left:50%}
 #btBig.on{display:block}
 #btBig i{position:absolute;left:0;right:0;margin:0 auto;top:6%;bottom:6%;width:min(94vw,820px);border-radius:999px;background:radial-gradient(circle at 12% 30%,rgba(255,255,255,.35) 0 6px,transparent 7px),radial-gradient(circle at 88% 70%,rgba(255,255,255,.3) 0 5px,transparent 6px),linear-gradient(90deg,#ffb02e,#ff5f7e 50%,#ff9a3d);border:4px solid #fff;box-shadow:0 6px 0 rgba(150,30,60,.55),0 0 30px rgba(255,140,90,.65);animation:bbBar 1.75s cubic-bezier(.2,1.5,.4,1) both}
 #btBig.boss i{background:radial-gradient(circle at 12% 30%,rgba(255,255,255,.3) 0 6px,transparent 7px),radial-gradient(circle at 88% 70%,rgba(255,255,255,.25) 0 5px,transparent 6px),linear-gradient(90deg,#8a4dff,#ff3f6c 50%,#ff8a2e);border-color:#ffe066;box-shadow:0 6px 0 rgba(70,10,80,.6),0 0 34px rgba(255,80,120,.7)}
-#btBig b{position:relative;display:inline-block;line-height:clamp(70px,14vh,120px);font-family:'Huninn','M PLUS Rounded 1c',system-ui,sans-serif;font-size:clamp(36px,7.6vw,84px);font-weight:900;letter-spacing:1px;white-space:nowrap;color:#fff15a;--or:clamp(3.5px,.55vw,6px);text-shadow:calc(var(--or)*1.0) 0 .8px #6a1200,calc(var(--or)*0.966) calc(var(--or)*0.259) .8px #6a1200,calc(var(--or)*0.866) calc(var(--or)*0.5) .8px #6a1200,calc(var(--or)*0.707) calc(var(--or)*0.707) .8px #6a1200,calc(var(--or)*0.5) calc(var(--or)*0.866) .8px #6a1200,calc(var(--or)*0.259) calc(var(--or)*0.966) .8px #6a1200,0 calc(var(--or)*1.0) .8px #6a1200,calc(var(--or)*-0.259) calc(var(--or)*0.966) .8px #6a1200,calc(var(--or)*-0.5) calc(var(--or)*0.866) .8px #6a1200,calc(var(--or)*-0.707) calc(var(--or)*0.707) .8px #6a1200,calc(var(--or)*-0.866) calc(var(--or)*0.5) .8px #6a1200,calc(var(--or)*-0.966) calc(var(--or)*0.259) .8px #6a1200,calc(var(--or)*-1.0) 0 .8px #6a1200,calc(var(--or)*-0.966) calc(var(--or)*-0.259) .8px #6a1200,calc(var(--or)*-0.866) calc(var(--or)*-0.5) .8px #6a1200,calc(var(--or)*-0.707) calc(var(--or)*-0.707) .8px #6a1200,calc(var(--or)*-0.5) calc(var(--or)*-0.866) .8px #6a1200,calc(var(--or)*-0.259) calc(var(--or)*-0.966) .8px #6a1200,0 calc(var(--or)*-1.0) .8px #6a1200,calc(var(--or)*0.259) calc(var(--or)*-0.966) .8px #6a1200,calc(var(--or)*0.5) calc(var(--or)*-0.866) .8px #6a1200,calc(var(--or)*0.707) calc(var(--or)*-0.707) .8px #6a1200,calc(var(--or)*0.866) calc(var(--or)*-0.5) .8px #6a1200,calc(var(--or)*0.966) calc(var(--or)*-0.259) .8px #6a1200,calc(calc(var(--or)*.55)*1.0) 0 .8px #6a1200,calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*0.5) .8px #6a1200,calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*0.866) .8px #6a1200,0 calc(calc(var(--or)*.55)*1.0) .8px #6a1200,calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*0.866) .8px #6a1200,calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*0.5) .8px #6a1200,calc(calc(var(--or)*.55)*-1.0) 0 .8px #6a1200,calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*-0.5) .8px #6a1200,calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*-0.866) .8px #6a1200,0 calc(calc(var(--or)*.55)*-1.0) .8px #6a1200,calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*-0.866) .8px #6a1200,calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*-0.5) .8px #6a1200,0 clamp(4px,.7vw,7px) 0 #3a0600,0 clamp(6px,1vw,10px) 14px rgba(40,0,0,.7);animation:bbPop 1.75s linear both}#btBig.boss b{color:#ffe14d;text-shadow:calc(var(--or)*1.0) 0 .8px #2e0650,calc(var(--or)*0.966) calc(var(--or)*0.259) .8px #2e0650,calc(var(--or)*0.866) calc(var(--or)*0.5) .8px #2e0650,calc(var(--or)*0.707) calc(var(--or)*0.707) .8px #2e0650,calc(var(--or)*0.5) calc(var(--or)*0.866) .8px #2e0650,calc(var(--or)*0.259) calc(var(--or)*0.966) .8px #2e0650,0 calc(var(--or)*1.0) .8px #2e0650,calc(var(--or)*-0.259) calc(var(--or)*0.966) .8px #2e0650,calc(var(--or)*-0.5) calc(var(--or)*0.866) .8px #2e0650,calc(var(--or)*-0.707) calc(var(--or)*0.707) .8px #2e0650,calc(var(--or)*-0.866) calc(var(--or)*0.5) .8px #2e0650,calc(var(--or)*-0.966) calc(var(--or)*0.259) .8px #2e0650,calc(var(--or)*-1.0) 0 .8px #2e0650,calc(var(--or)*-0.966) calc(var(--or)*-0.259) .8px #2e0650,calc(var(--or)*-0.866) calc(var(--or)*-0.5) .8px #2e0650,calc(var(--or)*-0.707) calc(var(--or)*-0.707) .8px #2e0650,calc(var(--or)*-0.5) calc(var(--or)*-0.866) .8px #2e0650,calc(var(--or)*-0.259) calc(var(--or)*-0.966) .8px #2e0650,0 calc(var(--or)*-1.0) .8px #2e0650,calc(var(--or)*0.259) calc(var(--or)*-0.966) .8px #2e0650,calc(var(--or)*0.5) calc(var(--or)*-0.866) .8px #2e0650,calc(var(--or)*0.707) calc(var(--or)*-0.707) .8px #2e0650,calc(var(--or)*0.866) calc(var(--or)*-0.5) .8px #2e0650,calc(var(--or)*0.966) calc(var(--or)*-0.259) .8px #2e0650,calc(calc(var(--or)*.55)*1.0) 0 .8px #2e0650,calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*0.5) .8px #2e0650,calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*0.866) .8px #2e0650,0 calc(calc(var(--or)*.55)*1.0) .8px #2e0650,calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*0.866) .8px #2e0650,calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*0.5) .8px #2e0650,calc(calc(var(--or)*.55)*-1.0) 0 .8px #2e0650,calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*-0.5) .8px #2e0650,calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*-0.866) .8px #2e0650,0 calc(calc(var(--or)*.55)*-1.0) .8px #2e0650,calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*-0.866) .8px #2e0650,calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*-0.5) .8px #2e0650,0 clamp(4px,.7vw,7px) 0 #170028,0 clamp(6px,1vw,10px) 14px rgba(20,0,35,.75)}   /* ★ 老師 12-11「戰鬥大字的配色不好，文字亮的時候輪廓陰影要加深」：白描邊改深色粗輪廓＋深陰影 */
+#btBig b{position:relative;display:inline-block;line-height:clamp(70px,14vh,120px);font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-size:clamp(36px,7.6vw,84px);font-weight:900;letter-spacing:1px;white-space:nowrap;color:#fff15a;--or:clamp(3.5px,.55vw,6px);text-shadow:calc(var(--or)*1.0) 0 .8px #6a1200,calc(var(--or)*0.966) calc(var(--or)*0.259) .8px #6a1200,calc(var(--or)*0.866) calc(var(--or)*0.5) .8px #6a1200,calc(var(--or)*0.707) calc(var(--or)*0.707) .8px #6a1200,calc(var(--or)*0.5) calc(var(--or)*0.866) .8px #6a1200,calc(var(--or)*0.259) calc(var(--or)*0.966) .8px #6a1200,0 calc(var(--or)*1.0) .8px #6a1200,calc(var(--or)*-0.259) calc(var(--or)*0.966) .8px #6a1200,calc(var(--or)*-0.5) calc(var(--or)*0.866) .8px #6a1200,calc(var(--or)*-0.707) calc(var(--or)*0.707) .8px #6a1200,calc(var(--or)*-0.866) calc(var(--or)*0.5) .8px #6a1200,calc(var(--or)*-0.966) calc(var(--or)*0.259) .8px #6a1200,calc(var(--or)*-1.0) 0 .8px #6a1200,calc(var(--or)*-0.966) calc(var(--or)*-0.259) .8px #6a1200,calc(var(--or)*-0.866) calc(var(--or)*-0.5) .8px #6a1200,calc(var(--or)*-0.707) calc(var(--or)*-0.707) .8px #6a1200,calc(var(--or)*-0.5) calc(var(--or)*-0.866) .8px #6a1200,calc(var(--or)*-0.259) calc(var(--or)*-0.966) .8px #6a1200,0 calc(var(--or)*-1.0) .8px #6a1200,calc(var(--or)*0.259) calc(var(--or)*-0.966) .8px #6a1200,calc(var(--or)*0.5) calc(var(--or)*-0.866) .8px #6a1200,calc(var(--or)*0.707) calc(var(--or)*-0.707) .8px #6a1200,calc(var(--or)*0.866) calc(var(--or)*-0.5) .8px #6a1200,calc(var(--or)*0.966) calc(var(--or)*-0.259) .8px #6a1200,calc(calc(var(--or)*.55)*1.0) 0 .8px #6a1200,calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*0.5) .8px #6a1200,calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*0.866) .8px #6a1200,0 calc(calc(var(--or)*.55)*1.0) .8px #6a1200,calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*0.866) .8px #6a1200,calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*0.5) .8px #6a1200,calc(calc(var(--or)*.55)*-1.0) 0 .8px #6a1200,calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*-0.5) .8px #6a1200,calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*-0.866) .8px #6a1200,0 calc(calc(var(--or)*.55)*-1.0) .8px #6a1200,calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*-0.866) .8px #6a1200,calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*-0.5) .8px #6a1200,0 clamp(4px,.7vw,7px) 0 #3a0600,0 clamp(6px,1vw,10px) 14px rgba(40,0,0,.7);animation:bbPop 1.75s linear both}#btBig.boss b{color:#ffe14d;text-shadow:calc(var(--or)*1.0) 0 .8px #2e0650,calc(var(--or)*0.966) calc(var(--or)*0.259) .8px #2e0650,calc(var(--or)*0.866) calc(var(--or)*0.5) .8px #2e0650,calc(var(--or)*0.707) calc(var(--or)*0.707) .8px #2e0650,calc(var(--or)*0.5) calc(var(--or)*0.866) .8px #2e0650,calc(var(--or)*0.259) calc(var(--or)*0.966) .8px #2e0650,0 calc(var(--or)*1.0) .8px #2e0650,calc(var(--or)*-0.259) calc(var(--or)*0.966) .8px #2e0650,calc(var(--or)*-0.5) calc(var(--or)*0.866) .8px #2e0650,calc(var(--or)*-0.707) calc(var(--or)*0.707) .8px #2e0650,calc(var(--or)*-0.866) calc(var(--or)*0.5) .8px #2e0650,calc(var(--or)*-0.966) calc(var(--or)*0.259) .8px #2e0650,calc(var(--or)*-1.0) 0 .8px #2e0650,calc(var(--or)*-0.966) calc(var(--or)*-0.259) .8px #2e0650,calc(var(--or)*-0.866) calc(var(--or)*-0.5) .8px #2e0650,calc(var(--or)*-0.707) calc(var(--or)*-0.707) .8px #2e0650,calc(var(--or)*-0.5) calc(var(--or)*-0.866) .8px #2e0650,calc(var(--or)*-0.259) calc(var(--or)*-0.966) .8px #2e0650,0 calc(var(--or)*-1.0) .8px #2e0650,calc(var(--or)*0.259) calc(var(--or)*-0.966) .8px #2e0650,calc(var(--or)*0.5) calc(var(--or)*-0.866) .8px #2e0650,calc(var(--or)*0.707) calc(var(--or)*-0.707) .8px #2e0650,calc(var(--or)*0.866) calc(var(--or)*-0.5) .8px #2e0650,calc(var(--or)*0.966) calc(var(--or)*-0.259) .8px #2e0650,calc(calc(var(--or)*.55)*1.0) 0 .8px #2e0650,calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*0.5) .8px #2e0650,calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*0.866) .8px #2e0650,0 calc(calc(var(--or)*.55)*1.0) .8px #2e0650,calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*0.866) .8px #2e0650,calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*0.5) .8px #2e0650,calc(calc(var(--or)*.55)*-1.0) 0 .8px #2e0650,calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*-0.5) .8px #2e0650,calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*-0.866) .8px #2e0650,0 calc(calc(var(--or)*.55)*-1.0) .8px #2e0650,calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*-0.866) .8px #2e0650,calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*-0.5) .8px #2e0650,0 clamp(4px,.7vw,7px) 0 #170028,0 clamp(6px,1vw,10px) 14px rgba(20,0,35,.75)}   /* ★ 老師 12-11「戰鬥大字的配色不好，文字亮的時候輪廓陰影要加深」：白描邊改深色粗輪廓＋深陰影 */
 #btBig b::after{content:none}
 /* ★ 老師 12-12「迷宮中的回答問題，選對要有明顯答對的回饋，答錯要公布正確答案(同冒險關卡)」：所有答題/解謎共用這一組——選項變綠打勾/變紅打叉(原本 15 款解謎的顏色被按鈕底色蓋掉、看不到)、中央大章、正確答案框 */
 #mbox button.qa-ok,#mbox .spot.qa-ok{background:linear-gradient(#e9ffe9,#bff0c8)!important;border-color:#1f9d55!important;color:#0d5c2e!important;box-shadow:0 0 0 3px rgba(31,157,85,.4),0 4px 0 #1f7a45!important;opacity:1!important;position:relative;animation:qaPulse .55s ease-in-out 3}
@@ -516,7 +516,7 @@ body.touch #qb{left:50%}
 @keyframes qfbIn{0%{opacity:0;transform:translateX(-50%) scale(1.6)}60%{opacity:1;transform:translateX(-50%) scale(.96)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
 .qans{margin:8px 0 2px;padding:8px 12px;border-radius:12px;border:3px solid #1f9d55;background:#eafbee;color:#0d5c2e;font-size:17px;font-weight:800;text-align:left;line-height:1.5}.qans small{display:block;font-size:14px;font-weight:700;color:#3d5a45}
 #btBig b,#btBig em,#lvBig.on{will-change:transform,opacity}   /* ★ 12-12 卡頓：大字縮放動畫時瀏覽器每一格都把「粗描邊＋模糊陰影的大字」重畫一次(顯示卡一次要 0.1～0.2 秒)，改成只畫一次、之後只做縮放 */
-#lvBig{position:fixed;left:0;right:0;top:15%;z-index:8;pointer-events:none;text-align:center;display:none}#lvBig.on{display:block;animation:lvPop 2.2s linear both}#lvBig b{display:inline-block;font-family:'Huninn','M PLUS Rounded 1c',system-ui,sans-serif;font-weight:900;font-size:clamp(28px,4.6vw,52px);color:#fff15a;--or:clamp(3px,.4vw,4.5px);text-shadow:calc(var(--or)*1.0) 0 .8px #0b3d26,calc(var(--or)*0.966) calc(var(--or)*0.259) .8px #0b3d26,calc(var(--or)*0.866) calc(var(--or)*0.5) .8px #0b3d26,calc(var(--or)*0.707) calc(var(--or)*0.707) .8px #0b3d26,calc(var(--or)*0.5) calc(var(--or)*0.866) .8px #0b3d26,calc(var(--or)*0.259) calc(var(--or)*0.966) .8px #0b3d26,0 calc(var(--or)*1.0) .8px #0b3d26,calc(var(--or)*-0.259) calc(var(--or)*0.966) .8px #0b3d26,calc(var(--or)*-0.5) calc(var(--or)*0.866) .8px #0b3d26,calc(var(--or)*-0.707) calc(var(--or)*0.707) .8px #0b3d26,calc(var(--or)*-0.866) calc(var(--or)*0.5) .8px #0b3d26,calc(var(--or)*-0.966) calc(var(--or)*0.259) .8px #0b3d26,calc(var(--or)*-1.0) 0 .8px #0b3d26,calc(var(--or)*-0.966) calc(var(--or)*-0.259) .8px #0b3d26,calc(var(--or)*-0.866) calc(var(--or)*-0.5) .8px #0b3d26,calc(var(--or)*-0.707) calc(var(--or)*-0.707) .8px #0b3d26,calc(var(--or)*-0.5) calc(var(--or)*-0.866) .8px #0b3d26,calc(var(--or)*-0.259) calc(var(--or)*-0.966) .8px #0b3d26,0 calc(var(--or)*-1.0) .8px #0b3d26,calc(var(--or)*0.259) calc(var(--or)*-0.966) .8px #0b3d26,calc(var(--or)*0.5) calc(var(--or)*-0.866) .8px #0b3d26,calc(var(--or)*0.707) calc(var(--or)*-0.707) .8px #0b3d26,calc(var(--or)*0.866) calc(var(--or)*-0.5) .8px #0b3d26,calc(var(--or)*0.966) calc(var(--or)*-0.259) .8px #0b3d26,calc(calc(var(--or)*.55)*1.0) 0 .8px #0b3d26,calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*0.5) .8px #0b3d26,calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*0.866) .8px #0b3d26,0 calc(calc(var(--or)*.55)*1.0) .8px #0b3d26,calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*0.866) .8px #0b3d26,calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*0.5) .8px #0b3d26,calc(calc(var(--or)*.55)*-1.0) 0 .8px #0b3d26,calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*-0.5) .8px #0b3d26,calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*-0.866) .8px #0b3d26,0 calc(calc(var(--or)*.55)*-1.0) .8px #0b3d26,calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*-0.866) .8px #0b3d26,calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*-0.5) .8px #0b3d26,0 5px 0 #04200f,0 7px 14px rgba(0,25,10,.7);padding:2px 26px;border-radius:999px;background:linear-gradient(90deg,rgba(60,200,140,.85),rgba(60,170,255,.85));border:3px solid #fff;box-shadow:0 5px 0 rgba(20,90,70,.5)}#lvBig small{display:block;margin-top:6px;font-size:clamp(13px,1.5vw,17px);font-weight:800;color:#fff;text-shadow:0 2px 0 #145a3c,0 0 6px #000}@keyframes lvPop{0%{opacity:0;transform:scale(1.3)}8%{opacity:1;transform:scale(1.3)}16%{transform:scale(.9)}24%{transform:scale(1.06)}32%{transform:scale(1)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-14px)}}
+#lvBig{position:fixed;left:0;right:0;top:15%;z-index:8;pointer-events:none;text-align:center;display:none}#lvBig.on{display:block;animation:lvPop 2.2s linear both}#lvBig b{display:inline-block;font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-weight:900;font-size:clamp(28px,4.6vw,52px);color:#fff15a;--or:clamp(3px,.4vw,4.5px);text-shadow:calc(var(--or)*1.0) 0 .8px #0b3d26,calc(var(--or)*0.966) calc(var(--or)*0.259) .8px #0b3d26,calc(var(--or)*0.866) calc(var(--or)*0.5) .8px #0b3d26,calc(var(--or)*0.707) calc(var(--or)*0.707) .8px #0b3d26,calc(var(--or)*0.5) calc(var(--or)*0.866) .8px #0b3d26,calc(var(--or)*0.259) calc(var(--or)*0.966) .8px #0b3d26,0 calc(var(--or)*1.0) .8px #0b3d26,calc(var(--or)*-0.259) calc(var(--or)*0.966) .8px #0b3d26,calc(var(--or)*-0.5) calc(var(--or)*0.866) .8px #0b3d26,calc(var(--or)*-0.707) calc(var(--or)*0.707) .8px #0b3d26,calc(var(--or)*-0.866) calc(var(--or)*0.5) .8px #0b3d26,calc(var(--or)*-0.966) calc(var(--or)*0.259) .8px #0b3d26,calc(var(--or)*-1.0) 0 .8px #0b3d26,calc(var(--or)*-0.966) calc(var(--or)*-0.259) .8px #0b3d26,calc(var(--or)*-0.866) calc(var(--or)*-0.5) .8px #0b3d26,calc(var(--or)*-0.707) calc(var(--or)*-0.707) .8px #0b3d26,calc(var(--or)*-0.5) calc(var(--or)*-0.866) .8px #0b3d26,calc(var(--or)*-0.259) calc(var(--or)*-0.966) .8px #0b3d26,0 calc(var(--or)*-1.0) .8px #0b3d26,calc(var(--or)*0.259) calc(var(--or)*-0.966) .8px #0b3d26,calc(var(--or)*0.5) calc(var(--or)*-0.866) .8px #0b3d26,calc(var(--or)*0.707) calc(var(--or)*-0.707) .8px #0b3d26,calc(var(--or)*0.866) calc(var(--or)*-0.5) .8px #0b3d26,calc(var(--or)*0.966) calc(var(--or)*-0.259) .8px #0b3d26,calc(calc(var(--or)*.55)*1.0) 0 .8px #0b3d26,calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*0.5) .8px #0b3d26,calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*0.866) .8px #0b3d26,0 calc(calc(var(--or)*.55)*1.0) .8px #0b3d26,calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*0.866) .8px #0b3d26,calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*0.5) .8px #0b3d26,calc(calc(var(--or)*.55)*-1.0) 0 .8px #0b3d26,calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*-0.5) .8px #0b3d26,calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*-0.866) .8px #0b3d26,0 calc(calc(var(--or)*.55)*-1.0) .8px #0b3d26,calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*-0.866) .8px #0b3d26,calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*-0.5) .8px #0b3d26,0 5px 0 #04200f,0 7px 14px rgba(0,25,10,.7);padding:2px 26px;border-radius:999px;background:linear-gradient(90deg,rgba(60,200,140,.85),rgba(60,170,255,.85));border:3px solid #fff;box-shadow:0 5px 0 rgba(20,90,70,.5)}#lvBig small{display:block;margin-top:6px;font-size:clamp(13px,1.5vw,17px);font-weight:800;color:#fff;text-shadow:0 2px 0 #145a3c,0 0 6px #000}@keyframes lvPop{0%{opacity:0;transform:scale(1.3)}8%{opacity:1;transform:scale(1.3)}16%{transform:scale(.9)}24%{transform:scale(1.06)}32%{transform:scale(1)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-14px)}}
 @keyframes bbBar{0%{clip-path:inset(0 50% 0 50% round 999px);opacity:1}14%{clip-path:inset(0 0 0 0 round 999px)}78%{opacity:1}100%{opacity:0}}   /* ★ 12-12 卡頓根因之一：原本底條用「橫向從 0 拉寬」，拉寬那 0.25 秒瀏覽器每一格都把整條漸層＋光暈重畫，進戰鬥瞬間卡 0.15～0.2 秒；改成從中間往兩邊打開(只畫一次) */
 @keyframes bbTx{0%{transform:scale(2.8) rotate(-4deg);opacity:0}16%{transform:scale(.92) rotate(0);opacity:1}24%{transform:scale(1.06)}32%{transform:scale(1)}78%{transform:scale(1);opacity:1}100%{transform:scale(1.12);opacity:0}}
 #btBig em{position:relative;display:inline-block;font-style:normal;font-size:clamp(26px,5vw,56px);line-height:clamp(70px,14vh,120px);vertical-align:top;margin:0 8px;filter:drop-shadow(0 3px 0 rgba(120,20,50,.6));animation:bbSw 1.75s ease-out both}@keyframes bbPop{0%{opacity:0;transform:scale(1.3)}10%{opacity:1;transform:scale(1.3)}20%{transform:scale(.9)}28%{transform:scale(1.07)}36%{transform:scale(1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}#btBig em.r{transform:scaleX(-1);animation-name:bbSwR}
@@ -609,7 +609,7 @@ html body:not(.touch) #bSit::after{content:'G';position:absolute;right:-4px;top:
 #form::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,8,20,.55),rgba(6,8,20,.2) 55%,rgba(6,8,20,.6));pointer-events:none}
 #form>*{position:relative}
 #form #fmSlots{margin-left:1em;vertical-align:middle;cursor:pointer;border-radius:.6em;border:2px solid #ffe0a2;background:#224f55;color:#fff2b7;padding:.3em .75em;font:bold clamp(15px,1.4vw,30px)/1.3 sans-serif;letter-spacing:0;text-shadow:none}
-#fmPresets, .fmAsk{box-sizing:border-box;margin:auto;width:min(95vw,164vh);max-width:96vw;max-height:96dvh;border:solid .16em #e3af52;border-radius:1em;background:#fff4d6;color:#573611;font:700 clamp(15px,min(2vw,3vh),44px)/1.25 'Huninn',sans-serif;padding:.72em}
+#fmPresets, .fmAsk{box-sizing:border-box;margin:auto;width:min(95vw,164vh);max-width:96vw;max-height:96dvh;border:solid .16em #e3af52;border-radius:1em;background:#fff4d6;color:#573611;font:700 clamp(15px,min(2vw,3vh),44px)/1.25 'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;padding:.72em}
 #fmPresets::backdrop,.fmAsk::backdrop{background:#0d1524bb}
 #fmPresets :is(header,footer,nav,main){display:flex;gap:.45em;align-items:center}
 #fmPresets header{color:#225444;justify-content:space-between}
@@ -773,22 +773,23 @@ body.angelChoosing #tutG,body.angelChoosing #view3{display:none!important}
 .cheer{text-align:center;font-weight:900;color:#c25a00;font-size:18px;margin:4px 0 8px}
 .rwc div i img{width:32px;height:32px;object-fit:contain;display:block;margin:auto}
 button,input,select,textarea{font-family:inherit}
-#modal h2{font-family:'Huninn','M PLUS Rounded 1c',system-ui;font-weight:400;font-size:23px;letter-spacing:2px;color:#fff6c8;-webkit-text-stroke:.2em #5a3a08;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
-#modal h3{font-family:'Huninn';font-weight:400;color:#7a4a00}
-#modal .mb,.ch button{font-family:'Huninn','M PLUS Rounded 1c',system-ui}
-.mb.pri{color:#fff!important;-webkit-text-stroke:.2em #1d6a3a;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
-#banner b{font-family:'Huninn';font-weight:400;font-size:24px;color:#fff6c8;-webkit-text-stroke:.2em #6a4300;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
-#toast,#actK{font-family:'Huninn';font-weight:400;letter-spacing:1px}
-.cheer,#modal p.cheer{font-family:'Huninn';font-weight:400;font-size:18px;color:#ffd83d;-webkit-text-stroke:.2em #1a1a1a;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}   /* ★ 12-13 老師：原本白字橘框＋陰影很糊，改黃字黑框 */
-.fm-top h2,.fm-nm{font-family:'Huninn';font-weight:400;color:#fff6c8;-webkit-text-stroke:.2em #7a4a00;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
-.fm-fate{font-family:'Huninn';font-weight:400}
-.fm-card .fn,.fm-vn,.fs b,.fm-skh{font-family:'Huninn';font-weight:400}
+#modal h2{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-weight:800;font-size:23px;letter-spacing:2px;color:#fff6c8;-webkit-text-stroke:.14em #5a3a08;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
+#modal h2 small{letter-spacing:0;margin-right:10px;font-weight:700;-webkit-text-stroke:0}
+#modal h3{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-weight:800;color:#7a4a00}
+#modal .mb,.ch button{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif}
+.mb.pri{color:#4a2a00!important;-webkit-text-stroke:0;text-shadow:none;font-weight:800}
+#banner b{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-weight:800;font-size:24px;color:#fff6c8;-webkit-text-stroke:.14em #6a4300;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
+#toast,#actK{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-weight:800;letter-spacing:1px}
+.cheer,#modal p.cheer{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-weight:800;font-size:18px;color:#ffd83d;-webkit-text-stroke:.14em #1a1a1a;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}   /* ★ 12-13 老師：原本白字橘框＋陰影很糊，改黃字黑框 */
+.fm-top h2,.fm-nm{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-weight:800;color:#fff6c8;-webkit-text-stroke:.14em #7a4a00;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
+.fm-fate{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-weight:800}
+.fm-card .fn,.fm-vn,.fs b,.fm-skh{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-weight:800}
 /* ★ 老師 12-14：「迷宮中所有這種邊緣殘破的字 優化」——描邊字原本用 8 個方向硬位移的 text-shadow 疊出來(斜角會缺口、毛邊)，或很粗的 -webkit-text-stroke(尖角會刺出來；不支援 paint-order 的舊瀏覽器還會吃掉筆畫)。
    統一改成「繞一圈 16～24 個方向、帶一點柔邊」的 text-shadow：邊緣圓滑、每種瀏覽器(含舊 iPad)畫出來都一樣。之後新的描邊字直接加 class：.mzOL(一般字，--oc 描邊色、--or 粗細，預設 2.2px 深色)；.mzOLb(大標題用，更粗更密)。 */
 .mzOL{--oc:#1a1a1a;--or:2.2px;text-shadow:calc(var(--or)*1.0) 0 .6px var(--oc),calc(var(--or)*0.924) calc(var(--or)*0.383) .6px var(--oc),calc(var(--or)*0.707) calc(var(--or)*0.707) .6px var(--oc),calc(var(--or)*0.383) calc(var(--or)*0.924) .6px var(--oc),0 calc(var(--or)*1.0) .6px var(--oc),calc(var(--or)*-0.383) calc(var(--or)*0.924) .6px var(--oc),calc(var(--or)*-0.707) calc(var(--or)*0.707) .6px var(--oc),calc(var(--or)*-0.924) calc(var(--or)*0.383) .6px var(--oc),calc(var(--or)*-1.0) 0 .6px var(--oc),calc(var(--or)*-0.924) calc(var(--or)*-0.383) .6px var(--oc),calc(var(--or)*-0.707) calc(var(--or)*-0.707) .6px var(--oc),calc(var(--or)*-0.383) calc(var(--or)*-0.924) .6px var(--oc),0 calc(var(--or)*-1.0) .6px var(--oc),calc(var(--or)*0.383) calc(var(--or)*-0.924) .6px var(--oc),calc(var(--or)*0.707) calc(var(--or)*-0.707) .6px var(--oc),calc(var(--or)*0.924) calc(var(--or)*-0.383) .6px var(--oc)}
 .mzOLb{--oc:#1a1a1a;--or:4px;text-shadow:calc(var(--or)*1.0) 0 .8px var(--oc),calc(var(--or)*0.966) calc(var(--or)*0.259) .8px var(--oc),calc(var(--or)*0.866) calc(var(--or)*0.5) .8px var(--oc),calc(var(--or)*0.707) calc(var(--or)*0.707) .8px var(--oc),calc(var(--or)*0.5) calc(var(--or)*0.866) .8px var(--oc),calc(var(--or)*0.259) calc(var(--or)*0.966) .8px var(--oc),0 calc(var(--or)*1.0) .8px var(--oc),calc(var(--or)*-0.259) calc(var(--or)*0.966) .8px var(--oc),calc(var(--or)*-0.5) calc(var(--or)*0.866) .8px var(--oc),calc(var(--or)*-0.707) calc(var(--or)*0.707) .8px var(--oc),calc(var(--or)*-0.866) calc(var(--or)*0.5) .8px var(--oc),calc(var(--or)*-0.966) calc(var(--or)*0.259) .8px var(--oc),calc(var(--or)*-1.0) 0 .8px var(--oc),calc(var(--or)*-0.966) calc(var(--or)*-0.259) .8px var(--oc),calc(var(--or)*-0.866) calc(var(--or)*-0.5) .8px var(--oc),calc(var(--or)*-0.707) calc(var(--or)*-0.707) .8px var(--oc),calc(var(--or)*-0.5) calc(var(--or)*-0.866) .8px var(--oc),calc(var(--or)*-0.259) calc(var(--or)*-0.966) .8px var(--oc),0 calc(var(--or)*-1.0) .8px var(--oc),calc(var(--or)*0.259) calc(var(--or)*-0.966) .8px var(--oc),calc(var(--or)*0.5) calc(var(--or)*-0.866) .8px var(--oc),calc(var(--or)*0.707) calc(var(--or)*-0.707) .8px var(--oc),calc(var(--or)*0.866) calc(var(--or)*-0.5) .8px var(--oc),calc(var(--or)*0.966) calc(var(--or)*-0.259) .8px var(--oc),calc(calc(var(--or)*.55)*1.0) 0 .8px var(--oc),calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*0.5) .8px var(--oc),calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*0.866) .8px var(--oc),0 calc(calc(var(--or)*.55)*1.0) .8px var(--oc),calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*0.866) .8px var(--oc),calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*0.5) .8px var(--oc),calc(calc(var(--or)*.55)*-1.0) 0 .8px var(--oc),calc(calc(var(--or)*.55)*-0.866) calc(calc(var(--or)*.55)*-0.5) .8px var(--oc),calc(calc(var(--or)*.55)*-0.5) calc(calc(var(--or)*.55)*-0.866) .8px var(--oc),0 calc(calc(var(--or)*.55)*-1.0) .8px var(--oc),calc(calc(var(--or)*.55)*0.5) calc(calc(var(--or)*.55)*-0.866) .8px var(--oc),calc(calc(var(--or)*.55)*0.866) calc(calc(var(--or)*.55)*-0.5) .8px var(--oc)}
-#fmGo{font-family:'Huninn';font-weight:400;-webkit-text-stroke:.2em #14602f;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
-.nm,#mnm{font-family:'Huninn';font-weight:400}
+#fmGo{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-weight:800;-webkit-text-stroke:.2em #14602f;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.22)}
+.nm,#mnm{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-weight:800}
 
 /* ★ 12-08 種種子畫面／教學提示／劇情 */
 #modal .box.wide{width:min(1040px,97vw)}
@@ -1135,10 +1136,10 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 @media(max-width:1180px){body:not(.touch) #qb{zoom:.86;left:calc((var(--toolsX) + 236px)/.86)!important;bottom:calc(var(--toolsY)/.86)!important}body:not(.touch) #qb #inv{font-size:11px!important}}
 @media(max-width:1000px){body:not(.touch) #qb{zoom:.74;left:calc((var(--toolsX) + 236px)/.74)!important;bottom:calc(var(--toolsY)/.74)!important}}
 </style>
-<link rel="stylesheet" href="../muzha-test/panels.css?v=T1218ba">
+<link rel="stylesheet" href="../muzha-test/panels.css?v=T1218he">
 <style>
 #modal #mbox.groveBox{position:fixed;inset:0;zoom:1!important;border-radius:0;animation:none!important;width:100vw!important;height:100vh!important;max-height:100vh!important;overflow:hidden!important;box-sizing:border-box;padding:0!important;border:0;outline:none;background:#123e34;max-width:none!important}
-.grove{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:1.3vh;padding:1.6vh 2vw 2vh;box-sizing:border-box;font: bold clamp(15px,min(1.61vw,2.8vh),38px)/1.35 LxAdvS2,system-ui,sans-serif;color:#294638;background:linear-gradient(#092739bf,transparent 40%,#122c21c9),url(img/plant_bg.webp) center/cover;text-align:center}
+.grove{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:1.3vh;padding:1.6vh 2vw 2vh;box-sizing:border-box;font: bold clamp(15px,min(1.61vw,2.8vh),38px)/1.35 'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#294638;background:linear-gradient(#092739bf,transparent 40%,#122c21c9),url(img/plant_bg.webp) center/cover;text-align:center}
 .grove [hidden]{display:none!important}
 .grove header,.grove footer,.grove nav,.grove header div,.groveTeam,.groveTeam span,.groveCode{display:flex;align-items:center;gap:.5em}
 .grove nav{justify-content:center;color:white;text-shadow:0 2px 4px #102614;font-size:1.15em}
@@ -1276,7 +1277,7 @@ body:not(.touch) #qb #bSit::after{font-size:10px;right:-3px;top:-5px}
 <style id="bossQBig">/* ★ 12-20 老師：會遇到的魔物「隨機首領」問號和字放到最大(照卡片大小縮放，不會被切到) */.mlg .mc.q.bs{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;container-type:size;overflow:hidden}.mlg .mc.q.bs i{width:auto!important;height:auto!important;font-size:min(46cqh,40cqw)!important;line-height:1!important;font-weight:900;color:#c0392b}.mlg .mc.q.bs b{font-size:min(15cqh,13cqw)!important;line-height:1.1!important;white-space:nowrap;color:#7a1f1a}.mlg .mc.q.bs small{font-size:min(10cqh,9cqw)!important;line-height:1.1}</style>
 </head>
 <body>
-<script src="../muzha-test/pack-list.js?v=T1218hd"></script>
+<script src="../muzha-test/pack-list.js?v=T1218he"></script>
 <script src="../muzha-test/pack-start.js?v=T1218fj"></script>
 <div id="load">載入中…</div>
 <style>
@@ -3462,7 +3463,7 @@ function sayDraw(){if(!SAY.l.length)return;SAY.l=SAY.l.filter(b=>time<b.t1&&(b.f
    ③ 預設關閉；但 TXT_KEEP 這些「重要提示」不受開關影響(答題結果、倒下／救回、升級、獎勵、該怎麼做的提醒)。
    ③ 打開時也不洗畫面：同一句話在同一個位置附近，TXT_GAP 秒內只出一次；免疫／格擋／閃避這類一直被觸發的(TXT_SPAM)拉長到 TXT_GAP2 秒。 */
 const TXT_GAP=1.5,TXT_GAP2=4,TXT_LAST=new Map();
-const TXT_KEEP=/有利失效|距離目標太遠|鎖定|剋|導電|蒸發|澆熄|融化|風助火勢|凍結|冰凍！|寒氣 \d|吹飛|三分線|空心|上籃|弓拉滿|短弓|第 4 斬|噹！|金鐘震波|長出小樹|宣告轉移|宣告成真|採到藥草|毒藥丸|汪汪|舉盾推進|低重力|答對|答錯|打倒了錯|下一題|考考你|先看題目|無敵！先打倒|倒下|救回|救起|救援|保命|不倒下|留 1 滴血|撐住了|幻境 Lv|素質點數|幻境知識幣|幻境幣|獎勵|裝備！|🎁|得到|撿到|掉出|拿回|被偷|種子|按 V|跳不上去|太高了|耐力不夠|沒力了|不能降落|掉進|沒跳過去|蟹殼擋住|高低差|打錯了|逃走了|成功 \d|研究進度|作品完成|護盾破了|露出來了|蓄力完成|取消詠唱|詠唱被打斷|傷害上限|小船|火把|抓到了|古陶片|發亮的碎片|可以捕捉|現在！|連對|隊友一起上/;
+const TXT_KEEP=/有利失效|距離目標太遠|鎖定|剋|導電|蒸發|澆熄|融化|風助火勢|凍結|冰凍！|寒氣 \d|吹飛|三分線|空心|上籃|弓拉滿|短弓|第 4 斬|噹！|金鐘震波|長出小樹|宣告轉移|宣告成真|採到藥草|毒藥丸|汪汪|舉盾推進|低重力|答對|答錯|打倒了錯|下一題|考考你|先看題目|無敵！先點選|倒下|救回|救起|救援|保命|不倒下|留 1 滴血|撐住了|幻境 Lv|素質點數|幻境知識幣|幻境幣|獎勵|裝備！|🎁|得到|撿到|掉出|拿回|被偷|種子|按 V|跳不上去|太高了|耐力不夠|沒力了|不能降落|掉進|沒跳過去|蟹殼擋住|高低差|打錯了|逃走了|成功 \d|研究進度|作品完成|護盾破了|露出來了|蓄力完成|取消詠唱|詠唱被打斷|傷害上限|小船|火把|抓到了|古陶片|發亮的碎片|可以捕捉|現在！|連對|隊友一起上/;
 const TXT_SPAM=/免疫|抵抗|格擋|閃避|閃過|無敵|無效|擋掉|擋下|防禦|護盾|淨化|失效|霸體|反彈|替身|撲空|打偏/;
 function txtKind(q){return /^(暴擊 )?-?\d+$|^固定 \d|^追加 \d|[-−]\d+$/.test(q)?'d':/^(🍵 )?\+\d+$/.test(q)?'h':'m'}
 /* ★ 12-19 老師「檢查所有隊長看得到的訊息都要讓隊友玩家都看到」：隊長那台的提示(上方訊息)和頭上文字(傷害/治療數字以外)記下來，由 mp.js 送給隊友 */
@@ -3781,10 +3782,10 @@ function dmgEnemy(e,amt,o){o=o||{};if(!o.refl)S0.tFightT=time;if(S0&&S0.mp)e.hit
  if(e.hp>0&&!o.dot){if(e.boss&&!e.sayHalf&&e.hp<e.mh*.5){e.sayHalf=1;mobSay(e,'half',1,1)}else if(!e.sayLow&&e.hp<e.mh*.25){e.sayLow=1;mobSay(e,'low',.8)}else if(o.crit||a>=e.mh*(e.boss?.06:.25))mobSay(e,'hit',.4)}
  if(e.hp<=0)killEnemy(e);return a}
 function talentOnDmg(o){const h=hero();if(h.k==='sword'&&(o.skill||o.fin)&&time>(h.tl||0)&&Math.random()<.3){h.tl=time+5;S0.en=Math.min(10,S0.en+1);addTxt(S0.x,S0.y-90,'連斬！能量 +1','#ffd54a')}}
-function killEnemy(e){if(e.mimV&&!e.mimDone){if((e.mimN||0)<3||e.beg){e.hp=Math.max(1,Math.floor(e.mh*(10-3*((e.mimN||0)+(e.beg?0:1)))/10));mimBeg(e);return}e.mimDone=1}if(e._killed)return;if(begTry(e))return;if(e.aiC)try{aiChestDrop(e)}catch(_){}e._killed=1;if(e.boss)S0.bossSlowT=performance.now()+2000;   /* ★ 老師 12-23「boss 倒下時增加 2 秒全畫面慢動作」；12-25 老師「連線也要」：隊長這台從血量歸零開始放慢，隊友那台從收到 BOSS 倒下開始放慢(見 gone)，各自 2 秒；位置和血量照常由隊長傳，不會對不上 */if(e.ty==='sapling'&&!e.absorbed)try{sapKilled(e)}catch(_){}try{kbKill(e)}catch(_){}luckMob(e);try{mobSay(e,'die',e.boss?1:.5,1);if(S0.bt)for(const o of S0.bt.ens){if(o!==e&&o.hp>0&&!o.boss&&mobSay(o,'ally',.35))break}}catch(_){}/* ★ v5.620.0 同一隻怪只結算一次(武士補刀等同時打到會重複結算:BOSS 掉 6 箱、獎勵兩倍) */e.hp=0;
+function killEnemy(e){if(e.mimV&&!e.mimDone){if((e.mimN||0)<3||e.beg){e.hp=Math.max(1,Math.floor(e.mh*(10-3*((e.mimN||0)+(e.beg?0:1)))/10));mimBeg(e);return}e.mimDone=1}if(e._killed)return;if(begTry(e))return;if(e.aiC)try{aiChestDrop(e)}catch(_){}e._killed=1;if(e.boss)S0.bossSlowT=performance.now()+2000;   /* ★ 老師 12-23「boss 倒下時增加 2 秒全畫面慢動作」；12-25 老師「連線也要」：隊長這台從血量歸零開始放慢，隊友那台從收到 BOSS 倒下開始放慢(見 gone)，各自 2 秒；位置和血量照常由隊長傳，不會對不上 */if(e.ty==='sapling'&&!e.absorbed)try{sapKilled(e)}catch(_){}try{kbKill(e)}catch(_){}luckMob(e);try{if(!e.kbSlip)mobSay(e,'die',e.boss?1:.5,1);if(S0.bt)for(const o of S0.bt.ens){if(o!==e&&o.hp>0&&!o.boss&&mobSay(o,'ally',.35))break}}catch(_){}/* ★ v5.620.0 同一隻怪只結算一次(武士補刀等同時打到會重複結算:BOSS 掉 6 箱、獎勵兩倍) */e.hp=0;
  // 補題怪在重戰時只負責出題，不重發擊破獎勵。
  if(e.kbAdd&&S0.bt?.kb?.replay){fx({k:'poof',x:e.x,y:e.y-20,c:'#ccc'});return}
- if(e.el)S0.eliteK=(S0.eliteK||0)+1;if(S0.team&&hero().k==='zcg')tideUp(hero(),1);if((mspOf(e.ty)||bmOf(e.ty)))fx({k:'mdie',x:e.x,y:e.y-(e.gh||0)*12,ty:e.ty,face:e.face,dh:e.d.h*(e.el?1.2:1)*(e.scl||1)*1.12,boss:e.boss,life:e.boss?2.2:1.3});if(S0.killT){S0.killT.push(time);if(S0.killT.length>20)S0.killT.shift()}if(!e.vault)S0.kills++;if(!e.vault&&!e.boss&&!S0.tut&&e.ty!=='sapling'&&e.ty!=='mimic'){const F=S0.F;if(e.el){if((F.nE|0)<KC_EL_N){F.nE=(F.nE|0)+1;F.kc+=Math.round(KC_EL*lvRw(e))}}else if((F.nM|0)<KC_MOB_N){F.nM=(F.nM|0)+1;F.kc+=Math.round(KC_MOB*lvRw(e));genKc(e)}}   /* ★ 12-12 打怪也有知識幣(有上限，BOSS 叫出來的樹苗、寶物庫不算) */hitStop=Math.max(hitStop,.1);shake=Math.max(shake,6);sfx('kill');fx({k:'poof',x:e.x,y:e.y-20,c:e.el?'#ffd54a':'#fff'});
+ if(e.el)S0.eliteK=(S0.eliteK||0)+1;if(S0.team&&hero().k==='zcg')tideUp(hero(),1);if(!e.kbSlip&&(mspOf(e.ty)||bmOf(e.ty)))fx({k:'mdie',x:e.x,y:e.y-(e.gh||0)*12,ty:e.ty,face:e.face,dh:e.d.h*(e.el?1.2:1)*(e.scl||1)*1.12,boss:e.boss,life:e.boss?2.2:1.3});if(S0.killT){S0.killT.push(time);if(S0.killT.length>20)S0.killT.shift()}if(!e.vault)S0.kills++;if(!e.vault&&!e.boss&&!S0.tut&&e.ty!=='sapling'&&e.ty!=='mimic'){const F=S0.F;if(e.el){if((F.nE|0)<KC_EL_N){F.nE=(F.nE|0)+1;F.kc+=Math.round(KC_EL*lvRw(e))}}else if((F.nM|0)<KC_MOB_N){F.nM=(F.nM|0)+1;F.kc+=Math.round(KC_MOB*lvRw(e));genKc(e)}}   /* ★ 12-12 打怪也有知識幣(有上限，BOSS 叫出來的樹苗、寶物庫不算) */hitStop=Math.max(hitStop,.1);shake=Math.max(shake,6);sfx('kill');fx({k:'poof',x:e.x,y:e.y-20,c:e.el?'#ffd54a':'#fff'});
  withInv(S0.mp?(e.hitS|0):0,()=>matDrop(e));try{lvGain(e)}catch(_){}   /* ★ v5.700.0 幻境等級經驗 */
  if(e.secretX)return bloomFinish(e);
  if(e.boss){bossDefeated(e);return}
@@ -8814,6 +8815,7 @@ function gpTick(){if(!GPD.on)return;requestAnimationFrame(gpTick);if(document.hi
   if(drillKey){const k=document.getElementById('mzTrainAck'),cf=GPD.kind==='xb'?0:1;if(k&&!k.hidden&&B[cf]&&!P[cf]){try{sfx&&sfx('ui')}catch(e){}k.click();GPD.lat=B.slice();GPD.prev=B;return}}   /* ★ T1218fb 訓練第一步的「知道了」：確認鍵＝按下 */
   {const rx=A[2]||0,ry=A[3]||0,m=Math.hypot(rx,ry),aimS=S0&&spellStick(rx,ry,Math.min(.05,(now-(GPD.rsT||now))/1000)),on=m>.6;GPD.rsT=now;if(on&&!GPD.rsOn&&!aimS)gpLockDir(rx/m,ry/m);GPD.rsOn=on}   /* 右類比左右＝切換鎖定(知識戰選答案) */
   if(padEdge('atk',B,P)&&S0&&S0.bt?.kb?.tut&&lockE()?.kbT){tutKbPick(LOCK);GPD.prev=B;return}
+  if(padEdge('atk',B,P)&&S0&&!paused&&!INB()&&lockE()?.kbT&&!LOCK.kbX&&kbPick(LOCK)){GPD.prev=B;return}
   if((B[9]&&!P[9])||(B[16]&&!P[16])){if(S0&&S0.team&&!S0.dead&&!S0.won&&!S0.resting&&window.MZSET&&!$('mzSetW')){gpUp();mzSetOpen({start:'pause'})}else{GPD.sent.Escape=0;gpKey('Escape',true);gpKey('Escape',false)}}   /* ★ 12-20 探險中按選單／Home 鍵＝暫停；★ 12-20 老師「用搖桿按暫停直接開啟暫停設定選單，不要再去多按一下右上齒輪」⇒ 直接開設定視窗、停在「⏸ 暫停」分頁(LB/RB 換到各設定分頁) */
   /* ★ 12-20 老師「小天使教配點這裡，讓搖桿玩家可以有一個快捷鍵直接打開圖鑑整備完成教學」：配點教學那一步，按「大地圖」鍵(預設 R3／右類比按下)＝直接打開配點練習 */
   /* ★ 12-20 老師「短按 R3 是地圖，長按 R3 會開啟圖鑑整備」(大地圖鍵是單顆鍵時)：按住 0.5 秒＝圖鑑整備(配點教學那一步＝直接打開配點練習)，沒到 0.5 秒放開＝大地圖 */
@@ -10659,7 +10661,7 @@ function helpKb(r){const K=id=>kmLabel(kmCur(id)),M={'移動':()=>K('up')+K('lef
 function help(back,dev){dev=dev||helpDev();const tc=dev==='tc';showModal(`<h2>操作說明</h2>${helpTabs(tc?2:1)}<p style="margin:.3em 0;font-size:.9em;opacity:.85">${tc?'📱 手機、平板：用畫面上的按鈕操作（建議橫著玩）。':'💻 電腦：鍵盤＋滑鼠操作。下面是目前設定的按鍵，可以到右上角 ⚙ 設定 →「操控」改成自己習慣的按鍵'+(window.MZPrefs&&Object.keys(MZPrefs.get('keymap')||{}).length?'（你已經改過部分按鍵）':'')+'。'}</p><table class="rw hlpRw">
 ${HELP_ROWS.map(r=>`<tr><td>${r[0]}</td><td><b>${tc?r[2]:helpKb(r)}</b>${r[3]?'：'+r[3]:''}</td></tr>`).join('')}
 <tr><td>解謎石台</td><td>每層 3 座，有 15 種小遊戲，解開送銀寶箱的寶物！</td></tr><tr><td>遇敵</td><td>碰到怪物或走進 BOSS 房就進入戰鬥，這一整個小區就是戰場；走到發亮的出口一直往外推 5 秒就能逃跑（BOSS 戰 8 秒）</td></tr><tr><td>復活</td><td>復活要詠唱 4 秒；英雄速度越快，詠唱越快</td></tr>
-<tr><td>耐力（角色身旁的黃色弧線）</td><td>全隊共用一條耐力，換人不會回滿。奔跑、跳躍、翻滾、飛行、按住防禦都會用耐力；停止消耗 1.5 秒後開始自動回復，坐下回更快。弧線只在消耗或回復時出現，回滿會自動隱藏；變紅代表快用完。重擊也會用耐力。耐力用光會停一下、1.5 秒緩速並噴汗喘氣，這時是破綻（受傷 +30%、不能防禦），要等回到 20 才能再跑；飛行中用光會先降落再喘氣。竹筒元氣水、疾風蜂蜜糖、活力果汁和部分英雄技能能幫忙！月讀大神、藝天使、魔劍姬、血紅戰甲、太陽系・殞、大天狗、窮奇、鳳凰、阿蘇火山龍王、布奶鳥獸在空中再按一次跳可以飛。</td></tr><tr><td>知識之星</td><td>戰鬥中天上會掉星星，吃掉要<b>連續答對 3 題</b>(題目比較難)，星星三層全亮就發動「知識就是力量」：8 種強力效果隨機一種，對 BOSS 也有效！</td></tr><tr><td>知識戰與小天使</td><td>每場小怪戰都是「知識戰」：看下方快捷鍵上方的題目，打倒頭上是<b>正確答案</b>的小怪（打錯傷害減半，還會被反擊）。每場 3 題，同一個幻境的同科題目抽完一輪才會重複。答對越多獎勵越多，打倒錯的會扣獎勵。BOSS 也會出題：答對才打得動牠。全隊倒下時小天使會來考 3 題(每一趟最多來 3 次)：全對就滿血復活！</td></tr><tr><td>高低差</td><td>淺綠高台要跳上去（有木階梯就直接走），上面常有寶箱！</td></tr></table>
+<tr><td>耐力（角色身旁的黃色弧線）</td><td>全隊共用一條耐力，換人不會回滿。奔跑、跳躍、翻滾、飛行、按住防禦都會用耐力；停止消耗 1.5 秒後開始自動回復，坐下回更快。弧線只在消耗或回復時出現，回滿會自動隱藏；變紅代表快用完。重擊也會用耐力。耐力用光會停一下、1.5 秒緩速並噴汗喘氣，這時是破綻（受傷 +30%、不能防禦），要等回到 20 才能再跑；飛行中用光會先降落再喘氣。竹筒元氣水、疾風蜂蜜糖、活力果汁和部分英雄技能能幫忙！月讀大神、藝天使、魔劍姬、血紅戰甲、太陽系・殞、大天狗、窮奇、鳳凰、阿蘇火山龍王、布奶鳥獸在空中再按一次跳可以飛。</td></tr><tr><td>知識之星</td><td>戰鬥中天上會掉星星，吃掉要<b>連續答對 3 題</b>(題目比較難)，星星三層全亮就發動「知識就是力量」：8 種強力效果隨機一種，對 BOSS 也有效！</td></tr><tr><td>知識戰與小天使</td><td>每場小怪戰都是「知識戰」：看下方快捷鍵上方的題目，點選小怪頭上的<b>正確答案</b>，牠就會溜走，再打完剩下的小怪（選錯會被反擊）。每場 3 題，同一個幻境的同科題目抽完一輪才會重複。答對越多獎勵越多，選錯會扣獎勵。BOSS 也會出題：答對才打得動牠。全隊倒下時小天使會來考 3 題(每一趟最多來 3 次)：全對就滿血復活！</td></tr><tr><td>高低差</td><td>淺綠高台要跳上去（有木階梯就直接走），上面常有寶箱！</td></tr></table>
 <p>目標：找到<b>知識石碑</b>答對題目拿<b>竹葉鑰匙</b>，打開<b>BOSS 門</b>打倒九尾空貓怪。地上變紅的地方快離開！</p><div class="row"><button class="mb" id="mTut">🎮 操作教學</button><button class="mb pri" id="mOk">好</button></div>`,true);$('mTut').onclick=()=>tutorial(()=>help(back));$('mOk').onclick=()=>{back?back():closeModal()};helpTabsOn(back)}
 /* ★ 12-19 操作說明三個分頁：冒險小教室／操作表／搖桿 */
 function helpTabs(i){return `<div class="hlpT">${['📖 冒險小教室','💻 電腦','📱 手機平板','🎮 搖桿'].map((t,j)=>`<button class="mb${i===j?' pri':''}" data-ht="${j}">${t}</button>`).join('')}</div>`}
@@ -12243,7 +12245,7 @@ const KB_TAUNT=['略略略～打不到！','不是我啦～再想想！','嘿嘿
 function gpLockCycle(d){if(!S0||paused||S0.dead||S0.won)return;const K=S0.bt&&S0.bt.kb,kbOn=K&&!K.done;
  let es=S0.ens.filter(e=>e.hp>0&&!e.hidden&&!e.hidden2&&Math.hypot(e.x-S0.x,e.y-S0.y)<VW/SC*.9);if(kbOn&&es.some(e=>e.kbT))es=es.filter(e=>e.kbT);if(!es.length)return;
  es.sort((a,b)=>a.x-b.x||a.y-b.y);const i=es.indexOf(lockE()),b=es[i<0?(d>0?0:es.length-1):(i+d+es.length)%es.length];
- LOCK=b;LOCK_T=performance.now();addTxt(b.x,b.y-b.d.h-30,kbOn&&K.tut&&b.kbT?'選這個？按普攻確定':'鎖定！','#ff6b6b');try{sfx('ui')}catch(_){}if(S0.mp===2)window.__mzMP.sendLock(LOCK)}
+ LOCK=b;LOCK_T=performance.now();addTxt(b.x,b.y-b.d.h-30,b.kbT?'選這個？按普攻確定':'鎖定！','#ff6b6b');try{sfx('ui')}catch(_){}if(S0.mp===2)window.__mzMP.sendLock(LOCK)}
 /* ★ 12-19 老師「搖桿操控時無法選擇怪物目標」：原本右類比只能左右照橫向順序切換，往上下推沒反應。
    改成往哪推就選那個方向最近的怪(從目前鎖定的怪、沒有就從自己算起)；那個方向沒有怪才照舊左右輪流。 */
 function gpLockDir(dx,dy){if(!S0||paused||S0.dead||S0.won)return;const K=S0.bt&&S0.bt.kb,kbOn=K&&!K.done;
@@ -12251,11 +12253,11 @@ function gpLockDir(dx,dy){if(!S0||paused||S0.dead||S0.won)return;const K=S0.bt&&
  const cur=lockE(),o=cur||{x:S0.x,y:S0.y};let b=null,bs=1e9;
  for(const e of es){if(e===cur)continue;const vx=e.x-o.x,vy=e.y-o.y,d=Math.hypot(vx,vy)||1,c=(vx*dx+vy*dy)/d;if(c<.35)continue;const sc=d*(3-2*c);if(sc<bs){bs=sc;b=e}}
  if(!b){if(Math.abs(dx)>.3)gpLockCycle(Math.sign(dx));else if(!cur)gpLockCycle(1);return}
- LOCK=b;LOCK_T=performance.now();addTxt(b.x,b.y-b.d.h-30,kbOn&&K.tut&&b.kbT?'選這個？按普攻確定':'鎖定！','#ff6b6b');try{sfx('ui')}catch(_){}if(S0.mp===2)window.__mzMP.sendLock(LOCK)}
+ LOCK=b;LOCK_T=performance.now();addTxt(b.x,b.y-b.d.h-30,b.kbT?'選這個？按普攻確定':'鎖定！','#ff6b6b');try{sfx('ui')}catch(_){}if(S0.mp===2)window.__mzMP.sendLock(LOCK)}
 function lockE(){if(LOCK&&(LOCK.hp<=0||LOCK.hidden||!S0||!S0.ens.includes(LOCK)))LOCK=null;return LOCK}
 // 記錄當幀實際繪製的畫布範圍，含 3D 頭頂投影、高度和字卡縮放。地面反投影只用於點怪。
 const kbScreenCards=[]
-function kbCardAt(cx,cy){
+function kbCardAt(cx,cy,mouse){
  if(!kbScreenCards.length)return null
  const r=cv.getBoundingClientRect()
  if(!r.width||!r.height)return null
@@ -12266,7 +12268,8 @@ function kbCardAt(cx,cy){
   if(!e.kbT||e.kbT!==card.text||e.hp<=0||e.hidden||e.hidden2||!S0.ens.includes(e))continue
   const dx=Math.abs(cx-r.left-card.x*sx),dy=Math.abs(cy-r.top-card.y*sy)
   const hw=card.hw*sx,hh=card.hh*sy
-  if(dx>Math.max(22,hw+5)||dy>Math.max(22,hh+5))continue
+  const mn=mouse?0:22
+  if(dx>Math.max(mn,hw+5)||dy>Math.max(mn,hh+5))continue
   // 直接點中優先於相鄰卡的觸控延伸區；重疊取最近，等距取最上層。
   const p=dx<=hw&&dy<=hh?0:1,d=dx*dx+dy*dy
   if(p<rank||p===rank&&d<=dist){rank=p;dist=d;best=e}
@@ -12274,7 +12277,8 @@ function kbCardAt(cx,cy){
  return best
 }
 function lockClick(ev){if(!S0||paused||INB()||S0.mp&&window.__mzMP.quizPaused?.())return;if(ev.pointerType==='mouse'&&ev.button!==0)return;const n=performance.now()
- let b=kbCardAt(ev.clientX,ev.clientY)
+ let b=kbCardAt(ev.clientX,ev.clientY,ev.pointerType==='mouse')
+ if(b&&kbPick(b))return
  if(!b){
   const {x:px,y:py}=point3(ev.clientX,ev.clientY)
   let bd=Infinity
@@ -12309,12 +12313,13 @@ function kbStart(B,opt){opt=opt||{};const rm=roomOf(S0.x,S0.y);const K=B.kb={eli
  if(anchor){
   const resume=anchor.kbResume
   delete anchor.kbResume
-  K.qi=K.ok=clamp(resume.ok|0,0,K.n-1)
+  K.qi=K.ok=clamp(resume.ok|0,0,K.n)
   K.bad=Math.max(0,resume.bad|0);K.elite=!!resume.elite;K.replay=1;K.resumeMistake=resume.x?1:0
  }
+ if(K.qi>=K.n){K.done=1;return}   /* 題目都答對了，只剩把這一波打完 */
  kbDeal(B)
  if(anchor)K.x=K.resumeMistake||0
- if(K.boss&&!K.tut)toast('👑 BOSS 出題了！BOSS 的題目要反過來打：打倒頭上是「錯誤答案」的小怪，才能傷害 BOSS',3600)   /* ★ 12-15：BOSS 題一律是「打錯誤答案」，提示要和上面的說明一致 */}
+ if(K.boss&&!K.tut)toast('👑 BOSS 出題了！BOSS 的題目要反過來選：點選「錯誤答案」的字卡，才能傷害 BOSS',3600)   /* ★ 12-15：BOSS 題一律是「打錯誤答案」，提示要和上面的說明一致 */}
 /* ★ 12-14 老師：「知識戰時，小怪出生降落的位置要包圍玩家，戰鬥視野會移到以玩家為中心、小怪在周圍，避免答案卡被覆蓋也不要被任何視窗和訊息擋住。」
    每出一題：把頭上有答案的小怪排成一圈圍住玩家(橢圓，左右寬、上下窄；每隻間隔平均，答案卡才不會疊在一起)，落點用 btSpot 找(在戰區內、不在障礙和陷阱上、不疊在別人身上)；
    圈的大小依畫面扣掉上方題目框、下方提示、左右兩邊按鈕後剩下的空間算，讀題時鏡頭以玩家為中心(kbCamFit)。KB_RING=0 可關掉。 */
@@ -12339,7 +12344,7 @@ function kbDeal(B){const K=B.kb;LOCK=null;K.followId=0;
  const cards=K.tut?K.cur.o:K.cur.o.slice().sort(()=>Math.random()-.5).sort((a,b)=>b.c-a.c),need=K.boss?Math.min(cards.length,4):cards.length;let ms=B.ens.filter(kbOk);
  while(ms.length<need){const p=kbSpot(B.rc,K.boss?150:110,K.boss?330:420)||kbSpot(B.rc,60,900);if(!p)break;const e=spawnEnemy(K.tys[Math.floor(Math.random()*K.tys.length)],p.x,p.y,0,K.room);e.awake=1;e.kbAdd=1;e.home=0;e.face=S0.x>=e.x?1:-1;if(!K.tut&&!K.boss&&K.gen)genApply(e,K.gen);   /* ★ 12-13 老師裁定乙：字卡小怪也會升級——補上場的小怪跟這個小區目前的代數一樣強 */if(K.tut){e.tutL=1;e.mh=e.hp=Math.max(6,Math.round(e.mh*.25));e.atk*=.3}if(K.boss){e.mh=e.hp=Math.max(6,Math.round(e.mh*.6))}B.ens.push(e);ms.push(e);fx({k:'poof',x:p.x,y:p.y-20,c:'#d9c2ff'})}
  if(K.cur.kind==='multi')K.cur.n=Math.min(K.cur.n,ms.length);
- const wr=K.cur.o.filter(x=>!x.c);(K.tut?ms:ms.sort(()=>Math.random()-.5)).forEach((e,i)=>{const c=i<cards.length?cards[i]:(wr.length?wr[Math.floor(Math.random()*wr.length)]:cards[Math.floor(Math.random()*cards.length)]);e.kbT=c.t;e.kbC=c.c;e.kbX=0;e.kbXt=0;e.kbG=0;e.kbW=time+KB_READ});if(K.qi>0||K.fixN||K.dealN){try{kbRing(B,ms)}catch(err){console.warn(err)}}K.dealN=(K.dealN|0)+1;   /* 第一題的位置由開場演出直接降落成一圈(btIntroMk)；沒有開場演出的情況由 kbTick 補圍 */
+ const wr=K.cur.o.filter(x=>!x.c);(K.tut?ms:ms.sort(()=>Math.random()-.5)).forEach((e,i)=>{const c=i<cards.length?cards[i]:(wr.length?wr[Math.floor(Math.random()*wr.length)]:cards[Math.floor(Math.random()*cards.length)]);e.kbT=c.t;e.kbC=c.c;e.kbX=0;e.kbXt=0;e.kbG=0;e.kbP=0;e.kbW=time+KB_READ});if(K.qi>0||K.fixN||K.dealN){try{kbRing(B,ms)}catch(err){console.warn(err)}}K.dealN=(K.dealN|0)+1;   /* 第一題的位置由開場演出直接降落成一圈(btIntroMk)；沒有開場演出的情況由 kbTick 補圍 */
  if(ms[0])addTxt(ms[0].x,ms[0].y-ms[0].d.h-70,K.qi?'下一題！':'考考你！','#ffe27a',1);try{advSfx('sfx-popup',.5)}catch(_){}kbHud(B);if(!INB())kbRdUi(K)}
 function fitQuestion(){
  const q=$('kbq')
@@ -12374,7 +12379,7 @@ function kbHud(B){
  if(K.tut){document.body.classList.add('angelChoosing');lessonAnswers(B,el);fitQuestion();return}
  const c=K.cur
  const title=K.boss?'首領知識戰':(c.kind==='tf'?'菁英是非 ':c.kind==='multi'?'知識戰複選 ':'知識戰 ')+(K.qi+1)+' / '+K.n
- const goal=c.kind==='multi'?'找齊正確答案 '+(K.pickedCount||0)+' / '+c.n:c.multi?'打倒標示<em style="color:#ffaaaa">錯誤答案</em>的小怪':'打倒標示正確答案的小怪'
+ const goal=c.kind==='multi'?'找齊正確答案 '+(K.pickedCount||0)+' / '+c.n:c.multi?'點選頭上是<em style="color:#ffaaaa">錯誤答案</em>的字卡':'點選小怪頭上的正確答案'
  const note=K.boss&&K.open?'護盾已破，快攻擊首領！':c.kind==='multi'?goal:goal+'（'+c.n+' 個）'
  const reward=K.boss?'<i id="kbT">'+Math.max(1,Math.ceil(KB_BOSS_T-(K.t||0)))+'</i> 秒後換題':'獎勵 ×'+Math.max(0,K.ok-K.bad)
  el.className=K.boss?'boss':''
@@ -12384,6 +12389,43 @@ function kbHud(B){
  fitQuestion()
 }
 function kbClear(B){B.ens.forEach(e=>{if(e.kbT==null&&e.kbC==null)return;e.kbT=null;e.kbC=null;e.kbX=0;e.kbG=0;if(e.kbAdd&&e.hp>0){e.hp=0;e._killed=1;fx({k:'poof',x:e.x,y:e.y-20,c:'#ccc'})}})}
+/* ★ T1218he 老師 12-31：點選小怪頭上的字卡就是作答。點對 → 那隻小怪說「被你答對了！溜～」消失，其他小怪的字卡也收掉，正常打完這一波，才出下一題。
+   點錯 → 打叉、被反擊、獎勵 −1(不扣時間)，可以再選。點小怪身體仍是鎖定；直接打倒正確答案的小怪也算答對。回傳 1＝這一下已當作答處理。 */
+function kbPick(e,net){
+ if(!S0||!e||!e.kbT||e.hp<=0||e.hidden||e.hidden2)return 0
+ if(S0.mp===2){return window.__mzMP.sendPick?.(e)?1:0}
+ const B=S0.bt,K=B?.kb
+ if(!K||K.done||K.tut||e.kbC==null||!B.ens.includes(e))return 0
+ if(S0.mp===1&&!net&&!window.__mzMP.kbAllowed(K,hero().seat))return 0
+ if(K.rd>0){addTxt(e.x,e.y-e.d.h-20,'先看題目！','#ffe27a');return 1}
+ if(e.kbC===1){e.kbSlip=1;e.hp=0;killEnemy(e);return 1}
+ if(e.kbP)return 1
+ e.kbP=1;e.kbX=1;e.kbXt=time;e.hop=.3;e.awake=1
+ if(!K.x)luckAnswer(false)
+ K.x=1;K.bad++
+ addTxt(e.x,e.y-e.d.h-30,K.boss?'答錯了！':'答錯了！🎁 獎勵 −1','#ff8a8a',1)
+ addTxt(e.x+(Math.random()*30-15),e.y-e.d.h-52,KB_TAUNT[Math.floor(Math.random()*KB_TAUNT.length)],'#ffd0e0')
+ kbCounter(K);kbHud(B);return 1
+}
+function kbSlipSay(e){
+ const s='被你答對了！溜～'
+ SAY.l=SAY.l.filter(b=>time<b.t1);SAY.l.push({e,s,t0:time,t1:time+1.8,boss:false,fix:{x:e.x,y:e.y-(e.gh||0)*12+18}})
+ fx({k:'poof',x:e.x,y:e.y-20,c:'#fff'})
+ if(S0.mp===1&&e.nid)netMsg(['s',e.nid,s,2])
+}
+/* 答對後：收掉其他字卡，這一波變成一般戰鬥。K.done=1 讓隊友、自動普攻、題目框都回到平常；K.wait=1＝打完這一波還要出下一題 */
+function kbFree(B){
+ const K=B.kb;K.done=1;K.wait=1;K.adv=0;LOCK=null
+ B.ens.forEach(e=>{e.kbT=null;e.kbC=null;e.kbX=0;e.kbG=0;e.kbN=0;e.kbP=0})
+}
+function kbCounter(K){
+ const h=hero();if(!h.alive||time<=(h.kbCt||0))return
+ h.kbCt=time+1
+ if(reviveSafe(h))addTxt(S0.x,S0.y-96,'復活保護','#9ef')
+ else if(K.noHurt)addTxt(S0.x,S0.y-96,'打錯了！（正式迷宮會被反擊）','#ff8a8a')
+ else{const v=Math.min(Math.round(h.mh*KB_CT),Math.max(0,Math.floor(h.hp-1)));h.hp-=v;addTxt(S0.x,S0.y-96,'被反擊 -'+hpD(v),'#ff6b6b',1);K.ct=(K.ct|0)+1}
+ fx({k:'slash',x:S0.x,y:S0.y-28,a:Math.random()*6,c:'#ff8a8a'});try{advSfx('sfx-quiz-wrong',.3)}catch(_){}
+}
 function kbConfirm(e){
  // kbC 是本題要求命中的選項，首領反向題也已在出題時轉換。
  if(e.kbC!==1||!e.kbT||e.kbG)return
@@ -12393,13 +12435,12 @@ function kbConfirm(e){
 function kbHit(e,o){const B=S0.bt,K=B&&B.kb;if(!K||K.done||o.orb)return 0;
  if(S0.mp===1&&!kbFollower()&&e.kbC!=null&&window.__mzMP.kbAllowed&&!window.__mzMP.kbAllowed(K,hero().seat))return 1;
  if(K.rd>0){if(time>(e.kbM||0)){e.kbM=time+.9;addTxt(e.x,e.y-e.d.h-20,'先看題目！','#ffe27a')}return 1}
- if(e.boss){if(K.boss&&!K.open){if(time>(e.kbM||0)){e.kbM=time+.8;addTxt(e.x,e.y-e.d.h-20,(K.cur&&K.cur.multi?'無敵！先打倒錯誤答案的小怪':'無敵！先打倒答對的小怪'),'#ffe27a')}return 1}return 0}
- if(e.kbC==null||e.kbC===1||o.dot)return 0;const h=hero();
+ if(e.boss){if(K.boss&&!K.open){if(time>(e.kbM||0)){e.kbM=time+.8;addTxt(e.x,e.y-e.d.h-20,(K.cur&&K.cur.multi?'無敵！先點選錯誤答案的字卡':'無敵！先點選正確答案的字卡'),'#ffe27a')}return 1}return 0}
+ if(e.kbC==null||e.kbC===1||o.dot)return 0;
  e.kbX=1;if(!e.kbXt)e.kbXt=time;if(!K.x)luckAnswer(false);K.x=1;e.hop=.3;
  e.awake=1;if(time>(e.kbM||0)){e.kbM=time+.5;addTxt(e.x,e.y-e.d.h-30,'答錯・傷害減半','#ffbb8b')}if(time>(e.kbS||0)){e.kbS=time+2.4;addTxt(e.x+(Math.random()*30-15),e.y-e.d.h-52,KB_TAUNT[Math.floor(Math.random()*KB_TAUNT.length)],'#ffd0e0')}
- if(h.alive&&time>(h.kbCt||0)){h.kbCt=time+1;if(reviveSafe(h))addTxt(S0.x,S0.y-96,'復活保護','#9ef');else if(K.noHurt)addTxt(S0.x,S0.y-96,'打錯了！（正式迷宮會被反擊）','#ff8a8a');else{const v=Math.min(Math.round(h.mh*KB_CT),Math.max(0,Math.floor(h.hp-1)));h.hp-=v;addTxt(S0.x,S0.y-96,'被反擊 -'+hpD(v),'#ff6b6b',1);K.ct=(K.ct|0)+1}fx({k:'slash',x:S0.x,y:S0.y-28,a:Math.random()*6,c:'#ff8a8a'});try{advSfx('sfx-quiz-wrong',.3)}catch(_){}}
- return 0}
-function kbKill(e){const B=S0.bt,K=B&&B.kb;if(!K||K.done||e.kbC==null)return;const c=e.kbC;e.kbC=null;e.kbT=null;
+ kbCounter(K);return 0}
+function kbKill(e){const B=S0.bt,K=B&&B.kb;if(!K||K.done||e.kbC==null)return;const c=e.kbC;if(c&&!K.tut)kbSlipSay(e);e.kbC=null;e.kbT=null;
  if(c&&K.cur?.kind==='multi'&&++K.pickedCount<K.cur.n){
   addTxt(e.x,e.y-e.d.h-20,'答對！還有 '+(K.cur.n-K.pickedCount)+' 個','#8fffd6',1);
   actionCue('buff');kbHud(B);return
@@ -12407,8 +12448,8 @@ function kbKill(e){const B=S0.bt,K=B&&B.kb;if(!K||K.done||e.kbC==null)return;con
  if(!K.tut)luckAnswer(c&&!K.x)
  if(c){contribute(3,1,K.responder||partySeat());reviewBonus();K.ok++;S0.qAll=(S0.qAll|0)+1;if(!K.x){S0.qOk=(S0.qOk|0)+1;}try{qSnd()}catch(_){}
   if(K.boss){K.open=1;K.hp0=null;if(S0.boss)delete S0.boss.st.invinc;kbClear(B);addTxt(e.x,e.y-e.d.h-20,'答對了！BOSS 的護盾破了','#ffe27a',1);toast('✅ 答對了！快攻擊 BOSS！',2200)}
-  else{addTxt(e.x,e.y-e.d.h-20,K.tut?'答對了！':'答對了！🎁 獎勵 +1','#ffe27a',1);K.adv=(!K.tut||K.ok>=K.cur.n)?1:0}}
- else{K.x=1;K.bad++;if(!K.tut){addTxt(e.x,e.y-e.d.h-20,K.boss?'打倒了錯的答案…':'打倒了錯的答案…🎁 獎勵 −1','#ff8a8a',1);kbTimeHit()}}
+  else{addTxt(e.x,e.y-e.d.h-20,K.tut?'答對了！':'答對了！🎁 獎勵 +1','#ffe27a',1);if(K.tut)K.adv=K.ok>=K.cur.n?1:0;else kbFree(B)}}
+ else if(!e.kbP){K.x=1;K.bad++;if(!K.tut){addTxt(e.x,e.y-e.d.h-20,K.boss?'打倒了錯的答案…':'打倒了錯的答案…🎁 獎勵 −1','#ff8a8a',1);K.tl=(K.tl|0)+1;kbTimeHit()}}
  kbHud(B)}
 function kbTimeHit(){if(!S0||S0.tut||S0.tl==null||!mzClockOn())return;S0.tl=Math.max(.05,S0.tl-KB_TL);shake=Math.max(shake,16);hitStop=Math.max(hitStop,.12);try{advSfx('sfx-quiz-wrong',.6)}catch(_){}
  const t=$('tmr');if(!t)return;const r=t.getBoundingClientRect(),o=document.createElement('div');o.className='kbtl';o.textContent='-'+KB_TL+' 秒';o.style.left=(r.left+r.width/2)+'px';o.style.top=(r.bottom-4)+'px';document.body.appendChild(o);setTimeout(()=>o.remove(),1500);t.classList.remove('kbhit');void t.offsetWidth;t.classList.add('kbhit')}
@@ -12422,7 +12463,14 @@ function kbRdUi(K){
  if(el.hidden===on)el.hidden=!on
  if(on)_tx(el.firstElementChild,Math.max(1,Math.ceil(K.rd-1e-6)))
 }
-function kbTick(B,dt){const K=B.kb;if(!K||K.done){kbRdUi(null);return}
+function kbTick(B,dt){const K=B.kb;
+ if(K&&K.wait){
+  if(B.ens.some(e=>e.hp>0))return
+  K.wait=0;K.qi++
+  if(K.qi<K.n){K.done=0;kbDeal(B)}
+  return
+ }
+ if(!K||K.done){kbRdUi(null);return}
  if(K.rd>0){if(INB()){kbRdUi(null);return}if(!K.ring1){K.ring1=1;if(!B.ringI&&S0.mp!==2)try{kbRing(B,B.ens.filter(e=>kbOk(e)&&e.kbT))}catch(err){console.warn(err)}}K.rd=K.rd-dt<1e-6?0:K.rd-dt;if(!K.boss&&K.dealN>1)shake=Math.min(shake,Math.max(0,K.rd)*10);if(K.rd<=0)B.ens.forEach(e=>{if(e.kbT)e.kbW=time+.6});kbRdUi(K);return}kbRdUi(null);if(INB()){B.ens.forEach(e=>{if(e.kbT)e.kbW=time+KB_READ});return}
  if(K.boss){const bs=S0.boss;if(!bs||bs.hp<=0)return;K.t+=dt;if(!K.open){bs.st.invinc={t:1.5,max:1.5};if(K.hp0!=null&&bs.hp>K.hp0)bs.hp=K.hp0;K.hp0=bs.hp}   /* 無敵時不回血 */
   if(K.t>=KB_BOSS_T){if(!K.open)luckAnswer(false);K.t=0;K.open=0;K.hp0=bs.hp;kbClear(B);K.qi++;kbDeal(B);toast('👑 BOSS 又出題了！BOSS 再度無敵',2600)}
@@ -12435,17 +12483,17 @@ function kbRoll(n){const ls=[],F=S0.F,cm=blessing.coinMul||1;for(let i=0;i<n;i++
  if(n>=kbNum()&&(F.kcK|0)<KB_KC_CAP){const add=10*kbNum();F.kcK=(F.kcK|0)+add;F.kc+=add;ls.push('【正式】'+kbNum()+' 題全對加碼：幻境知識幣 +'+add)}return ls}
 /* 知識戰寶箱：淨答對 1 題＝木箱、2 題＝銀箱、3 題＝彩虹箱(外觀依稀有度；裡面是「淨答對數」個獎勵項目，不用再答題) */
 function kbReward(B){const K=B.kb;if(!K||K.boss||K.tut||K.paid)return;K.paid=1;const base=Math.max(0,Math.min(K.n,K.ok)-K.bad),n=base;S0.kbN=(S0.kbN|0)+1;S0.kbR=(S0.kbR|0)+n;
- const rar=base>=K.n?3:base>=Math.min(2,K.n)&&K.n>1?1:0;B.begTxt='🎁 知識戰：答對 '+K.ok+'、打倒錯的 '+K.bad+' → '+(n?'<b>'+RAR[rar].n+'</b>（獎勵 ×'+n+'）':'沒有寶箱');try{kbSum(K,n,rar)}catch(e){}if(!n)return;
+ const rar=base>=K.n?3:base>=Math.min(2,K.n)&&K.n>1?1:0;B.begTxt='🎁 知識戰：答對 '+K.ok+'、答錯 '+K.bad+' → '+(n?'<b>'+RAR[rar].n+'</b>（獎勵 ×'+n+'）':'沒有寶箱');try{kbSum(K,n,rar)}catch(e){}if(!n)return;
  let x=S0.x+34,y=S0.y+10;if(blockedP(x,y,0)){x=S0.x-34}if(blockedP(x,y,0)){x=S0.x;y=S0.y+6}L.objs.push({k:'chest',rar,x,y,lock:0,kbN:n});fx({k:'ring',x,y:y-16,r:46,c:RAR[rar].c});fx({k:'poof',x,y:y-16,c:'#ffe27a'});addTxt(x,y-70,'🎁 '+RAR[rar].n+'！','#ffe27a',1);try{advSfx('sfx-reward-keep',.6)}catch(_){}}
 function kbSum(K,n,rar){const row=(a,b,c,col)=>'<tr><td style="text-align:left;padding:4px 6px">'+a+'</td><td style="padding:4px 6px">'+b+'</td><td style="padding:4px 6px;font-weight:900;color:'+col+'">'+c+'</td></tr>';
- const h='<h2>🧠 知識戰結算</h2><table style="margin:6px auto;border-collapse:collapse;font-size:16px;line-height:1.5">'+row('✅ 打倒正確答案 <b>'+K.ok+'</b> 隻','每隻 獎勵 +1','+'+Math.min(K.n,K.ok),'#1a8f3c')+row('❌ 打倒錯誤答案 <b>'+K.bad+'</b> 隻','每隻 獎勵 −1'+(K.bad?'、時間 −'+KB_TL+' 秒':''),'−'+K.bad,'#c0392b')+'</table><p class="cheer" style="font-size:18px">🎁 實得 <b>'+n+'</b> 個獎勵'+(n?'　→　<b>'+RAR[rar].n+'</b>（在你旁邊，走過去打開）':'　→　這次沒有寶箱')+'</p><div class="row"><button class="mb pri" id="kbSumOk" data-mps="1" style="min-height:44px;min-width:120px">知道了</button></div>';
+ const h='<h2>🧠 知識戰結算</h2><table style="margin:6px auto;border-collapse:collapse;font-size:16px;line-height:1.5">'+row('✅ 答對 <b>'+K.ok+'</b> 題','每題 獎勵 +1','+'+Math.min(K.n,K.ok),'#1a8f3c')+row('❌ 答錯 <b>'+K.bad+'</b> 次','每次 獎勵 −1'+(K.tl?'、時間 −'+KB_TL*K.tl+' 秒':''),'−'+K.bad,'#c0392b')+'</table><p class="cheer" style="font-size:18px">🎁 實得 <b>'+n+'</b> 個獎勵'+(n?'　→　<b>'+RAR[rar].n+'</b>（在你旁邊，走過去打開）':'　→　這次沒有寶箱')+'</p><div class="row"><button class="mb pri" id="kbSumOk" data-mps="1" style="min-height:44px;min-width:120px">知道了</button></div>';
  let tries=0;const go=()=>{if(!S0||S0.dead||S0.won)return;if($('modal').style.display==='flex'||S0.bt){if(tries++<16)setTimeout(go,500);return}showModal(h,false);mzFitOn();$('kbSumOk').onclick=closeModal};setTimeout(go,700)}
 function kbOpen(o){const ls=kbRoll(o.kbN);try{advSfx('sfx-reward-keep',.7)}catch(_){}showModal('<h2>🎁 知識戰寶箱（'+RAR[o.rar].n+'）</h2><p class="cheer">答對越多，箱子越好！這次有 <b>'+o.kbN+'</b> 個獎勵：</p><div class="rwc" style="font-size:16px;line-height:1.9">'+ls.map(x=>'<div>'+esc(x)+'</div>').join('')+'</div><div class="row"><button class="mb pri" id="mOk">收下！</button></div>',false);mzFitOn();$('mOk').onclick=closeModal}
 function kbEnd(B,kind){document.body.classList.remove('angelChoosing');const el=$('kbq');if(el)el.style.display='none';try{kbRdUi(null)}catch(_){}LOCK=null;const K=B.kb;if(!K)return;const keep=kind==='win'&&!K.boss;
  let anchor
- if(kind==='esc'&&!K.boss&&!K.tut&&!K.done&&!K.paid&&K.ok<K.n&&S0.mp!==2){
+ if(kind==='esc'&&!K.boss&&!K.tut&&!K.paid&&S0.mp!==2){
   anchor=B.ens.find(e=>kbOk(e)&&!e.kbAdd)||B.ens.find(kbOk)
-  if(anchor)anchor.kbResume={ok:K.ok,bad:K.bad,elite:K.elite,x:K.adv?0:K.x}
+  if(anchor)anchor.kbResume={ok:K.ok,bad:K.bad,elite:K.elite,x:K.wait||K.done?0:K.x}
  }
  B.ens.forEach(e=>{if(e.kbT!=null||e.kbC!=null){e.kbT=null;e.kbC=null;e.kbX=0;e.kbG=0}if(e!==anchor&&e.kbAdd&&e.hp>0&&!keep){e.hp=0;e._killed=1;fx({k:'poof',x:e.x,y:e.y-20,c:'#ccc'})}});if(K.boss&&S0.boss)delete S0.boss.st.invinc}
 function K_TOP(){
@@ -14565,7 +14613,7 @@ function plFit(){const m=$('mbox'),pl=m&&m.querySelector('.pl');if(!pl||!m.class
 addEventListener('resize',()=>{try{plFit()}catch(e){}});
 function prevShort(){const st=planted?planted.ring:0,tk=prevTree(),rnd=tk==='rand',m0=st?1+.5*(st-1):1,m=st&&rnd?Math.round(m0*1.1*100)/100:m0,lv=prevELv(ringK());return '🎁 獎勵 <b>×'+m+'</b>　🪙 BOSS <b>'+Math.round(bossKc(prevELv(ringK(),MZLV.bossLv),rnd?'':tk)*m/10)*10+'</b>'+(rnd?' 起':'')}
 function plHelp(k,sub){const o=$('plQ');if(o)o.remove();const d=document.createElement('div');d.id='plQ';let h='';
- if(k==='seed'){d.className='seedHelp';h='<h3>🌱 知識戰與難度</h3><ul><li><b>知識戰</b>開啟時，打倒正確答案的小怪可拿寶箱，首領要先答題破盾。關閉後仍有石碑和解謎。</li><li><b>簡單</b>起始 −3 級，魔物與首領能力 ×1，獎勵 ×1。</li><li><b>普通</b>起始 ±0 級，魔物與首領血量／攻擊 ×1.5，獎勵 ×1.5，寶箱出裝備 +10%。</li><li><b>困難</b>起始 +3 級，魔物與首領血量／攻擊 ×2，獎勵 ×2，寶箱出裝備 +20%。</li></ul><p>越靠近首領，魔物等級越高，門前加 10 級，最低 1 級。難度越高，經驗越多，敵人越聰明，題目也越難。</p>'}
+ if(k==='seed'){d.className='seedHelp';h='<h3>🌱 知識戰與難度</h3><ul><li><b>知識戰</b>開啟時，點選正確答案並打完小怪可拿寶箱，首領要先答題破盾。關閉後仍有石碑和解謎。</li><li><b>簡單</b>起始 −3 級，魔物與首領能力 ×1，獎勵 ×1。</li><li><b>普通</b>起始 ±0 級，魔物與首領血量／攻擊 ×1.5，獎勵 ×1.5，寶箱出裝備 +10%。</li><li><b>困難</b>起始 +3 級，魔物與首領血量／攻擊 ×2，獎勵 ×2，寶箱出裝備 +20%。</li></ul><p>越靠近首領，魔物等級越高，門前加 10 級，最低 1 級。難度越高，經驗越多，敵人越聰明，題目也越難。</p>'}
  else if(k==='assist')h='<h3>🛡 輔助模式是什麼？</h3><p>覺得迷宮太難、常常被打倒，就可以打開它，讓戰鬥輕鬆一點：</p><ul><li>敵人走路和出招都<b>變慢</b>，比較好躲。</li><li>我方受到的傷害<b>少 40%</b>。</li><li>攻擊會<b>自動瞄準更遠</b>的敵人，比較不會打空。</li></ul><p>適合第一次玩、還不熟悉操作，或想輕鬆逛迷宮的小英雄。熟練以後可以隨時關掉，挑戰原本的難度。（進迷宮後按暫停也能切換。）</p>';
  else if(k==='elem'){d.className='elBook';h=elementGuide()}
  else if(k==='rew')h=prevHtml(sub).replace('<b>④ 獎勵預覽</b>','<h3>🎁 獎勵預覽</h3>');
@@ -20410,13 +20458,13 @@ window.__mzMP={roomFormation,burstVoice:mzVoice,groveMp:o=>groveMp(o),groveMpClo
   },
   moveTo(x,y){S0.x=x;S0.y=y;S0.gh=hAt(x,y-4);S0.iv=.8;S0.lastSafe={x,y,gh:S0.gh}},
   lootFlight,
-  clearLock(){LOCK=null},setLock(e){LOCK=e},setLockA(t){LOCKA=t},get LOCKA(){return LOCKA},lockFar:k=>lockFar(k),nearest:(r,a)=>nearest(r,a),lowestT:d=>lowestT(d),
+  clearLock(){LOCK=null},kbPick(nid,seat){const e=S0.ens.find(x=>x.nid===nid),i=S0.team.findIndex(t=>t.seat===seat);if(e&&i>=0)withActor(i,()=>kbPick(e,1))},setLock(e){LOCK=e},setLockA(t){LOCKA=t},get LOCKA(){return LOCKA},lockFar:k=>lockFar(k),nearest:(r,a)=>nearest(r,a),lowestT:d=>lowestT(d),
   blGot(txt){blGotFx(txt)},
   msgNet:()=>netMsgList(),
   tones(sq){try{const seq=String(sq).split(',').map(Number).filter(f=>f>20&&f<5000).slice(0,16),a=acx();seq.forEach((f,k)=>{const o=a.createOscillator(),gg=a.createGain(),t0=a.currentTime+.05+k*.55;o.type='triangle';o.frequency.value=f;gg.gain.setValueAtTime(0,t0);gg.gain.linearRampToValueAtTime(.35,t0+.03);gg.gain.exponentialRampToValueAtTime(.001,t0+.48);o.connect(gg);gg.connect(a.destination);o.start(t0);o.stop(t0+.5)})}catch(_){}},   /* ★ 12-20 聽力謎題：隊友那台也聽得到 */
   busy(){return !!((paused&&!S0?.resting)||CPEND?.s===S0)},say(t,ms){netMsg(['o',t,ms||2200])},
   hurtNet(t,d){if(!S0||!(d>=Math.max(3,(t.mh||0)*.01)))return;addTxt(S0.x,S0.y-70,'-'+Math.round(d),'#ff5a4a',1);t.hurtT=.35;shake=Math.max(shake,5);sfx('hurt');$('hurtv').style.opacity=1;clearTimeout(hurtFx.t);hurtFx.t=setTimeout(hurtFx,180)},   /* ★ 12-20 審查：隊友自己的英雄被打，原本只有血條默默變少 */
-  msgShow(a){if(a[0]==='b')return banner(a[1],a[2]);if(a[0]==='s'){if(!OP_SAY||window._mzSayOff)return;const e=S0.ens.find(x=>x.nid===a[1]);if(!e||!e.d)return;SAY.l=SAY.l.filter(b=>time<b.t1);SAY.l.push({e,s:String(a[2]).slice(0,80),t0:time,t1:time+(a[3]?1:2),boss:!!e.boss,fix:a[3]?{x:e.x,y:e.y-(e.d.h||60)}:null});return}if(a[0]==='g'){try{glogAdd(a[1],a[2],1)}catch(e){}return}if(a[0]==='tr'||a[0]==='ta'||a[0]==='tw'||a[0]==='tk'){trlMsg(a);return}if(a[0]==='o')toast(a[1],a[2]||1800,1);else if(a[0]==='t'){if(a[5]===3)TXNM=1;addTxt(a[1],a[2],a[3],a[4],a[5]===3?1:a[5])}},
+  msgShow(a){if(a[0]==='b')return banner(a[1],a[2]);if(a[0]==='s'){if(!OP_SAY||window._mzSayOff)return;const e=S0.ens.find(x=>x.nid===a[1]);if(!e||!e.d)return;SAY.l=SAY.l.filter(b=>time<b.t1);SAY.l.push({e,s:String(a[2]).slice(0,80),t0:time,t1:time+(a[3]?1:2),boss:!!e.boss,fix:a[3]?{x:e.x,y:a[3]===2?e.y+18:e.y-(e.d.h||60)}:null});return}if(a[0]==='g'){try{glogAdd(a[1],a[2],1)}catch(e){}return}if(a[0]==='tr'||a[0]==='ta'||a[0]==='tw'||a[0]==='tk'){trlMsg(a);return}if(a[0]==='o')toast(a[1],a[2]||1800,1);else if(a[0]==='t'){if(a[5]===3)TXNM=1;addTxt(a[1],a[2],a[3],a[4],a[5]===3?1:a[5])}},
   starNet(){const s=S0?.bt?.star;return s?[Math.round(s.x),Math.round(s.y),Math.round(s.t*10)/10,s.fall]:null},   /* ★ 12-19 知識之星連線 */
   starSet(a){NSTAR=a?{x:a[0],y:a[1],t:a[2],fall:a[3],at:performance.now()}:null},
   kpEv(){return S0?.kpEv||null},

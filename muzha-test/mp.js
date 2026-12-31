@@ -19,7 +19,7 @@ function cnt(dir,k,n){var o=stat[dir][k]||(stat[dir][k]=[0,0]);o[0]+=n;o[1]++}
 
 /* ---------- 畫面外框 ---------- */
 var css=document.createElement('style');css.textContent=
-'#mpUI{position:fixed;inset:0;z-index:99990;background:rgba(14,22,14,.93);display:flex;align-items:center;justify-content:center;font-family:"M PLUS Rounded 1c","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:#3b2a10}'+
+'#mpUI{position:fixed;inset:0;z-index:99990;background:rgba(14,22,14,.93);display:flex;align-items:center;justify-content:center;font-family:"Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;color:#3b2a10}'+
 '#mpUI .w{width:min(940px,96vw);max-height:94vh;overflow:auto;background:linear-gradient(#fffdf5,#fff3d6);border:5px solid #f2b632;border-radius:18px;box-shadow:0 0 0 3px #8a5a12;padding:14px 16px}'+
 '#mpUI h2{margin:0 0 8px;color:#1d3a6e;font-size:22px}#mpUI p{margin:6px 0}'+
 '#mpUI .b{border:2px solid #8a5a12;border-radius:10px;background:#ffd54a;font:inherit;font-weight:800;padding:8px 16px;cursor:pointer;color:#3b2a10;font-size:16px}'+
@@ -408,7 +408,7 @@ function askCur(){var now=performance.now();for(var s=1;s<=4;s++)if(ASK[s]&&!ASK
 function askAnswer(s,v){var a=ASK[s];if(!a||a.done||!room)return;a.done=v;a.doneAt=performance.now();var me=parse(room.card&&room.card[mySeat]);me.ans=me.ans||{};me.ans[s]=[a.q,v];room.card[mySeat]=JSON.stringify(me);writeMyCard(me);
   G.toast(v==='y'?'✅ 同意了！'+a.name+' 馬上就會進來':'已婉拒 '+a.name+' 的申請',2400);askDraw()}
 function askDraw(){var s=askCur();if(!s){if(askEl)askEl.style.display='none';return}
-  if(!askEl){askEl=document.createElement('div');askEl.id='mpAsk';askEl.style.cssText='position:fixed;left:50%;top:max(64px,12%);transform:translateX(-50%);z-index:99995;max-width:92vw;background:linear-gradient(#fffdf5,#fff3d6);border:4px solid #f2b632;border-radius:16px;box-shadow:0 0 0 3px #8a5a12,0 8px 24px rgba(0,0,0,.45);padding:10px 14px;text-align:center;color:#3b2a10;font-family:"M PLUS Rounded 1c","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif';
+  if(!askEl){askEl=document.createElement('div');askEl.id='mpAsk';askEl.style.cssText='position:fixed;left:50%;top:max(64px,12%);transform:translateX(-50%);z-index:99995;max-width:92vw;background:linear-gradient(#fffdf5,#fff3d6);border:4px solid #f2b632;border-radius:16px;box-shadow:0 0 0 3px #8a5a12,0 8px 24px rgba(0,0,0,.45);padding:10px 14px;text-align:center;color:#3b2a10;font-family:"Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif';
     askEl.addEventListener('pointerdown',function(e){e.stopPropagation()});document.body.appendChild(askEl)}
   var a=ASK[s],left=Math.max(0,Math.ceil((AP_WAIT-(performance.now()-a.at))/1000));
   if(askEl.dataset.k!==s+'.'+a.q){askEl.dataset.k=s+'.'+a.q;askEl.innerHTML='<div style="font-size:17px;font-weight:800;margin-bottom:6px">🙋 <span id="mpAskN"></span> 希望可以加入一起冒險</div><div style="display:flex;gap:10px;justify-content:center;align-items:center"><button id="mpAskY" style="min-width:96px;min-height:46px;border-radius:12px;border:3px solid #2e7d32;background:linear-gradient(#b9f6a5,#6fd15a);font-weight:800;font-size:16px;cursor:pointer;font-family:inherit">同意</button><button id="mpAskN2" style="min-width:96px;min-height:46px;border-radius:12px;border:3px solid #9a6b3a;background:#fff;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit">拒絕</button><span style="font-size:13px;color:#7a5a20">剩 <b id="mpAskS"></b> 秒</span></div>';
@@ -1123,8 +1123,8 @@ function onActs(a){if(!a||!G.S)return;restActs=a;restActSee();for(var s=1;s<=4;s
     if(k[0]==='L'){
      const K=G.S.bt?.kb
      if(isHost&&K&&!K.done&&kbOwner(K)===s&&ctl[cs]===s){
-      const [round,id]=k.slice(1).split('~').map(Number)
-      if(round===K.lockRound)K.followId=Number.isSafeInteger(id)?id:0
+      const [round,id,pick]=k.slice(1).split('~').map(Number)
+      if(round===K.lockRound){if(pick)G.eng.kbPick(id,cs);else K.followId=Number.isSafeInteger(id)?id:0}
      }
      return
     }
@@ -1335,6 +1335,11 @@ G.sendLock=e=>{
  if(isHost||remoteBattle?.reading||remoteBattle?.responder!==mySeat||!remoteBattle.lockRound)return
  pushAct(myChar,'L'+remoteBattle.lockRound+'~'+(e?.nid||0));flushActs()
 }
+G.sendPick=e=>{
+ if(isHost||remoteBattle?.responder!==mySeat||!remoteBattle.lockRound||!e?.nid)return false
+ if(remoteBattle.reading){G.toast('先看題目！');return true}
+ pushAct(myChar,'L'+remoteBattle.lockRound+'~'+e.nid+'~1');flushActs();return true
+}
 G.kbTarget=(K,local)=>{
  if(kbOwner(K)===mySeat)return local
  return K.followId?G.S.bt.ens.find(e=>e.nid===K.followId):null
@@ -1351,7 +1356,7 @@ G.kbAssign=(K,el)=>{
  const row=document.createElement('div')
  row.style.cssText='font-size:13px;color:#ffe698;pointer-events:auto'
  el.appendChild(row)
- if(!isHost){row.textContent=K.responder===mySeat?'✨ 隊長指定你回答，攻擊答案小怪':(K.responder||capS)+'P 作答中';return}
+ if(!isHost){row.textContent=K.responder===mySeat?'✨ 隊長指定你回答，點選小怪頭上的正確答案':(K.responder||capS)+'P 作答中';return}
  const paint=()=>{
   const owner=kbOwner(K)
   row.replaceChildren();row.dataset.owner=String(owner);row.id='kbOwner'

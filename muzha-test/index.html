@@ -23,7 +23,7 @@
 @font-face{font-family:LxAdvS2;src:url(../ui/advhome/fp/s2.woff2) format('woff2');font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0a0b22}
-body{font-family:'M PLUS Rounded 1c','Huninn','Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;color:#fff8e6;-webkit-user-select:none;user-select:none}
+body{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#fff8e6;-webkit-user-select:none;user-select:none}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
 /* 整塊等比縮放的舞台：JS 設寬高與 --k(縮放)、--g(畫面較高時字放大) */
 #home{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;--g:1}
@@ -32,7 +32,7 @@ body.lyA #lyA{display:block}
 
 
 /* 主遊戲首頁的彩虹標題「小英雄大對抗」(縮小版) */
-.brand{display:inline-block;font-family:'M PLUS Rounded 1c','Nunito',sans-serif;font-weight:800;letter-spacing:.07em;line-height:1.1;white-space:nowrap;
+.brand{display:inline-block;font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-weight:800;letter-spacing:.07em;line-height:1.1;white-space:nowrap;
   background:linear-gradient(135deg,#ff6b6b 0%,#ff9f43 14%,#ffd43b 28%,#69db7c 42%,#38d9a9 56%,#74c0fc 70%,#cc5de8 85%,#ff6b9d 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   -webkit-text-stroke:1.5px rgba(255,255,255,.6);filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 0 6px rgba(0,0,0,.85)) drop-shadow(2px 3px 4px rgba(0,0,0,.8))}
 
@@ -53,11 +53,11 @@ body.lyA #lyA{display:block}
 .heroStep:before{content:"";position:absolute;inset:85% 22% 3%;background:#3f210b70;border-radius:50%;filter:blur(3px)}
 .wk{transform-origin:50% 93.75%;position:absolute;inset:0;background:0 0/400% 300% no-repeat}
 /* ★ 12-20 標題右邊的白字簡介 */
-.intro{position:absolute;left:100%;top:50%;transform:translateY(-38%);margin:0 0 0 34px;width:400px;text-align:left;color:#fff;font:800 22px/1.65 'M PLUS Rounded 1c','Huninn',sans-serif;letter-spacing:.04em;text-shadow:0 2px 0 #0b2a20,0 0 10px #000c,0 0 3px #000}
+.intro{position:absolute;left:100%;top:50%;transform:translateY(-38%);margin:0 0 0 34px;width:400px;text-align:left;color:#fff;font:800 22px/1.65 'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;letter-spacing:.04em;text-shadow:0 2px 0 #0b2a20,0 0 10px #000c,0 0 3px #000}
 .intro b{color:#ffe68a}
 .top{position:absolute;top:16%;left:6%;text-align:center;filter:drop-shadow(0 5px 8px #001e1abb)}
 .brand{font-size:36px}
-h1{margin:5px 0;font:400 87px/1.2 LxAdvS2,'Huninn',sans-serif;letter-spacing:.035em}
+h1{margin:5px 0;font:900 87px/1.2 'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;letter-spacing:.035em}
 .L2{position:relative;display:inline-block;white-space:nowrap}
 .bk{position:absolute;inset:0;color:#123e2e;-webkit-text-stroke:14px #123e2e;filter:drop-shadow(0 6px 0 #08271f)}
 .fg{position:relative;background:linear-gradient(#fffde5 12%,#fff3ad 48%,#ffd46b 52%,#ffb339 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -85,17 +85,17 @@ button:focus-visible{outline:4px solid white!important;outline-offset:5px}
 
 #tvN{display:none;position:fixed;inset:0;z-index:60;background:rgba(5,15,10,.8);align-items:center;justify-content:center;padding:10px}
 #tvN.on{display:flex}
-#tvN .bx{width:min(640px,96vw);max-height:92vh;display:flex;flex-direction:column;background:#fffaf0;border:4px solid #ffcc44;border-radius:18px;color:#16261b;font-family:'M PLUS Rounded 1c',system-ui,sans-serif}
+#tvN .bx{width:min(640px,96vw);max-height:92vh;display:flex;flex-direction:column;background:#fffaf0;border:4px solid #ffcc44;border-radius:18px;color:#16261b;font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif}
 #tvN h3{margin:0;padding:12px 16px 6px;font-size:21px}
 #tvN .sc{overflow:auto;padding:0 16px 6px;-webkit-overflow-scrolling:touch}
 #tvN p{margin:0 0 8px;font-size:15px;line-height:1.55;color:#33443a}
 #tvN h4{margin:8px 0 4px;font-size:16px;color:#1c6b3c}
 #tvN ul{margin:0 0 6px;padding-left:22px;font-size:15px;line-height:1.6}
 #tvN .sg{text-align:right;color:#556;font-size:14px}
-#tvN button{margin:8px 16px 12px;padding:12px;border:0;border-radius:12px;background:#ffcc44;color:#3a2a00;font:800 18px 'M PLUS Rounded 1c',system-ui,sans-serif;cursor:pointer}
+#tvN button{margin:8px 16px 12px;padding:12px;border:0;border-radius:12px;background:#ffcc44;color:#3a2a00;font:800 18px 'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;cursor:pointer}
 #bugW{display:none;position:fixed;inset:0;z-index:50;background:rgba(5,15,10,.78);align-items:center;justify-content:center;padding:12px}
 #bugW.on{display:flex}
-#bugW .bx{width:min(520px,96vw);max-height:94vh;overflow:auto;background:#fffaf0;border:4px solid #ffcc44;border-radius:18px;padding:14px 16px;color:#16261b;font-family:'M PLUS Rounded 1c',system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+#bugW .bx{width:min(520px,96vw);max-height:94vh;overflow:auto;background:#fffaf0;border:4px solid #ffcc44;border-radius:18px;padding:14px 16px;color:#16261b;font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;-webkit-user-select:text;user-select:text}
 #bugW h3{margin:0 0 6px;font-size:20px}
 #bugW p{margin:0 0 8px;font-size:14px;color:#556;line-height:1.5}
 #bugW input,#bugW textarea{display:block;width:100%;font:inherit;font-size:16px;border:2px solid #cfe0d2;border-radius:10px;padding:8px 10px;margin-bottom:8px}
@@ -110,7 +110,7 @@ button:focus-visible{outline:4px solid white!important;outline-offset:5px}
 body.portrait #rot{display:flex}
 #rot .ph{font-size:76px;animation:rt 1.8s ease-in-out infinite}
 @keyframes rt{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-#rot b{font-family:'Huninn',sans-serif;font-weight:400;font-size:28px;color:#ffe08a}
+#rot b{font-family:'Microsoft JhengHei UI','Microsoft JhengHei','PingFang TC','Noto Sans TC',system-ui,sans-serif;font-weight:800;font-size:28px;color:#ffe08a}
 #rot p{margin:0;font-size:17px;font-weight:700;line-height:1.6;color:#fff}
 #rot button{margin-top:6px;font-size:17px;font-weight:800;color:#dfe4ff;background:rgba(40,40,60,.85);border:2px solid #9aa3c8;border-radius:99px;padding:10px 22px;min-height:48px}
 
@@ -119,7 +119,7 @@ body.portrait #rot{display:flex}
 #game.on{display:block}
 #game iframe{border:0;width:100%;height:100%;display:block}
 </style>
-<link rel="stylesheet" href="panels.css?v=T1216h">
+<link rel="stylesheet" href="panels.css?v=T1218he">
 </head>
 <body class="lyA">
 <main id="home">
@@ -425,7 +425,7 @@ function gs(){try{return frame.getAttribute('src')&&frame.contentWindow.__mzSet|
       set(k,v){const active=gs();if(active)active.set(k,v);else {MZPrefs.set(k,v);syncGroveMusic()}},
       fs:MZSET.fs,fsToggle:MZSET.fsToggle,autoFs:true,note:MZPrefs.note};
     b.onclick=function(){MZSET.open(H)}})();
-  var TV='T1218hd',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
+  var TV='T1218he',bugW=document.getElementById('bugW'),bugBusy=0,ERR=[];
   document.getElementById('trialVersion').textContent='免登入試玩版 · '+TV+' ⓘ';
   window.addEventListener('error',function(e){ERR.push((e.message||'')+' @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));if(ERR.length>6)ERR.shift()});
   function bugMsg(t){document.getElementById('bugMsg').textContent=t||''}

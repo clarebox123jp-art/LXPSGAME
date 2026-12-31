@@ -17,7 +17,7 @@ var TH={m:{c:'#ffb48a',a:'#e8622e',t:'#9a2c0c',b:'#ff8a3c',b1:'#fff3ea',b2:'#ffd
         r:{c:'#9ccfff',a:'#2f7fe0',t:'#103f8a',b:'#4a9cf0',b1:'#eff7ff',b2:'#c6e2ff'}};
 var CSS=[
 '#lxdex{position:fixed;inset:0;z-index:60;overflow:hidden;background:#fff;touch-action:none;-webkit-user-select:none;user-select:none}',
-'#lxdex .st{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;font-family:"M PLUS Rounded 1c","Huninn","Microsoft JhengHei",sans-serif;color:#1c1840}',
+'#lxdex .st{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;font-family:"Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;color:#1c1840}',
 '#lxdex .bg{position:absolute;inset:0;background:radial-gradient(ellipse at 24% 55%,#fff 0%,var(--b1) 30%,var(--b2) 72%,var(--c) 130%)}',
 '#lxdex .bg:after{content:"";position:absolute;inset:-20%;background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.55) 46px 50px,transparent 50px 120px);opacity:.5;animation:dxSlide 9s linear infinite}',
 '@keyframes dxSlide{0%{transform:translateX(-6%)}100%{transform:translateX(6%)}}',
