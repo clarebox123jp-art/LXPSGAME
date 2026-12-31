@@ -8537,6 +8537,18 @@ function _bvStatDownImmune(h, label){
     return true;
   }catch(_eBvIm){ return false; }
 }
+// ★ v5.944.0 杏花妖「落英繽紛」：每名對手 35% 機率魅惑 1 回合，一次最多 2 名(留人手可以反擊)；免控、免疫不利狀態、UR 不受影響(與爆發同規則)
+function _lxpsXingCharm(a, foes){
+  if(!a || a.name !== '杏花妖') return;
+  let n = 0;
+  (foes || []).slice().sort(()=>Math.random() - 0.5).forEach(f=>{
+    if(n >= 2 || !f || f.curHp <= 0 || hasStatus(f,'charm') || hasBuff(f,'ctrlImmune') || hasBuff(f,'statusImmune')) return;
+    if(typeof _getHeroRarity === 'function' && _getHeroRarity(f.name) === 'UR') return;
+    if(Math.random() >= 0.35) return;
+    n++; f.status.push({type:'charm', dur:2});
+    bannerFX(f, '💕 魅惑！', '#ff88cc', 900); log(`💕 [${f.name}] 被花瓣迷住，魅惑 1 回合！`); renderCard(f);
+  });
+}
 function addStatus(h,t,dur=1){
   try{ if(window.LXPS_FX && LXPS_FX.noteAct) LXPS_FX.noteAct(h); }catch(_eFxNa){}   /* ★ v5.497.0 記下 BOSS 技能的目標(只記不改) */
   if(!h||h.curHp<=0) return;
@@ -23826,8 +23838,8 @@ function _runBurst(h, bd, side, _interrupted, _mimicSourceName){
     const _opp2 = side==='p1'?'p2':'p1';
     const _foes2 = G[_opp2].filter(x=>x.curHp>0);
     const _dmg = Math.max(8, Math.floor(spv*1.5*_burstMult));
-    // ★ v1.0.20260428.1500 — 魅惑率每升 1 級 +5% (Lv0=75%, Lv4=95%)
-    const _xinghuaCharmChance = Math.min(1, 0.75 + _burstLv * 0.05);
+    // ★ v1.0.20260428.1500 — 魅惑率每升 1 級 +5% (Lv0=85%, 上限 100%；v5.944.0 由 75% 提高)
+    const _xinghuaCharmChance = Math.min(1, 0.85 + _burstLv * 0.05);
     log(`🌸 [${h.name}] 千年絕美・傾城一笑！(魅惑機率 ${Math.round(_xinghuaCharmChance*100)}%)`);
     bannerFX(h,'🌸 千年絕美！','#ff88cc',1200);
     _foes2.forEach((f,i)=>{
@@ -36325,6 +36337,46 @@ function _wbContribUid(opts){
   //   倍率 = 1 +(平均等級 − lv0)× per;平均 lv0(20 級，進場門檻)以下不加，等級最多算到 50。只加 BOSS 戰血量，傷害、星級、獎勵不變。
   //   日本關原本的「依戰力加血」(12-23)由這個取代。以後新的國家只要把關卡代號加進 st 就會生效;by 可以替單一 BOSS 訂不同加幅。
   if(!SB.asia) SB.asia = { on: true, lv0: 20, per: 0.10, st: { japan: 1 }, by: { yamata: 0.03 } };
+  // ★ v5.944.0 會掉至寶的 BOSS 最低血量(老師 12-31「所有台灣關的 BOSS 血至少都調到 5000 以上，它是會掉落至寶的 BOSS」)
+  //   最低血量 =(base + (星級分數 − s0)× per)× 難度倍率；只補不足，原本就更高的不動。只作用在主 BOSS，不含小怪戰、主線、龍王。
+  if(!SB.minHp) SB.minHp = { on: true, st: { taiwan: { base: 5000, s0: 3.7, per: 600 } }, diff: { '沒自信': 1, '普通': 1.1, '我很會': 1.25 } };
+  // ★ v5.944.0 依「真實玩家戰力」訂 BOSS 血量與攻擊力(老師 12-31「玩家隨便打一下都兩三千以上，太快把王打倒，失去做題目練習的意義」)
+  //   校準：近 7 天有玩的玩家隊伍(真實練度，匿名)在沙盤實打，戰力 P(pwTeam)約 206 ⇒ 每回合 250、265 ⇒ 900、390 ⇒ 1800、515 ⇒ 3300。
+  //   目標血量 = base × 2^(kS×(星級分數 − s0)) ×(P ÷ p0)^e(P 低於 p0 用 eLo，弱隊降得快)× 難度倍率 ×(王自帶減傷校正)× 單王係數 k
+  //   只補不足(原本更高的不動)。攻擊力改以「玩家撐不撐得住」為準(老師 12-31「攻擊力和特技、速度還是會提高，但比例不用這麼多，否則玩家所有的角色都撐不了」)：
+  //     王的技能原始傷害 = 隊伍平均最大血量(以 hp0 為基準、hE 次方緩衝) × atkTab(依星級)；普攻照原本比例、爆發 = 技能 × burst。三圍(攻擊/特技/速度) × stat。
+  //     沙盤實測真實玩家血量只有 100～280，原本 ★9 以上技能 300～435 ⇒ 一招倒，血量一加長就沒人撐得住。
+  //   只作用在冒險 BOSS 戰的主 BOSS(傷害含同場菁英)；九尾空貓怪、杏花妖、普爾非力雅、主線、龍王、小怪戰不套用。緊急關閉：_LXPS_SB.tgt.on=false
+  if(!SB.tgt) SB.tgt = { on: true, st: { taiwan: 1, japan: 1, egypt: 1, china: 1, maokong: 1 }, skip: { cat9tail: 1, apricot: 1, puer: 1 }, k: { darkorb: 0.4 },
+    base: 6000, s0: 5.2, kS: 0.3, p0: 265, e: 1.2, eLo: 2.2, max: 6, def0: 0.6,
+    atkTab: [[3.7, 0.20], [5.2, 0.32], [6.4, 0.43], [7.2, 0.45], [8, 0.46], [9, 0.48], [10, 0.50]], hp0: 200, hE: 0.6, burst: 1.15, kA: { darkorb: 0.8 }, stat: 1.08, diff: { '沒自信': 0.85, '普通': 1, '我很會': 1.2 } };
+  if(!SB.byDmg) SB.byDmg = { apricot: 1.8 };   // ★ v5.944.0 杏花妖傷害提高(老師：學生說比九尾空貓怪還弱)，血量不變
+  function tgtNow(){
+    var out = { hp: 0, dmg: 1 };
+    try{
+      if(typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive) return out;
+      var stg = (typeof _adventureStage !== 'undefined') ? _adventureStage : '', v = W._currentBossVariantInfo, id = (v && v.id) || '';
+      if(stg === 'taiwan') id = String(W._advSelectedTaiwanBoss || '');
+      if(stg === 'maokong' && SB.byDmg[id] > 0) out.dmg = SB.byDmg[id];
+      var M = SB.tgt; if(!M || !M.on || !M.st[stg] || (stg !== 'taiwan' && M.skip[id])) return out;
+      var sc = W._lxpsStarScoreNow(), P = pwTeam(); if(!sc || !(P > 0)) return out;
+      var q = P / M.p0, d = String((typeof _advPlayerDifficulty !== 'undefined' && _advPlayerDifficulty) || '').split('（')[0];
+      out.hp = M.base * Math.pow(2, M.kS * (Math.min(10, +sc[0] || 0) - M.s0)) * Math.min(M.max, Math.pow(q, q < 1 ? M.eLo : M.e)) * (M.diff[d] || 1) * (M.k[id] || 1);
+      var team = ((typeof G !== 'undefined' && G && G.p1) || []).filter(function(h){ return h && h.hp > 0; }), av = team.length ? team.reduce(function(a, h){ return a + h.hp; }, 0) / team.length : M.hp0;
+      var tb = M.atkTab, x = Math.max(tb[0][0], Math.min(10, +sc[0] || 0)), k = tb[tb.length - 1][1];
+      for(var i = 1; i < tb.length; i++) if(x <= tb[i][0]){ k = tb[i - 1][1] + (tb[i][1] - tb[i - 1][1]) * (x - tb[i - 1][0]) / (tb[i][0] - tb[i - 1][0]); break; }
+      out.sk = M.hp0 * Math.pow(av / M.hp0, M.hE) * k * (M.kA[id] || 1); out.stat = M.stat || 1;
+    }catch(_){}
+    return out;
+  }
+  function minHpNow(){
+    try{
+      var M = SB.minHp, stg = (typeof _adventureStage !== 'undefined') ? _adventureStage : '', c = M && M.on && M.st[stg];
+      if(!c || (typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive)) return 0;
+      var sc = W._lxpsStarScoreNow(), d = String((typeof _advPlayerDifficulty !== 'undefined' && _advPlayerDifficulty) || '').split('（')[0];
+      return Math.round((c.base + Math.max(0, (+sc[0] || 0) - c.s0) * c.per) * (M.diff[d] || 1));
+    }catch(_){ return 0; }
+  }
   if(!SB.fixHp) SB.fixHp = { '普爾非力雅': 1 };   // ★ v5.882.0 這些王不套星級血量，用自己的基礎血量(已乘隊伍等級／難度)
   // 出戰隊伍戰力(只讀面板,不改任何東西)
   function pwTeam(){
@@ -36455,6 +36507,7 @@ function _wbContribUid(opts){
       });
       var sumE = rH.reduce(function(a, x, i){ return a + x / (1 - defs[i]); }, 0) || 1;
       var cH = budget / sumE;
+      var mnH = hasBoss ? minHpNow() : 0, TG = hasBoss ? tgtNow() : { hp: 0, dmg: 1 };   // ★ v5.944.0
       G.p2.forEach(function(h, i){
         if(!h || !(h.hp > 0)) return;
         var r = rs[i];
@@ -36475,11 +36528,16 @@ function _wbContribUid(opts){
         var hp = (SB.dispHp !== false) ? Math.max(1, Math.round(cH * rH[i])) : Math.max(1, Math.round(budget * r / sumR * (1 - def)));   // ★ 血量倒掛修正(王畫面血量≥同場菁英×1.3，整場實際量不變)
         var tH = T ? 1 + (T[0] - 1) * (eK.hp || 0) : 1, tN = T ? 1 + (T[1] - 1) * (eK.dmg || 0) : 1, tB = T ? 1 + (T[2] - 1) * (eK.dmg || 0) : 1;
         if(tH !== 1) hp = Math.max(1, Math.round(hp * tH));
+        if(isB && r >= 1 && TG.hp > 0) hp = Math.max(hp, Math.round(TG.hp * (1 - def) / (SB.tgt.def0 || 0.6)));
+        if(isB && r >= 1 && mnH > 0 && hp < mnH) hp = mnH;   // ★ v5.944.0 至寶 BOSS 最低血量
         if(SB.fixHp && SB.fixHp[h.name] && h._sbBaseHp > 0) hp = Math.max(1, Math.round(h._sbBaseHp));   // ★ v5.882.0 普爾非力雅：血量照老師訂的 30000×隊伍等級(×難度)，星級只管傷害
         if(h._sbHpMul > 0) hp = Math.max(1, Math.round(hp * h._sbHpMul));   // ★ v5.714.0 主線個別敵人血量微調(第十二章劇情版龍王)   // 王自帶的攻擊值減傷越高,血量越少,讓實際要打的量一樣
         h.hp = hp; h.curHp = hp;
         if(T && h._initState) h._initState.hp = hp;
-        h._sb = { s: s, f: fD * dm * tN, fb: fD * dm * tB, r: r, atk: Math.max(1, h.atk || 1), sp: Math.max(1, h.sp || 1) };
+        var mN = TG.dmg, mB = TG.dmg;
+        if(TG.sk > 0){ mN = TG.sk / (SB.S10 * fD * (T ? T[1] : 1)); mB = TG.sk * (SB.tgt.burst || 1.15) / (SB.B10 * fD * (T ? T[2] : 1)); }   // ★ v5.944.0 王的傷害以玩家血量為準
+        if(isB && TG.stat > 1 && !h._sbTgStat){ ['atk', 'sp', 'spd'].forEach(function(q){ if(h[q] > 1){ h[q] = Math.min(99, Math.round(h[q] * TG.stat)); if(h._initState) h._initState[q] = h[q]; } }); h._sbTgStat = 1; }
+        h._sb = { s: s, f: fD * dm * tN * mN, fb: fD * dm * tB * mB, r: r, atk: Math.max(1, h.atk || 1), sp: Math.max(1, h.sp || 1) };
       });
       // ★ v5.657.0 小怪戰也會呼叫本函式:小怪戰時 _advBossTeamSaved 是「等一下的 BOSS 備份」,不可被小怪覆蓋
       try{ if(typeof _advBossTeamSaved !== 'undefined' && _advBossTeamSaved && !(typeof _advMiniBattleActive !== 'undefined' && _advMiniBattleActive)) _advBossTeamSaved = JSON.parse(JSON.stringify(G.p2)); }catch(_){}
@@ -39493,12 +39551,12 @@ function doDmg(target, rawDmg, opts={}){
     showPopup(target, '韌竹-40%', 'miss');
     log(`🎋 [綠竹筍小妖] 天賦：韌竹護甲！傷害減少40%！`);
   }
-  // ★ 杏花妖天賦：受到傷害時40%機率魅惑攻擊者1回合
+  // ★ 杏花妖天賦：受到傷害時55%機率魅惑攻擊者1回合(★ v5.944.0 40%→55%，老師 12-31 增強魅惑能力)
   if(_adventureMode && target.name==='杏花妖' && !hasStatus(target,'confused') && rawDmg>0
      && opts && opts.actor && opts.actor.curHp>0 && opts.actor!==target
      && !hasStatus(opts.actor,'charm') && !hasBuff(opts.actor,'ctrlImmune')
      && !hasBuff(opts.actor,'statusImmune') && !opts.isRebound
-     && Math.random()<0.4){
+     && Math.random()<0.55){
     const _atkr = opts.actor;
     _atkr.status = _atkr.status.filter(s=>s.type!=='charm');
     _atkr.status.push({type:'charm', dur:2}); // dur:2 → 扣完本回合剩1回合在 next turn 生效，下一回合自動普攻自己隊友
@@ -54627,6 +54685,7 @@ function execSkill(a, sk, cost, stype){
     _foes.forEach(f=>{
       doDmg(f, a.sp, {actor:a, isSkill:true, elem:'grass'});
     });
+    try{ _lxpsXingCharm(a, _foes); }catch(_){}
     bannerFX(a, '🌸 落英繽紛！', '#ffaacc', 900);
     endAction(a, cost);
   }
@@ -69644,6 +69703,7 @@ function aiUseSkill(a,sk,cost,pref){
   else if(n==='落英繽紛'){
     const _foes = enemies.filter(h=>h.curHp>0);
     _foes.forEach(f=>{ doDmg(f, a.sp, {actor:a, isSkill:true, elem:'grass'}); });
+    try{ _lxpsXingCharm(a, _foes); }catch(_){}
     log(`🌸 [${a.name}] 落英繽紛！對全體敵人造成傷害！`);
     bannerFX(a, '🌸 落英繽紛！', '#ffaacc', 900);
   }
@@ -81155,7 +81215,7 @@ const TAIWAN_BOSSES = {
     name: '油膩魔王・滷汁大鍋',
     location: '彰化・滷肉飯一條街',
     stars: 4,
-    suggestLv: 45,
+    suggestLv: 28,
     bossEmoji: '🍲',
     bgImage: '',                   // 待替換為實際場景圖
     bossImage: '',                 // 待替換為 BOSS 圖
@@ -81169,7 +81229,7 @@ const TAIWAN_BOSSES = {
     name: '酥脆狂魔・熱浪糕師',
     location: '台中・微熱山丘',
     stars: 4,
-    suggestLv: 45,
+    suggestLv: 30,
     bossEmoji: '🥧',
     bgImage: '',
     bossImage: '',
@@ -81183,7 +81243,7 @@ const TAIWAN_BOSSES = {
     name: '臭氣魔王・發酵公',
     location: '新北・深坑老街',
     stars: 5,
-    suggestLv: 47,
+    suggestLv: 32,
     bossEmoji: '👃',
     bgImage: '',
     bossImage: '',
@@ -81197,7 +81257,7 @@ const TAIWAN_BOSSES = {
     name: '山靈古魔・千年怒木',
     location: '嘉義・阿里山',
     stars: 5,
-    suggestLv: 47,
+    suggestLv: 35,
     bossEmoji: '🌲',
     bgImage: '',
     bossImage: '',
@@ -81211,7 +81271,7 @@ const TAIWAN_BOSSES = {
     name: '深海惡靈・觸手大蛟',
     location: '台東・蘭嶼',
     stars: 5,
-    suggestLv: 47,
+    suggestLv: 35,
     bossEmoji: '🐙',
     bgImage: '',
     bossImage: '',
@@ -81225,7 +81285,7 @@ const TAIWAN_BOSSES = {
     name: '染靈幻魔・藍色憂鬱',
     location: '新北・三峽老街',
     stars: 5,
-    suggestLv: 48,
+    suggestLv: 37,
     bossEmoji: '👻',
     bgImage: '',
     bossImage: '',
@@ -81240,7 +81300,7 @@ const TAIWAN_BOSSES = {
     name: '珍奶吸魂魔・大波霸',
     location: '台北・西門町',
     stars: 5,
-    suggestLv: 49,
+    suggestLv: 38,
     bossEmoji: '🧋',
     bgImage: '',
     bossImage: '',
@@ -81254,7 +81314,7 @@ const TAIWAN_BOSSES = {
     name: '水靈反魔・倒映女',
     location: '南投・日月潭',
     stars: 6,
-    suggestLv: 49,
+    suggestLv: 40,
     bossEmoji: '👁️',
     bgImage: '',
     bossImage: '',
@@ -81268,7 +81328,7 @@ const TAIWAN_BOSSES = {
     name: '摩天魔將・夜空爆裂者',
     location: '台北・101 跨年夜',
     stars: 6,
-    suggestLv: 50,
+    suggestLv: 40,
     bossEmoji: '🎆',
     bgImage: '',
     bossImage: '',
@@ -81283,7 +81343,7 @@ const TAIWAN_BOSSES = {
     name: '山岳禁咒・崩天巨人',
     location: '嘉義・玉山主峰',
     stars: 6,
-    suggestLv: 50,
+    suggestLv: 42,
     bossEmoji: '🗻',
     bgImage: '',
     bossImage: '',
